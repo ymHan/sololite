@@ -1,0 +1,2 @@
+node_name: haproxy-db-01
+node_ip: 10.60.1.11

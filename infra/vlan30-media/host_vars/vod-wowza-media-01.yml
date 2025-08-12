@@ -1,0 +1,9 @@
+hostname: vod-wowza-media-01
+role: wowza
+
+stream_type: vod
+hls_port: "{{ wowza_hls_port }}"
+stream_port: "{{ wowza_stream_port }}"
+admin_port: "{{ wowza_admin_port }}"
+transcode_enabled: false   # VOD는 트랜스코딩 불필요한 경우 많음
+volume_path: "{{ wowza_volume_path }}"

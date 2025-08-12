@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package solo.queue;
+
+import "google/protobuf/timestamp.proto";
+
+message Partner {
+  string id = 1;
+  string name = 2;
+  string api_key = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message CreatePartnerRequest { string name = 1; string api_key = 2; }
+message PartnerIdRequest { string id = 1; }
+message PartnerResponse { Partner partner = 1; }
+
+service QueueService {
+  rpc CreatePartner(CreatePartnerRequest) returns (PartnerResponse);
+  rpc GetPartner(PartnerIdRequest) returns (PartnerResponse);
+}

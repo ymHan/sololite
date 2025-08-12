@@ -1,0 +1,32 @@
+---
+- name: VLAN30 :: TLS 인증서 배포
+  hosts: vlan30
+  become: true
+  vars_files:
+    - vault.yml
+  roles:
+    - tls
+
+- name: VLAN30 :: FOS 오버레이 서버 설치
+  hosts: fos
+  become: true
+  vars_files:
+    - vault.yml
+  roles:
+    - fos
+
+- name: VLAN30 :: Wowza 라이브 서버 설치
+  hosts: wowza_live
+  become: true
+  vars_files:
+    - vault.yml
+  roles:
+    - wowza
+
+- name: VLAN30 :: Wowza VOD 서버 설치
+  hosts: wowza_vod
+  become: true
+  vars_files:
+    - vault.yml
+  roles:
+    - wowza

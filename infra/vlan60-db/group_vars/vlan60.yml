@@ -1,0 +1,50 @@
+cluster_scope: "sololite-pg"
+cluster_namespace: "/service/"
+pg_version: 16
+
+pg_port: 5432
+patroni_reset_port: 8008
+haproxy_write_port: 5432
+haproxy_read_port: 6432
+haproxy_stats_port: 7000
+
+pg_root: /data/postgres
+pg_data: "{{ pg_root }}/pgdata"
+pg_conf: "{{ pg_root }}/conf"
+pg_wal: "{{ pg_root }}/pgwal"
+pg_logs: "{{ pg_root }}/logs"
+
+pg_supseruser: postgres
+pg_super_pass: "{{ vault_pg_super_pass }}"
+pg_rep_user: replicator
+pg_rep_pass: "{{ vault_pg_rep_pass }}"
+haproxy_stats_user: admin
+haproxy_stats_pass: "{{ vault_haproxy_stats_pass }}"
+
+tls_cert: /etc/ssl/sololite/server.crt
+tls_key: /etc/ssl/sololite/server.key
+tls_ca: /etc/ssl/sololite/rootCA.crt
+
+# 파라미터 
+pg_parameters:
+  shared_buffers: "4GB"
+  effective_cache_size: "12GB"
+  maintenance_work_mem: "1GB"
+  wal_level: "replica"
+  max_wal_senders: 20
+  max_replication_slots: 20
+  archive_mode: "on"
+  hot_standby: "on"
+  ssl: "on"
+  ssl_cert_file: "{{ tls_cert }}"
+  ssl_key_file: "{{ tls_key }}"
+
+redis_bind: "10.60.1.61"
+redis_port: 6379
+redis_requirepass: "{{ vault_redis_pass }}"
+redis_datadir: /var/lib/redis
+redis_logfile: /var/log/redis/redis-server.log
+redis_appendonly: yes
+redis_maxmemory: "0"
+redis_maxmemory_policy: "noeviction"
+redis_tls_enable: false

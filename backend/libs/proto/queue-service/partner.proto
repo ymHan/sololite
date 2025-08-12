@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package solo.queue;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+
+// ===== 엔티티 =====
+message Partner {
+  string id = 1;   // UUID
+  string name = 2;
+  string api_key = 3;  // 64-char
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+// ===== 요청/응답 =====
+message CreatePartnerRequest {
+  string name = 1;
+  string api_key = 2;
+}
+
+message PartnerIdRequest {
+  string id = 1;
+}
+
+message UpdatePartnerRequest {
+  string id = 1;
+  // 선택적 업데이트: 값이 설정된 필드만 반영
+  google.protobuf.StringValue name = 2;
+  google.protobuf.StringValue api_key = 3;
+}
+
+message PartnerResponse {
+  Partner partner = 1;
+}
+
+message ListPartnersRequest {
+  uint32 page = 1;
+  uint32 page_size = 2;
+  string query = 3; // 이름 검색 등
+}
+
+message ListPartnersResponse {
+  repeated Partner items = 1;
+  uint32 total = 2;
+  uint32 page = 3;
+  uint32 page_size = 4;
+}

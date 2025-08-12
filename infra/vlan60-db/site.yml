@@ -1,0 +1,30 @@
+- hosts: vlan60
+  gather_facts: true
+  become: true
+  vars_files:
+    - vault.yml
+
+  pre_tasks:
+    - name: 기본 패키지 설치
+      ansible.builtin.package:
+        name:
+          - jq
+          - curl
+          - netcat
+        state: present
+
+  roles:
+    - role: tls
+    - role: etcd
+    - role: postgresql
+    - role: pgbackrest
+    - role: patroni
+
+- hosts: lb
+  gather_facts: true
+  become: true
+  vars_files:
+    - vault.yml
+  roles:
+    - role: haproxy
+  

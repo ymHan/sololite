@@ -1,0 +1,16 @@
+[vlan60:children]
+db
+lb
+redis
+
+[db]
+pg-db-01 ansible_host=10.60.1.21
+pg-db-02 ansible_host=10.60.1.22
+pg-db-03 ansible_host=10.60.1.23
+
+[lb]
+haproxy-db-01 ansible_host=10.60.1.11
+haproxy-db-02 ansible_host=10.60.1.12
+
+[redis]
+redis-db-01 ansible_host=10.60.1.61

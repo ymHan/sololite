@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package auth;
+
+service AuthService {
+  rpc GenerateToken(GenerateTokenRequest) returns (GenerateTokenResponse);
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+  rpc RevokeToken(RevokeTokenRequest) returns (RevokeTokenResponse);
+}
+
+message GenerateTokenRequest {
+  string username = 1;
+  string client_id = 2;
+}

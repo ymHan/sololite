@@ -1,0 +1,9 @@
+# 모든 VLAN별 .env 파일 무시
+infra/**/.env
+infra/**/.env.*
+infra/**/vault.yml
+
+# 인증서 및 키 파일 무시
+infra/**/files/ca/*.key
+infra/**/files/ca/*.csr
+infra/**/files/ca/*.srl

@@ -1,0 +1,12 @@
+[Unit]
+Description=GlusterFS, a clustered file-system server
+After=network.target
+
+[Service]
+Type=notify
+ExecStart=/usr/sbin/glusterd -p /run/glusterd.pid
+Restart=on-failure
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

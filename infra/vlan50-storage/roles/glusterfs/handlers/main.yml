@@ -1,0 +1,7 @@
+# handlers/main.yml
+- name: Restart GlusterFS
+  systemd:
+    name: glusterd
+    state: restarted
+    enabled: true
+    daemon_reload: true

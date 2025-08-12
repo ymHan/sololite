@@ -1,0 +1,23 @@
+# TLS 인증서 설정
+tls_cert_dir: "{{ lookup('env', 'TLS_CERT_DIR') | default('/etc/ssl/media') }}"
+tls_cert_file: "{{ tls_cert_dir }}/{{ lookup('env', 'TLS_CERT_FILE') | default('server.crt') }}"
+tls_key_file: "{{ tls_cert_dir }}/{{ lookup('env', 'TLS_KEY_FILE') | default('server.key') }}"
+tls_ca_file: "{{ tls_cert_dir }}/{{ lookup('env', 'TLS_CA_FILE') | default('rootCA.crt') }}"
+tls_key_password: "{{ lookup('env', 'TLS_KEY_PASSWORD') | default('') }}"
+
+# Wowza 기본 설정
+wowza_stream_port: "{{ lookup('env', 'WOWZA_STREAM_PORT') | default('1935') }}"
+wowza_hls_port: "{{ lookup('env', 'WOWZA_HLS_PORT') | default('8080') }}"
+wowza_admin_port: "{{ lookup('env', 'WOWZA_ADMIN_PORT') | default('8086') }}"
+wowza_volume_path: "{{ lookup('env', 'WOWZA_VOLUME_PATH') | default('/mnt/glusterfs/wowza') }}"
+wowza_transcode_enabled: "{{ lookup('env', 'WOWZA_TRANSCODE_ENABLED') | default('true') }}"
+
+# FOS 오버레이 설정
+fos_overlay_enabled: "{{ lookup('env', 'FOS_OVERLAY_ENABLED') | default('false') }}"
+fos_stream_input_port: "{{ lookup('env', 'FOS_STREAM_INPUT_PORT') | default('1936') }}"
+fos_stream_output_port: "{{ lookup('env', 'FOS_STREAM_OUTPUT_PORT') | default('1940') }}"
+fos_clean_input_allowed: "{{ lookup('env', 'FOS_CLEAN_INPUT_ALLOWED') | default('true') }}"
+fos_api_key: "{{ lookup('env', 'FOS_API_KEY') | default('') }}"
+
+# 공통 입력 경로
+media_ingest_path: "{{ lookup('env', 'MEDIA_INGEST_PATH') | default('/var/media/input') }}"

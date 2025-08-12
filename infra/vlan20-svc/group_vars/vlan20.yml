@@ -1,0 +1,9 @@
+tls_cert_dir: /etc/ssl/sololite
+tls_cert_file: "{{ tls_cert_dir }}/server.crt"
+tls_key_file: "{{ tls_cert_dir }}/server.key"
+tls_ca_file: "{{ tls_cert_dir }}/rootCA.crt"
+tls_key_password: ""
+
+# 공통 NestJS 환경변수
+nest_env: production
+node_port: 3000
