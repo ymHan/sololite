@@ -7,3 +7,8 @@ infra/**/vault.yml
 infra/**/files/ca/*.key
 infra/**/files/ca/*.csr
 infra/**/files/ca/*.srl
+
+scripts/
+infra/
+frontend/
+
