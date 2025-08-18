@@ -15,13 +15,6 @@ if [[ -z "${BIN_DIR}" || ! -x "${BIN_DIR}/protoc-gen-ts_proto" ]]; then
   fi
 fi
 
-TS_PROTO_PLUGIN="${BIN_DIR}/protoc-gen-ts_proto"
-if [[ ! -x "${TS_PROTO_PLUGIN}" ]]; then
-  echo "ERROR: protoc-gen-ts_proto 플러그인을 찾을 수 없습니다. ts-proto가 설치되었는지 확인하세요."
-  echo "  예) pnpm add -D ts-proto"
-  exit 1
-fi
-
 # npm 패키지로 설치된 protoc 바이너리 우선 사용 (없으면 시스템 것 사용)
 if [[ -x "${BIN_DIR}/protoc" ]]; then
   PROTOC="${BIN_DIR}/protoc"
