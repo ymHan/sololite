@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package partner;
+
+// timestamp 및 빈 응답 메시지를 위한 기본 제공 Well Known Types를 가져옵니다.
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+// 시스템에서 파트너를 나타내는 메시지입니다. 이는 partner_service.sql 스키마를 반영하며
+// 감사 및 라이프사이클 필드를 포함합니다.
+message PartnerEntity {
+  string id = 1;                                    // 파트너의 고유 식별자(UUID 문자열로 인코딩됨).
+  string name = 2;                                  // 사람이 읽을 수 있는 파트너 이름.
+  string api_key = 3;                               // 파트너를 대신하여 요청을 인증하기 위한 64자리 API 키.
+  google.protobuf.Timestamp api_key_expires_at = 4; // API 키의 만료 타임스탬프. 키가 만료되지 않을 경우 null일 수 있습니다.
+  bool is_active = 5;                               // 파트너 계정이 활성 상태인지 여부를 나타냅니다.
+  string created_by = 6;                            // 파트너를 생성한 사용자 또는 서비스 식별자.
+  string updated_by = 7;                            // 파트너를 마지막으로 수정한 사용자 또는 서비스 식별자.
+  google.protobuf.Timestamp created_at = 8;         // 생성 타임스탬프.
+  google.protobuf.Timestamp updated_at = 9;         // 마지막 업데이트 타임스탬프.
+  google.protobuf.Timestamp deleted_at = 10;        // 소프트 삭제 타임스탬프. 설정되면 해당 레코드는 삭제된 것으로 간주됩니다.
+}
+
+// 새 파트너를 생성하기 위한 요청 메시지입니다. API 키와 만료는 선택 사항이며,
+// 생략된 경우 서비스가 키를 생성하고 만료 없이 남겨둬야 합니다.
+message CreatePartnerRequest {
+  string name = 1;
+  string api_key = 2;
+  google.protobuf.Timestamp api_key_expires_at = 3;
+  bool is_active = 4;
+  string created_by = 5;
+}
+
+// 기존 파트너를 업데이트하기 위한 요청 메시지입니다. 설정되지 않은 필드(0 값)는
+// 서비스에서 무시해야 합니다.
+message UpdatePartnerRequest {
+  string id = 1;
+  string name = 2;
+  string api_key = 3;
+  google.protobuf.Timestamp api_key_expires_at = 4;
+  bool is_active = 5;
+  string updated_by = 6;
+}
+
+// ID로 단일 파트너를 검색하기 위한 요청 메시지입니다.
+message GetPartnerRequest {
+  string id = 1;
+}
+
+// ID로 파트너를 삭제(소프트 삭제)하기 위한 요청 메시지입니다. 서비스는
+// deleted_at을 설정하여 논리적 삭제를 구현할 수 있습니다.
+message DeletePartnerRequest {
+  string id = 1;
+  string deleted_by = 2;
+}
+
+// 파트너 목록을 나열하기 위한 페이지 매개변수입니다. 페이지 번호는 1부터 시작합니다.
+message ListPartnersRequest {
+  uint32 page = 1;
+  uint32 page_size = 2;
+}
+
+// 파트너 목록을 포함하는 응답 메시지입니다. 향후 더 고급 페이지 매김을 위해
+// 총 개수와 같은 추가 필드를 추가할 수 있습니다.
+message ListPartnersResponse {
+  repeated PartnerEntity partners = 1;
+}
+
+// 파트너에게 발급된 API 키를 나타내는 메시지입니다. 비밀 해시와 같은 민감한
+// 정보가 여기에 포함되지만, 소비자는 이를 로깅하거나 노출하지 않아야 합니다.
+message ApiKey {
+  string id = 1;
+  string partner_id = 2;
+  string api_key = 3;                           // 외부에서 볼 수 있는 API 키 문자열.
+  string api_secret_hash = 4;                   // 키의 비밀 부분의 해시(해당되는 경우).
+  string hash_algo = 5;                         // 비밀 해시를 계산하는 데 사용된 해시 알고리즘(예: "bcrypt").
+  string status = 6;                            // 키 상태(예: "active", "revoked").
+  repeated string allowed_ips = 7;              // 이 키를 사용할 수 있는 IP 주소.
+  repeated string allowed_domains = 8;          // 이 키를 사용할 수 있는 도메인 이름.
+  uint64 usage_count = 9;                       // 키가 사용된 횟수.
+  google.protobuf.Timestamp last_used_at = 10;  // 마지막 사용 타임스탬프.
+  string description = 11;                      // 키에 대한 사람이 읽을 수 있는 설명.
+  string issued_from = 12;                      // 키가 발급된 소스 또는 애플리케이션.
+  string created_by = 13;                       // 키를 생성한 사용자 또는 서비스의 식별자.
+  google.protobuf.Timestamp created_at = 14;    // 생성 타임스탬프.
+  google.protobuf.Timestamp expired_at = 15;    // 만료 타임스탬프. 이 시간 이후 키는 유효하지 않습니다.
+}
+
+// 파트너를 위한 새 API 키를 발급하기 위한 요청 메시지입니다.
+message IssueApiKeyRequest {
+  string partner_id = 1;
+  string description = 2;
+  string issued_from = 3;
+  string created_by = 4;
+}
+
+// 기존 API 키를 해지하기 위한 요청 메시지입니다.
+message RevokeApiKeyRequest {
+  string id = 1;
+  string revoked_by = 2;
+}
+
+// 파트너의 API 키를 나열하기 위한 요청 메시지입니다. 페이지 매개변수는 선택 사항입니다.
+message ListApiKeysRequest {
+  string partner_id = 1;
+  uint32 page = 2;
+  uint32 page_size = 3;
+}
+
+// API 키 목록을 포함하는 응답 메시지입니다.
+message ListApiKeysResponse {
+  repeated ApiKey api_keys = 1;
+}
+
+// 파트너 관리를 위한 gRPC 서비스 정의입니다. 각 RPC는 파트너 도메인의
+// 비즈니스 작업에 매핑됩니다.
+service PartnerService {
+  rpc CreatePartner (CreatePartnerRequest) returns (PartnerEntity);         // 새 파트너를 생성하고 영구 엔터티를 반환합니다. 서비스는 API 키와 같은 생략된 필드에 대해 기본값을 생성해야 합니다.
+  rpc GetPartner (GetPartnerRequest) returns (PartnerEntity);               // ID로 파트너를 검색합니다.
+  rpc ListPartners (ListPartnersRequest) returns (ListPartnersResponse);    // 파트너를 나열하며, 선택적으로 페이지 매김을 지원합니다.
+  rpc UpdatePartner (UpdatePartnerRequest) returns (PartnerEntity);
+  rpc DeletePartner (DeletePartnerRequest) returns (google.protobuf.Empty); // 파트너를 소프트 삭제합니다. 삭제된 파트너는 대부분의 목록에서 숨겨집니다.
+  rpc IssueApiKey (IssueApiKeyRequest) returns (ApiKey);                    // 파트너를 위한 새 API 키를 발급합니다.
+  rpc ListApiKeys (ListApiKeysRequest) returns (ListApiKeysResponse);       // 파트너의 모든 API 키를 나열합니다.
+  rpc RevokeApiKey (RevokeApiKeyRequest) returns (google.protobuf.Empty);   // 기존 API 키를 해지합니다.
+}
