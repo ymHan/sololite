@@ -2,7 +2,7 @@
   "scripts": {
     "lint": "eslint . --ext .ts --max-warnings=0",
     "format": "prettier --write \"apps/j**/*.{ts,js,json,md}\" \"libs/**/*.{ts,js,json,md}\"",
-    "proto:generate": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto --proto_path=libs/proto --ts_proto_out=libs/generated --ts_proto_opt=nestJS=true,outputServices=grpc-js,esModuleInterop=true --ts_proto_opt=fileSuffix=.pb libs/proto/*.proto"
+    "proto:gen": "scripts/gen-proto.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.8.0",

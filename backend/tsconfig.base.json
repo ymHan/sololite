@@ -21,6 +21,7 @@
       "@entities/*": ["libs/entities/*"],
       "@entities/queue-service": ["libs/entities/queue-service/index.ts"],
       "@type/*": ["libs/types/*"],
+      "@proto/*": ["libs/generated/*"]
     }
   },
   "exclude": ["node_modules", "tmp"]

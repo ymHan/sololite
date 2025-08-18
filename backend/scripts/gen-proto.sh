@@ -4,7 +4,7 @@ set -euo pipefail
 # ----- 설정 -----
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROTO_DIR="${ROOT_DIR}/libs/proto"
-OUT_DIR="${ROOT_DIR}/libs/proto-gen"
+OUT_DIR="${ROOT_DIR}/libs/generated"
 
 # ts-proto 플러그인 경로 추적 (pnpm/npm/yarn 어떤걸 쓰든 동작)
 BIN_DIR="$(node -p 'require(\"child_process\").execSync(\"npm bin\", {stdio:[0,\"pipe\",2]}).toString().trim()' 2>/dev/null || true)"
