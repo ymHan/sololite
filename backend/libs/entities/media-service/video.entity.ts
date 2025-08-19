@@ -1,18 +1,22 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, OneToMany, JoinColumn } from 'typeorm';
 import { Clip } from './clip.entity';
 import { Thumbnail } from './thumbnail.entity';
 import { SpriteIndex } from './sprite-index.entity';
 
 export enum VideoStatus {
-  INGEST = 'ingest',
   PROCESSING = 'processing',
   READY = 'ready',
-  ARCHIVED = 'archived',
   FAILED = 'failed',
-  DELETED = 'deleted'
+  ARCHIVED = 'archived'
 }
 
-@Entity('videos', { schema: 'media' })
+export enum VideoType {
+  RECORDING = 'recording',
+  CLIP = 'clip',
+  SNAPSHOT = 'snapshot'
+}
+
+@Entity('videos')
 export class Video {
   @PrimaryGeneratedColumn('uuid')
   id: string;

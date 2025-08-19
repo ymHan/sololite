@@ -2,7 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 import { Video } from './video.entity';
 import { Clip } from './clip.entity';
 
-@Entity('sprite_indexes', { schema: 'media' })
+@Entity('sprite_indexes')
 export class SpriteIndex {
   @PrimaryGeneratedColumn('uuid')
   id: string;

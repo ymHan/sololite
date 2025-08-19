@@ -2,7 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 import { RecordingReservation } from './recording-reservation.entity';
 import { ReservationStatus } from './recording-reservation.entity';
 
-@Entity('reservation_logs', { schema: 'queue' })
+@Entity('reservation_logs')
 export class ReservationLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;

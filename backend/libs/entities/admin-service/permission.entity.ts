@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToMany } from 'typeorm';
 import { Role } from './role.entity';
 
-@Entity('permissions', { schema: 'admin' })
+@Entity('permissions')
 export class Permission {
   @PrimaryGeneratedColumn('uuid')
   id: string;

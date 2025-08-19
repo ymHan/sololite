@@ -2,16 +2,22 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 import { Channel } from './channel.entity';
 import { ReservationLog } from './reservation-log.entity';
 
-export enum ReservationStatus {
-  WAITING = 'waiting',
-  QUEUED = 'queued',
-  PROCESSING = 'processing',
+export enum RecordingStatus {
+  PENDING = 'pending',
+  RECORDING = 'recording',
   COMPLETED = 'completed',
   FAILED = 'failed',
   CANCELLED = 'cancelled'
 }
 
-@Entity('recording_reservations', { schema: 'queue' })
+export enum ReservationStatus {
+  PENDING = 'pending',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+  CANCELLED = 'cancelled'
+}
+
+@Entity('recording_reservations')
 export class RecordingReservation {
   @PrimaryGeneratedColumn('uuid')
   id: string;

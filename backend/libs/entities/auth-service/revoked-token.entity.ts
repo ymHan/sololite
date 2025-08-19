@@ -1,8 +1,11 @@
-import { Entity, PrimaryColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn } from 'typeorm';
 
-@Entity('revoked_tokens', { schema: 'auth' })
+@Entity('revoked_tokens')
 export class RevokedToken {
-  @PrimaryColumn({ type: 'text' })
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ type: 'text' })
   jti: string;
 
   @Column({ name: 'subject_id', type: 'uuid', nullable: true })

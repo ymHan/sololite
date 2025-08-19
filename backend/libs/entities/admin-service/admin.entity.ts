@@ -11,7 +11,7 @@ export enum AdminStatus {
   SUSPENDED = 'suspended'
 }
 
-@Entity('admins', { schema: 'admin' })
+@Entity('admins')
 export class Admin {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -56,7 +56,6 @@ export class Admin {
   @ManyToMany(() => Role)
   @JoinTable({
     name: 'admin_roles',
-    schema: 'admin',
     joinColumn: { name: 'admin_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'role_id', referencedColumnName: 'id' }
   })

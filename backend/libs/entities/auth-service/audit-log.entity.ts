@@ -1,8 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn } from 'typeorm';
 
-@Entity('audit_logs', { schema: 'auth' })
+@Entity('audit_logs')
 export class AuditLog {
-  @PrimaryGeneratedColumn('bigint')
+  @PrimaryGeneratedColumn('increment')
   id: number;
 
   @Column({ name: 'actor_type', type: 'text' })

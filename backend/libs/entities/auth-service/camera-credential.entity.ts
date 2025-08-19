@@ -2,7 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 import { Camera } from './camera.entity';
 import { CredentialStatus } from './user.entity';
 
-@Entity('camera_credentials', { schema: 'auth' })
+@Entity('camera_credentials')
 export class CameraCredential {
   @PrimaryGeneratedColumn('uuid')
   id: string;

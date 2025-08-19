@@ -4,7 +4,13 @@ import { Thumbnail } from './thumbnail.entity';
 import { SpriteIndex } from './sprite-index.entity';
 import { VideoStatus } from './video.entity';
 
-@Entity('clips', { schema: 'media' })
+export enum ClipStatus {
+  PROCESSING = 'processing',
+  READY = 'ready',
+  FAILED = 'failed'
+}
+
+@Entity('clips')
 export class Clip {
   @PrimaryGeneratedColumn('uuid')
   id: string;

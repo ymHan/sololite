@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, OneToMany } from 'typeorm';
 import { RecordingReservation } from './recording-reservation.entity';
 
-@Entity('channels', { schema: 'queue' })
+@Entity('channels')
 export class Channel {
   @PrimaryGeneratedColumn('uuid')
   id: string;

@@ -2,7 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 import { Admin } from './admin.entity';
 import { Permission } from './permission.entity';
 
-@Entity('roles', { schema: 'admin' })
+@Entity('roles')
 export class Role {
   @PrimaryGeneratedColumn('uuid')
   id: string;

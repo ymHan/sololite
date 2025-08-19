@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn } from 'typeorm';
 import { Admin } from './admin.entity';
 
-@Entity('admin_sessions', { schema: 'admin' })
+@Entity('admin_sessions')
 export class AdminSession {
   @PrimaryGeneratedColumn('uuid')
   id: string;

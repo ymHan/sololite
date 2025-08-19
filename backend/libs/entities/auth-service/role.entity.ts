@@ -2,7 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 import { User } from './user.entity';
 import { Permission } from './permission.entity';
 
-@Entity('roles', { schema: 'auth' })
+@Entity('roles')
 export class Role {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -29,7 +29,6 @@ export class Role {
   @ManyToMany(() => Permission)
   @JoinTable({
     name: 'role_permissions',
-    schema: 'auth',
     joinColumn: { name: 'role_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'permission_id', referencedColumnName: 'id' }
   })

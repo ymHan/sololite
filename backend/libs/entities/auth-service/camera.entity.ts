@@ -3,7 +3,7 @@ import { Partner } from './partner.entity';
 import { CameraCredential } from './camera-credential.entity';
 import { DeviceStatus } from './user.entity';
 
-@Entity('cameras', { schema: 'auth' })
+@Entity('cameras')
 export class Camera {
   @PrimaryGeneratedColumn('uuid')
   id: string;

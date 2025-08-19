@@ -2,7 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 import { User } from '../auth-service/user.entity';
 import { Camera } from '../auth-service/camera.entity';
 
-@Entity('partners', { schema: 'partner' })
+@Entity('partners')
 export class Partner {
   @PrimaryGeneratedColumn('uuid')
   id: string;

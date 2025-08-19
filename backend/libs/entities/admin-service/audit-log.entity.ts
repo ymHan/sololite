@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { Admin } from './admin.entity';
 
 @Entity('audit_logs', { schema: 'admin' })
@@ -25,16 +32,16 @@ export class AuditLog {
   description: string | null;
 
   @Column({ name: 'old_value', type: 'jsonb', nullable: true })
-  oldValue: Record<string, any> | null;
+  oldValue: Record<string, unknown> | null;
 
   @Column({ name: 'new_value', type: 'jsonb', nullable: true })
-  newValue: Record<string, any> | null;
+  newValue: Record<string, unknown> | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, any> | null;
+  metadata: Record<string, unknown> | null;
 
   // Relations
-  @ManyToOne(() => Admin, admin => admin.auditLogs, { nullable: true })
+  @ManyToOne(() => Admin, (admin) => admin.auditLogs, { nullable: true })
   @JoinColumn({ name: 'actor_admin_id' })
   actorAdmin: Admin | null;
 }

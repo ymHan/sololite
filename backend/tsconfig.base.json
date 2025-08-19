@@ -19,11 +19,16 @@
     "baseUrl": ".",
     "paths": {
       "@libs/*": ["libs/common/*"],
-      "@entities/*": ["libs/entities/*"],
-      "@entities/queue-service": ["libs/entities/queue-service/index.ts"],
+      "@entities-admin/*": ["libs/entities/admin-service/*"],
+      "@entities-auth/*": ["libs/entities/auth-service/*"],
+      "@entities-camera/*": ["libs/entities/camera-service/*"],
+      "@entities-media/*": ["libs/entities/media-service/*"],
+      "@entities-partner/*": ["libs/entities/partner-service/*"],
+      "@entities-queue/*": ["libs/entities/queue-service/*"],
       "@type/*": ["libs/types/*"],
       "@proto/*": ["libs/generated/*"]
     }
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": ["node_modules", "tmp"],
+  "include": ["libs/**/*"]
 }
