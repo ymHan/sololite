@@ -1,70 +1,68 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  CreateDateColumn,
-  UpdateDateColumn,
-  JoinColumn,
-  OneToMany,
-} from 'typeorm';
-import { PartnerEntity } from './partner.entity';
-import { ChannelEntity } from './channel.entity';
-import { ReservationStatus } from './reservation-status.enum';
-import { ReservationLogEntity } from './reservation-log.entity';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import { Channel } from './channel.entity';
+import { ReservationLog } from './reservation-log.entity';
 
-@Entity('recording_reservations')
-export class RecordingReservationEntity {
+export enum ReservationStatus {
+  WAITING = 'waiting',
+  QUEUED = 'queued',
+  PROCESSING = 'processing',
+  COMPLETED = 'completed',
+  FAILED = 'failed',
+  CANCELLED = 'cancelled'
+}
+
+@Entity('recording_reservations', { schema: 'queue' })
+export class RecordingReservation {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => PartnerEntity, (partner) => partner.reservations, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'partner_id' })
-  partner: PartnerEntity;
-
-  @Column({ name: 'partner_id' })
+  @Column({ name: 'partner_id', type: 'uuid' })
   partnerId: string;
 
-  @ManyToOne(() => ChannelEntity, (channel) => channel.reservations, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'channel_key', referencedColumnName: 'channelKey' })
-  channel: ChannelEntity;
-
-  @Column({ name: 'channel_key' })
+  @Column({ name: 'channel_key', type: 'varchar', length: 100 })
   channelKey: string;
 
-  @Column({ type: 'timestamptz' })
+  @Column({ name: 'start_time', type: 'timestamptz' })
   startTime: Date;
 
-  @Column({ type: 'timestamptz' })
+  @Column({ name: 'end_time', type: 'timestamptz' })
   endTime: Date;
 
-  @Column({ length: 100, nullable: true })
-  jobId: string;
+  @Column({ name: 'job_id', type: 'varchar', length: 100, nullable: true })
+  jobId: string | null;
 
   @Column({ type: 'enum', enum: ReservationStatus, default: ReservationStatus.WAITING })
   status: ReservationStatus;
 
-  @Column({ default: false })
+  @Column({ name: 'overlay_required', type: 'boolean', default: false })
   overlayRequired: boolean;
 
-  @Column({ type: 'text', nullable: true })
-  cancelReason: string;
+  @Column({ name: 'cancel_reason', type: 'text', nullable: true })
+  cancelReason: string | null;
 
-  @Column({ type: 'uuid', nullable: true })
-  createdBy: string;
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
+  createdBy: string | null;
 
-  @Column({ length: 20, nullable: true })
-  createdByType: string;
+  @Column({ name: 'created_by_type', type: 'varchar', length: 20, nullable: true })
+  createdByType: string | null;
 
-  @Column({ type: 'uuid', nullable: true })
-  updatedBy: string;
+  @Column({ name: 'updated_by', type: 'uuid', nullable: true })
+  updatedBy: string | null;
 
-  @CreateDateColumn({ type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn({ type: 'timestamptz' })
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
-  @OneToMany(() => ReservationLogEntity, (log) => log.reservation)
-  logs: ReservationLogEntity[];
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt: Date | null;
+
+  // Relations
+  @ManyToOne(() => Channel, channel => channel.reservations)
+  @JoinColumn({ name: 'channel_key', referencedColumnName: 'channelKey' })
+  channel: Channel;
+
+  @OneToMany(() => ReservationLog, log => log.reservation)
+  logs: ReservationLog[];
 }

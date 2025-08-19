@@ -1,0 +1,448 @@
+syntax = "proto3";
+
+// 인증/인가 도메인을 위한 프로토콜 버퍼 정의입니다. 이 파일은 auth_service.sql
+// 스키마를 기반으로 사용자, 역할, 권한, 카메라 장치 및 자격증명, API 키,
+// 리보크된 토큰과 감사 로그를 메시지로 표현하고 CRUD용 gRPC 서비스를
+// 정의합니다.
+
+package auth;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
+
+// -----------------------------------------------------------------------------
+// ENUM: DeviceStatus
+// auth.device_status ENUM을 나타냅니다. 카메라/디바이스의 상태를 표현합니다.
+enum DeviceStatus {
+  DEVICE_STATUS_ACTIVE = 0;   // 정상 운영 중
+  DEVICE_STATUS_INACTIVE = 1; // 비활성 상태(중지)
+  DEVICE_STATUS_REVOKED = 2;  // 회수/폐기
+}
+
+// ENUM: CredentialStatus
+// auth.credential_status ENUM을 나타냅니다. 자격증명의 상태를 표현합니다.
+enum CredentialStatus {
+  CREDENTIAL_STATUS_ACTIVE = 0;   // 사용 중
+  CREDENTIAL_STATUS_ROTATING = 1; // 교체 중(신규 발급 병행)
+  CREDENTIAL_STATUS_REVOKED = 2;  // 만료/폐기
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: UserEntity
+// auth.users 테이블을 표현합니다. 파트너 사용자 및 시스템 계정을 포함합니다.
+message UserEntity {
+  string id = 1;                                    // 사용자 UUID.
+  string partner_id = 2;                            // 소속 파트너 UUID(시스템 계정이 아닌 경우).
+  string email = 3;                                 // 이메일 주소.
+  string phone = 4;                                 // 휴대폰 번호.
+  string password_hash = 5;                         // 비밀번호 해시.
+  string password_algo = 6;                         // 해시 알고리즘.
+  string mfa_secret = 7;                            // MFA 시크릿.
+  google.protobuf.Timestamp last_login_at = 8;      // 마지막 로그인 시각.
+  string display_name = 9;                          // 표시 이름.
+  bool is_active = 10;                              // 계정 활성 여부.
+  bool is_system = 11;                              // 시스템 계정 여부.
+  google.protobuf.Timestamp created_at = 12;        // 생성 시각.
+  google.protobuf.Timestamp updated_at = 13;        // 수정 시각.
+  google.protobuf.Timestamp deleted_at = 14;        // 삭제 시각.
+}
+
+message CreateUserRequest {
+  string partner_id = 1;
+  string email = 2;
+  string phone = 3;
+  string password_hash = 4;
+  string password_algo = 5;
+  string mfa_secret = 6;
+  string display_name = 7;
+  bool is_active = 8;
+  bool is_system = 9;
+}
+
+message UpdateUserRequest {
+  string id = 1;
+  string email = 2;
+  string phone = 3;
+  string password_hash = 4;
+  string password_algo = 5;
+  string mfa_secret = 6;
+  string display_name = 7;
+  bool is_active = 8;
+}
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message DeleteUserRequest {
+  string id = 1;
+  string deleted_by = 2;
+}
+
+message ListUsersRequest {
+  string partner_id = 1;
+  uint32 page = 2;
+  uint32 page_size = 3;
+}
+
+message ListUsersResponse {
+  repeated UserEntity users = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: RoleEntity
+// auth.roles 테이블을 표현합니다. 사용자 권한 그룹(Role)을 정의합니다.
+message RoleEntity {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+  google.protobuf.Timestamp deleted_at = 6;
+}
+
+message CreateRoleRequest {
+  string code = 1;
+  string name = 2;
+}
+
+message UpdateRoleRequest {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+}
+
+message GetRoleRequest {
+  string id = 1;
+}
+
+message DeleteRoleRequest {
+  string id = 1;
+}
+
+message ListRolesRequest {
+  uint32 page = 1;
+  uint32 page_size = 2;
+}
+
+message ListRolesResponse {
+  repeated RoleEntity roles = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: PermissionEntity
+// auth.permissions 테이블을 표현합니다. 개별 권한을 정의합니다.
+message PermissionEntity {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+  google.protobuf.Timestamp deleted_at = 6;
+}
+
+message CreatePermissionRequest {
+  string code = 1;
+  string name = 2;
+}
+
+message UpdatePermissionRequest {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+}
+
+message GetPermissionRequest {
+  string id = 1;
+}
+
+message DeletePermissionRequest {
+  string id = 1;
+}
+
+message ListPermissionsRequest {
+  uint32 page = 1;
+  uint32 page_size = 2;
+}
+
+message ListPermissionsResponse {
+  repeated PermissionEntity permissions = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: CameraEntity
+// auth.cameras 테이블을 표현합니다. 인증 서비스에서 관리하는 카메라 장치입니다.
+message CameraEntity {
+  string id = 1;
+  string partner_id = 2;
+  string camera_key = 3;
+  string model = 4;
+  DeviceStatus status = 5;
+  string note = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  google.protobuf.Timestamp deleted_at = 9;
+}
+
+message CreateCameraRequest {
+  string partner_id = 1;
+  string camera_key = 2;
+  string model = 3;
+  DeviceStatus status = 4;
+  string note = 5;
+}
+
+message UpdateCameraRequest {
+  string id = 1;
+  string camera_key = 2;
+  string model = 3;
+  DeviceStatus status = 4;
+  string note = 5;
+}
+
+message GetCameraRequest {
+  string id = 1;
+}
+
+message DeleteCameraRequest {
+  string id = 1;
+  string deleted_by = 2;
+}
+
+message ListCamerasRequest {
+  string partner_id = 1;
+  DeviceStatus status = 2;
+  uint32 page = 3;
+  uint32 page_size = 4;
+}
+
+message ListCamerasResponse {
+  repeated CameraEntity cameras = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: CameraCredentialEntity
+// auth.camera_credentials 테이블을 표현합니다. 카메라 접근 자격증명입니다.
+message CameraCredentialEntity {
+  string id = 1;
+  string camera_id = 2;
+  string username = 3;
+  string password_hash = 4;
+  CredentialStatus status = 5;
+  google.protobuf.Timestamp active_from = 6;
+  google.protobuf.Timestamp active_until = 7;
+  google.protobuf.Timestamp wowza_synced_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  google.protobuf.Timestamp deleted_at = 11;
+}
+
+message CreateCameraCredentialRequest {
+  string camera_id = 1;
+  string username = 2;
+  string password_hash = 3;
+  CredentialStatus status = 4;
+  google.protobuf.Timestamp active_from = 5;
+  google.protobuf.Timestamp active_until = 6;
+}
+
+message UpdateCameraCredentialRequest {
+  string id = 1;
+  string username = 2;
+  string password_hash = 3;
+  CredentialStatus status = 4;
+  google.protobuf.Timestamp active_from = 5;
+  google.protobuf.Timestamp active_until = 6;
+  google.protobuf.Timestamp wowza_synced_at = 7;
+}
+
+message GetCameraCredentialRequest {
+  string id = 1;
+}
+
+message DeleteCameraCredentialRequest {
+  string id = 1;
+}
+
+message ListCameraCredentialsRequest {
+  string camera_id = 1;
+  uint32 page = 2;
+  uint32 page_size = 3;
+}
+
+message ListCameraCredentialsResponse {
+  repeated CameraCredentialEntity credentials = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: ApiKeyEntity
+// auth.api_keys 테이블을 표현합니다. 내부 서비스 간 API 키 관리용입니다.
+message ApiKeyEntity {
+  string id = 1;
+  string owner_type = 2;
+  string owner_id = 3;
+  string key_id = 4;
+  string key_secret_hash = 5;
+  bool is_active = 6;
+  google.protobuf.Timestamp expires_at = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp last_used_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  google.protobuf.Timestamp deleted_at = 11;
+}
+
+message CreateApiKeyRequest {
+  string owner_type = 1;
+  string owner_id = 2;
+  string key_secret_hash = 3;
+  bool is_active = 4;
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+message UpdateApiKeyRequest {
+  string id = 1;
+  bool is_active = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message GetApiKeyRequest {
+  string id = 1;
+}
+
+message DeleteApiKeyRequest {
+  string id = 1;
+}
+
+message ListApiKeysRequest {
+  string owner_id = 1;
+  uint32 page = 2;
+  uint32 page_size = 3;
+}
+
+message ListApiKeysResponse {
+  repeated ApiKeyEntity api_keys = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: RevokedTokenEntity
+// auth.revoked_tokens 테이블을 표현합니다. 리보크된 JWT 토큰 목록입니다.
+message RevokedTokenEntity {
+  string jti = 1;                                   // JWT ID(JTI).
+  string subject_id = 2;                            // 사용자/디바이스 UUID.
+  string reason = 3;                                // 리보크 사유.
+  google.protobuf.Timestamp revoked_at = 4;         // 리보크 시각.
+  google.protobuf.Timestamp expires_at = 5;         // 토큰 만료 시각.
+  google.protobuf.Timestamp updated_at = 6;         // 수정 시각.
+  google.protobuf.Timestamp deleted_at = 7;         // 삭제 시각.
+}
+
+message CreateRevokedTokenRequest {
+  string jti = 1;
+  string subject_id = 2;
+  string reason = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message GetRevokedTokenRequest {
+  string jti = 1;
+}
+
+message DeleteRevokedTokenRequest {
+  string jti = 1;
+}
+
+message ListRevokedTokensRequest {
+  uint32 page = 1;
+  uint32 page_size = 2;
+}
+
+message ListRevokedTokensResponse {
+  repeated RevokedTokenEntity revoked_tokens = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: AuditLogEntry
+// auth.audit_logs 테이블을 표현합니다. 인증 서비스 내 감사 로그입니다.
+message AuditLogEntry {
+  uint64 id = 1;                                     // BIGSERIAL 기반 로그 PK.
+  string actor_type = 2;                             // 행위 주체 타입(user/system/service).
+  string actor_id = 3;                               // 행위 주체 ID.
+  string action = 4;                                 // 수행된 액션 코드(예: login.success).
+  string target_type = 5;                            // 대상 타입(user/camera/api_key 등).
+  string target_id = 6;                              // 대상 ID.
+  google.protobuf.Struct meta = 7;                   // 추가 메타정보(JSON).
+  google.protobuf.Timestamp created_at = 8;          // 생성 시각.
+  google.protobuf.Timestamp updated_at = 9;          // 수정 시각.
+  google.protobuf.Timestamp deleted_at = 10;         // 삭제 시각.
+}
+
+message GetAuditLogRequest {
+  uint64 id = 1;
+}
+
+message ListAuditLogsRequest {
+  uint32 page = 1;
+  uint32 page_size = 2;
+}
+
+message ListAuditLogsResponse {
+  repeated AuditLogEntry audit_logs = 1;
+}
+
+// -----------------------------------------------------------------------------
+// SERVICE: AuthService
+// 인증/인가 도메인의 CRUD 및 관리 기능을 제공하는 gRPC 서비스 정의입니다.
+service AuthService {
+  // 사용자 CRUD
+  rpc CreateUser (CreateUserRequest) returns (UserEntity);
+  rpc GetUser (GetUserRequest) returns (UserEntity);
+  rpc ListUsers (ListUsersRequest) returns (ListUsersResponse);
+  rpc UpdateUser (UpdateUserRequest) returns (UserEntity);
+  rpc DeleteUser (DeleteUserRequest) returns (google.protobuf.Empty);
+
+  // 역할 CRUD
+  rpc CreateRole (CreateRoleRequest) returns (RoleEntity);
+  rpc GetRole (GetRoleRequest) returns (RoleEntity);
+  rpc ListRoles (ListRolesRequest) returns (ListRolesResponse);
+  rpc UpdateRole (UpdateRoleRequest) returns (RoleEntity);
+  rpc DeleteRole (DeleteRoleRequest) returns (google.protobuf.Empty);
+
+  // 권한 CRUD
+  rpc CreatePermission (CreatePermissionRequest) returns (PermissionEntity);
+  rpc GetPermission (GetPermissionRequest) returns (PermissionEntity);
+  rpc ListPermissions (ListPermissionsRequest) returns (ListPermissionsResponse);
+  rpc UpdatePermission (UpdatePermissionRequest) returns (PermissionEntity);
+  rpc DeletePermission (DeletePermissionRequest) returns (google.protobuf.Empty);
+
+  // 카메라 CRUD
+  rpc CreateCamera (CreateCameraRequest) returns (CameraEntity);
+  rpc GetCamera (GetCameraRequest) returns (CameraEntity);
+  rpc ListCameras (ListCamerasRequest) returns (ListCamerasResponse);
+  rpc UpdateCamera (UpdateCameraRequest) returns (CameraEntity);
+  rpc DeleteCamera (DeleteCameraRequest) returns (google.protobuf.Empty);
+
+  // 카메라 자격증명 CRUD
+  rpc CreateCameraCredential (CreateCameraCredentialRequest) returns (CameraCredentialEntity);
+  rpc GetCameraCredential (GetCameraCredentialRequest) returns (CameraCredentialEntity);
+  rpc ListCameraCredentials (ListCameraCredentialsRequest) returns (ListCameraCredentialsResponse);
+  rpc UpdateCameraCredential (UpdateCameraCredentialRequest) returns (CameraCredentialEntity);
+  rpc DeleteCameraCredential (DeleteCameraCredentialRequest) returns (google.protobuf.Empty);
+
+  // API 키 CRUD
+  rpc CreateApiKey (CreateApiKeyRequest) returns (ApiKeyEntity);
+  rpc GetApiKey (GetApiKeyRequest) returns (ApiKeyEntity);
+  rpc ListApiKeys (ListApiKeysRequest) returns (ListApiKeysResponse);
+  rpc UpdateApiKey (UpdateApiKeyRequest) returns (ApiKeyEntity);
+  rpc DeleteApiKey (DeleteApiKeyRequest) returns (google.protobuf.Empty);
+
+  // 리보크된 토큰 관리
+  rpc CreateRevokedToken (CreateRevokedTokenRequest) returns (RevokedTokenEntity);
+  rpc GetRevokedToken (GetRevokedTokenRequest) returns (RevokedTokenEntity);
+  rpc ListRevokedTokens (ListRevokedTokensRequest) returns (ListRevokedTokensResponse);
+  rpc DeleteRevokedToken (DeleteRevokedTokenRequest) returns (google.protobuf.Empty);
+
+  // 감사 로그 조회
+  rpc GetAuditLog (GetAuditLogRequest) returns (AuditLogEntry);
+  rpc ListAuditLogs (ListAuditLogsRequest) returns (ListAuditLogsResponse);
+}

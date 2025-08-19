@@ -1,43 +1,33 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
-  JoinColumn,
-} from 'typeorm';
-import { PartnerEntity } from './partner.entity';
-import { RecordingReservationEntity } from './recording-reservation.entity';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, OneToMany } from 'typeorm';
+import { RecordingReservation } from './recording-reservation.entity';
 
-@Entity('channels')
-export class ChannelEntity {
+@Entity('channels', { schema: 'queue' })
+export class Channel {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => PartnerEntity, (partner) => partner.channels, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'partner_id' })
-  partner: PartnerEntity;
-
-  @Column({ name: 'partner_id' })
+  @Column({ name: 'partner_id', type: 'uuid' })
   partnerId: string;
 
-  @Column({ length: 100, unique: true })
+  @Column({ name: 'channel_key', type: 'varchar', length: 100, unique: true })
   channelKey: string;
 
-  @Column({ length: 255 })
+  @Column({ type: 'varchar', length: 255 })
   name: string;
 
-  @Column({ default: true })
+  @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
-  @CreateDateColumn({ type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn({ type: 'timestamptz' })
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
-  @OneToMany(() => RecordingReservationEntity, (reservation) => reservation.channel)
-  reservations: RecordingReservationEntity[];
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt: Date | null;
+
+  // Relations
+  @OneToMany(() => RecordingReservation, reservation => reservation.channel)
+  reservations: RecordingReservation[];
 }

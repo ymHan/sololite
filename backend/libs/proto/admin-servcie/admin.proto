@@ -1,0 +1,345 @@
+syntax = "proto3";
+
+// 관리자 도메인을 위한 프로토콜 버퍼 정의입니다. admin_service.sql 스키마를
+// 기반으로 관리자 계정, 역할/권한, API 키, 세션, 로그인 시도 및 감사 로그를
+// 메시지로 표현하고 CRUD용 gRPC 서비스를 정의합니다.
+
+package admin;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
+
+// -----------------------------------------------------------------------------
+// ENUM: AdminStatus
+// admin.admin_status ENUM을 나타냅니다.
+enum AdminStatus {
+  ADMIN_STATUS_ACTIVE = 0;     // 정상 사용
+  ADMIN_STATUS_LOCKED = 1;     // 잠금(비밀번호 오류 등)
+  ADMIN_STATUS_SUSPENDED = 2;  // 일시 정지(관리자 조치)
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: AdminEntity
+// admin.admins 테이블을 표현합니다.
+message AdminEntity {
+  string id = 1;
+  string email = 2;
+  string display_name = 3;
+  AdminStatus status = 4;
+  string password_hash = 5;
+  string password_algo = 6;
+  google.protobuf.Timestamp password_updated_at = 7;
+  google.protobuf.Timestamp last_login_at = 8;
+  string mfa_secret = 9;
+  bool is_super_admin = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  google.protobuf.Timestamp deleted_at = 13;
+}
+
+message CreateAdminRequest {
+  string email = 1;
+  string display_name = 2;
+  string password_hash = 3;
+  string password_algo = 4;
+  string mfa_secret = 5;
+  bool is_super_admin = 6;
+  AdminStatus status = 7;   // 생략 시 기본 ACTIVE.
+}
+
+message UpdateAdminRequest {
+  string id = 1;
+  string email = 2;
+  string display_name = 3;
+  string password_hash = 4;
+  string password_algo = 5;
+  string mfa_secret = 6;
+  bool is_super_admin = 7;
+  AdminStatus status = 8;
+}
+
+message GetAdminRequest {
+  string id = 1;
+}
+
+message DeleteAdminRequest {
+  string id = 1;
+}
+
+message ListAdminsRequest {
+  AdminStatus status = 1;
+  uint32 page = 2;
+  uint32 page_size = 3;
+}
+
+message ListAdminsResponse {
+  repeated AdminEntity admins = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: AdminRoleEntity
+// admin.roles 테이블을 표현합니다.
+message AdminRoleEntity {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  google.protobuf.Timestamp deleted_at = 7;
+}
+
+message CreateAdminRoleRequest {
+  string code = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message UpdateAdminRoleRequest {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+}
+
+message GetAdminRoleRequest {
+  string id = 1;
+}
+
+message DeleteAdminRoleRequest {
+  string id = 1;
+}
+
+message ListAdminRolesRequest {
+  uint32 page = 1;
+  uint32 page_size = 2;
+}
+
+message ListAdminRolesResponse {
+  repeated AdminRoleEntity roles = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: AdminPermissionEntity
+// admin.permissions 테이블을 표현합니다.
+message AdminPermissionEntity {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  google.protobuf.Timestamp deleted_at = 7;
+}
+
+message CreateAdminPermissionRequest {
+  string code = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message UpdateAdminPermissionRequest {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  string description = 4;
+}
+
+message GetAdminPermissionRequest {
+  string id = 1;
+}
+
+message DeleteAdminPermissionRequest {
+  string id = 1;
+}
+
+message ListAdminPermissionsRequest {
+  uint32 page = 1;
+  uint32 page_size = 2;
+}
+
+message ListAdminPermissionsResponse {
+  repeated AdminPermissionEntity permissions = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: AdminApiKeyEntity
+// admin.admin_api_keys 테이블을 표현합니다.
+message AdminApiKeyEntity {
+  string id = 1;
+  string admin_id = 2;
+  string name = 3;
+  string api_key_hash = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  bool is_active = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  google.protobuf.Timestamp deleted_at = 9;
+}
+
+message CreateAdminApiKeyRequest {
+  string admin_id = 1;
+  string name = 2;
+  string api_key_hash = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  bool is_active = 5;
+}
+
+message UpdateAdminApiKeyRequest {
+  string id = 1;
+  string name = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  bool is_active = 4;
+}
+
+message GetAdminApiKeyRequest {
+  string id = 1;
+}
+
+message DeleteAdminApiKeyRequest {
+  string id = 1;
+}
+
+message ListAdminApiKeysRequest {
+  string admin_id = 1;
+  uint32 page = 2;
+  uint32 page_size = 3;
+}
+
+message ListAdminApiKeysResponse {
+  repeated AdminApiKeyEntity api_keys = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: AdminSessionEntity
+// admin.admin_sessions 테이블을 표현합니다.
+message AdminSessionEntity {
+  string id = 1;
+  string admin_id = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp last_seen_at = 4;
+  string user_agent = 5;
+  string ip_address = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  google.protobuf.Timestamp deleted_at = 8;
+}
+
+message GetAdminSessionRequest {
+  string id = 1;
+}
+
+message ListAdminSessionsRequest {
+  string admin_id = 1;
+  uint32 page = 2;
+  uint32 page_size = 3;
+}
+
+message ListAdminSessionsResponse {
+  repeated AdminSessionEntity sessions = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: AdminLoginAttemptEntity
+// admin.admin_login_attempts 테이블을 표현합니다.
+message AdminLoginAttemptEntity {
+  string id = 1;
+  string admin_id = 2;
+  string email = 3;
+  bool success = 4;
+  string ip_address = 5;
+  string user_agent = 6;
+  string error_code = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  google.protobuf.Timestamp deleted_at = 10;
+}
+
+message GetAdminLoginAttemptRequest {
+  string id = 1;
+}
+
+message ListAdminLoginAttemptsRequest {
+  string admin_id = 1;
+  string email = 2;
+  uint32 page = 3;
+  uint32 page_size = 4;
+}
+
+message ListAdminLoginAttemptsResponse {
+  repeated AdminLoginAttemptEntity attempts = 1;
+}
+
+// -----------------------------------------------------------------------------
+// MESSAGE: AdminAuditLogEntry
+// admin.audit_logs 테이블을 표현합니다. 관리자 도메인의 감사 로그입니다.
+message AdminAuditLogEntry {
+  string id = 1;
+  google.protobuf.Timestamp created_at = 2;
+  string actor_admin_id = 3;
+  string action = 4;
+  string resource_type = 5;
+  string resource_id = 6;
+  string description = 7;
+  google.protobuf.Struct old_value = 8;
+  google.protobuf.Struct new_value = 9;
+  google.protobuf.Struct metadata = 10;
+}
+
+message GetAdminAuditLogRequest {
+  string id = 1;
+}
+
+message ListAdminAuditLogsRequest {
+  uint32 page = 1;
+  uint32 page_size = 2;
+}
+
+message ListAdminAuditLogsResponse {
+  repeated AdminAuditLogEntry audit_logs = 1;
+}
+
+// -----------------------------------------------------------------------------
+// SERVICE: AdminService
+// 관리자 도메인의 계정/역할/권한/API 키/세션 관리 및 감사 로그 조회를 제공하는 gRPC 서비스입니다.
+service AdminService {
+  // 관리자 CRUD
+  rpc CreateAdmin (CreateAdminRequest) returns (AdminEntity);
+  rpc GetAdmin (GetAdminRequest) returns (AdminEntity);
+  rpc ListAdmins (ListAdminsRequest) returns (ListAdminsResponse);
+  rpc UpdateAdmin (UpdateAdminRequest) returns (AdminEntity);
+  rpc DeleteAdmin (DeleteAdminRequest) returns (google.protobuf.Empty);
+
+  // 역할 CRUD
+  rpc CreateAdminRole (CreateAdminRoleRequest) returns (AdminRoleEntity);
+  rpc GetAdminRole (GetAdminRoleRequest) returns (AdminRoleEntity);
+  rpc ListAdminRoles (ListAdminRolesRequest) returns (ListAdminRolesResponse);
+  rpc UpdateAdminRole (UpdateAdminRoleRequest) returns (AdminRoleEntity);
+  rpc DeleteAdminRole (DeleteAdminRoleRequest) returns (google.protobuf.Empty);
+
+  // 권한 CRUD
+  rpc CreateAdminPermission (CreateAdminPermissionRequest) returns (AdminPermissionEntity);
+  rpc GetAdminPermission (GetAdminPermissionRequest) returns (AdminPermissionEntity);
+  rpc ListAdminPermissions (ListAdminPermissionsRequest) returns (ListAdminPermissionsResponse);
+  rpc UpdateAdminPermission (UpdateAdminPermissionRequest) returns (AdminPermissionEntity);
+  rpc DeleteAdminPermission (DeleteAdminPermissionRequest) returns (google.protobuf.Empty);
+
+  // 관리자 API 키 관리
+  rpc CreateAdminApiKey (CreateAdminApiKeyRequest) returns (AdminApiKeyEntity);
+  rpc GetAdminApiKey (GetAdminApiKeyRequest) returns (AdminApiKeyEntity);
+  rpc ListAdminApiKeys (ListAdminApiKeysRequest) returns (ListAdminApiKeysResponse);
+  rpc UpdateAdminApiKey (UpdateAdminApiKeyRequest) returns (AdminApiKeyEntity);
+  rpc DeleteAdminApiKey (DeleteAdminApiKeyRequest) returns (google.protobuf.Empty);
+
+  // 세션 조회
+  rpc GetAdminSession (GetAdminSessionRequest) returns (AdminSessionEntity);
+  rpc ListAdminSessions (ListAdminSessionsRequest) returns (ListAdminSessionsResponse);
+
+  // 로그인 시도 조회
+  rpc GetAdminLoginAttempt (GetAdminLoginAttemptRequest) returns (AdminLoginAttemptEntity);
+  rpc ListAdminLoginAttempts (ListAdminLoginAttemptsRequest) returns (ListAdminLoginAttemptsResponse);
+
+  // 감사 로그 조회
+  rpc GetAdminAuditLog (GetAdminAuditLogRequest) returns (AdminAuditLogEntry);
+  rpc ListAdminAuditLogs (ListAdminAuditLogsRequest) returns (ListAdminAuditLogsResponse);
+}
