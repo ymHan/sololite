@@ -1,4 +1,14 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  ManyToOne,
+  JoinColumn,
+  OneToMany,
+} from 'typeorm';
 import { Video } from './video.entity';
 import { Thumbnail } from './thumbnail.entity';
 import { SpriteIndex } from './sprite-index.entity';
@@ -7,7 +17,7 @@ import { VideoStatus } from './video.entity';
 export enum ClipStatus {
   PROCESSING = 'processing',
   READY = 'ready',
-  FAILED = 'failed'
+  FAILED = 'failed',
 }
 
 @Entity('clips')
@@ -49,13 +59,13 @@ export class Clip {
   updatedBy: string | null;
 
   // Relations
-  @ManyToOne(() => Video, video => video.clips)
+  @ManyToOne(() => Video, (video) => video.clips)
   @JoinColumn({ name: 'video_id' })
   video: Video;
 
-  @OneToMany(() => Thumbnail, thumbnail => thumbnail.clip)
+  @OneToMany(() => Thumbnail, (thumbnail) => thumbnail.clip)
   thumbnails: Thumbnail[];
 
-  @OneToMany(() => SpriteIndex, spriteIndex => spriteIndex.clip)
+  @OneToMany(() => SpriteIndex, (spriteIndex) => spriteIndex.clip)
   spriteIndexes: SpriteIndex[];
 }

@@ -1,4 +1,13 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { Video } from './video.entity';
 import { Clip } from './clip.entity';
 
@@ -47,11 +56,11 @@ export class SpriteIndex {
   updatedBy: string | null;
 
   // Relations
-  @ManyToOne(() => Video, video => video.spriteIndexes, { nullable: true })
+  @ManyToOne(() => Video, (video) => video.spriteIndexes, { nullable: true })
   @JoinColumn({ name: 'video_id' })
   video: Video | null;
 
-  @ManyToOne(() => Clip, clip => clip.spriteIndexes, { nullable: true })
+  @ManyToOne(() => Clip, (clip) => clip.spriteIndexes, { nullable: true })
   @JoinColumn({ name: 'clip_id' })
   clip: Clip | null;
 }

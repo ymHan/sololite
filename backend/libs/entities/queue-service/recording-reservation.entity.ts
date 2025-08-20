@@ -1,4 +1,14 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  ManyToOne,
+  JoinColumn,
+  OneToMany,
+} from 'typeorm';
 import { Channel } from './channel.entity';
 import { ReservationLog } from './reservation-log.entity';
 
@@ -7,14 +17,14 @@ export enum RecordingStatus {
   RECORDING = 'recording',
   COMPLETED = 'completed',
   FAILED = 'failed',
-  CANCELLED = 'cancelled'
+  CANCELLED = 'cancelled',
 }
 
 export enum ReservationStatus {
   PENDING = 'pending',
   APPROVED = 'approved',
   REJECTED = 'rejected',
-  CANCELLED = 'cancelled'
+  CANCELLED = 'cancelled',
 }
 
 @Entity('recording_reservations')
@@ -65,10 +75,10 @@ export class RecordingReservation {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToOne(() => Channel, channel => channel.reservations)
+  @ManyToOne(() => Channel, (channel) => channel.reservations)
   @JoinColumn({ name: 'channel_key', referencedColumnName: 'channelKey' })
   channel: Channel;
 
-  @OneToMany(() => ReservationLog, log => log.reservation)
+  @OneToMany(() => ReservationLog, (log) => log.reservation)
   logs: ReservationLog[];
 }

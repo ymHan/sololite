@@ -1,12 +1,9 @@
 // apps/api-queue-service/webpack.config.js
-import { NxAppWebpackPlugin } from '@nx/webpack/app-plugin';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import nodeExternals from 'webpack-node-externals';
+const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin.js');
+const { join } = require('path');
+const nodeExternals = require('webpack-node-externals');
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
-export default {
+module.exports = {
   mode: 'development',               // 필요시 'production'
   target: 'node',
   entry: './src/main.ts',
@@ -31,7 +28,6 @@ export default {
       compiler: 'tsc',              // Nx가 tsconfig 기반 컴파일
       main: './src/main.ts',
       tsConfig: './tsconfig.app.json',
-      assets: ['./src/assets'],
       optimization: false,
       outputHashing: 'none',
       generatePackageJson: true,    // dist에 package.json 생성

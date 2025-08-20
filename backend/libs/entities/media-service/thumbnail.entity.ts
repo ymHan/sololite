@@ -1,4 +1,13 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { Video } from './video.entity';
 import { Clip } from './clip.entity';
 
@@ -44,11 +53,11 @@ export class Thumbnail {
   updatedBy: string | null;
 
   // Relations
-  @ManyToOne(() => Video, video => video.thumbnails, { nullable: true })
+  @ManyToOne(() => Video, (video) => video.thumbnails, { nullable: true })
   @JoinColumn({ name: 'video_id' })
   video: Video | null;
 
-  @ManyToOne(() => Clip, clip => clip.thumbnails, { nullable: true })
+  @ManyToOne(() => Clip, (clip) => clip.thumbnails, { nullable: true })
   @JoinColumn({ name: 'clip_id' })
   clip: Clip | null;
 }

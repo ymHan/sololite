@@ -1,4 +1,14 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  ManyToOne,
+  JoinColumn,
+  OneToMany,
+} from 'typeorm';
 import { Partner } from './partner.entity';
 import { CameraCredential } from './camera-credential.entity';
 import { DeviceStatus } from './user.entity';
@@ -37,6 +47,6 @@ export class Camera {
   @JoinColumn({ name: 'partner_id' })
   partner: Partner;
 
-  @OneToMany(() => CameraCredential, credential => credential.camera)
+  @OneToMany(() => CameraCredential, (credential) => credential.camera)
   credentials: CameraCredential[];
 }

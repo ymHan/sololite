@@ -42,7 +42,7 @@ echo ">> Using protoc: ${PROTOC}"
 echo ">> Using ts-proto: ${TS_PROTO_PLUGIN}"
 
 # ---- ts-proto 옵션 (NestJS + grpc-js)
-TS_PROTO_OPTS="nestJs=true,outputServices=grpc-js,esModuleInterop=true,useDate=false,outputJsonMethods=false,unrecognizedEnum=false,exportCommonSymbols=false"
+TS_PROTO_OPTS="nestJs=true,outputServices=grpc-js,esModuleInterop=true,useDate=false,outputJsonMethods=false,unrecognizedEnum=false,exportCommonSymbols=true,env=node"
 
 # ---- 파일 순회 (공백 안전)
 # proto 하위 경로를 계산해 동일한 하위 구조로 OUT_DIR에 생성
@@ -54,6 +54,7 @@ find "${PROTO_DIR}" -type f -name "*.proto" -print0 | while IFS= read -r -d '' F
     --ts_proto_opt="${TS_PROTO_OPTS}" \
     --ts_proto_opt=fileSuffix=.pb \
     -I "${PROTO_DIR}" \
+    -I node_modules/google-proto-files \
     "${FILE}"
 done
 

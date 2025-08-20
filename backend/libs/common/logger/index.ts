@@ -14,7 +14,12 @@ import { RequestIdMiddleware } from './request-id.middleware';
 export class CommonLoggerModule {}
 
 // 유틸 재노출
+export * from './winston.logger';
 export * from './request-context';
 export * from './logging.interceptor';
 export * from './all-exceptions.filter';
 export * from './request-id.middleware';
+
+// 추가 유틸리티 함수들
+export { getWinstonLoggerOptions } from './winston.logger';
+export * from './config/environment.config';

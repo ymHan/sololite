@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  OneToMany,
+} from 'typeorm';
 import { RecordingReservation } from './recording-reservation.entity';
 
 @Entity('channels')
@@ -28,6 +36,6 @@ export class Channel {
   deletedAt: Date | null;
 
   // Relations
-  @OneToMany(() => RecordingReservation, reservation => reservation.channel)
+  @OneToMany(() => RecordingReservation, (reservation) => reservation.channel)
   reservations: RecordingReservation[];
 }

@@ -1,4 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  OneToMany,
+} from 'typeorm';
 import { User } from '../auth-service/user.entity';
 import { Camera } from '../auth-service/camera.entity';
 
@@ -35,9 +43,9 @@ export class Partner {
   deletedAt: Date | null;
 
   // Relations
-  @OneToMany(() => User, user => user.partner)
+  @OneToMany(() => User, (user) => user.partner)
   users: User[];
 
-  @OneToMany(() => Camera, camera => camera.partner)
+  @OneToMany(() => Camera, (camera) => camera.partner)
   cameras: Camera[];
 }

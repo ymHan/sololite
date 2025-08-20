@@ -1,17 +1,28 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn, ManyToMany, JoinTable } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  ManyToOne,
+  JoinColumn,
+  ManyToMany,
+  JoinTable,
+} from 'typeorm';
 import { Partner } from '@entities/partner-service/index';
 import { Role } from './role.entity';
 
 export enum DeviceStatus {
   ACTIVE = 'active',
   INACTIVE = 'inactive',
-  REVOKED = 'revoked'
+  REVOKED = 'revoked',
 }
 
 export enum CredentialStatus {
   ACTIVE = 'active',
   ROTATING = 'rotating',
-  REVOKED = 'revoked'
+  REVOKED = 'revoked',
 }
 
 @Entity('users')
@@ -67,7 +78,7 @@ export class User {
   @JoinTable({
     name: 'user_roles',
     joinColumn: { name: 'user_id', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'role_id', referencedColumnName: 'id' }
+    inverseJoinColumn: { name: 'role_id', referencedColumnName: 'id' },
   })
   roles: Role[];
 }

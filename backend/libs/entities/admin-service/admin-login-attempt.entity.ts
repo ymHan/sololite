@@ -1,4 +1,13 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { Admin } from './admin.entity';
 
 @Entity('admin_login_attempts')
@@ -34,7 +43,7 @@ export class AdminLoginAttempt {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToOne(() => Admin, admin => admin.loginAttempts, { nullable: true })
+  @ManyToOne(() => Admin, (admin) => admin.loginAttempts, { nullable: true })
   @JoinColumn({ name: 'admin_id' })
   admin: Admin | null;
 }

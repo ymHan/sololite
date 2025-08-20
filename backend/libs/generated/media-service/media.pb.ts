@@ -6,4 +6,6 @@
 
 /* eslint-disable */
 
-export {};
+export const protobufPackage = '';
+
+export const _PACKAGE_NAME = '';

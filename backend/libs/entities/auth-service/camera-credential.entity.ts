@@ -1,4 +1,13 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { Camera } from './camera.entity';
 import { CredentialStatus } from './user.entity';
 
@@ -38,7 +47,7 @@ export class CameraCredential {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToOne(() => Camera, camera => camera.credentials)
+  @ManyToOne(() => Camera, (camera) => camera.credentials)
   @JoinColumn({ name: 'camera_id' })
   camera: Camera;
 }

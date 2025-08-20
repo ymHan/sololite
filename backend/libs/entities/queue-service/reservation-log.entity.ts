@@ -1,4 +1,13 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { RecordingReservation } from './recording-reservation.entity';
 import { ReservationStatus } from './recording-reservation.entity';
 
@@ -32,7 +41,7 @@ export class ReservationLog {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToOne(() => RecordingReservation, reservation => reservation.logs)
+  @ManyToOne(() => RecordingReservation, (reservation) => reservation.logs)
   @JoinColumn({ name: 'reservation_id' })
   reservation: RecordingReservation;
 }

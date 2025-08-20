@@ -7,6 +7,8 @@ export interface CommonConfigRegisterOptions {
   load: Array<() => Record<string, any>>;
   isGlobal?: boolean;
   cache?: boolean;
+  // gRPC 설정 추가
+  grpcPort?: number;
 }
 
 @Module({})

@@ -1,22 +1,39 @@
 import { Module } from '@nestjs/common';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { getProtoPath, GRPC_PACKAGES } from '@libs/common/config/grpc';
+import { APP_INTERCEPTOR, APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { PartnerController } from './partner/partner.controller';
+import { AdminController } from './admin/admin.controller';
+import { AuthController } from './auth/auth.controller';
+import { CameraController } from './camera/camera.controller';
+import { MediaController } from './media/media.controller';
+import { QueueController } from './queue/queue.controller';
+import { GrpcClientFactoryModule } from '@libs/grpc/client-factory.module';
+import { 
+  CommonLoggerModule, 
+  LoggingInterceptor, 
+  AllExceptionsFilter 
+} from '@logger/index';
 
 @Module({
-  imports: [
-    ClientsModule.register([
-      {
-        name: GRPC_PACKAGES.PARTNER,
-        transport: Transport.GRPC,
-        options: {
-          package: GRPC_PACKAGES.PARTNER,
-          protoPath: getProtoPath('partner.proto'),
-          url: process.env.GRPC_URL || `0.0.0.0:50053`,
-        },
-      },
-    ]),
+  imports: [CommonLoggerModule, GrpcClientFactoryModule],
+  controllers: [
+    PartnerController,
+    AdminController,
+    AuthController,
+    CameraController,
+    MediaController,
+    QueueController,
   ],
-  controllers: [PartnerController],
+  providers: [
+    // 전역 로깅 인터셉터
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LoggingInterceptor,
+    },
+    // 전역 예외 필터
+    {
+      provide: APP_FILTER,
+      useClass: AllExceptionsFilter,
+    },
+  ],
 })
 export class AppModule {}

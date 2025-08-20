@@ -5,14 +5,16 @@
 // source: camera-service/camera.proto
 
 /* eslint-disable */
-import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-import type { handleUnaryCall, UntypedServiceImplementation } from "@grpc/grpc-js";
-import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
-import { wrappers } from "protobufjs";
-import { Observable } from "rxjs";
-import { Empty } from "../google/protobuf/empty.pb";
-import { Struct } from "../google/protobuf/struct.pb";
-import { Timestamp } from "../google/protobuf/timestamp.pb";
+import { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
+import type { handleUnaryCall, UntypedServiceImplementation } from '@grpc/grpc-js';
+import { GrpcMethod, GrpcStreamMethod } from '@nestjs/microservices';
+import { wrappers } from 'protobufjs';
+import { Observable } from 'rxjs';
+import { Empty } from '../google/protobuf/empty.pb';
+import { Struct } from '../google/protobuf/struct.pb';
+import { Timestamp } from '../google/protobuf/timestamp.pb';
+
+export const protobufPackage = 'camera';
 
 /**
  * -----------------------------------------------------------------------------
@@ -632,33 +634,35 @@ export interface ListCameraAuditLogsResponse {
   auditLogs: CameraAuditLogEntry[];
 }
 
+export const CAMERA_PACKAGE_NAME = 'camera';
+
 function createBaseModelEntity(): ModelEntity {
   return {
-    id: "",
-    vendor: "",
-    family: "",
-    modelCode: "",
+    id: '',
+    vendor: '',
+    family: '',
+    modelCode: '',
     mount: 0,
     sensorInches: 0,
-    maxResolution: "",
+    maxResolution: '',
     maxFpsMain: 0,
-    varifocalRange: "",
-    apertureMax: "",
+    varifocalRange: '',
+    apertureMax: '',
     irDistanceM: 0,
     wdrDb: 0,
-    audioInOut: "",
-    alarmInOut: "",
+    audioInOut: '',
+    alarmInOut: '',
     sdMaxGb: 0,
-    protectionIp: "",
-    protectionIk: "",
+    protectionIp: '',
+    protectionIk: '',
     poe: false,
     power12vdc: false,
     codecSupport: [],
     onvifProfiles: [],
     protocols: [],
-    operatingTemp: "",
+    operatingTemp: '',
     totalBwMbps: 0,
-    notes: "",
+    notes: '',
     extra: undefined,
     createdAt: undefined,
     updatedAt: undefined,
@@ -668,16 +672,16 @@ function createBaseModelEntity(): ModelEntity {
 
 export const ModelEntity: MessageFns<ModelEntity> = {
   encode(message: ModelEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.vendor !== "") {
+    if (message.vendor !== '') {
       writer.uint32(18).string(message.vendor);
     }
-    if (message.family !== "") {
+    if (message.family !== '') {
       writer.uint32(26).string(message.family);
     }
-    if (message.modelCode !== "") {
+    if (message.modelCode !== '') {
       writer.uint32(34).string(message.modelCode);
     }
     if (message.mount !== 0) {
@@ -686,16 +690,16 @@ export const ModelEntity: MessageFns<ModelEntity> = {
     if (message.sensorInches !== 0) {
       writer.uint32(49).double(message.sensorInches);
     }
-    if (message.maxResolution !== "") {
+    if (message.maxResolution !== '') {
       writer.uint32(58).string(message.maxResolution);
     }
     if (message.maxFpsMain !== 0) {
       writer.uint32(64).uint32(message.maxFpsMain);
     }
-    if (message.varifocalRange !== "") {
+    if (message.varifocalRange !== '') {
       writer.uint32(74).string(message.varifocalRange);
     }
-    if (message.apertureMax !== "") {
+    if (message.apertureMax !== '') {
       writer.uint32(82).string(message.apertureMax);
     }
     if (message.irDistanceM !== 0) {
@@ -704,19 +708,19 @@ export const ModelEntity: MessageFns<ModelEntity> = {
     if (message.wdrDb !== 0) {
       writer.uint32(96).uint32(message.wdrDb);
     }
-    if (message.audioInOut !== "") {
+    if (message.audioInOut !== '') {
       writer.uint32(106).string(message.audioInOut);
     }
-    if (message.alarmInOut !== "") {
+    if (message.alarmInOut !== '') {
       writer.uint32(114).string(message.alarmInOut);
     }
     if (message.sdMaxGb !== 0) {
       writer.uint32(120).uint32(message.sdMaxGb);
     }
-    if (message.protectionIp !== "") {
+    if (message.protectionIp !== '') {
       writer.uint32(130).string(message.protectionIp);
     }
-    if (message.protectionIk !== "") {
+    if (message.protectionIk !== '') {
       writer.uint32(138).string(message.protectionIk);
     }
     if (message.poe !== false) {
@@ -734,13 +738,13 @@ export const ModelEntity: MessageFns<ModelEntity> = {
     for (const v of message.protocols) {
       writer.uint32(178).string(v!);
     }
-    if (message.operatingTemp !== "") {
+    if (message.operatingTemp !== '') {
       writer.uint32(186).string(message.operatingTemp);
     }
     if (message.totalBwMbps !== 0) {
       writer.uint32(192).uint32(message.totalBwMbps);
     }
-    if (message.notes !== "") {
+    if (message.notes !== '') {
       writer.uint32(202).string(message.notes);
     }
     if (message.extra !== undefined) {
@@ -1009,43 +1013,43 @@ export const ModelEntity: MessageFns<ModelEntity> = {
 
 function createBaseCreateModelRequest(): CreateModelRequest {
   return {
-    vendor: "",
-    family: "",
-    modelCode: "",
+    vendor: '',
+    family: '',
+    modelCode: '',
     mount: 0,
     sensorInches: 0,
-    maxResolution: "",
+    maxResolution: '',
     maxFpsMain: 0,
-    varifocalRange: "",
-    apertureMax: "",
+    varifocalRange: '',
+    apertureMax: '',
     irDistanceM: 0,
     wdrDb: 0,
-    audioInOut: "",
-    alarmInOut: "",
+    audioInOut: '',
+    alarmInOut: '',
     sdMaxGb: 0,
-    protectionIp: "",
-    protectionIk: "",
+    protectionIp: '',
+    protectionIk: '',
     poe: false,
     power12vdc: false,
     codecSupport: [],
     onvifProfiles: [],
     protocols: [],
-    operatingTemp: "",
+    operatingTemp: '',
     totalBwMbps: 0,
-    notes: "",
+    notes: '',
     extra: undefined,
   };
 }
 
 export const CreateModelRequest: MessageFns<CreateModelRequest> = {
   encode(message: CreateModelRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.vendor !== "") {
+    if (message.vendor !== '') {
       writer.uint32(10).string(message.vendor);
     }
-    if (message.family !== "") {
+    if (message.family !== '') {
       writer.uint32(18).string(message.family);
     }
-    if (message.modelCode !== "") {
+    if (message.modelCode !== '') {
       writer.uint32(26).string(message.modelCode);
     }
     if (message.mount !== 0) {
@@ -1054,16 +1058,16 @@ export const CreateModelRequest: MessageFns<CreateModelRequest> = {
     if (message.sensorInches !== 0) {
       writer.uint32(41).double(message.sensorInches);
     }
-    if (message.maxResolution !== "") {
+    if (message.maxResolution !== '') {
       writer.uint32(50).string(message.maxResolution);
     }
     if (message.maxFpsMain !== 0) {
       writer.uint32(56).uint32(message.maxFpsMain);
     }
-    if (message.varifocalRange !== "") {
+    if (message.varifocalRange !== '') {
       writer.uint32(66).string(message.varifocalRange);
     }
-    if (message.apertureMax !== "") {
+    if (message.apertureMax !== '') {
       writer.uint32(74).string(message.apertureMax);
     }
     if (message.irDistanceM !== 0) {
@@ -1072,19 +1076,19 @@ export const CreateModelRequest: MessageFns<CreateModelRequest> = {
     if (message.wdrDb !== 0) {
       writer.uint32(88).uint32(message.wdrDb);
     }
-    if (message.audioInOut !== "") {
+    if (message.audioInOut !== '') {
       writer.uint32(98).string(message.audioInOut);
     }
-    if (message.alarmInOut !== "") {
+    if (message.alarmInOut !== '') {
       writer.uint32(106).string(message.alarmInOut);
     }
     if (message.sdMaxGb !== 0) {
       writer.uint32(112).uint32(message.sdMaxGb);
     }
-    if (message.protectionIp !== "") {
+    if (message.protectionIp !== '') {
       writer.uint32(122).string(message.protectionIp);
     }
-    if (message.protectionIk !== "") {
+    if (message.protectionIk !== '') {
       writer.uint32(130).string(message.protectionIk);
     }
     if (message.poe !== false) {
@@ -1102,13 +1106,13 @@ export const CreateModelRequest: MessageFns<CreateModelRequest> = {
     for (const v of message.protocols) {
       writer.uint32(170).string(v!);
     }
-    if (message.operatingTemp !== "") {
+    if (message.operatingTemp !== '') {
       writer.uint32(178).string(message.operatingTemp);
     }
     if (message.totalBwMbps !== 0) {
       writer.uint32(184).uint32(message.totalBwMbps);
     }
-    if (message.notes !== "") {
+    if (message.notes !== '') {
       writer.uint32(194).string(message.notes);
     }
     if (message.extra !== undefined) {
@@ -1336,47 +1340,47 @@ export const CreateModelRequest: MessageFns<CreateModelRequest> = {
 
 function createBaseUpdateModelRequest(): UpdateModelRequest {
   return {
-    id: "",
-    vendor: "",
-    family: "",
-    modelCode: "",
+    id: '',
+    vendor: '',
+    family: '',
+    modelCode: '',
     mount: 0,
     sensorInches: 0,
-    maxResolution: "",
+    maxResolution: '',
     maxFpsMain: 0,
-    varifocalRange: "",
-    apertureMax: "",
+    varifocalRange: '',
+    apertureMax: '',
     irDistanceM: 0,
     wdrDb: 0,
-    audioInOut: "",
-    alarmInOut: "",
+    audioInOut: '',
+    alarmInOut: '',
     sdMaxGb: 0,
-    protectionIp: "",
-    protectionIk: "",
+    protectionIp: '',
+    protectionIk: '',
     poe: false,
     power12vdc: false,
     codecSupport: [],
     onvifProfiles: [],
     protocols: [],
-    operatingTemp: "",
+    operatingTemp: '',
     totalBwMbps: 0,
-    notes: "",
+    notes: '',
     extra: undefined,
   };
 }
 
 export const UpdateModelRequest: MessageFns<UpdateModelRequest> = {
   encode(message: UpdateModelRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.vendor !== "") {
+    if (message.vendor !== '') {
       writer.uint32(18).string(message.vendor);
     }
-    if (message.family !== "") {
+    if (message.family !== '') {
       writer.uint32(26).string(message.family);
     }
-    if (message.modelCode !== "") {
+    if (message.modelCode !== '') {
       writer.uint32(34).string(message.modelCode);
     }
     if (message.mount !== 0) {
@@ -1385,16 +1389,16 @@ export const UpdateModelRequest: MessageFns<UpdateModelRequest> = {
     if (message.sensorInches !== 0) {
       writer.uint32(49).double(message.sensorInches);
     }
-    if (message.maxResolution !== "") {
+    if (message.maxResolution !== '') {
       writer.uint32(58).string(message.maxResolution);
     }
     if (message.maxFpsMain !== 0) {
       writer.uint32(64).uint32(message.maxFpsMain);
     }
-    if (message.varifocalRange !== "") {
+    if (message.varifocalRange !== '') {
       writer.uint32(74).string(message.varifocalRange);
     }
-    if (message.apertureMax !== "") {
+    if (message.apertureMax !== '') {
       writer.uint32(82).string(message.apertureMax);
     }
     if (message.irDistanceM !== 0) {
@@ -1403,19 +1407,19 @@ export const UpdateModelRequest: MessageFns<UpdateModelRequest> = {
     if (message.wdrDb !== 0) {
       writer.uint32(96).uint32(message.wdrDb);
     }
-    if (message.audioInOut !== "") {
+    if (message.audioInOut !== '') {
       writer.uint32(106).string(message.audioInOut);
     }
-    if (message.alarmInOut !== "") {
+    if (message.alarmInOut !== '') {
       writer.uint32(114).string(message.alarmInOut);
     }
     if (message.sdMaxGb !== 0) {
       writer.uint32(120).uint32(message.sdMaxGb);
     }
-    if (message.protectionIp !== "") {
+    if (message.protectionIp !== '') {
       writer.uint32(130).string(message.protectionIp);
     }
-    if (message.protectionIk !== "") {
+    if (message.protectionIk !== '') {
       writer.uint32(138).string(message.protectionIk);
     }
     if (message.poe !== false) {
@@ -1433,13 +1437,13 @@ export const UpdateModelRequest: MessageFns<UpdateModelRequest> = {
     for (const v of message.protocols) {
       writer.uint32(178).string(v!);
     }
-    if (message.operatingTemp !== "") {
+    if (message.operatingTemp !== '') {
       writer.uint32(186).string(message.operatingTemp);
     }
     if (message.totalBwMbps !== 0) {
       writer.uint32(192).uint32(message.totalBwMbps);
     }
-    if (message.notes !== "") {
+    if (message.notes !== '') {
       writer.uint32(202).string(message.notes);
     }
     if (message.extra !== undefined) {
@@ -1674,12 +1678,12 @@ export const UpdateModelRequest: MessageFns<UpdateModelRequest> = {
 };
 
 function createBaseGetModelRequest(): GetModelRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const GetModelRequest: MessageFns<GetModelRequest> = {
   encode(message: GetModelRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -1711,12 +1715,12 @@ export const GetModelRequest: MessageFns<GetModelRequest> = {
 };
 
 function createBaseDeleteModelRequest(): DeleteModelRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const DeleteModelRequest: MessageFns<DeleteModelRequest> = {
   encode(message: DeleteModelRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -1748,15 +1752,15 @@ export const DeleteModelRequest: MessageFns<DeleteModelRequest> = {
 };
 
 function createBaseListModelsRequest(): ListModelsRequest {
-  return { vendor: "", modelCode: "", page: 0, pageSize: 0 };
+  return { vendor: '', modelCode: '', page: 0, pageSize: 0 };
 }
 
 export const ListModelsRequest: MessageFns<ListModelsRequest> = {
   encode(message: ListModelsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.vendor !== "") {
+    if (message.vendor !== '') {
       writer.uint32(10).string(message.vendor);
     }
-    if (message.modelCode !== "") {
+    if (message.modelCode !== '') {
       writer.uint32(18).string(message.modelCode);
     }
     if (message.page !== 0) {
@@ -1856,14 +1860,14 @@ export const ListModelsResponse: MessageFns<ListModelsResponse> = {
 
 function createBaseDeviceEntity(): DeviceEntity {
   return {
-    id: "",
-    partnerId: "",
-    modelId: "",
-    cameraKey: "",
-    name: "",
+    id: '',
+    partnerId: '',
+    modelId: '',
+    cameraKey: '',
+    name: '',
     status: 0,
-    credentialUsername: "",
-    locationLabel: "",
+    credentialUsername: '',
+    locationLabel: '',
     latitude: 0,
     longitude: 0,
     installHeightM: 0,
@@ -1878,28 +1882,28 @@ function createBaseDeviceEntity(): DeviceEntity {
 
 export const DeviceEntity: MessageFns<DeviceEntity> = {
   encode(message: DeviceEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.partnerId !== "") {
+    if (message.partnerId !== '') {
       writer.uint32(18).string(message.partnerId);
     }
-    if (message.modelId !== "") {
+    if (message.modelId !== '') {
       writer.uint32(26).string(message.modelId);
     }
-    if (message.cameraKey !== "") {
+    if (message.cameraKey !== '') {
       writer.uint32(34).string(message.cameraKey);
     }
-    if (message.name !== "") {
+    if (message.name !== '') {
       writer.uint32(42).string(message.name);
     }
     if (message.status !== 0) {
       writer.uint32(48).int32(message.status);
     }
-    if (message.credentialUsername !== "") {
+    if (message.credentialUsername !== '') {
       writer.uint32(58).string(message.credentialUsername);
     }
-    if (message.locationLabel !== "") {
+    if (message.locationLabel !== '') {
       writer.uint32(66).string(message.locationLabel);
     }
     if (message.latitude !== 0) {
@@ -2087,13 +2091,13 @@ export const DeviceEntity: MessageFns<DeviceEntity> = {
 
 function createBaseCreateDeviceRequest(): CreateDeviceRequest {
   return {
-    partnerId: "",
-    modelId: "",
-    cameraKey: "",
-    name: "",
+    partnerId: '',
+    modelId: '',
+    cameraKey: '',
+    name: '',
     status: 0,
-    credentialUsername: "",
-    locationLabel: "",
+    credentialUsername: '',
+    locationLabel: '',
     latitude: 0,
     longitude: 0,
     installHeightM: 0,
@@ -2105,25 +2109,25 @@ function createBaseCreateDeviceRequest(): CreateDeviceRequest {
 
 export const CreateDeviceRequest: MessageFns<CreateDeviceRequest> = {
   encode(message: CreateDeviceRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== "") {
+    if (message.partnerId !== '') {
       writer.uint32(10).string(message.partnerId);
     }
-    if (message.modelId !== "") {
+    if (message.modelId !== '') {
       writer.uint32(18).string(message.modelId);
     }
-    if (message.cameraKey !== "") {
+    if (message.cameraKey !== '') {
       writer.uint32(26).string(message.cameraKey);
     }
-    if (message.name !== "") {
+    if (message.name !== '') {
       writer.uint32(34).string(message.name);
     }
     if (message.status !== 0) {
       writer.uint32(40).int32(message.status);
     }
-    if (message.credentialUsername !== "") {
+    if (message.credentialUsername !== '') {
       writer.uint32(50).string(message.credentialUsername);
     }
-    if (message.locationLabel !== "") {
+    if (message.locationLabel !== '') {
       writer.uint32(58).string(message.locationLabel);
     }
     if (message.latitude !== 0) {
@@ -2270,13 +2274,13 @@ export const CreateDeviceRequest: MessageFns<CreateDeviceRequest> = {
 
 function createBaseUpdateDeviceRequest(): UpdateDeviceRequest {
   return {
-    id: "",
-    modelId: "",
-    cameraKey: "",
-    name: "",
+    id: '',
+    modelId: '',
+    cameraKey: '',
+    name: '',
     status: 0,
-    credentialUsername: "",
-    locationLabel: "",
+    credentialUsername: '',
+    locationLabel: '',
     latitude: 0,
     longitude: 0,
     installHeightM: 0,
@@ -2288,25 +2292,25 @@ function createBaseUpdateDeviceRequest(): UpdateDeviceRequest {
 
 export const UpdateDeviceRequest: MessageFns<UpdateDeviceRequest> = {
   encode(message: UpdateDeviceRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.modelId !== "") {
+    if (message.modelId !== '') {
       writer.uint32(18).string(message.modelId);
     }
-    if (message.cameraKey !== "") {
+    if (message.cameraKey !== '') {
       writer.uint32(26).string(message.cameraKey);
     }
-    if (message.name !== "") {
+    if (message.name !== '') {
       writer.uint32(34).string(message.name);
     }
     if (message.status !== 0) {
       writer.uint32(40).int32(message.status);
     }
-    if (message.credentialUsername !== "") {
+    if (message.credentialUsername !== '') {
       writer.uint32(50).string(message.credentialUsername);
     }
-    if (message.locationLabel !== "") {
+    if (message.locationLabel !== '') {
       writer.uint32(58).string(message.locationLabel);
     }
     if (message.latitude !== 0) {
@@ -2452,12 +2456,12 @@ export const UpdateDeviceRequest: MessageFns<UpdateDeviceRequest> = {
 };
 
 function createBaseGetDeviceRequest(): GetDeviceRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const GetDeviceRequest: MessageFns<GetDeviceRequest> = {
   encode(message: GetDeviceRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -2489,12 +2493,12 @@ export const GetDeviceRequest: MessageFns<GetDeviceRequest> = {
 };
 
 function createBaseDeleteDeviceRequest(): DeleteDeviceRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const DeleteDeviceRequest: MessageFns<DeleteDeviceRequest> = {
   encode(message: DeleteDeviceRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -2526,12 +2530,12 @@ export const DeleteDeviceRequest: MessageFns<DeleteDeviceRequest> = {
 };
 
 function createBaseListDevicesRequest(): ListDevicesRequest {
-  return { partnerId: "", status: 0, page: 0, pageSize: 0 };
+  return { partnerId: '', status: 0, page: 0, pageSize: 0 };
 }
 
 export const ListDevicesRequest: MessageFns<ListDevicesRequest> = {
   encode(message: ListDevicesRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== "") {
+    if (message.partnerId !== '') {
       writer.uint32(10).string(message.partnerId);
     }
     if (message.status !== 0) {
@@ -2634,13 +2638,13 @@ export const ListDevicesResponse: MessageFns<ListDevicesResponse> = {
 
 function createBaseNetworkInterfaceEntity(): NetworkInterfaceEntity {
   return {
-    id: "",
-    deviceId: "",
+    id: '',
+    deviceId: '',
     ifType: 0,
-    macAddress: "",
-    ipv4Address: "",
-    ipv4Gateway: "",
-    ipv4Netmask: "",
+    macAddress: '',
+    ipv4Address: '',
+    ipv4Gateway: '',
+    ipv4Netmask: '',
     vlanId: 0,
     poeEnabled: false,
     mtu: 0,
@@ -2648,7 +2652,7 @@ function createBaseNetworkInterfaceEntity(): NetworkInterfaceEntity {
     ntpServers: [],
     reachable: false,
     lastCheckedAt: undefined,
-    notes: "",
+    notes: '',
     createdAt: undefined,
     updatedAt: undefined,
     deletedAt: undefined,
@@ -2657,25 +2661,25 @@ function createBaseNetworkInterfaceEntity(): NetworkInterfaceEntity {
 
 export const NetworkInterfaceEntity: MessageFns<NetworkInterfaceEntity> = {
   encode(message: NetworkInterfaceEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.deviceId !== "") {
+    if (message.deviceId !== '') {
       writer.uint32(18).string(message.deviceId);
     }
     if (message.ifType !== 0) {
       writer.uint32(24).int32(message.ifType);
     }
-    if (message.macAddress !== "") {
+    if (message.macAddress !== '') {
       writer.uint32(34).string(message.macAddress);
     }
-    if (message.ipv4Address !== "") {
+    if (message.ipv4Address !== '') {
       writer.uint32(42).string(message.ipv4Address);
     }
-    if (message.ipv4Gateway !== "") {
+    if (message.ipv4Gateway !== '') {
       writer.uint32(50).string(message.ipv4Gateway);
     }
-    if (message.ipv4Netmask !== "") {
+    if (message.ipv4Netmask !== '') {
       writer.uint32(58).string(message.ipv4Netmask);
     }
     if (message.vlanId !== 0) {
@@ -2699,7 +2703,7 @@ export const NetworkInterfaceEntity: MessageFns<NetworkInterfaceEntity> = {
     if (message.lastCheckedAt !== undefined) {
       Timestamp.encode(message.lastCheckedAt, writer.uint32(114).fork()).join();
     }
-    if (message.notes !== "") {
+    if (message.notes !== '') {
       writer.uint32(122).string(message.notes);
     }
     if (message.createdAt !== undefined) {
@@ -2877,12 +2881,12 @@ export const NetworkInterfaceEntity: MessageFns<NetworkInterfaceEntity> = {
 
 function createBaseCreateNetworkInterfaceRequest(): CreateNetworkInterfaceRequest {
   return {
-    deviceId: "",
+    deviceId: '',
     ifType: 0,
-    macAddress: "",
-    ipv4Address: "",
-    ipv4Gateway: "",
-    ipv4Netmask: "",
+    macAddress: '',
+    ipv4Address: '',
+    ipv4Gateway: '',
+    ipv4Netmask: '',
     vlanId: 0,
     poeEnabled: false,
     mtu: 0,
@@ -2890,28 +2894,31 @@ function createBaseCreateNetworkInterfaceRequest(): CreateNetworkInterfaceReques
     ntpServers: [],
     reachable: false,
     lastCheckedAt: undefined,
-    notes: "",
+    notes: '',
   };
 }
 
 export const CreateNetworkInterfaceRequest: MessageFns<CreateNetworkInterfaceRequest> = {
-  encode(message: CreateNetworkInterfaceRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.deviceId !== "") {
+  encode(
+    message: CreateNetworkInterfaceRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.deviceId !== '') {
       writer.uint32(10).string(message.deviceId);
     }
     if (message.ifType !== 0) {
       writer.uint32(16).int32(message.ifType);
     }
-    if (message.macAddress !== "") {
+    if (message.macAddress !== '') {
       writer.uint32(26).string(message.macAddress);
     }
-    if (message.ipv4Address !== "") {
+    if (message.ipv4Address !== '') {
       writer.uint32(34).string(message.ipv4Address);
     }
-    if (message.ipv4Gateway !== "") {
+    if (message.ipv4Gateway !== '') {
       writer.uint32(42).string(message.ipv4Gateway);
     }
-    if (message.ipv4Netmask !== "") {
+    if (message.ipv4Netmask !== '') {
       writer.uint32(50).string(message.ipv4Netmask);
     }
     if (message.vlanId !== 0) {
@@ -2935,7 +2942,7 @@ export const CreateNetworkInterfaceRequest: MessageFns<CreateNetworkInterfaceReq
     if (message.lastCheckedAt !== undefined) {
       Timestamp.encode(message.lastCheckedAt, writer.uint32(106).fork()).join();
     }
-    if (message.notes !== "") {
+    if (message.notes !== '') {
       writer.uint32(114).string(message.notes);
     }
     return writer;
@@ -3072,12 +3079,12 @@ export const CreateNetworkInterfaceRequest: MessageFns<CreateNetworkInterfaceReq
 
 function createBaseUpdateNetworkInterfaceRequest(): UpdateNetworkInterfaceRequest {
   return {
-    id: "",
+    id: '',
     ifType: 0,
-    macAddress: "",
-    ipv4Address: "",
-    ipv4Gateway: "",
-    ipv4Netmask: "",
+    macAddress: '',
+    ipv4Address: '',
+    ipv4Gateway: '',
+    ipv4Netmask: '',
     vlanId: 0,
     poeEnabled: false,
     mtu: 0,
@@ -3085,28 +3092,31 @@ function createBaseUpdateNetworkInterfaceRequest(): UpdateNetworkInterfaceReques
     ntpServers: [],
     reachable: false,
     lastCheckedAt: undefined,
-    notes: "",
+    notes: '',
   };
 }
 
 export const UpdateNetworkInterfaceRequest: MessageFns<UpdateNetworkInterfaceRequest> = {
-  encode(message: UpdateNetworkInterfaceRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: UpdateNetworkInterfaceRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     if (message.ifType !== 0) {
       writer.uint32(16).int32(message.ifType);
     }
-    if (message.macAddress !== "") {
+    if (message.macAddress !== '') {
       writer.uint32(26).string(message.macAddress);
     }
-    if (message.ipv4Address !== "") {
+    if (message.ipv4Address !== '') {
       writer.uint32(34).string(message.ipv4Address);
     }
-    if (message.ipv4Gateway !== "") {
+    if (message.ipv4Gateway !== '') {
       writer.uint32(42).string(message.ipv4Gateway);
     }
-    if (message.ipv4Netmask !== "") {
+    if (message.ipv4Netmask !== '') {
       writer.uint32(50).string(message.ipv4Netmask);
     }
     if (message.vlanId !== 0) {
@@ -3130,7 +3140,7 @@ export const UpdateNetworkInterfaceRequest: MessageFns<UpdateNetworkInterfaceReq
     if (message.lastCheckedAt !== undefined) {
       Timestamp.encode(message.lastCheckedAt, writer.uint32(106).fork()).join();
     }
-    if (message.notes !== "") {
+    if (message.notes !== '') {
       writer.uint32(114).string(message.notes);
     }
     return writer;
@@ -3266,12 +3276,15 @@ export const UpdateNetworkInterfaceRequest: MessageFns<UpdateNetworkInterfaceReq
 };
 
 function createBaseGetNetworkInterfaceRequest(): GetNetworkInterfaceRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const GetNetworkInterfaceRequest: MessageFns<GetNetworkInterfaceRequest> = {
-  encode(message: GetNetworkInterfaceRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: GetNetworkInterfaceRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -3303,12 +3316,15 @@ export const GetNetworkInterfaceRequest: MessageFns<GetNetworkInterfaceRequest> 
 };
 
 function createBaseDeleteNetworkInterfaceRequest(): DeleteNetworkInterfaceRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const DeleteNetworkInterfaceRequest: MessageFns<DeleteNetworkInterfaceRequest> = {
-  encode(message: DeleteNetworkInterfaceRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: DeleteNetworkInterfaceRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -3340,12 +3356,15 @@ export const DeleteNetworkInterfaceRequest: MessageFns<DeleteNetworkInterfaceReq
 };
 
 function createBaseListNetworkInterfacesRequest(): ListNetworkInterfacesRequest {
-  return { deviceId: "", page: 0, pageSize: 0 };
+  return { deviceId: '', page: 0, pageSize: 0 };
 }
 
 export const ListNetworkInterfacesRequest: MessageFns<ListNetworkInterfacesRequest> = {
-  encode(message: ListNetworkInterfacesRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.deviceId !== "") {
+  encode(
+    message: ListNetworkInterfacesRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.deviceId !== '') {
       writer.uint32(10).string(message.deviceId);
     }
     if (message.page !== 0) {
@@ -3403,7 +3422,10 @@ function createBaseListNetworkInterfacesResponse(): ListNetworkInterfacesRespons
 }
 
 export const ListNetworkInterfacesResponse: MessageFns<ListNetworkInterfacesResponse> = {
-  encode(message: ListNetworkInterfacesResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+  encode(
+    message: ListNetworkInterfacesResponse,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
     for (const v of message.networkInterfaces) {
       NetworkInterfaceEntity.encode(v!, writer.uint32(10).fork()).join();
     }
@@ -3437,19 +3459,19 @@ export const ListNetworkInterfacesResponse: MessageFns<ListNetworkInterfacesResp
 
 function createBaseStreamProfileEntity(): StreamProfileEntity {
   return {
-    id: "",
-    deviceId: "",
+    id: '',
+    deviceId: '',
     role: 0,
-    codec: "",
-    resolution: "",
+    codec: '',
+    resolution: '',
     fps: 0,
     bitrateKbps: 0,
     gop: 0,
-    profileName: "",
+    profileName: '',
     rotationDeg: 0,
     roiRegions: undefined,
     dnr3d: false,
-    wdrMode: "",
+    wdrMode: '',
     ssaEnabled: false,
     smartCodec: false,
     aiCodec: false,
@@ -3462,19 +3484,19 @@ function createBaseStreamProfileEntity(): StreamProfileEntity {
 
 export const StreamProfileEntity: MessageFns<StreamProfileEntity> = {
   encode(message: StreamProfileEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.deviceId !== "") {
+    if (message.deviceId !== '') {
       writer.uint32(18).string(message.deviceId);
     }
     if (message.role !== 0) {
       writer.uint32(24).int32(message.role);
     }
-    if (message.codec !== "") {
+    if (message.codec !== '') {
       writer.uint32(34).string(message.codec);
     }
-    if (message.resolution !== "") {
+    if (message.resolution !== '') {
       writer.uint32(42).string(message.resolution);
     }
     if (message.fps !== 0) {
@@ -3486,7 +3508,7 @@ export const StreamProfileEntity: MessageFns<StreamProfileEntity> = {
     if (message.gop !== 0) {
       writer.uint32(64).uint32(message.gop);
     }
-    if (message.profileName !== "") {
+    if (message.profileName !== '') {
       writer.uint32(74).string(message.profileName);
     }
     if (message.rotationDeg !== 0) {
@@ -3498,7 +3520,7 @@ export const StreamProfileEntity: MessageFns<StreamProfileEntity> = {
     if (message.dnr3d !== false) {
       writer.uint32(96).bool(message.dnr3d);
     }
-    if (message.wdrMode !== "") {
+    if (message.wdrMode !== '') {
       writer.uint32(106).string(message.wdrMode);
     }
     if (message.ssaEnabled !== false) {
@@ -3704,18 +3726,18 @@ export const StreamProfileEntity: MessageFns<StreamProfileEntity> = {
 
 function createBaseCreateStreamProfileRequest(): CreateStreamProfileRequest {
   return {
-    deviceId: "",
+    deviceId: '',
     role: 0,
-    codec: "",
-    resolution: "",
+    codec: '',
+    resolution: '',
     fps: 0,
     bitrateKbps: 0,
     gop: 0,
-    profileName: "",
+    profileName: '',
     rotationDeg: 0,
     roiRegions: undefined,
     dnr3d: false,
-    wdrMode: "",
+    wdrMode: '',
     ssaEnabled: false,
     smartCodec: false,
     aiCodec: false,
@@ -3724,17 +3746,20 @@ function createBaseCreateStreamProfileRequest(): CreateStreamProfileRequest {
 }
 
 export const CreateStreamProfileRequest: MessageFns<CreateStreamProfileRequest> = {
-  encode(message: CreateStreamProfileRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.deviceId !== "") {
+  encode(
+    message: CreateStreamProfileRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.deviceId !== '') {
       writer.uint32(10).string(message.deviceId);
     }
     if (message.role !== 0) {
       writer.uint32(16).int32(message.role);
     }
-    if (message.codec !== "") {
+    if (message.codec !== '') {
       writer.uint32(26).string(message.codec);
     }
-    if (message.resolution !== "") {
+    if (message.resolution !== '') {
       writer.uint32(34).string(message.resolution);
     }
     if (message.fps !== 0) {
@@ -3746,7 +3771,7 @@ export const CreateStreamProfileRequest: MessageFns<CreateStreamProfileRequest> 
     if (message.gop !== 0) {
       writer.uint32(56).uint32(message.gop);
     }
-    if (message.profileName !== "") {
+    if (message.profileName !== '') {
       writer.uint32(66).string(message.profileName);
     }
     if (message.rotationDeg !== 0) {
@@ -3758,7 +3783,7 @@ export const CreateStreamProfileRequest: MessageFns<CreateStreamProfileRequest> 
     if (message.dnr3d !== false) {
       writer.uint32(88).bool(message.dnr3d);
     }
-    if (message.wdrMode !== "") {
+    if (message.wdrMode !== '') {
       writer.uint32(98).string(message.wdrMode);
     }
     if (message.ssaEnabled !== false) {
@@ -3923,18 +3948,18 @@ export const CreateStreamProfileRequest: MessageFns<CreateStreamProfileRequest> 
 
 function createBaseUpdateStreamProfileRequest(): UpdateStreamProfileRequest {
   return {
-    id: "",
+    id: '',
     role: 0,
-    codec: "",
-    resolution: "",
+    codec: '',
+    resolution: '',
     fps: 0,
     bitrateKbps: 0,
     gop: 0,
-    profileName: "",
+    profileName: '',
     rotationDeg: 0,
     roiRegions: undefined,
     dnr3d: false,
-    wdrMode: "",
+    wdrMode: '',
     ssaEnabled: false,
     smartCodec: false,
     aiCodec: false,
@@ -3943,17 +3968,20 @@ function createBaseUpdateStreamProfileRequest(): UpdateStreamProfileRequest {
 }
 
 export const UpdateStreamProfileRequest: MessageFns<UpdateStreamProfileRequest> = {
-  encode(message: UpdateStreamProfileRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: UpdateStreamProfileRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     if (message.role !== 0) {
       writer.uint32(16).int32(message.role);
     }
-    if (message.codec !== "") {
+    if (message.codec !== '') {
       writer.uint32(26).string(message.codec);
     }
-    if (message.resolution !== "") {
+    if (message.resolution !== '') {
       writer.uint32(34).string(message.resolution);
     }
     if (message.fps !== 0) {
@@ -3965,7 +3993,7 @@ export const UpdateStreamProfileRequest: MessageFns<UpdateStreamProfileRequest> 
     if (message.gop !== 0) {
       writer.uint32(56).uint32(message.gop);
     }
-    if (message.profileName !== "") {
+    if (message.profileName !== '') {
       writer.uint32(66).string(message.profileName);
     }
     if (message.rotationDeg !== 0) {
@@ -3977,7 +4005,7 @@ export const UpdateStreamProfileRequest: MessageFns<UpdateStreamProfileRequest> 
     if (message.dnr3d !== false) {
       writer.uint32(88).bool(message.dnr3d);
     }
-    if (message.wdrMode !== "") {
+    if (message.wdrMode !== '') {
       writer.uint32(98).string(message.wdrMode);
     }
     if (message.ssaEnabled !== false) {
@@ -4141,12 +4169,15 @@ export const UpdateStreamProfileRequest: MessageFns<UpdateStreamProfileRequest> 
 };
 
 function createBaseGetStreamProfileRequest(): GetStreamProfileRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const GetStreamProfileRequest: MessageFns<GetStreamProfileRequest> = {
-  encode(message: GetStreamProfileRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: GetStreamProfileRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -4178,12 +4209,15 @@ export const GetStreamProfileRequest: MessageFns<GetStreamProfileRequest> = {
 };
 
 function createBaseDeleteStreamProfileRequest(): DeleteStreamProfileRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const DeleteStreamProfileRequest: MessageFns<DeleteStreamProfileRequest> = {
-  encode(message: DeleteStreamProfileRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: DeleteStreamProfileRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -4215,12 +4249,15 @@ export const DeleteStreamProfileRequest: MessageFns<DeleteStreamProfileRequest> 
 };
 
 function createBaseListStreamProfilesRequest(): ListStreamProfilesRequest {
-  return { deviceId: "", page: 0, pageSize: 0 };
+  return { deviceId: '', page: 0, pageSize: 0 };
 }
 
 export const ListStreamProfilesRequest: MessageFns<ListStreamProfilesRequest> = {
-  encode(message: ListStreamProfilesRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.deviceId !== "") {
+  encode(
+    message: ListStreamProfilesRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.deviceId !== '') {
       writer.uint32(10).string(message.deviceId);
     }
     if (message.page !== 0) {
@@ -4278,7 +4315,10 @@ function createBaseListStreamProfilesResponse(): ListStreamProfilesResponse {
 }
 
 export const ListStreamProfilesResponse: MessageFns<ListStreamProfilesResponse> = {
-  encode(message: ListStreamProfilesResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+  encode(
+    message: ListStreamProfilesResponse,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
     for (const v of message.profiles) {
       StreamProfileEntity.encode(v!, writer.uint32(10).fork()).join();
     }
@@ -4312,16 +4352,16 @@ export const ListStreamProfilesResponse: MessageFns<ListStreamProfilesResponse> 
 
 function createBasePublishTargetEntity(): PublishTargetEntity {
   return {
-    id: "",
-    deviceId: "",
+    id: '',
+    deviceId: '',
     protocol: 0,
-    name: "",
-    host: "",
+    name: '',
+    host: '',
     port: 0,
-    app: "",
-    streamKey: "",
-    usernameRef: "",
-    querystring: "",
+    app: '',
+    streamKey: '',
+    usernameRef: '',
+    querystring: '',
     isPrimary: false,
     enabled: false,
     priority: 0,
@@ -4334,34 +4374,34 @@ function createBasePublishTargetEntity(): PublishTargetEntity {
 
 export const PublishTargetEntity: MessageFns<PublishTargetEntity> = {
   encode(message: PublishTargetEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.deviceId !== "") {
+    if (message.deviceId !== '') {
       writer.uint32(18).string(message.deviceId);
     }
     if (message.protocol !== 0) {
       writer.uint32(24).int32(message.protocol);
     }
-    if (message.name !== "") {
+    if (message.name !== '') {
       writer.uint32(34).string(message.name);
     }
-    if (message.host !== "") {
+    if (message.host !== '') {
       writer.uint32(42).string(message.host);
     }
     if (message.port !== 0) {
       writer.uint32(48).uint32(message.port);
     }
-    if (message.app !== "") {
+    if (message.app !== '') {
       writer.uint32(58).string(message.app);
     }
-    if (message.streamKey !== "") {
+    if (message.streamKey !== '') {
       writer.uint32(66).string(message.streamKey);
     }
-    if (message.usernameRef !== "") {
+    if (message.usernameRef !== '') {
       writer.uint32(74).string(message.usernameRef);
     }
-    if (message.querystring !== "") {
+    if (message.querystring !== '') {
       writer.uint32(82).string(message.querystring);
     }
     if (message.isPrimary !== false) {
@@ -4543,15 +4583,15 @@ export const PublishTargetEntity: MessageFns<PublishTargetEntity> = {
 
 function createBaseCreatePublishTargetRequest(): CreatePublishTargetRequest {
   return {
-    deviceId: "",
+    deviceId: '',
     protocol: 0,
-    name: "",
-    host: "",
+    name: '',
+    host: '',
     port: 0,
-    app: "",
-    streamKey: "",
-    usernameRef: "",
-    querystring: "",
+    app: '',
+    streamKey: '',
+    usernameRef: '',
+    querystring: '',
     isPrimary: false,
     enabled: false,
     priority: 0,
@@ -4560,32 +4600,35 @@ function createBaseCreatePublishTargetRequest(): CreatePublishTargetRequest {
 }
 
 export const CreatePublishTargetRequest: MessageFns<CreatePublishTargetRequest> = {
-  encode(message: CreatePublishTargetRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.deviceId !== "") {
+  encode(
+    message: CreatePublishTargetRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.deviceId !== '') {
       writer.uint32(10).string(message.deviceId);
     }
     if (message.protocol !== 0) {
       writer.uint32(16).int32(message.protocol);
     }
-    if (message.name !== "") {
+    if (message.name !== '') {
       writer.uint32(26).string(message.name);
     }
-    if (message.host !== "") {
+    if (message.host !== '') {
       writer.uint32(34).string(message.host);
     }
     if (message.port !== 0) {
       writer.uint32(40).uint32(message.port);
     }
-    if (message.app !== "") {
+    if (message.app !== '') {
       writer.uint32(50).string(message.app);
     }
-    if (message.streamKey !== "") {
+    if (message.streamKey !== '') {
       writer.uint32(58).string(message.streamKey);
     }
-    if (message.usernameRef !== "") {
+    if (message.usernameRef !== '') {
       writer.uint32(66).string(message.usernameRef);
     }
-    if (message.querystring !== "") {
+    if (message.querystring !== '') {
       writer.uint32(74).string(message.querystring);
     }
     if (message.isPrimary !== false) {
@@ -4726,15 +4769,15 @@ export const CreatePublishTargetRequest: MessageFns<CreatePublishTargetRequest> 
 
 function createBaseUpdatePublishTargetRequest(): UpdatePublishTargetRequest {
   return {
-    id: "",
+    id: '',
     protocol: 0,
-    name: "",
-    host: "",
+    name: '',
+    host: '',
     port: 0,
-    app: "",
-    streamKey: "",
-    usernameRef: "",
-    querystring: "",
+    app: '',
+    streamKey: '',
+    usernameRef: '',
+    querystring: '',
     isPrimary: false,
     enabled: false,
     priority: 0,
@@ -4743,32 +4786,35 @@ function createBaseUpdatePublishTargetRequest(): UpdatePublishTargetRequest {
 }
 
 export const UpdatePublishTargetRequest: MessageFns<UpdatePublishTargetRequest> = {
-  encode(message: UpdatePublishTargetRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: UpdatePublishTargetRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     if (message.protocol !== 0) {
       writer.uint32(16).int32(message.protocol);
     }
-    if (message.name !== "") {
+    if (message.name !== '') {
       writer.uint32(26).string(message.name);
     }
-    if (message.host !== "") {
+    if (message.host !== '') {
       writer.uint32(34).string(message.host);
     }
     if (message.port !== 0) {
       writer.uint32(40).uint32(message.port);
     }
-    if (message.app !== "") {
+    if (message.app !== '') {
       writer.uint32(50).string(message.app);
     }
-    if (message.streamKey !== "") {
+    if (message.streamKey !== '') {
       writer.uint32(58).string(message.streamKey);
     }
-    if (message.usernameRef !== "") {
+    if (message.usernameRef !== '') {
       writer.uint32(66).string(message.usernameRef);
     }
-    if (message.querystring !== "") {
+    if (message.querystring !== '') {
       writer.uint32(74).string(message.querystring);
     }
     if (message.isPrimary !== false) {
@@ -4908,12 +4954,15 @@ export const UpdatePublishTargetRequest: MessageFns<UpdatePublishTargetRequest> 
 };
 
 function createBaseGetPublishTargetRequest(): GetPublishTargetRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const GetPublishTargetRequest: MessageFns<GetPublishTargetRequest> = {
-  encode(message: GetPublishTargetRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: GetPublishTargetRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -4945,12 +4994,15 @@ export const GetPublishTargetRequest: MessageFns<GetPublishTargetRequest> = {
 };
 
 function createBaseDeletePublishTargetRequest(): DeletePublishTargetRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const DeletePublishTargetRequest: MessageFns<DeletePublishTargetRequest> = {
-  encode(message: DeletePublishTargetRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: DeletePublishTargetRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -4982,12 +5034,15 @@ export const DeletePublishTargetRequest: MessageFns<DeletePublishTargetRequest> 
 };
 
 function createBaseListPublishTargetsRequest(): ListPublishTargetsRequest {
-  return { deviceId: "", enabled: false, page: 0, pageSize: 0 };
+  return { deviceId: '', enabled: false, page: 0, pageSize: 0 };
 }
 
 export const ListPublishTargetsRequest: MessageFns<ListPublishTargetsRequest> = {
-  encode(message: ListPublishTargetsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.deviceId !== "") {
+  encode(
+    message: ListPublishTargetsRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.deviceId !== '') {
       writer.uint32(10).string(message.deviceId);
     }
     if (message.enabled !== false) {
@@ -5056,7 +5111,10 @@ function createBaseListPublishTargetsResponse(): ListPublishTargetsResponse {
 }
 
 export const ListPublishTargetsResponse: MessageFns<ListPublishTargetsResponse> = {
-  encode(message: ListPublishTargetsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+  encode(
+    message: ListPublishTargetsResponse,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
     for (const v of message.targets) {
       PublishTargetEntity.encode(v!, writer.uint32(10).fork()).join();
     }
@@ -5090,12 +5148,12 @@ export const ListPublishTargetsResponse: MessageFns<ListPublishTargetsResponse> 
 
 function createBaseFirmwareEntity(): FirmwareEntity {
   return {
-    id: "",
-    deviceId: "",
-    version: "",
+    id: '',
+    deviceId: '',
+    version: '',
     releasedAt: undefined,
     installedAt: undefined,
-    notes: "",
+    notes: '',
     createdAt: undefined,
     updatedAt: undefined,
     deletedAt: undefined,
@@ -5104,13 +5162,13 @@ function createBaseFirmwareEntity(): FirmwareEntity {
 
 export const FirmwareEntity: MessageFns<FirmwareEntity> = {
   encode(message: FirmwareEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.deviceId !== "") {
+    if (message.deviceId !== '') {
       writer.uint32(18).string(message.deviceId);
     }
-    if (message.version !== "") {
+    if (message.version !== '') {
       writer.uint32(26).string(message.version);
     }
     if (message.releasedAt !== undefined) {
@@ -5119,7 +5177,7 @@ export const FirmwareEntity: MessageFns<FirmwareEntity> = {
     if (message.installedAt !== undefined) {
       Timestamp.encode(message.installedAt, writer.uint32(42).fork()).join();
     }
-    if (message.notes !== "") {
+    if (message.notes !== '') {
       writer.uint32(50).string(message.notes);
     }
     if (message.createdAt !== undefined) {
@@ -5224,15 +5282,15 @@ export const FirmwareEntity: MessageFns<FirmwareEntity> = {
 };
 
 function createBaseCreateFirmwareRequest(): CreateFirmwareRequest {
-  return { deviceId: "", version: "", releasedAt: undefined, installedAt: undefined, notes: "" };
+  return { deviceId: '', version: '', releasedAt: undefined, installedAt: undefined, notes: '' };
 }
 
 export const CreateFirmwareRequest: MessageFns<CreateFirmwareRequest> = {
   encode(message: CreateFirmwareRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.deviceId !== "") {
+    if (message.deviceId !== '') {
       writer.uint32(10).string(message.deviceId);
     }
-    if (message.version !== "") {
+    if (message.version !== '') {
       writer.uint32(18).string(message.version);
     }
     if (message.releasedAt !== undefined) {
@@ -5241,7 +5299,7 @@ export const CreateFirmwareRequest: MessageFns<CreateFirmwareRequest> = {
     if (message.installedAt !== undefined) {
       Timestamp.encode(message.installedAt, writer.uint32(34).fork()).join();
     }
-    if (message.notes !== "") {
+    if (message.notes !== '') {
       writer.uint32(42).string(message.notes);
     }
     return writer;
@@ -5305,15 +5363,15 @@ export const CreateFirmwareRequest: MessageFns<CreateFirmwareRequest> = {
 };
 
 function createBaseUpdateFirmwareRequest(): UpdateFirmwareRequest {
-  return { id: "", version: "", releasedAt: undefined, installedAt: undefined, notes: "" };
+  return { id: '', version: '', releasedAt: undefined, installedAt: undefined, notes: '' };
 }
 
 export const UpdateFirmwareRequest: MessageFns<UpdateFirmwareRequest> = {
   encode(message: UpdateFirmwareRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.version !== "") {
+    if (message.version !== '') {
       writer.uint32(18).string(message.version);
     }
     if (message.releasedAt !== undefined) {
@@ -5322,7 +5380,7 @@ export const UpdateFirmwareRequest: MessageFns<UpdateFirmwareRequest> = {
     if (message.installedAt !== undefined) {
       Timestamp.encode(message.installedAt, writer.uint32(34).fork()).join();
     }
-    if (message.notes !== "") {
+    if (message.notes !== '') {
       writer.uint32(42).string(message.notes);
     }
     return writer;
@@ -5386,12 +5444,12 @@ export const UpdateFirmwareRequest: MessageFns<UpdateFirmwareRequest> = {
 };
 
 function createBaseGetFirmwareRequest(): GetFirmwareRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const GetFirmwareRequest: MessageFns<GetFirmwareRequest> = {
   encode(message: GetFirmwareRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -5423,12 +5481,12 @@ export const GetFirmwareRequest: MessageFns<GetFirmwareRequest> = {
 };
 
 function createBaseDeleteFirmwareRequest(): DeleteFirmwareRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const DeleteFirmwareRequest: MessageFns<DeleteFirmwareRequest> = {
   encode(message: DeleteFirmwareRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -5460,12 +5518,12 @@ export const DeleteFirmwareRequest: MessageFns<DeleteFirmwareRequest> = {
 };
 
 function createBaseListFirmwaresRequest(): ListFirmwaresRequest {
-  return { deviceId: "", page: 0, pageSize: 0 };
+  return { deviceId: '', page: 0, pageSize: 0 };
 }
 
 export const ListFirmwaresRequest: MessageFns<ListFirmwaresRequest> = {
   encode(message: ListFirmwaresRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.deviceId !== "") {
+    if (message.deviceId !== '') {
       writer.uint32(10).string(message.deviceId);
     }
     if (message.page !== 0) {
@@ -5557,14 +5615,14 @@ export const ListFirmwaresResponse: MessageFns<ListFirmwaresResponse> = {
 
 function createBaseHealthCheckEntity(): HealthCheckEntity {
   return {
-    id: "",
-    deviceId: "",
+    id: '',
+    deviceId: '',
     checkedAt: undefined,
     reachable: false,
     rttMs: 0,
     temperatureC: 0,
-    sdHealth: "",
-    lastAlarmCode: "",
+    sdHealth: '',
+    lastAlarmCode: '',
     extra: undefined,
     createdAt: undefined,
     updatedAt: undefined,
@@ -5574,10 +5632,10 @@ function createBaseHealthCheckEntity(): HealthCheckEntity {
 
 export const HealthCheckEntity: MessageFns<HealthCheckEntity> = {
   encode(message: HealthCheckEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.deviceId !== "") {
+    if (message.deviceId !== '') {
       writer.uint32(18).string(message.deviceId);
     }
     if (message.checkedAt !== undefined) {
@@ -5592,10 +5650,10 @@ export const HealthCheckEntity: MessageFns<HealthCheckEntity> = {
     if (message.temperatureC !== 0) {
       writer.uint32(49).double(message.temperatureC);
     }
-    if (message.sdHealth !== "") {
+    if (message.sdHealth !== '') {
       writer.uint32(58).string(message.sdHealth);
     }
-    if (message.lastAlarmCode !== "") {
+    if (message.lastAlarmCode !== '') {
       writer.uint32(66).string(message.lastAlarmCode);
     }
     if (message.extra !== undefined) {
@@ -5728,20 +5786,23 @@ export const HealthCheckEntity: MessageFns<HealthCheckEntity> = {
 
 function createBaseCreateHealthCheckRequest(): CreateHealthCheckRequest {
   return {
-    deviceId: "",
+    deviceId: '',
     checkedAt: undefined,
     reachable: false,
     rttMs: 0,
     temperatureC: 0,
-    sdHealth: "",
-    lastAlarmCode: "",
+    sdHealth: '',
+    lastAlarmCode: '',
     extra: undefined,
   };
 }
 
 export const CreateHealthCheckRequest: MessageFns<CreateHealthCheckRequest> = {
-  encode(message: CreateHealthCheckRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.deviceId !== "") {
+  encode(
+    message: CreateHealthCheckRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.deviceId !== '') {
       writer.uint32(10).string(message.deviceId);
     }
     if (message.checkedAt !== undefined) {
@@ -5756,10 +5817,10 @@ export const CreateHealthCheckRequest: MessageFns<CreateHealthCheckRequest> = {
     if (message.temperatureC !== 0) {
       writer.uint32(41).double(message.temperatureC);
     }
-    if (message.sdHealth !== "") {
+    if (message.sdHealth !== '') {
       writer.uint32(50).string(message.sdHealth);
     }
-    if (message.lastAlarmCode !== "") {
+    if (message.lastAlarmCode !== '') {
       writer.uint32(58).string(message.lastAlarmCode);
     }
     if (message.extra !== undefined) {
@@ -5851,20 +5912,23 @@ export const CreateHealthCheckRequest: MessageFns<CreateHealthCheckRequest> = {
 
 function createBaseUpdateHealthCheckRequest(): UpdateHealthCheckRequest {
   return {
-    id: "",
+    id: '',
     checkedAt: undefined,
     reachable: false,
     rttMs: 0,
     temperatureC: 0,
-    sdHealth: "",
-    lastAlarmCode: "",
+    sdHealth: '',
+    lastAlarmCode: '',
     extra: undefined,
   };
 }
 
 export const UpdateHealthCheckRequest: MessageFns<UpdateHealthCheckRequest> = {
-  encode(message: UpdateHealthCheckRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: UpdateHealthCheckRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     if (message.checkedAt !== undefined) {
@@ -5879,10 +5943,10 @@ export const UpdateHealthCheckRequest: MessageFns<UpdateHealthCheckRequest> = {
     if (message.temperatureC !== 0) {
       writer.uint32(41).double(message.temperatureC);
     }
-    if (message.sdHealth !== "") {
+    if (message.sdHealth !== '') {
       writer.uint32(50).string(message.sdHealth);
     }
-    if (message.lastAlarmCode !== "") {
+    if (message.lastAlarmCode !== '') {
       writer.uint32(58).string(message.lastAlarmCode);
     }
     if (message.extra !== undefined) {
@@ -5973,12 +6037,12 @@ export const UpdateHealthCheckRequest: MessageFns<UpdateHealthCheckRequest> = {
 };
 
 function createBaseGetHealthCheckRequest(): GetHealthCheckRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const GetHealthCheckRequest: MessageFns<GetHealthCheckRequest> = {
   encode(message: GetHealthCheckRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -6010,12 +6074,15 @@ export const GetHealthCheckRequest: MessageFns<GetHealthCheckRequest> = {
 };
 
 function createBaseDeleteHealthCheckRequest(): DeleteHealthCheckRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const DeleteHealthCheckRequest: MessageFns<DeleteHealthCheckRequest> = {
-  encode(message: DeleteHealthCheckRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
+  encode(
+    message: DeleteHealthCheckRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -6047,12 +6114,15 @@ export const DeleteHealthCheckRequest: MessageFns<DeleteHealthCheckRequest> = {
 };
 
 function createBaseListHealthChecksRequest(): ListHealthChecksRequest {
-  return { deviceId: "", page: 0, pageSize: 0 };
+  return { deviceId: '', page: 0, pageSize: 0 };
 }
 
 export const ListHealthChecksRequest: MessageFns<ListHealthChecksRequest> = {
-  encode(message: ListHealthChecksRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.deviceId !== "") {
+  encode(
+    message: ListHealthChecksRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
+    if (message.deviceId !== '') {
       writer.uint32(10).string(message.deviceId);
     }
     if (message.page !== 0) {
@@ -6110,7 +6180,10 @@ function createBaseListHealthChecksResponse(): ListHealthChecksResponse {
 }
 
 export const ListHealthChecksResponse: MessageFns<ListHealthChecksResponse> = {
-  encode(message: ListHealthChecksResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+  encode(
+    message: ListHealthChecksResponse,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
     for (const v of message.healthChecks) {
       HealthCheckEntity.encode(v!, writer.uint32(10).fork()).join();
     }
@@ -6145,11 +6218,11 @@ export const ListHealthChecksResponse: MessageFns<ListHealthChecksResponse> = {
 function createBaseCameraAuditLogEntry(): CameraAuditLogEntry {
   return {
     id: 0,
-    actorType: "",
-    actorId: "",
-    action: "",
-    targetType: "",
-    targetId: "",
+    actorType: '',
+    actorId: '',
+    action: '',
+    targetType: '',
+    targetId: '',
     meta: undefined,
     createdAt: undefined,
     updatedAt: undefined,
@@ -6162,19 +6235,19 @@ export const CameraAuditLogEntry: MessageFns<CameraAuditLogEntry> = {
     if (message.id !== 0) {
       writer.uint32(8).uint64(message.id);
     }
-    if (message.actorType !== "") {
+    if (message.actorType !== '') {
       writer.uint32(18).string(message.actorType);
     }
-    if (message.actorId !== "") {
+    if (message.actorId !== '') {
       writer.uint32(26).string(message.actorId);
     }
-    if (message.action !== "") {
+    if (message.action !== '') {
       writer.uint32(34).string(message.action);
     }
-    if (message.targetType !== "") {
+    if (message.targetType !== '') {
       writer.uint32(42).string(message.targetType);
     }
-    if (message.targetId !== "") {
+    if (message.targetId !== '') {
       writer.uint32(50).string(message.targetId);
     }
     if (message.meta !== undefined) {
@@ -6294,7 +6367,10 @@ function createBaseGetCameraAuditLogRequest(): GetCameraAuditLogRequest {
 }
 
 export const GetCameraAuditLogRequest: MessageFns<GetCameraAuditLogRequest> = {
-  encode(message: GetCameraAuditLogRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+  encode(
+    message: GetCameraAuditLogRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
     if (message.id !== 0) {
       writer.uint32(8).uint64(message.id);
     }
@@ -6331,7 +6407,10 @@ function createBaseListCameraAuditLogsRequest(): ListCameraAuditLogsRequest {
 }
 
 export const ListCameraAuditLogsRequest: MessageFns<ListCameraAuditLogsRequest> = {
-  encode(message: ListCameraAuditLogsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+  encode(
+    message: ListCameraAuditLogsRequest,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
     if (message.page !== 0) {
       writer.uint32(8).uint32(message.page);
     }
@@ -6379,7 +6458,10 @@ function createBaseListCameraAuditLogsResponse(): ListCameraAuditLogsResponse {
 }
 
 export const ListCameraAuditLogsResponse: MessageFns<ListCameraAuditLogsResponse> = {
-  encode(message: ListCameraAuditLogsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+  encode(
+    message: ListCameraAuditLogsResponse,
+    writer: BinaryWriter = new BinaryWriter(),
+  ): BinaryWriter {
     for (const v of message.auditLogs) {
       CameraAuditLogEntry.encode(v!, writer.uint32(10).fork()).join();
     }
@@ -6411,7 +6493,7 @@ export const ListCameraAuditLogsResponse: MessageFns<ListCameraAuditLogsResponse
   },
 };
 
-wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
+wrappers['.google.protobuf.Struct'] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
 
 /**
  * -----------------------------------------------------------------------------
@@ -6447,13 +6529,19 @@ export interface CameraServiceClient {
 
   /** 네트워크 인터페이스 CRUD */
 
-  createNetworkInterface(request: CreateNetworkInterfaceRequest): Observable<NetworkInterfaceEntity>;
+  createNetworkInterface(
+    request: CreateNetworkInterfaceRequest,
+  ): Observable<NetworkInterfaceEntity>;
 
   getNetworkInterface(request: GetNetworkInterfaceRequest): Observable<NetworkInterfaceEntity>;
 
-  listNetworkInterfaces(request: ListNetworkInterfacesRequest): Observable<ListNetworkInterfacesResponse>;
+  listNetworkInterfaces(
+    request: ListNetworkInterfacesRequest,
+  ): Observable<ListNetworkInterfacesResponse>;
 
-  updateNetworkInterface(request: UpdateNetworkInterfaceRequest): Observable<NetworkInterfaceEntity>;
+  updateNetworkInterface(
+    request: UpdateNetworkInterfaceRequest,
+  ): Observable<NetworkInterfaceEntity>;
 
   deleteNetworkInterface(request: DeleteNetworkInterfaceRequest): Observable<Empty>;
 
@@ -6522,7 +6610,9 @@ export interface CameraServiceClient {
 export interface CameraServiceController {
   /** 모델 CRUD */
 
-  createModel(request: CreateModelRequest): Promise<ModelEntity> | Observable<ModelEntity> | ModelEntity;
+  createModel(
+    request: CreateModelRequest,
+  ): Promise<ModelEntity> | Observable<ModelEntity> | ModelEntity;
 
   getModel(request: GetModelRequest): Promise<ModelEntity> | Observable<ModelEntity> | ModelEntity;
 
@@ -6530,21 +6620,29 @@ export interface CameraServiceController {
     request: ListModelsRequest,
   ): Promise<ListModelsResponse> | Observable<ListModelsResponse> | ListModelsResponse;
 
-  updateModel(request: UpdateModelRequest): Promise<ModelEntity> | Observable<ModelEntity> | ModelEntity;
+  updateModel(
+    request: UpdateModelRequest,
+  ): Promise<ModelEntity> | Observable<ModelEntity> | ModelEntity;
 
   deleteModel(request: DeleteModelRequest): void;
 
   /** 장치 CRUD */
 
-  createDevice(request: CreateDeviceRequest): Promise<DeviceEntity> | Observable<DeviceEntity> | DeviceEntity;
+  createDevice(
+    request: CreateDeviceRequest,
+  ): Promise<DeviceEntity> | Observable<DeviceEntity> | DeviceEntity;
 
-  getDevice(request: GetDeviceRequest): Promise<DeviceEntity> | Observable<DeviceEntity> | DeviceEntity;
+  getDevice(
+    request: GetDeviceRequest,
+  ): Promise<DeviceEntity> | Observable<DeviceEntity> | DeviceEntity;
 
   listDevices(
     request: ListDevicesRequest,
   ): Promise<ListDevicesResponse> | Observable<ListDevicesResponse> | ListDevicesResponse;
 
-  updateDevice(request: UpdateDeviceRequest): Promise<DeviceEntity> | Observable<DeviceEntity> | DeviceEntity;
+  updateDevice(
+    request: UpdateDeviceRequest,
+  ): Promise<DeviceEntity> | Observable<DeviceEntity> | DeviceEntity;
 
   deleteDevice(request: DeleteDeviceRequest): void;
 
@@ -6560,7 +6658,10 @@ export interface CameraServiceController {
 
   listNetworkInterfaces(
     request: ListNetworkInterfacesRequest,
-  ): Promise<ListNetworkInterfacesResponse> | Observable<ListNetworkInterfacesResponse> | ListNetworkInterfacesResponse;
+  ):
+    | Promise<ListNetworkInterfacesResponse>
+    | Observable<ListNetworkInterfacesResponse>
+    | ListNetworkInterfacesResponse;
 
   updateNetworkInterface(
     request: UpdateNetworkInterfaceRequest,
@@ -6580,7 +6681,10 @@ export interface CameraServiceController {
 
   listStreamProfiles(
     request: ListStreamProfilesRequest,
-  ): Promise<ListStreamProfilesResponse> | Observable<ListStreamProfilesResponse> | ListStreamProfilesResponse;
+  ):
+    | Promise<ListStreamProfilesResponse>
+    | Observable<ListStreamProfilesResponse>
+    | ListStreamProfilesResponse;
 
   updateStreamProfile(
     request: UpdateStreamProfileRequest,
@@ -6600,7 +6704,10 @@ export interface CameraServiceController {
 
   listPublishTargets(
     request: ListPublishTargetsRequest,
-  ): Promise<ListPublishTargetsResponse> | Observable<ListPublishTargetsResponse> | ListPublishTargetsResponse;
+  ):
+    | Promise<ListPublishTargetsResponse>
+    | Observable<ListPublishTargetsResponse>
+    | ListPublishTargetsResponse;
 
   updatePublishTarget(
     request: UpdatePublishTargetRequest,
@@ -6610,15 +6717,21 @@ export interface CameraServiceController {
 
   /** 펌웨어 CRUD */
 
-  createFirmware(request: CreateFirmwareRequest): Promise<FirmwareEntity> | Observable<FirmwareEntity> | FirmwareEntity;
+  createFirmware(
+    request: CreateFirmwareRequest,
+  ): Promise<FirmwareEntity> | Observable<FirmwareEntity> | FirmwareEntity;
 
-  getFirmware(request: GetFirmwareRequest): Promise<FirmwareEntity> | Observable<FirmwareEntity> | FirmwareEntity;
+  getFirmware(
+    request: GetFirmwareRequest,
+  ): Promise<FirmwareEntity> | Observable<FirmwareEntity> | FirmwareEntity;
 
   listFirmwares(
     request: ListFirmwaresRequest,
   ): Promise<ListFirmwaresResponse> | Observable<ListFirmwaresResponse> | ListFirmwaresResponse;
 
-  updateFirmware(request: UpdateFirmwareRequest): Promise<FirmwareEntity> | Observable<FirmwareEntity> | FirmwareEntity;
+  updateFirmware(
+    request: UpdateFirmwareRequest,
+  ): Promise<FirmwareEntity> | Observable<FirmwareEntity> | FirmwareEntity;
 
   deleteFirmware(request: DeleteFirmwareRequest): void;
 
@@ -6634,7 +6747,10 @@ export interface CameraServiceController {
 
   listHealthChecks(
     request: ListHealthChecksRequest,
-  ): Promise<ListHealthChecksResponse> | Observable<ListHealthChecksResponse> | ListHealthChecksResponse;
+  ):
+    | Promise<ListHealthChecksResponse>
+    | Observable<ListHealthChecksResponse>
+    | ListHealthChecksResponse;
 
   updateHealthCheck(
     request: UpdateHealthCheckRequest,
@@ -6650,63 +6766,66 @@ export interface CameraServiceController {
 
   listCameraAuditLogs(
     request: ListCameraAuditLogsRequest,
-  ): Promise<ListCameraAuditLogsResponse> | Observable<ListCameraAuditLogsResponse> | ListCameraAuditLogsResponse;
+  ):
+    | Promise<ListCameraAuditLogsResponse>
+    | Observable<ListCameraAuditLogsResponse>
+    | ListCameraAuditLogsResponse;
 }
 
 export function CameraServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = [
-      "createModel",
-      "getModel",
-      "listModels",
-      "updateModel",
-      "deleteModel",
-      "createDevice",
-      "getDevice",
-      "listDevices",
-      "updateDevice",
-      "deleteDevice",
-      "createNetworkInterface",
-      "getNetworkInterface",
-      "listNetworkInterfaces",
-      "updateNetworkInterface",
-      "deleteNetworkInterface",
-      "createStreamProfile",
-      "getStreamProfile",
-      "listStreamProfiles",
-      "updateStreamProfile",
-      "deleteStreamProfile",
-      "createPublishTarget",
-      "getPublishTarget",
-      "listPublishTargets",
-      "updatePublishTarget",
-      "deletePublishTarget",
-      "createFirmware",
-      "getFirmware",
-      "listFirmwares",
-      "updateFirmware",
-      "deleteFirmware",
-      "createHealthCheck",
-      "getHealthCheck",
-      "listHealthChecks",
-      "updateHealthCheck",
-      "deleteHealthCheck",
-      "getCameraAuditLog",
-      "listCameraAuditLogs",
+      'createModel',
+      'getModel',
+      'listModels',
+      'updateModel',
+      'deleteModel',
+      'createDevice',
+      'getDevice',
+      'listDevices',
+      'updateDevice',
+      'deleteDevice',
+      'createNetworkInterface',
+      'getNetworkInterface',
+      'listNetworkInterfaces',
+      'updateNetworkInterface',
+      'deleteNetworkInterface',
+      'createStreamProfile',
+      'getStreamProfile',
+      'listStreamProfiles',
+      'updateStreamProfile',
+      'deleteStreamProfile',
+      'createPublishTarget',
+      'getPublishTarget',
+      'listPublishTargets',
+      'updatePublishTarget',
+      'deletePublishTarget',
+      'createFirmware',
+      'getFirmware',
+      'listFirmwares',
+      'updateFirmware',
+      'deleteFirmware',
+      'createHealthCheck',
+      'getHealthCheck',
+      'listHealthChecks',
+      'updateHealthCheck',
+      'deleteHealthCheck',
+      'getCameraAuditLog',
+      'listCameraAuditLogs',
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod("CameraService", method)(constructor.prototype[method], method, descriptor);
+      GrpcMethod('CameraService', method)(constructor.prototype[method], method, descriptor);
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod("CameraService", method)(constructor.prototype[method], method, descriptor);
+      GrpcStreamMethod('CameraService', method)(constructor.prototype[method], method, descriptor);
     }
   };
 }
 
-export const CAMERA_SERVICE_NAME = "CameraService";
+export const CAMERA_SERVICE_NAME = 'CameraService';
 
 /**
  * -----------------------------------------------------------------------------
@@ -6718,378 +6837,445 @@ export type CameraServiceService = typeof CameraServiceService;
 export const CameraServiceService = {
   /** 모델 CRUD */
   createModel: {
-    path: "/camera.CameraService/CreateModel",
+    path: '/camera.CameraService/CreateModel',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: CreateModelRequest): Buffer => Buffer.from(CreateModelRequest.encode(value).finish()),
+    requestSerialize: (value: CreateModelRequest): Buffer =>
+      Buffer.from(CreateModelRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateModelRequest => CreateModelRequest.decode(value),
-    responseSerialize: (value: ModelEntity): Buffer => Buffer.from(ModelEntity.encode(value).finish()),
+    responseSerialize: (value: ModelEntity): Buffer =>
+      Buffer.from(ModelEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): ModelEntity => ModelEntity.decode(value),
   },
   getModel: {
-    path: "/camera.CameraService/GetModel",
+    path: '/camera.CameraService/GetModel',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetModelRequest): Buffer => Buffer.from(GetModelRequest.encode(value).finish()),
+    requestSerialize: (value: GetModelRequest): Buffer =>
+      Buffer.from(GetModelRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetModelRequest => GetModelRequest.decode(value),
-    responseSerialize: (value: ModelEntity): Buffer => Buffer.from(ModelEntity.encode(value).finish()),
+    responseSerialize: (value: ModelEntity): Buffer =>
+      Buffer.from(ModelEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): ModelEntity => ModelEntity.decode(value),
   },
   listModels: {
-    path: "/camera.CameraService/ListModels",
+    path: '/camera.CameraService/ListModels',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListModelsRequest): Buffer => Buffer.from(ListModelsRequest.encode(value).finish()),
+    requestSerialize: (value: ListModelsRequest): Buffer =>
+      Buffer.from(ListModelsRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListModelsRequest => ListModelsRequest.decode(value),
-    responseSerialize: (value: ListModelsResponse): Buffer => Buffer.from(ListModelsResponse.encode(value).finish()),
+    responseSerialize: (value: ListModelsResponse): Buffer =>
+      Buffer.from(ListModelsResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ListModelsResponse => ListModelsResponse.decode(value),
   },
   updateModel: {
-    path: "/camera.CameraService/UpdateModel",
+    path: '/camera.CameraService/UpdateModel',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: UpdateModelRequest): Buffer => Buffer.from(UpdateModelRequest.encode(value).finish()),
+    requestSerialize: (value: UpdateModelRequest): Buffer =>
+      Buffer.from(UpdateModelRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateModelRequest => UpdateModelRequest.decode(value),
-    responseSerialize: (value: ModelEntity): Buffer => Buffer.from(ModelEntity.encode(value).finish()),
+    responseSerialize: (value: ModelEntity): Buffer =>
+      Buffer.from(ModelEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): ModelEntity => ModelEntity.decode(value),
   },
   deleteModel: {
-    path: "/camera.CameraService/DeleteModel",
+    path: '/camera.CameraService/DeleteModel',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: DeleteModelRequest): Buffer => Buffer.from(DeleteModelRequest.encode(value).finish()),
+    requestSerialize: (value: DeleteModelRequest): Buffer =>
+      Buffer.from(DeleteModelRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteModelRequest => DeleteModelRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 장치 CRUD */
   createDevice: {
-    path: "/camera.CameraService/CreateDevice",
+    path: '/camera.CameraService/CreateDevice',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: CreateDeviceRequest): Buffer => Buffer.from(CreateDeviceRequest.encode(value).finish()),
+    requestSerialize: (value: CreateDeviceRequest): Buffer =>
+      Buffer.from(CreateDeviceRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateDeviceRequest => CreateDeviceRequest.decode(value),
-    responseSerialize: (value: DeviceEntity): Buffer => Buffer.from(DeviceEntity.encode(value).finish()),
+    responseSerialize: (value: DeviceEntity): Buffer =>
+      Buffer.from(DeviceEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): DeviceEntity => DeviceEntity.decode(value),
   },
   getDevice: {
-    path: "/camera.CameraService/GetDevice",
+    path: '/camera.CameraService/GetDevice',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetDeviceRequest): Buffer => Buffer.from(GetDeviceRequest.encode(value).finish()),
+    requestSerialize: (value: GetDeviceRequest): Buffer =>
+      Buffer.from(GetDeviceRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetDeviceRequest => GetDeviceRequest.decode(value),
-    responseSerialize: (value: DeviceEntity): Buffer => Buffer.from(DeviceEntity.encode(value).finish()),
+    responseSerialize: (value: DeviceEntity): Buffer =>
+      Buffer.from(DeviceEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): DeviceEntity => DeviceEntity.decode(value),
   },
   listDevices: {
-    path: "/camera.CameraService/ListDevices",
+    path: '/camera.CameraService/ListDevices',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListDevicesRequest): Buffer => Buffer.from(ListDevicesRequest.encode(value).finish()),
+    requestSerialize: (value: ListDevicesRequest): Buffer =>
+      Buffer.from(ListDevicesRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListDevicesRequest => ListDevicesRequest.decode(value),
-    responseSerialize: (value: ListDevicesResponse): Buffer => Buffer.from(ListDevicesResponse.encode(value).finish()),
+    responseSerialize: (value: ListDevicesResponse): Buffer =>
+      Buffer.from(ListDevicesResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ListDevicesResponse => ListDevicesResponse.decode(value),
   },
   updateDevice: {
-    path: "/camera.CameraService/UpdateDevice",
+    path: '/camera.CameraService/UpdateDevice',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: UpdateDeviceRequest): Buffer => Buffer.from(UpdateDeviceRequest.encode(value).finish()),
+    requestSerialize: (value: UpdateDeviceRequest): Buffer =>
+      Buffer.from(UpdateDeviceRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateDeviceRequest => UpdateDeviceRequest.decode(value),
-    responseSerialize: (value: DeviceEntity): Buffer => Buffer.from(DeviceEntity.encode(value).finish()),
+    responseSerialize: (value: DeviceEntity): Buffer =>
+      Buffer.from(DeviceEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): DeviceEntity => DeviceEntity.decode(value),
   },
   deleteDevice: {
-    path: "/camera.CameraService/DeleteDevice",
+    path: '/camera.CameraService/DeleteDevice',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: DeleteDeviceRequest): Buffer => Buffer.from(DeleteDeviceRequest.encode(value).finish()),
+    requestSerialize: (value: DeleteDeviceRequest): Buffer =>
+      Buffer.from(DeleteDeviceRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteDeviceRequest => DeleteDeviceRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 네트워크 인터페이스 CRUD */
   createNetworkInterface: {
-    path: "/camera.CameraService/CreateNetworkInterface",
+    path: '/camera.CameraService/CreateNetworkInterface',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreateNetworkInterfaceRequest): Buffer =>
       Buffer.from(CreateNetworkInterfaceRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): CreateNetworkInterfaceRequest => CreateNetworkInterfaceRequest.decode(value),
+    requestDeserialize: (value: Buffer): CreateNetworkInterfaceRequest =>
+      CreateNetworkInterfaceRequest.decode(value),
     responseSerialize: (value: NetworkInterfaceEntity): Buffer =>
       Buffer.from(NetworkInterfaceEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): NetworkInterfaceEntity => NetworkInterfaceEntity.decode(value),
+    responseDeserialize: (value: Buffer): NetworkInterfaceEntity =>
+      NetworkInterfaceEntity.decode(value),
   },
   getNetworkInterface: {
-    path: "/camera.CameraService/GetNetworkInterface",
+    path: '/camera.CameraService/GetNetworkInterface',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: GetNetworkInterfaceRequest): Buffer =>
       Buffer.from(GetNetworkInterfaceRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): GetNetworkInterfaceRequest => GetNetworkInterfaceRequest.decode(value),
+    requestDeserialize: (value: Buffer): GetNetworkInterfaceRequest =>
+      GetNetworkInterfaceRequest.decode(value),
     responseSerialize: (value: NetworkInterfaceEntity): Buffer =>
       Buffer.from(NetworkInterfaceEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): NetworkInterfaceEntity => NetworkInterfaceEntity.decode(value),
+    responseDeserialize: (value: Buffer): NetworkInterfaceEntity =>
+      NetworkInterfaceEntity.decode(value),
   },
   listNetworkInterfaces: {
-    path: "/camera.CameraService/ListNetworkInterfaces",
+    path: '/camera.CameraService/ListNetworkInterfaces',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListNetworkInterfacesRequest): Buffer =>
       Buffer.from(ListNetworkInterfacesRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): ListNetworkInterfacesRequest => ListNetworkInterfacesRequest.decode(value),
+    requestDeserialize: (value: Buffer): ListNetworkInterfacesRequest =>
+      ListNetworkInterfacesRequest.decode(value),
     responseSerialize: (value: ListNetworkInterfacesResponse): Buffer =>
       Buffer.from(ListNetworkInterfacesResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListNetworkInterfacesResponse => ListNetworkInterfacesResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListNetworkInterfacesResponse =>
+      ListNetworkInterfacesResponse.decode(value),
   },
   updateNetworkInterface: {
-    path: "/camera.CameraService/UpdateNetworkInterface",
+    path: '/camera.CameraService/UpdateNetworkInterface',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: UpdateNetworkInterfaceRequest): Buffer =>
       Buffer.from(UpdateNetworkInterfaceRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): UpdateNetworkInterfaceRequest => UpdateNetworkInterfaceRequest.decode(value),
+    requestDeserialize: (value: Buffer): UpdateNetworkInterfaceRequest =>
+      UpdateNetworkInterfaceRequest.decode(value),
     responseSerialize: (value: NetworkInterfaceEntity): Buffer =>
       Buffer.from(NetworkInterfaceEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): NetworkInterfaceEntity => NetworkInterfaceEntity.decode(value),
+    responseDeserialize: (value: Buffer): NetworkInterfaceEntity =>
+      NetworkInterfaceEntity.decode(value),
   },
   deleteNetworkInterface: {
-    path: "/camera.CameraService/DeleteNetworkInterface",
+    path: '/camera.CameraService/DeleteNetworkInterface',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: DeleteNetworkInterfaceRequest): Buffer =>
       Buffer.from(DeleteNetworkInterfaceRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): DeleteNetworkInterfaceRequest => DeleteNetworkInterfaceRequest.decode(value),
+    requestDeserialize: (value: Buffer): DeleteNetworkInterfaceRequest =>
+      DeleteNetworkInterfaceRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 스트림 프로필 CRUD */
   createStreamProfile: {
-    path: "/camera.CameraService/CreateStreamProfile",
+    path: '/camera.CameraService/CreateStreamProfile',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreateStreamProfileRequest): Buffer =>
       Buffer.from(CreateStreamProfileRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): CreateStreamProfileRequest => CreateStreamProfileRequest.decode(value),
-    responseSerialize: (value: StreamProfileEntity): Buffer => Buffer.from(StreamProfileEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreateStreamProfileRequest =>
+      CreateStreamProfileRequest.decode(value),
+    responseSerialize: (value: StreamProfileEntity): Buffer =>
+      Buffer.from(StreamProfileEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): StreamProfileEntity => StreamProfileEntity.decode(value),
   },
   getStreamProfile: {
-    path: "/camera.CameraService/GetStreamProfile",
+    path: '/camera.CameraService/GetStreamProfile',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: GetStreamProfileRequest): Buffer =>
       Buffer.from(GetStreamProfileRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): GetStreamProfileRequest => GetStreamProfileRequest.decode(value),
-    responseSerialize: (value: StreamProfileEntity): Buffer => Buffer.from(StreamProfileEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetStreamProfileRequest =>
+      GetStreamProfileRequest.decode(value),
+    responseSerialize: (value: StreamProfileEntity): Buffer =>
+      Buffer.from(StreamProfileEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): StreamProfileEntity => StreamProfileEntity.decode(value),
   },
   listStreamProfiles: {
-    path: "/camera.CameraService/ListStreamProfiles",
+    path: '/camera.CameraService/ListStreamProfiles',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListStreamProfilesRequest): Buffer =>
       Buffer.from(ListStreamProfilesRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): ListStreamProfilesRequest => ListStreamProfilesRequest.decode(value),
+    requestDeserialize: (value: Buffer): ListStreamProfilesRequest =>
+      ListStreamProfilesRequest.decode(value),
     responseSerialize: (value: ListStreamProfilesResponse): Buffer =>
       Buffer.from(ListStreamProfilesResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListStreamProfilesResponse => ListStreamProfilesResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListStreamProfilesResponse =>
+      ListStreamProfilesResponse.decode(value),
   },
   updateStreamProfile: {
-    path: "/camera.CameraService/UpdateStreamProfile",
+    path: '/camera.CameraService/UpdateStreamProfile',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: UpdateStreamProfileRequest): Buffer =>
       Buffer.from(UpdateStreamProfileRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): UpdateStreamProfileRequest => UpdateStreamProfileRequest.decode(value),
-    responseSerialize: (value: StreamProfileEntity): Buffer => Buffer.from(StreamProfileEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): UpdateStreamProfileRequest =>
+      UpdateStreamProfileRequest.decode(value),
+    responseSerialize: (value: StreamProfileEntity): Buffer =>
+      Buffer.from(StreamProfileEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): StreamProfileEntity => StreamProfileEntity.decode(value),
   },
   deleteStreamProfile: {
-    path: "/camera.CameraService/DeleteStreamProfile",
+    path: '/camera.CameraService/DeleteStreamProfile',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: DeleteStreamProfileRequest): Buffer =>
       Buffer.from(DeleteStreamProfileRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): DeleteStreamProfileRequest => DeleteStreamProfileRequest.decode(value),
+    requestDeserialize: (value: Buffer): DeleteStreamProfileRequest =>
+      DeleteStreamProfileRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 퍼블리시 타깃 CRUD */
   createPublishTarget: {
-    path: "/camera.CameraService/CreatePublishTarget",
+    path: '/camera.CameraService/CreatePublishTarget',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreatePublishTargetRequest): Buffer =>
       Buffer.from(CreatePublishTargetRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): CreatePublishTargetRequest => CreatePublishTargetRequest.decode(value),
-    responseSerialize: (value: PublishTargetEntity): Buffer => Buffer.from(PublishTargetEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreatePublishTargetRequest =>
+      CreatePublishTargetRequest.decode(value),
+    responseSerialize: (value: PublishTargetEntity): Buffer =>
+      Buffer.from(PublishTargetEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): PublishTargetEntity => PublishTargetEntity.decode(value),
   },
   getPublishTarget: {
-    path: "/camera.CameraService/GetPublishTarget",
+    path: '/camera.CameraService/GetPublishTarget',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: GetPublishTargetRequest): Buffer =>
       Buffer.from(GetPublishTargetRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): GetPublishTargetRequest => GetPublishTargetRequest.decode(value),
-    responseSerialize: (value: PublishTargetEntity): Buffer => Buffer.from(PublishTargetEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetPublishTargetRequest =>
+      GetPublishTargetRequest.decode(value),
+    responseSerialize: (value: PublishTargetEntity): Buffer =>
+      Buffer.from(PublishTargetEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): PublishTargetEntity => PublishTargetEntity.decode(value),
   },
   listPublishTargets: {
-    path: "/camera.CameraService/ListPublishTargets",
+    path: '/camera.CameraService/ListPublishTargets',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListPublishTargetsRequest): Buffer =>
       Buffer.from(ListPublishTargetsRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): ListPublishTargetsRequest => ListPublishTargetsRequest.decode(value),
+    requestDeserialize: (value: Buffer): ListPublishTargetsRequest =>
+      ListPublishTargetsRequest.decode(value),
     responseSerialize: (value: ListPublishTargetsResponse): Buffer =>
       Buffer.from(ListPublishTargetsResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListPublishTargetsResponse => ListPublishTargetsResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListPublishTargetsResponse =>
+      ListPublishTargetsResponse.decode(value),
   },
   updatePublishTarget: {
-    path: "/camera.CameraService/UpdatePublishTarget",
+    path: '/camera.CameraService/UpdatePublishTarget',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: UpdatePublishTargetRequest): Buffer =>
       Buffer.from(UpdatePublishTargetRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): UpdatePublishTargetRequest => UpdatePublishTargetRequest.decode(value),
-    responseSerialize: (value: PublishTargetEntity): Buffer => Buffer.from(PublishTargetEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): UpdatePublishTargetRequest =>
+      UpdatePublishTargetRequest.decode(value),
+    responseSerialize: (value: PublishTargetEntity): Buffer =>
+      Buffer.from(PublishTargetEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): PublishTargetEntity => PublishTargetEntity.decode(value),
   },
   deletePublishTarget: {
-    path: "/camera.CameraService/DeletePublishTarget",
+    path: '/camera.CameraService/DeletePublishTarget',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: DeletePublishTargetRequest): Buffer =>
       Buffer.from(DeletePublishTargetRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): DeletePublishTargetRequest => DeletePublishTargetRequest.decode(value),
+    requestDeserialize: (value: Buffer): DeletePublishTargetRequest =>
+      DeletePublishTargetRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 펌웨어 CRUD */
   createFirmware: {
-    path: "/camera.CameraService/CreateFirmware",
+    path: '/camera.CameraService/CreateFirmware',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreateFirmwareRequest): Buffer =>
       Buffer.from(CreateFirmwareRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): CreateFirmwareRequest => CreateFirmwareRequest.decode(value),
-    responseSerialize: (value: FirmwareEntity): Buffer => Buffer.from(FirmwareEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreateFirmwareRequest =>
+      CreateFirmwareRequest.decode(value),
+    responseSerialize: (value: FirmwareEntity): Buffer =>
+      Buffer.from(FirmwareEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): FirmwareEntity => FirmwareEntity.decode(value),
   },
   getFirmware: {
-    path: "/camera.CameraService/GetFirmware",
+    path: '/camera.CameraService/GetFirmware',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetFirmwareRequest): Buffer => Buffer.from(GetFirmwareRequest.encode(value).finish()),
+    requestSerialize: (value: GetFirmwareRequest): Buffer =>
+      Buffer.from(GetFirmwareRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetFirmwareRequest => GetFirmwareRequest.decode(value),
-    responseSerialize: (value: FirmwareEntity): Buffer => Buffer.from(FirmwareEntity.encode(value).finish()),
+    responseSerialize: (value: FirmwareEntity): Buffer =>
+      Buffer.from(FirmwareEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): FirmwareEntity => FirmwareEntity.decode(value),
   },
   listFirmwares: {
-    path: "/camera.CameraService/ListFirmwares",
+    path: '/camera.CameraService/ListFirmwares',
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListFirmwaresRequest): Buffer => Buffer.from(ListFirmwaresRequest.encode(value).finish()),
+    requestSerialize: (value: ListFirmwaresRequest): Buffer =>
+      Buffer.from(ListFirmwaresRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListFirmwaresRequest => ListFirmwaresRequest.decode(value),
     responseSerialize: (value: ListFirmwaresResponse): Buffer =>
       Buffer.from(ListFirmwaresResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListFirmwaresResponse => ListFirmwaresResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListFirmwaresResponse =>
+      ListFirmwaresResponse.decode(value),
   },
   updateFirmware: {
-    path: "/camera.CameraService/UpdateFirmware",
+    path: '/camera.CameraService/UpdateFirmware',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: UpdateFirmwareRequest): Buffer =>
       Buffer.from(UpdateFirmwareRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): UpdateFirmwareRequest => UpdateFirmwareRequest.decode(value),
-    responseSerialize: (value: FirmwareEntity): Buffer => Buffer.from(FirmwareEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): UpdateFirmwareRequest =>
+      UpdateFirmwareRequest.decode(value),
+    responseSerialize: (value: FirmwareEntity): Buffer =>
+      Buffer.from(FirmwareEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): FirmwareEntity => FirmwareEntity.decode(value),
   },
   deleteFirmware: {
-    path: "/camera.CameraService/DeleteFirmware",
+    path: '/camera.CameraService/DeleteFirmware',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: DeleteFirmwareRequest): Buffer =>
       Buffer.from(DeleteFirmwareRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): DeleteFirmwareRequest => DeleteFirmwareRequest.decode(value),
+    requestDeserialize: (value: Buffer): DeleteFirmwareRequest =>
+      DeleteFirmwareRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 헬스체크 CRUD */
   createHealthCheck: {
-    path: "/camera.CameraService/CreateHealthCheck",
+    path: '/camera.CameraService/CreateHealthCheck',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreateHealthCheckRequest): Buffer =>
       Buffer.from(CreateHealthCheckRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): CreateHealthCheckRequest => CreateHealthCheckRequest.decode(value),
-    responseSerialize: (value: HealthCheckEntity): Buffer => Buffer.from(HealthCheckEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreateHealthCheckRequest =>
+      CreateHealthCheckRequest.decode(value),
+    responseSerialize: (value: HealthCheckEntity): Buffer =>
+      Buffer.from(HealthCheckEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): HealthCheckEntity => HealthCheckEntity.decode(value),
   },
   getHealthCheck: {
-    path: "/camera.CameraService/GetHealthCheck",
+    path: '/camera.CameraService/GetHealthCheck',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: GetHealthCheckRequest): Buffer =>
       Buffer.from(GetHealthCheckRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): GetHealthCheckRequest => GetHealthCheckRequest.decode(value),
-    responseSerialize: (value: HealthCheckEntity): Buffer => Buffer.from(HealthCheckEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetHealthCheckRequest =>
+      GetHealthCheckRequest.decode(value),
+    responseSerialize: (value: HealthCheckEntity): Buffer =>
+      Buffer.from(HealthCheckEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): HealthCheckEntity => HealthCheckEntity.decode(value),
   },
   listHealthChecks: {
-    path: "/camera.CameraService/ListHealthChecks",
+    path: '/camera.CameraService/ListHealthChecks',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListHealthChecksRequest): Buffer =>
       Buffer.from(ListHealthChecksRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): ListHealthChecksRequest => ListHealthChecksRequest.decode(value),
+    requestDeserialize: (value: Buffer): ListHealthChecksRequest =>
+      ListHealthChecksRequest.decode(value),
     responseSerialize: (value: ListHealthChecksResponse): Buffer =>
       Buffer.from(ListHealthChecksResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListHealthChecksResponse => ListHealthChecksResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListHealthChecksResponse =>
+      ListHealthChecksResponse.decode(value),
   },
   updateHealthCheck: {
-    path: "/camera.CameraService/UpdateHealthCheck",
+    path: '/camera.CameraService/UpdateHealthCheck',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: UpdateHealthCheckRequest): Buffer =>
       Buffer.from(UpdateHealthCheckRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): UpdateHealthCheckRequest => UpdateHealthCheckRequest.decode(value),
-    responseSerialize: (value: HealthCheckEntity): Buffer => Buffer.from(HealthCheckEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): UpdateHealthCheckRequest =>
+      UpdateHealthCheckRequest.decode(value),
+    responseSerialize: (value: HealthCheckEntity): Buffer =>
+      Buffer.from(HealthCheckEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): HealthCheckEntity => HealthCheckEntity.decode(value),
   },
   deleteHealthCheck: {
-    path: "/camera.CameraService/DeleteHealthCheck",
+    path: '/camera.CameraService/DeleteHealthCheck',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: DeleteHealthCheckRequest): Buffer =>
       Buffer.from(DeleteHealthCheckRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): DeleteHealthCheckRequest => DeleteHealthCheckRequest.decode(value),
+    requestDeserialize: (value: Buffer): DeleteHealthCheckRequest =>
+      DeleteHealthCheckRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 감사 로그 조회 */
   getCameraAuditLog: {
-    path: "/camera.CameraService/GetCameraAuditLog",
+    path: '/camera.CameraService/GetCameraAuditLog',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: GetCameraAuditLogRequest): Buffer =>
       Buffer.from(GetCameraAuditLogRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): GetCameraAuditLogRequest => GetCameraAuditLogRequest.decode(value),
-    responseSerialize: (value: CameraAuditLogEntry): Buffer => Buffer.from(CameraAuditLogEntry.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetCameraAuditLogRequest =>
+      GetCameraAuditLogRequest.decode(value),
+    responseSerialize: (value: CameraAuditLogEntry): Buffer =>
+      Buffer.from(CameraAuditLogEntry.encode(value).finish()),
     responseDeserialize: (value: Buffer): CameraAuditLogEntry => CameraAuditLogEntry.decode(value),
   },
   listCameraAuditLogs: {
-    path: "/camera.CameraService/ListCameraAuditLogs",
+    path: '/camera.CameraService/ListCameraAuditLogs',
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListCameraAuditLogsRequest): Buffer =>
       Buffer.from(ListCameraAuditLogsRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): ListCameraAuditLogsRequest => ListCameraAuditLogsRequest.decode(value),
+    requestDeserialize: (value: Buffer): ListCameraAuditLogsRequest =>
+      ListCameraAuditLogsRequest.decode(value),
     responseSerialize: (value: ListCameraAuditLogsResponse): Buffer =>
       Buffer.from(ListCameraAuditLogsResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListCameraAuditLogsResponse => ListCameraAuditLogsResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListCameraAuditLogsResponse =>
+      ListCameraAuditLogsResponse.decode(value),
   },
 } as const;
 
@@ -7109,7 +7295,10 @@ export interface CameraServiceServer extends UntypedServiceImplementation {
   /** 네트워크 인터페이스 CRUD */
   createNetworkInterface: handleUnaryCall<CreateNetworkInterfaceRequest, NetworkInterfaceEntity>;
   getNetworkInterface: handleUnaryCall<GetNetworkInterfaceRequest, NetworkInterfaceEntity>;
-  listNetworkInterfaces: handleUnaryCall<ListNetworkInterfacesRequest, ListNetworkInterfacesResponse>;
+  listNetworkInterfaces: handleUnaryCall<
+    ListNetworkInterfacesRequest,
+    ListNetworkInterfacesResponse
+  >;
   updateNetworkInterface: handleUnaryCall<UpdateNetworkInterfaceRequest, NetworkInterfaceEntity>;
   deleteNetworkInterface: handleUnaryCall<DeleteNetworkInterfaceRequest, Empty>;
   /** 스트림 프로필 CRUD */
@@ -7144,15 +7333,15 @@ export interface CameraServiceServer extends UntypedServiceImplementation {
 function longToNumber(int64: { toString(): string }): number {
   const num = globalThis.Number(int64.toString());
   if (num > globalThis.Number.MAX_SAFE_INTEGER) {
-    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+    throw new globalThis.Error('Value is larger than Number.MAX_SAFE_INTEGER');
   }
   if (num < globalThis.Number.MIN_SAFE_INTEGER) {
-    throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
+    throw new globalThis.Error('Value is smaller than Number.MIN_SAFE_INTEGER');
   }
   return num;
 }
 
-interface MessageFns<T> {
+export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
 }

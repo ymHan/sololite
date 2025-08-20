@@ -1,7 +1,7 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "../../dist/libs/common/config",
+    "outDir": "../../../dist/libs/common/config",
     "rootDir": "src",
     "declaration": true,
     "declarationMap": true

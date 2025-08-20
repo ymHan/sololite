@@ -5,8 +5,10 @@
 // source: google/protobuf/struct.proto
 
 /* eslint-disable */
-import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-import { wrappers } from "protobufjs";
+import { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
+import { wrappers } from 'protobufjs';
+
+export const protobufPackage = 'google.protobuf';
 
 /**
  * `NullValue` is a singleton enumeration to represent the null value for the
@@ -49,25 +51,15 @@ export interface Struct_FieldsEntry {
  */
 export interface Value {
   /** Represents a null value. */
-  nullValue?:
-    | NullValue
-    | undefined;
+  nullValue?: NullValue | undefined;
   /** Represents a double value. */
-  numberValue?:
-    | number
-    | undefined;
+  numberValue?: number | undefined;
   /** Represents a string value. */
-  stringValue?:
-    | string
-    | undefined;
+  stringValue?: string | undefined;
   /** Represents a boolean value. */
-  boolValue?:
-    | boolean
-    | undefined;
+  boolValue?: boolean | undefined;
   /** Represents a structured value. */
-  structValue?:
-    | { [key: string]: any }
-    | undefined;
+  structValue?: { [key: string]: any } | undefined;
   /** Represents a repeated `Value`. */
   listValue?: Array<any> | undefined;
 }
@@ -81,6 +73,8 @@ export interface ListValue {
   /** Repeated field of dynamically typed values. */
   values: any[];
 }
+
+export const GOOGLE_PROTOBUF_PACKAGE_NAME = 'google.protobuf';
 
 function createBaseStruct(): Struct {
   return { fields: {} };
@@ -146,12 +140,12 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
 };
 
 function createBaseStruct_FieldsEntry(): Struct_FieldsEntry {
-  return { key: "", value: undefined };
+  return { key: '', value: undefined };
 }
 
 export const Struct_FieldsEntry: MessageFns<Struct_FieldsEntry> = {
   encode(message: Struct_FieldsEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.key !== "") {
+    if (message.key !== '') {
       writer.uint32(10).string(message.key);
     }
     if (message.value !== undefined) {
@@ -288,34 +282,34 @@ export const Value: MessageFns<Value> & AnyValueWrapperFns = {
     const result = {} as any;
     if (value === null) {
       result.nullValue = NullValue.NULL_VALUE;
-    } else if (typeof value === "boolean") {
+    } else if (typeof value === 'boolean') {
       result.boolValue = value;
-    } else if (typeof value === "number") {
+    } else if (typeof value === 'number') {
       result.numberValue = value;
-    } else if (typeof value === "string") {
+    } else if (typeof value === 'string') {
       result.stringValue = value;
     } else if (globalThis.Array.isArray(value)) {
       result.listValue = ListValue.wrap(value);
-    } else if (typeof value === "object") {
+    } else if (typeof value === 'object') {
       result.structValue = Struct.wrap(value);
-    } else if (typeof value !== "undefined") {
-      throw new globalThis.Error("Unsupported any value type: " + typeof value);
+    } else if (typeof value !== 'undefined') {
+      throw new globalThis.Error('Unsupported any value type: ' + typeof value);
     }
     return result;
   },
 
   unwrap(message: any): string | number | boolean | Object | null | Array<any> | undefined {
-    if (message?.hasOwnProperty("stringValue") && message.stringValue !== undefined) {
+    if (message?.hasOwnProperty('stringValue') && message.stringValue !== undefined) {
       return message.stringValue;
-    } else if (message?.hasOwnProperty("numberValue") && message?.numberValue !== undefined) {
+    } else if (message?.hasOwnProperty('numberValue') && message?.numberValue !== undefined) {
       return message.numberValue;
-    } else if (message?.hasOwnProperty("boolValue") && message?.boolValue !== undefined) {
+    } else if (message?.hasOwnProperty('boolValue') && message?.boolValue !== undefined) {
       return message.boolValue;
-    } else if (message?.hasOwnProperty("structValue") && message?.structValue !== undefined) {
+    } else if (message?.hasOwnProperty('structValue') && message?.structValue !== undefined) {
       return Struct.unwrap(message.structValue as any);
-    } else if (message?.hasOwnProperty("listValue") && message?.listValue !== undefined) {
+    } else if (message?.hasOwnProperty('listValue') && message?.listValue !== undefined) {
       return ListValue.unwrap(message.listValue);
-    } else if (message?.hasOwnProperty("nullValue") && message?.nullValue !== undefined) {
+    } else if (message?.hasOwnProperty('nullValue') && message?.nullValue !== undefined) {
       return null;
     }
     return undefined;
@@ -365,7 +359,7 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
   },
 
   unwrap(message: ListValue): Array<any> {
-    if (message?.hasOwnProperty("values") && globalThis.Array.isArray(message.values)) {
+    if (message?.hasOwnProperty('values') && globalThis.Array.isArray(message.values)) {
       return message.values.map(Value.unwrap);
     } else {
       return message as any;
@@ -373,24 +367,24 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
   },
 };
 
-wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
+wrappers['.google.protobuf.Struct'] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
 
-interface MessageFns<T> {
+export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
 }
 
-interface StructWrapperFns {
+export interface StructWrapperFns {
   wrap(object: { [key: string]: any } | undefined): Struct;
   unwrap(message: Struct): { [key: string]: any };
 }
 
-interface AnyValueWrapperFns {
+export interface AnyValueWrapperFns {
   wrap(value: any): Value;
   unwrap(message: any): string | number | boolean | Object | null | Array<any> | undefined;
 }
 
-interface ListValueWrapperFns {
+export interface ListValueWrapperFns {
   wrap(array: Array<any> | undefined): ListValue;
   unwrap(message: ListValue): Array<any>;
 }

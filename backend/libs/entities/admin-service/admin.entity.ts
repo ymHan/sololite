@@ -1,4 +1,14 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToMany, JoinTable, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  ManyToMany,
+  JoinTable,
+  OneToMany,
+} from 'typeorm';
 import { Role } from './role.entity';
 import { AdminApiKey } from './admin-api-key.entity';
 import { AdminSession } from './admin-session.entity';
@@ -8,7 +18,7 @@ import { AuditLog } from './audit-log.entity';
 export enum AdminStatus {
   ACTIVE = 'active',
   LOCKED = 'locked',
-  SUSPENDED = 'suspended'
+  SUSPENDED = 'suspended',
 }
 
 @Entity('admins')
@@ -57,19 +67,19 @@ export class Admin {
   @JoinTable({
     name: 'admin_roles',
     joinColumn: { name: 'admin_id', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'role_id', referencedColumnName: 'id' }
+    inverseJoinColumn: { name: 'role_id', referencedColumnName: 'id' },
   })
   roles: Role[];
 
-  @OneToMany(() => AdminApiKey, apiKey => apiKey.admin)
+  @OneToMany(() => AdminApiKey, (apiKey) => apiKey.admin)
   apiKeys: AdminApiKey[];
 
-  @OneToMany(() => AdminSession, session => session.admin)
+  @OneToMany(() => AdminSession, (session) => session.admin)
   sessions: AdminSession[];
 
-  @OneToMany(() => AdminLoginAttempt, attempt => attempt.admin)
+  @OneToMany(() => AdminLoginAttempt, (attempt) => attempt.admin)
   loginAttempts: AdminLoginAttempt[];
 
-  @OneToMany(() => AuditLog, log => log.actorAdmin)
+  @OneToMany(() => AuditLog, (log) => log.actorAdmin)
   auditLogs: AuditLog[];
 }

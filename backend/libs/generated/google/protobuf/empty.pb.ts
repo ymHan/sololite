@@ -5,7 +5,9 @@
 // source: google/protobuf/empty.proto
 
 /* eslint-disable */
-import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
+
+export const protobufPackage = 'google.protobuf';
 
 /**
  * A generic empty message that you can re-use to avoid defining duplicated
@@ -18,8 +20,9 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
  *
  * The JSON representation for `Empty` is empty JSON object `{}`.
  */
-export interface Empty {
-}
+export interface Empty {}
+
+export const GOOGLE_PROTOBUF_PACKAGE_NAME = 'google.protobuf';
 
 function createBaseEmpty(): Empty {
   return {};
@@ -47,7 +50,7 @@ export const Empty: MessageFns<Empty> = {
   },
 };
 
-interface MessageFns<T> {
+export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
 }

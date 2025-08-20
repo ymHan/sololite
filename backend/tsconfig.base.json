@@ -19,6 +19,8 @@
     "baseUrl": ".",
     "paths": {
       "@libs/*": ["libs/common/*"],
+      "@libs/grpc/*": ["libs/grpc/*"],
+      "@libs/generated/*": ["libs/generated/*"],
       "@entities-admin/*": ["libs/entities/admin-service/*"],
       "@entities-auth/*": ["libs/entities/auth-service/*"],
       "@entities-camera/*": ["libs/entities/camera-service/*"],
@@ -28,7 +30,10 @@
       "@type/*": ["libs/types/*"],
       "@proto/*": ["libs/generated/*"],
       "@common/config": ["libs/common/config/src"],
-      "@common/config/*": ["libs/common/config/src/*"]
+      "@common/config/*": ["libs/common/config/src/*"],
+      "@protobuf/*": ["libs/generated/*"],
+      "@logger/*": ["libs/common/logger/*"],
+      "@grpc/*": ["libs/grpc/*"],
     }
   },
   "exclude": ["node_modules", "tmp"],

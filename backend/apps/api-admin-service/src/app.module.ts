@@ -1,42 +1,56 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR, APP_FILTER } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { AppConfigModule } from './config/config.module';
-import { Admin } from '@entities-admin/admin.entity';
-import { AuditLog } from '@entities-admin/audit-log.entity';
+import { AdminModule } from './admin/admin.module';
+import { 
+  CommonLoggerModule, 
+  LoggingInterceptor, 
+  AllExceptionsFilter 
+} from '@logger/index';
+import { GrpcLoggingInterceptor } from './interceptors/grpc-logging.interceptor';
 
 @Module({
   imports: [
+    CommonLoggerModule,
     AppConfigModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (cs: ConfigService) => {
-        const host = cs.get<string>('db.host')!;
-        const port = cs.get<number>('db.port')!; // write
-        const readHost = cs.get<string>('db.readHost')!; // read
-        const readPort = cs.get<number>('db.readPort')!; // read
-        const username = cs.get<string>('db.user')!;
-        const password = cs.get<string>('db.pass')!;
-        const database = cs.get<string>('db.name')!;
-        const schema = cs.get<string>('db.schema');
-        const ssl = cs.get<boolean>('db.ssl');
+        const host = cs.get<string>('DB_WRITE_HOST')!;
+        const port = cs.get<number>('DB_WRITE_PORT')!;
+        const username = cs.get<string>('DB_USER')!;
+        const password = cs.get<string>('DB_PASS')!;
+        const database = cs.get<string>('DB_NAME')!;
 
         return {
           type: 'postgres',
-          replication: {
-            master: { host, port, username, password, database },
-            slaves: [{ host: readHost, port: readPort, username, password, database }],
-          },
-          schema,
-          ssl,
-          entities: [Admin, AuditLog],
+          host,
+          port,
+          username,
+          password,
+          database,
+          entities: [],
           synchronize: false,
-          autoLoadEntities: false,
+          autoLoadEntities: true,
           logging: false,
         };
       },
     }),
-    TypeOrmModule.forFeature([Admin, AuditLog]),
+    AdminModule,
+  ],
+  providers: [
+    // gRPC 전용 로깅 인터셉터 (우선순위 높음)
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: GrpcLoggingInterceptor,
+    },
+    // 전역 예외 필터
+    {
+      provide: APP_FILTER,
+      useClass: AllExceptionsFilter,
+    },
   ],
 })
 export class AppModule {}
