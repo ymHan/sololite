@@ -4,9 +4,8 @@
 -- 확장: UUID 생성을 위해 pgcrypto 사용
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- 전용 스키마 생성
-CREATE SCHEMA IF NOT EXISTS media;
-SET search_path TO media;
+-- public 스키마 사용
+SET search_path TO public;
 
 -- -------------------------------------------------------------------
 -- ENUM 정의
@@ -23,9 +22,9 @@ BEGIN
     SELECT 1
     FROM pg_type t
     JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE t.typname = 'video_status' AND n.nspname = 'media'
+    WHERE t.typname = 'video_status' AND n.nspname = 'public'
   ) THEN
-    CREATE TYPE media.video_status AS ENUM (
+    CREATE TYPE video_status AS ENUM (
       'ingest',
       'processing',
       'ready',
@@ -39,7 +38,7 @@ END$$;
 -- -------------------------------------------------------------------
 -- 공용 함수: updated_at 자동 갱신
 -- 모든 테이블에서 BEFORE UPDATE 트리거로 사용
-CREATE OR REPLACE FUNCTION media.set_updated_at()
+CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
   NEW.updated_at = CURRENT_TIMESTAMP;
@@ -50,7 +49,7 @@ $$ LANGUAGE plpgsql;
 -- -------------------------------------------------------------------
 -- TABLE: videos
 -- 개별 VOD 파일 및 메타데이터를 저장
-CREATE TABLE IF NOT EXISTS media.videos (
+CREATE TABLE IF NOT EXISTS videos (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   partner_id        UUID NOT NULL,             -- 파트너 UUID (교차 DB FK 없음)
   channel_key       VARCHAR(100),              -- 채널 키(생성 카메라/채널 식별용)
@@ -60,7 +59,7 @@ CREATE TABLE IF NOT EXISTS media.videos (
   format            VARCHAR(16),               -- 포맷(예: mp4, webm)
   duration_seconds  INTEGER CHECK (duration_seconds >= 0),
   resolution        VARCHAR(32),               -- 예: 1920x1080
-  status            media.video_status NOT NULL DEFAULT 'ingest',
+  status            video_status NOT NULL DEFAULT 'ingest',
   created_at        TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at        TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   deleted_at        TIMESTAMPTZ,
@@ -69,30 +68,30 @@ CREATE TABLE IF NOT EXISTS media.videos (
 );
 
 -- 트리거: videos.updated_at 자동 갱신
-DROP TRIGGER IF EXISTS trg_videos_updated_at ON media.videos;
+DROP TRIGGER IF EXISTS trg_videos_updated_at ON videos;
 CREATE TRIGGER trg_videos_updated_at
-BEFORE UPDATE ON media.videos
+BEFORE UPDATE ON videos
 FOR EACH ROW
-EXECUTE FUNCTION media.set_updated_at();
+EXECUTE FUNCTION set_updated_at();
 
 -- 인덱스
-CREATE INDEX IF NOT EXISTS idx_videos_partner_id    ON media.videos(partner_id);
-CREATE INDEX IF NOT EXISTS idx_videos_status        ON media.videos(status);
-CREATE INDEX IF NOT EXISTS idx_videos_deleted_at    ON media.videos(deleted_at);
-CREATE INDEX IF NOT EXISTS idx_videos_channel_key   ON media.videos(channel_key);
-CREATE INDEX IF NOT EXISTS idx_videos_camera_id     ON media.videos(camera_id);
+CREATE INDEX IF NOT EXISTS idx_videos_partner_id    ON videos(partner_id);
+CREATE INDEX IF NOT EXISTS idx_videos_status        ON videos(status);
+CREATE INDEX IF NOT EXISTS idx_videos_deleted_at    ON videos(deleted_at);
+CREATE INDEX IF NOT EXISTS idx_videos_channel_key   ON videos(channel_key);
+CREATE INDEX IF NOT EXISTS idx_videos_camera_id     ON videos(camera_id);
 
 -- -------------------------------------------------------------------
 -- TABLE: clips
 -- VOD 파일에서 추출한 클립 정보
-CREATE TABLE IF NOT EXISTS media.clips (
+CREATE TABLE IF NOT EXISTS clips (
   id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   video_id             UUID NOT NULL,              -- 원본 비디오 ID
   start_time_seconds   INTEGER NOT NULL,
   end_time_seconds     INTEGER NOT NULL,
   file_path            TEXT NOT NULL,
   file_name            TEXT,
-  status               media.video_status NOT NULL DEFAULT 'processing',
+  status               video_status NOT NULL DEFAULT 'processing',
   created_at           TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at           TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   deleted_at           TIMESTAMPTZ,
@@ -104,21 +103,21 @@ CREATE TABLE IF NOT EXISTS media.clips (
 );
 
 -- 트리거: clips.updated_at 자동 갱신
-DROP TRIGGER IF EXISTS trg_clips_updated_at ON media.clips;
+DROP TRIGGER IF EXISTS trg_clips_updated_at ON clips;
 CREATE TRIGGER trg_clips_updated_at
-BEFORE UPDATE ON media.clips
+BEFORE UPDATE ON clips
 FOR EACH ROW
-EXECUTE FUNCTION media.set_updated_at();
+EXECUTE FUNCTION set_updated_at();
 
 -- 인덱스
-CREATE INDEX IF NOT EXISTS idx_clips_video_id      ON media.clips(video_id);
-CREATE INDEX IF NOT EXISTS idx_clips_status        ON media.clips(status);
-CREATE INDEX IF NOT EXISTS idx_clips_deleted_at    ON media.clips(deleted_at);
+CREATE INDEX IF NOT EXISTS idx_clips_video_id      ON clips(video_id);
+CREATE INDEX IF NOT EXISTS idx_clips_status        ON clips(status);
+CREATE INDEX IF NOT EXISTS idx_clips_deleted_at    ON clips(deleted_at);
 
 -- -------------------------------------------------------------------
 -- TABLE: thumbnails
 -- VOD 또는 클립에서 생성된 썸네일/스프라이트 이미지 메타데이터
-CREATE TABLE IF NOT EXISTS media.thumbnails (
+CREATE TABLE IF NOT EXISTS thumbnails (
   id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   video_id             UUID,                        -- 비디오 ID (옵션)
   clip_id              UUID,                        -- 클립 ID (옵션)
@@ -135,21 +134,21 @@ CREATE TABLE IF NOT EXISTS media.thumbnails (
 );
 
 -- 트리거: thumbnails.updated_at 자동 갱신
-DROP TRIGGER IF EXISTS trg_thumbnails_updated_at ON media.thumbnails;
+DROP TRIGGER IF EXISTS trg_thumbnails_updated_at ON thumbnails;
 CREATE TRIGGER trg_thumbnails_updated_at
-BEFORE UPDATE ON media.thumbnails
+BEFORE UPDATE ON thumbnails
 FOR EACH ROW
-EXECUTE FUNCTION media.set_updated_at();
+EXECUTE FUNCTION set_updated_at();
 
 -- 인덱스
-CREATE INDEX IF NOT EXISTS idx_thumbnails_video_id     ON media.thumbnails(video_id);
-CREATE INDEX IF NOT EXISTS idx_thumbnails_clip_id      ON media.thumbnails(clip_id);
-CREATE INDEX IF NOT EXISTS idx_thumbnails_deleted_at    ON media.thumbnails(deleted_at);
+CREATE INDEX IF NOT EXISTS idx_thumbnails_video_id     ON thumbnails(video_id);
+CREATE INDEX IF NOT EXISTS idx_thumbnails_clip_id      ON thumbnails(clip_id);
+CREATE INDEX IF NOT EXISTS idx_thumbnails_deleted_at    ON thumbnails(deleted_at);
 
 -- -------------------------------------------------------------------
 -- TABLE: sprite_indexes
 -- WebVTT 파일과 WebP 스프라이트 시퀀스 정보를 저장
-CREATE TABLE IF NOT EXISTS media.sprite_indexes (
+CREATE TABLE IF NOT EXISTS sprite_indexes (
   id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   video_id              UUID,                        -- VOD ID
   clip_id               UUID,                        -- 클립 ID
@@ -167,21 +166,21 @@ CREATE TABLE IF NOT EXISTS media.sprite_indexes (
 );
 
 -- 트리거: sprite_indexes.updated_at 자동 갱신
-DROP TRIGGER IF EXISTS trg_sprite_indexes_updated_at ON media.sprite_indexes;
+DROP TRIGGER IF EXISTS trg_sprite_indexes_updated_at ON sprite_indexes;
 CREATE TRIGGER trg_sprite_indexes_updated_at
-BEFORE UPDATE ON media.sprite_indexes
+BEFORE UPDATE ON sprite_indexes
 FOR EACH ROW
-EXECUTE FUNCTION media.set_updated_at();
+EXECUTE FUNCTION set_updated_at();
 
 -- 인덱스
-CREATE INDEX IF NOT EXISTS idx_sprite_indexes_video_id   ON media.sprite_indexes(video_id);
-CREATE INDEX IF NOT EXISTS idx_sprite_indexes_clip_id    ON media.sprite_indexes(clip_id);
-CREATE INDEX IF NOT EXISTS idx_sprite_indexes_deleted_at ON media.sprite_indexes(deleted_at);
+CREATE INDEX IF NOT EXISTS idx_sprite_indexes_video_id   ON sprite_indexes(video_id);
+CREATE INDEX IF NOT EXISTS idx_sprite_indexes_clip_id    ON sprite_indexes(clip_id);
+CREATE INDEX IF NOT EXISTS idx_sprite_indexes_deleted_at ON sprite_indexes(deleted_at);
 
 -- -------------------------------------------------------------------
 -- TABLE: media_audit_logs
 -- 미디어 서비스에서 발생한 주요 작업에 대한 감사 로그를 기록
-CREATE TABLE IF NOT EXISTS media.audit_logs (
+CREATE TABLE IF NOT EXISTS media_audit_logs (
   id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   created_at     TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   actor_id       UUID,                                -- 작업 수행자(admin/user)
@@ -195,7 +194,7 @@ CREATE TABLE IF NOT EXISTS media.audit_logs (
   deleted_at     TIMESTAMPTZ
 );
 
-CREATE INDEX IF NOT EXISTS idx_media_audit_logs_actor     ON media.audit_logs(actor_id);
-CREATE INDEX IF NOT EXISTS idx_media_audit_logs_action    ON media.audit_logs(action);
-CREATE INDEX IF NOT EXISTS idx_media_audit_logs_resource  ON media.audit_logs(resource_id);
-CREATE INDEX IF NOT EXISTS idx_media_audit_logs_deleted_at ON media.audit_logs(deleted_at);
+CREATE INDEX IF NOT EXISTS idx_media_audit_logs_actor     ON media_audit_logs(actor_id);
+CREATE INDEX IF NOT EXISTS idx_media_audit_logs_action    ON media_audit_logs(action);
+CREATE INDEX IF NOT EXISTS idx_media_audit_logs_resource  ON media_audit_logs(resource_id);
+CREATE INDEX IF NOT EXISTS idx_media_audit_logs_deleted_at ON media_audit_logs(deleted_at);

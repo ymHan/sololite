@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR, APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { PartnerController } from './partner/partner.controller';
 import { AdminController } from './admin/admin.controller';
@@ -14,7 +15,14 @@ import {
 } from '@logger/index';
 
 @Module({
-  imports: [CommonLoggerModule, GrpcClientFactoryModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['.env.local', '.env.development', '.env'],
+    }),
+    CommonLoggerModule, 
+    GrpcClientFactoryModule
+  ],
   controllers: [
     PartnerController,
     AdminController,
