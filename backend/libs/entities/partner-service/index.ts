@@ -1,1 +1,1 @@
-export * from '@entities/partner-service/partner.entity';
+export * from './partner.entity';

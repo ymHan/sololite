@@ -5,16 +5,16 @@
 // source: queue-service/queue.proto
 
 /* eslint-disable */
-import { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
-import type { handleUnaryCall, UntypedServiceImplementation } from '@grpc/grpc-js';
-import { GrpcMethod, GrpcStreamMethod } from '@nestjs/microservices';
-import { wrappers } from 'protobufjs';
-import { Observable } from 'rxjs';
-import { Empty } from '../google/protobuf/empty.pb';
-import { Struct } from '../google/protobuf/struct.pb';
-import { Timestamp } from '../google/protobuf/timestamp.pb';
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import type { handleUnaryCall, UntypedServiceImplementation } from "@grpc/grpc-js";
+import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
+import { wrappers } from "protobufjs";
+import { Observable } from "rxjs";
+import { Empty } from "../google/protobuf/empty.pb";
+import { Struct } from "../google/protobuf/struct.pb";
+import { Timestamp } from "../google/protobuf/timestamp.pb";
 
-export const protobufPackage = 'queue';
+export const protobufPackage = "queue";
 
 /**
  * -----------------------------------------------------------------------------
@@ -53,9 +53,13 @@ export interface ChannelEntity {
   /** 활성화 여부. */
   isActive: boolean;
   /** 생성 시각. */
-  createdAt: Timestamp | undefined;
+  createdAt:
+    | Timestamp
+    | undefined;
   /** 수정 시각. */
-  updatedAt: Timestamp | undefined;
+  updatedAt:
+    | Timestamp
+    | undefined;
   /** 삭제 시각. */
   deletedAt: Timestamp | undefined;
 }
@@ -105,9 +109,13 @@ export interface RecordingReservationEntity {
   /** 예약 채널 키. */
   channelKey: string;
   /** 녹화 시작 시각. */
-  startTime: Timestamp | undefined;
+  startTime:
+    | Timestamp
+    | undefined;
   /** 녹화 종료 시각. */
-  endTime: Timestamp | undefined;
+  endTime:
+    | Timestamp
+    | undefined;
   /** 큐 잡 ID. */
   jobId: string;
   /** 예약 상태. */
@@ -123,9 +131,13 @@ export interface RecordingReservationEntity {
   /** 마지막 수정 주체 ID. */
   updatedBy: string;
   /** 생성 시각. */
-  createdAt: Timestamp | undefined;
+  createdAt:
+    | Timestamp
+    | undefined;
   /** 수정 시각. */
-  updatedAt: Timestamp | undefined;
+  updatedAt:
+    | Timestamp
+    | undefined;
   /** 삭제 시각. */
   deletedAt: Timestamp | undefined;
 }
@@ -186,7 +198,9 @@ export interface ReservationLogEntity {
   /** 로그 UUID. */
   id: string;
   /** 로그 생성 시각. */
-  createdAt: Timestamp | undefined;
+  createdAt:
+    | Timestamp
+    | undefined;
   /** 관련 예약 UUID. */
   reservationId: string;
   /** 변경된 상태 값. */
@@ -196,9 +210,13 @@ export interface ReservationLogEntity {
   /** 오류 코드. */
   errorCode: string;
   /** 추가 메타데이터(JSON). */
-  metadata: { [key: string]: any } | undefined;
+  metadata:
+    | { [key: string]: any }
+    | undefined;
   /** 수정 시각. */
-  updatedAt: Timestamp | undefined;
+  updatedAt:
+    | Timestamp
+    | undefined;
   /** 삭제 시각. */
   deletedAt: Timestamp | undefined;
 }
@@ -225,14 +243,14 @@ export interface ListReservationLogsResponse {
   logs: ReservationLogEntity[];
 }
 
-export const QUEUE_PACKAGE_NAME = 'queue';
+export const QUEUE_PACKAGE_NAME = "queue";
 
 function createBaseChannelEntity(): ChannelEntity {
   return {
-    id: '',
-    partnerId: '',
-    channelKey: '',
-    name: '',
+    id: "",
+    partnerId: "",
+    channelKey: "",
+    name: "",
     isActive: false,
     createdAt: undefined,
     updatedAt: undefined,
@@ -242,16 +260,16 @@ function createBaseChannelEntity(): ChannelEntity {
 
 export const ChannelEntity: MessageFns<ChannelEntity> = {
   encode(message: ChannelEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(18).string(message.partnerId);
     }
-    if (message.channelKey !== '') {
+    if (message.channelKey !== "") {
       writer.uint32(26).string(message.channelKey);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(34).string(message.name);
     }
     if (message.isActive !== false) {
@@ -351,18 +369,18 @@ export const ChannelEntity: MessageFns<ChannelEntity> = {
 };
 
 function createBaseCreateChannelRequest(): CreateChannelRequest {
-  return { partnerId: '', channelKey: '', name: '', isActive: false };
+  return { partnerId: "", channelKey: "", name: "", isActive: false };
 }
 
 export const CreateChannelRequest: MessageFns<CreateChannelRequest> = {
   encode(message: CreateChannelRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
-    if (message.channelKey !== '') {
+    if (message.channelKey !== "") {
       writer.uint32(18).string(message.channelKey);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(26).string(message.name);
     }
     if (message.isActive !== false) {
@@ -421,18 +439,18 @@ export const CreateChannelRequest: MessageFns<CreateChannelRequest> = {
 };
 
 function createBaseUpdateChannelRequest(): UpdateChannelRequest {
-  return { id: '', channelKey: '', name: '', isActive: false };
+  return { id: "", channelKey: "", name: "", isActive: false };
 }
 
 export const UpdateChannelRequest: MessageFns<UpdateChannelRequest> = {
   encode(message: UpdateChannelRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.channelKey !== '') {
+    if (message.channelKey !== "") {
       writer.uint32(18).string(message.channelKey);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(26).string(message.name);
     }
     if (message.isActive !== false) {
@@ -491,12 +509,12 @@ export const UpdateChannelRequest: MessageFns<UpdateChannelRequest> = {
 };
 
 function createBaseGetChannelRequest(): GetChannelRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const GetChannelRequest: MessageFns<GetChannelRequest> = {
   encode(message: GetChannelRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -528,12 +546,12 @@ export const GetChannelRequest: MessageFns<GetChannelRequest> = {
 };
 
 function createBaseDeleteChannelRequest(): DeleteChannelRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const DeleteChannelRequest: MessageFns<DeleteChannelRequest> = {
   encode(message: DeleteChannelRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -565,12 +583,12 @@ export const DeleteChannelRequest: MessageFns<DeleteChannelRequest> = {
 };
 
 function createBaseListChannelsRequest(): ListChannelsRequest {
-  return { partnerId: '', page: 0, pageSize: 0 };
+  return { partnerId: "", page: 0, pageSize: 0 };
 }
 
 export const ListChannelsRequest: MessageFns<ListChannelsRequest> = {
   encode(message: ListChannelsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
     if (message.page !== 0) {
@@ -662,18 +680,18 @@ export const ListChannelsResponse: MessageFns<ListChannelsResponse> = {
 
 function createBaseRecordingReservationEntity(): RecordingReservationEntity {
   return {
-    id: '',
-    partnerId: '',
-    channelKey: '',
+    id: "",
+    partnerId: "",
+    channelKey: "",
     startTime: undefined,
     endTime: undefined,
-    jobId: '',
+    jobId: "",
     status: 0,
     overlayRequired: false,
-    cancelReason: '',
-    createdBy: '',
-    createdByType: '',
-    updatedBy: '',
+    cancelReason: "",
+    createdBy: "",
+    createdByType: "",
+    updatedBy: "",
     createdAt: undefined,
     updatedAt: undefined,
     deletedAt: undefined,
@@ -681,17 +699,14 @@ function createBaseRecordingReservationEntity(): RecordingReservationEntity {
 }
 
 export const RecordingReservationEntity: MessageFns<RecordingReservationEntity> = {
-  encode(
-    message: RecordingReservationEntity,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.id !== '') {
+  encode(message: RecordingReservationEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(18).string(message.partnerId);
     }
-    if (message.channelKey !== '') {
+    if (message.channelKey !== "") {
       writer.uint32(26).string(message.channelKey);
     }
     if (message.startTime !== undefined) {
@@ -700,7 +715,7 @@ export const RecordingReservationEntity: MessageFns<RecordingReservationEntity> 
     if (message.endTime !== undefined) {
       Timestamp.encode(message.endTime, writer.uint32(42).fork()).join();
     }
-    if (message.jobId !== '') {
+    if (message.jobId !== "") {
       writer.uint32(50).string(message.jobId);
     }
     if (message.status !== 0) {
@@ -709,16 +724,16 @@ export const RecordingReservationEntity: MessageFns<RecordingReservationEntity> 
     if (message.overlayRequired !== false) {
       writer.uint32(64).bool(message.overlayRequired);
     }
-    if (message.cancelReason !== '') {
+    if (message.cancelReason !== "") {
       writer.uint32(74).string(message.cancelReason);
     }
-    if (message.createdBy !== '') {
+    if (message.createdBy !== "") {
       writer.uint32(82).string(message.createdBy);
     }
-    if (message.createdByType !== '') {
+    if (message.createdByType !== "") {
       writer.uint32(90).string(message.createdByType);
     }
-    if (message.updatedBy !== '') {
+    if (message.updatedBy !== "") {
       writer.uint32(98).string(message.updatedBy);
     }
     if (message.createdAt !== undefined) {
@@ -872,28 +887,25 @@ export const RecordingReservationEntity: MessageFns<RecordingReservationEntity> 
 
 function createBaseCreateRecordingReservationRequest(): CreateRecordingReservationRequest {
   return {
-    partnerId: '',
-    channelKey: '',
+    partnerId: "",
+    channelKey: "",
     startTime: undefined,
     endTime: undefined,
-    jobId: '',
+    jobId: "",
     status: 0,
     overlayRequired: false,
-    cancelReason: '',
-    createdBy: '',
-    createdByType: '',
+    cancelReason: "",
+    createdBy: "",
+    createdByType: "",
   };
 }
 
 export const CreateRecordingReservationRequest: MessageFns<CreateRecordingReservationRequest> = {
-  encode(
-    message: CreateRecordingReservationRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.partnerId !== '') {
+  encode(message: CreateRecordingReservationRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
-    if (message.channelKey !== '') {
+    if (message.channelKey !== "") {
       writer.uint32(18).string(message.channelKey);
     }
     if (message.startTime !== undefined) {
@@ -902,7 +914,7 @@ export const CreateRecordingReservationRequest: MessageFns<CreateRecordingReserv
     if (message.endTime !== undefined) {
       Timestamp.encode(message.endTime, writer.uint32(34).fork()).join();
     }
-    if (message.jobId !== '') {
+    if (message.jobId !== "") {
       writer.uint32(42).string(message.jobId);
     }
     if (message.status !== 0) {
@@ -911,13 +923,13 @@ export const CreateRecordingReservationRequest: MessageFns<CreateRecordingReserv
     if (message.overlayRequired !== false) {
       writer.uint32(56).bool(message.overlayRequired);
     }
-    if (message.cancelReason !== '') {
+    if (message.cancelReason !== "") {
       writer.uint32(66).string(message.cancelReason);
     }
-    if (message.createdBy !== '') {
+    if (message.createdBy !== "") {
       writer.uint32(74).string(message.createdBy);
     }
-    if (message.createdByType !== '') {
+    if (message.createdByType !== "") {
       writer.uint32(82).string(message.createdByType);
     }
     return writer;
@@ -1022,23 +1034,20 @@ export const CreateRecordingReservationRequest: MessageFns<CreateRecordingReserv
 
 function createBaseUpdateRecordingReservationRequest(): UpdateRecordingReservationRequest {
   return {
-    id: '',
+    id: "",
     startTime: undefined,
     endTime: undefined,
-    jobId: '',
+    jobId: "",
     status: 0,
     overlayRequired: false,
-    cancelReason: '',
-    updatedBy: '',
+    cancelReason: "",
+    updatedBy: "",
   };
 }
 
 export const UpdateRecordingReservationRequest: MessageFns<UpdateRecordingReservationRequest> = {
-  encode(
-    message: UpdateRecordingReservationRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.id !== '') {
+  encode(message: UpdateRecordingReservationRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     if (message.startTime !== undefined) {
@@ -1047,7 +1056,7 @@ export const UpdateRecordingReservationRequest: MessageFns<UpdateRecordingReserv
     if (message.endTime !== undefined) {
       Timestamp.encode(message.endTime, writer.uint32(26).fork()).join();
     }
-    if (message.jobId !== '') {
+    if (message.jobId !== "") {
       writer.uint32(34).string(message.jobId);
     }
     if (message.status !== 0) {
@@ -1056,10 +1065,10 @@ export const UpdateRecordingReservationRequest: MessageFns<UpdateRecordingReserv
     if (message.overlayRequired !== false) {
       writer.uint32(48).bool(message.overlayRequired);
     }
-    if (message.cancelReason !== '') {
+    if (message.cancelReason !== "") {
       writer.uint32(58).string(message.cancelReason);
     }
-    if (message.updatedBy !== '') {
+    if (message.updatedBy !== "") {
       writer.uint32(66).string(message.updatedBy);
     }
     return writer;
@@ -1147,15 +1156,12 @@ export const UpdateRecordingReservationRequest: MessageFns<UpdateRecordingReserv
 };
 
 function createBaseGetRecordingReservationRequest(): GetRecordingReservationRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const GetRecordingReservationRequest: MessageFns<GetRecordingReservationRequest> = {
-  encode(
-    message: GetRecordingReservationRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.id !== '') {
+  encode(message: GetRecordingReservationRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -1187,18 +1193,15 @@ export const GetRecordingReservationRequest: MessageFns<GetRecordingReservationR
 };
 
 function createBaseDeleteRecordingReservationRequest(): DeleteRecordingReservationRequest {
-  return { id: '', deletedBy: '' };
+  return { id: "", deletedBy: "" };
 }
 
 export const DeleteRecordingReservationRequest: MessageFns<DeleteRecordingReservationRequest> = {
-  encode(
-    message: DeleteRecordingReservationRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.id !== '') {
+  encode(message: DeleteRecordingReservationRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.deletedBy !== '') {
+    if (message.deletedBy !== "") {
       writer.uint32(18).string(message.deletedBy);
     }
     return writer;
@@ -1238,18 +1241,15 @@ export const DeleteRecordingReservationRequest: MessageFns<DeleteRecordingReserv
 };
 
 function createBaseListRecordingReservationsRequest(): ListRecordingReservationsRequest {
-  return { partnerId: '', channelKey: '', status: 0, page: 0, pageSize: 0 };
+  return { partnerId: "", channelKey: "", status: 0, page: 0, pageSize: 0 };
 }
 
 export const ListRecordingReservationsRequest: MessageFns<ListRecordingReservationsRequest> = {
-  encode(
-    message: ListRecordingReservationsRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.partnerId !== '') {
+  encode(message: ListRecordingReservationsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
-    if (message.channelKey !== '') {
+    if (message.channelKey !== "") {
       writer.uint32(18).string(message.channelKey);
     }
     if (message.status !== 0) {
@@ -1326,10 +1326,7 @@ function createBaseListRecordingReservationsResponse(): ListRecordingReservation
 }
 
 export const ListRecordingReservationsResponse: MessageFns<ListRecordingReservationsResponse> = {
-  encode(
-    message: ListRecordingReservationsResponse,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
+  encode(message: ListRecordingReservationsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     for (const v of message.reservations) {
       RecordingReservationEntity.encode(v!, writer.uint32(10).fork()).join();
     }
@@ -1363,12 +1360,12 @@ export const ListRecordingReservationsResponse: MessageFns<ListRecordingReservat
 
 function createBaseReservationLogEntity(): ReservationLogEntity {
   return {
-    id: '',
+    id: "",
     createdAt: undefined,
-    reservationId: '',
+    reservationId: "",
     status: 0,
-    message: '',
-    errorCode: '',
+    message: "",
+    errorCode: "",
     metadata: undefined,
     updatedAt: undefined,
     deletedAt: undefined,
@@ -1377,22 +1374,22 @@ function createBaseReservationLogEntity(): ReservationLogEntity {
 
 export const ReservationLogEntity: MessageFns<ReservationLogEntity> = {
   encode(message: ReservationLogEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     if (message.createdAt !== undefined) {
       Timestamp.encode(message.createdAt, writer.uint32(18).fork()).join();
     }
-    if (message.reservationId !== '') {
+    if (message.reservationId !== "") {
       writer.uint32(26).string(message.reservationId);
     }
     if (message.status !== 0) {
       writer.uint32(32).int32(message.status);
     }
-    if (message.message !== '') {
+    if (message.message !== "") {
       writer.uint32(42).string(message.message);
     }
-    if (message.errorCode !== '') {
+    if (message.errorCode !== "") {
       writer.uint32(50).string(message.errorCode);
     }
     if (message.metadata !== undefined) {
@@ -1497,24 +1494,21 @@ export const ReservationLogEntity: MessageFns<ReservationLogEntity> = {
 };
 
 function createBaseCreateReservationLogRequest(): CreateReservationLogRequest {
-  return { reservationId: '', status: 0, message: '', errorCode: '', metadata: undefined };
+  return { reservationId: "", status: 0, message: "", errorCode: "", metadata: undefined };
 }
 
 export const CreateReservationLogRequest: MessageFns<CreateReservationLogRequest> = {
-  encode(
-    message: CreateReservationLogRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.reservationId !== '') {
+  encode(message: CreateReservationLogRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.reservationId !== "") {
       writer.uint32(10).string(message.reservationId);
     }
     if (message.status !== 0) {
       writer.uint32(16).int32(message.status);
     }
-    if (message.message !== '') {
+    if (message.message !== "") {
       writer.uint32(26).string(message.message);
     }
-    if (message.errorCode !== '') {
+    if (message.errorCode !== "") {
       writer.uint32(34).string(message.errorCode);
     }
     if (message.metadata !== undefined) {
@@ -1581,15 +1575,12 @@ export const CreateReservationLogRequest: MessageFns<CreateReservationLogRequest
 };
 
 function createBaseGetReservationLogRequest(): GetReservationLogRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const GetReservationLogRequest: MessageFns<GetReservationLogRequest> = {
-  encode(
-    message: GetReservationLogRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.id !== '') {
+  encode(message: GetReservationLogRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -1621,15 +1612,12 @@ export const GetReservationLogRequest: MessageFns<GetReservationLogRequest> = {
 };
 
 function createBaseListReservationLogsRequest(): ListReservationLogsRequest {
-  return { reservationId: '', page: 0, pageSize: 0 };
+  return { reservationId: "", page: 0, pageSize: 0 };
 }
 
 export const ListReservationLogsRequest: MessageFns<ListReservationLogsRequest> = {
-  encode(
-    message: ListReservationLogsRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.reservationId !== '') {
+  encode(message: ListReservationLogsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.reservationId !== "") {
       writer.uint32(10).string(message.reservationId);
     }
     if (message.page !== 0) {
@@ -1687,10 +1675,7 @@ function createBaseListReservationLogsResponse(): ListReservationLogsResponse {
 }
 
 export const ListReservationLogsResponse: MessageFns<ListReservationLogsResponse> = {
-  encode(
-    message: ListReservationLogsResponse,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
+  encode(message: ListReservationLogsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     for (const v of message.logs) {
       ReservationLogEntity.encode(v!, writer.uint32(10).fork()).join();
     }
@@ -1722,7 +1707,7 @@ export const ListReservationLogsResponse: MessageFns<ListReservationLogsResponse
   },
 };
 
-wrappers['.google.protobuf.Struct'] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
+wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
 
 /**
  * -----------------------------------------------------------------------------
@@ -1745,21 +1730,13 @@ export interface QueueServiceClient {
 
   /** 녹화 예약 CRUD */
 
-  createRecordingReservation(
-    request: CreateRecordingReservationRequest,
-  ): Observable<RecordingReservationEntity>;
+  createRecordingReservation(request: CreateRecordingReservationRequest): Observable<RecordingReservationEntity>;
 
-  getRecordingReservation(
-    request: GetRecordingReservationRequest,
-  ): Observable<RecordingReservationEntity>;
+  getRecordingReservation(request: GetRecordingReservationRequest): Observable<RecordingReservationEntity>;
 
-  listRecordingReservations(
-    request: ListRecordingReservationsRequest,
-  ): Observable<ListRecordingReservationsResponse>;
+  listRecordingReservations(request: ListRecordingReservationsRequest): Observable<ListRecordingReservationsResponse>;
 
-  updateRecordingReservation(
-    request: UpdateRecordingReservationRequest,
-  ): Observable<RecordingReservationEntity>;
+  updateRecordingReservation(request: UpdateRecordingReservationRequest): Observable<RecordingReservationEntity>;
 
   deleteRecordingReservation(request: DeleteRecordingReservationRequest): Observable<Empty>;
 
@@ -1781,21 +1758,15 @@ export interface QueueServiceClient {
 export interface QueueServiceController {
   /** 채널 CRUD */
 
-  createChannel(
-    request: CreateChannelRequest,
-  ): Promise<ChannelEntity> | Observable<ChannelEntity> | ChannelEntity;
+  createChannel(request: CreateChannelRequest): Promise<ChannelEntity> | Observable<ChannelEntity> | ChannelEntity;
 
-  getChannel(
-    request: GetChannelRequest,
-  ): Promise<ChannelEntity> | Observable<ChannelEntity> | ChannelEntity;
+  getChannel(request: GetChannelRequest): Promise<ChannelEntity> | Observable<ChannelEntity> | ChannelEntity;
 
   listChannels(
     request: ListChannelsRequest,
   ): Promise<ListChannelsResponse> | Observable<ListChannelsResponse> | ListChannelsResponse;
 
-  updateChannel(
-    request: UpdateChannelRequest,
-  ): Promise<ChannelEntity> | Observable<ChannelEntity> | ChannelEntity;
+  updateChannel(request: UpdateChannelRequest): Promise<ChannelEntity> | Observable<ChannelEntity> | ChannelEntity;
 
   deleteChannel(request: DeleteChannelRequest): void;
 
@@ -1803,17 +1774,11 @@ export interface QueueServiceController {
 
   createRecordingReservation(
     request: CreateRecordingReservationRequest,
-  ):
-    | Promise<RecordingReservationEntity>
-    | Observable<RecordingReservationEntity>
-    | RecordingReservationEntity;
+  ): Promise<RecordingReservationEntity> | Observable<RecordingReservationEntity> | RecordingReservationEntity;
 
   getRecordingReservation(
     request: GetRecordingReservationRequest,
-  ):
-    | Promise<RecordingReservationEntity>
-    | Observable<RecordingReservationEntity>
-    | RecordingReservationEntity;
+  ): Promise<RecordingReservationEntity> | Observable<RecordingReservationEntity> | RecordingReservationEntity;
 
   listRecordingReservations(
     request: ListRecordingReservationsRequest,
@@ -1824,10 +1789,7 @@ export interface QueueServiceController {
 
   updateRecordingReservation(
     request: UpdateRecordingReservationRequest,
-  ):
-    | Promise<RecordingReservationEntity>
-    | Observable<RecordingReservationEntity>
-    | RecordingReservationEntity;
+  ): Promise<RecordingReservationEntity> | Observable<RecordingReservationEntity> | RecordingReservationEntity;
 
   deleteRecordingReservation(request: DeleteRecordingReservationRequest): void;
 
@@ -1843,42 +1805,39 @@ export interface QueueServiceController {
 
   listReservationLogs(
     request: ListReservationLogsRequest,
-  ):
-    | Promise<ListReservationLogsResponse>
-    | Observable<ListReservationLogsResponse>
-    | ListReservationLogsResponse;
+  ): Promise<ListReservationLogsResponse> | Observable<ListReservationLogsResponse> | ListReservationLogsResponse;
 }
 
 export function QueueServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = [
-      'createChannel',
-      'getChannel',
-      'listChannels',
-      'updateChannel',
-      'deleteChannel',
-      'createRecordingReservation',
-      'getRecordingReservation',
-      'listRecordingReservations',
-      'updateRecordingReservation',
-      'deleteRecordingReservation',
-      'createReservationLog',
-      'getReservationLog',
-      'listReservationLogs',
+      "createChannel",
+      "getChannel",
+      "listChannels",
+      "updateChannel",
+      "deleteChannel",
+      "createRecordingReservation",
+      "getRecordingReservation",
+      "listRecordingReservations",
+      "updateRecordingReservation",
+      "deleteRecordingReservation",
+      "createReservationLog",
+      "getReservationLog",
+      "listReservationLogs",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod('QueueService', method)(constructor.prototype[method], method, descriptor);
+      GrpcMethod("QueueService", method)(constructor.prototype[method], method, descriptor);
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod('QueueService', method)(constructor.prototype[method], method, descriptor);
+      GrpcStreamMethod("QueueService", method)(constructor.prototype[method], method, descriptor);
     }
   };
 }
 
-export const QUEUE_SERVICE_NAME = 'QueueService';
+export const QUEUE_SERVICE_NAME = "QueueService";
 
 /**
  * -----------------------------------------------------------------------------
@@ -1889,63 +1848,54 @@ export type QueueServiceService = typeof QueueServiceService;
 export const QueueServiceService = {
   /** 채널 CRUD */
   createChannel: {
-    path: '/queue.QueueService/CreateChannel',
+    path: "/queue.QueueService/CreateChannel",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: CreateChannelRequest): Buffer =>
-      Buffer.from(CreateChannelRequest.encode(value).finish()),
+    requestSerialize: (value: CreateChannelRequest): Buffer => Buffer.from(CreateChannelRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateChannelRequest => CreateChannelRequest.decode(value),
-    responseSerialize: (value: ChannelEntity): Buffer =>
-      Buffer.from(ChannelEntity.encode(value).finish()),
+    responseSerialize: (value: ChannelEntity): Buffer => Buffer.from(ChannelEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): ChannelEntity => ChannelEntity.decode(value),
   },
   getChannel: {
-    path: '/queue.QueueService/GetChannel',
+    path: "/queue.QueueService/GetChannel",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetChannelRequest): Buffer =>
-      Buffer.from(GetChannelRequest.encode(value).finish()),
+    requestSerialize: (value: GetChannelRequest): Buffer => Buffer.from(GetChannelRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetChannelRequest => GetChannelRequest.decode(value),
-    responseSerialize: (value: ChannelEntity): Buffer =>
-      Buffer.from(ChannelEntity.encode(value).finish()),
+    responseSerialize: (value: ChannelEntity): Buffer => Buffer.from(ChannelEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): ChannelEntity => ChannelEntity.decode(value),
   },
   listChannels: {
-    path: '/queue.QueueService/ListChannels',
+    path: "/queue.QueueService/ListChannels",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListChannelsRequest): Buffer =>
-      Buffer.from(ListChannelsRequest.encode(value).finish()),
+    requestSerialize: (value: ListChannelsRequest): Buffer => Buffer.from(ListChannelsRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListChannelsRequest => ListChannelsRequest.decode(value),
     responseSerialize: (value: ListChannelsResponse): Buffer =>
       Buffer.from(ListChannelsResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListChannelsResponse =>
-      ListChannelsResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListChannelsResponse => ListChannelsResponse.decode(value),
   },
   updateChannel: {
-    path: '/queue.QueueService/UpdateChannel',
+    path: "/queue.QueueService/UpdateChannel",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: UpdateChannelRequest): Buffer =>
-      Buffer.from(UpdateChannelRequest.encode(value).finish()),
+    requestSerialize: (value: UpdateChannelRequest): Buffer => Buffer.from(UpdateChannelRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateChannelRequest => UpdateChannelRequest.decode(value),
-    responseSerialize: (value: ChannelEntity): Buffer =>
-      Buffer.from(ChannelEntity.encode(value).finish()),
+    responseSerialize: (value: ChannelEntity): Buffer => Buffer.from(ChannelEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): ChannelEntity => ChannelEntity.decode(value),
   },
   deleteChannel: {
-    path: '/queue.QueueService/DeleteChannel',
+    path: "/queue.QueueService/DeleteChannel",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: DeleteChannelRequest): Buffer =>
-      Buffer.from(DeleteChannelRequest.encode(value).finish()),
+    requestSerialize: (value: DeleteChannelRequest): Buffer => Buffer.from(DeleteChannelRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteChannelRequest => DeleteChannelRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 녹화 예약 CRUD */
   createRecordingReservation: {
-    path: '/queue.QueueService/CreateRecordingReservation',
+    path: "/queue.QueueService/CreateRecordingReservation",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreateRecordingReservationRequest): Buffer =>
@@ -1954,24 +1904,21 @@ export const QueueServiceService = {
       CreateRecordingReservationRequest.decode(value),
     responseSerialize: (value: RecordingReservationEntity): Buffer =>
       Buffer.from(RecordingReservationEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): RecordingReservationEntity =>
-      RecordingReservationEntity.decode(value),
+    responseDeserialize: (value: Buffer): RecordingReservationEntity => RecordingReservationEntity.decode(value),
   },
   getRecordingReservation: {
-    path: '/queue.QueueService/GetRecordingReservation',
+    path: "/queue.QueueService/GetRecordingReservation",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: GetRecordingReservationRequest): Buffer =>
       Buffer.from(GetRecordingReservationRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): GetRecordingReservationRequest =>
-      GetRecordingReservationRequest.decode(value),
+    requestDeserialize: (value: Buffer): GetRecordingReservationRequest => GetRecordingReservationRequest.decode(value),
     responseSerialize: (value: RecordingReservationEntity): Buffer =>
       Buffer.from(RecordingReservationEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): RecordingReservationEntity =>
-      RecordingReservationEntity.decode(value),
+    responseDeserialize: (value: Buffer): RecordingReservationEntity => RecordingReservationEntity.decode(value),
   },
   listRecordingReservations: {
-    path: '/queue.QueueService/ListRecordingReservations',
+    path: "/queue.QueueService/ListRecordingReservations",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListRecordingReservationsRequest): Buffer =>
@@ -1984,7 +1931,7 @@ export const QueueServiceService = {
       ListRecordingReservationsResponse.decode(value),
   },
   updateRecordingReservation: {
-    path: '/queue.QueueService/UpdateRecordingReservation',
+    path: "/queue.QueueService/UpdateRecordingReservation",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: UpdateRecordingReservationRequest): Buffer =>
@@ -1993,11 +1940,10 @@ export const QueueServiceService = {
       UpdateRecordingReservationRequest.decode(value),
     responseSerialize: (value: RecordingReservationEntity): Buffer =>
       Buffer.from(RecordingReservationEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): RecordingReservationEntity =>
-      RecordingReservationEntity.decode(value),
+    responseDeserialize: (value: Buffer): RecordingReservationEntity => RecordingReservationEntity.decode(value),
   },
   deleteRecordingReservation: {
-    path: '/queue.QueueService/DeleteRecordingReservation',
+    path: "/queue.QueueService/DeleteRecordingReservation",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: DeleteRecordingReservationRequest): Buffer =>
@@ -2009,43 +1955,37 @@ export const QueueServiceService = {
   },
   /** 예약 로그 관리 */
   createReservationLog: {
-    path: '/queue.QueueService/CreateReservationLog',
+    path: "/queue.QueueService/CreateReservationLog",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreateReservationLogRequest): Buffer =>
       Buffer.from(CreateReservationLogRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): CreateReservationLogRequest =>
-      CreateReservationLogRequest.decode(value),
+    requestDeserialize: (value: Buffer): CreateReservationLogRequest => CreateReservationLogRequest.decode(value),
     responseSerialize: (value: ReservationLogEntity): Buffer =>
       Buffer.from(ReservationLogEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ReservationLogEntity =>
-      ReservationLogEntity.decode(value),
+    responseDeserialize: (value: Buffer): ReservationLogEntity => ReservationLogEntity.decode(value),
   },
   getReservationLog: {
-    path: '/queue.QueueService/GetReservationLog',
+    path: "/queue.QueueService/GetReservationLog",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: GetReservationLogRequest): Buffer =>
       Buffer.from(GetReservationLogRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): GetReservationLogRequest =>
-      GetReservationLogRequest.decode(value),
+    requestDeserialize: (value: Buffer): GetReservationLogRequest => GetReservationLogRequest.decode(value),
     responseSerialize: (value: ReservationLogEntity): Buffer =>
       Buffer.from(ReservationLogEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ReservationLogEntity =>
-      ReservationLogEntity.decode(value),
+    responseDeserialize: (value: Buffer): ReservationLogEntity => ReservationLogEntity.decode(value),
   },
   listReservationLogs: {
-    path: '/queue.QueueService/ListReservationLogs',
+    path: "/queue.QueueService/ListReservationLogs",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListReservationLogsRequest): Buffer =>
       Buffer.from(ListReservationLogsRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): ListReservationLogsRequest =>
-      ListReservationLogsRequest.decode(value),
+    requestDeserialize: (value: Buffer): ListReservationLogsRequest => ListReservationLogsRequest.decode(value),
     responseSerialize: (value: ListReservationLogsResponse): Buffer =>
       Buffer.from(ListReservationLogsResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListReservationLogsResponse =>
-      ListReservationLogsResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListReservationLogsResponse => ListReservationLogsResponse.decode(value),
   },
 } as const;
 
@@ -2057,22 +1997,10 @@ export interface QueueServiceServer extends UntypedServiceImplementation {
   updateChannel: handleUnaryCall<UpdateChannelRequest, ChannelEntity>;
   deleteChannel: handleUnaryCall<DeleteChannelRequest, Empty>;
   /** 녹화 예약 CRUD */
-  createRecordingReservation: handleUnaryCall<
-    CreateRecordingReservationRequest,
-    RecordingReservationEntity
-  >;
-  getRecordingReservation: handleUnaryCall<
-    GetRecordingReservationRequest,
-    RecordingReservationEntity
-  >;
-  listRecordingReservations: handleUnaryCall<
-    ListRecordingReservationsRequest,
-    ListRecordingReservationsResponse
-  >;
-  updateRecordingReservation: handleUnaryCall<
-    UpdateRecordingReservationRequest,
-    RecordingReservationEntity
-  >;
+  createRecordingReservation: handleUnaryCall<CreateRecordingReservationRequest, RecordingReservationEntity>;
+  getRecordingReservation: handleUnaryCall<GetRecordingReservationRequest, RecordingReservationEntity>;
+  listRecordingReservations: handleUnaryCall<ListRecordingReservationsRequest, ListRecordingReservationsResponse>;
+  updateRecordingReservation: handleUnaryCall<UpdateRecordingReservationRequest, RecordingReservationEntity>;
   deleteRecordingReservation: handleUnaryCall<DeleteRecordingReservationRequest, Empty>;
   /** 예약 로그 관리 */
   createReservationLog: handleUnaryCall<CreateReservationLogRequest, ReservationLogEntity>;

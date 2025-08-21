@@ -13,15 +13,22 @@ import {
 @Module({
   imports: [
     CommonConfigModule.register({
-      envFilePath: ['apps/api-admin-service/.env', '.env'],
+      envFilePath: [
+        'apps/api-admin-service/.env.development',
+        'apps/api-admin-service/.env.production', 
+        'apps/api-admin-service/.env',
+        '.env.development',
+        '.env.production',
+        '.env'
+      ],
       validationSchema: mergeJoi(
         makeServerJoi(),
-        makeDbJoi('ADMIN', { defaultSchema: 'admin', defaultSsl: false }),
+        makeDbJoi('ADMIN', { defaultSsl: false }),
         makeRedisJoi('admin:'),
       ),
       load: [
         () => serverLoader(),
-        () => dbLoader('ADMIN', { schema: 'admin', ssl: false }),
+        () => dbLoader('ADMIN', { ssl: false }),
         () => redisLoader('admin:'),
       ],
     }),

@@ -5,7 +5,3105 @@
 // source: media-service/media.proto
 
 /* eslint-disable */
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import type { handleUnaryCall, UntypedServiceImplementation } from "@grpc/grpc-js";
+import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
+import { Observable } from "rxjs";
+import { Empty } from "../google/protobuf/empty.pb";
+import { Timestamp } from "../google/protobuf/timestamp.pb";
 
-export const protobufPackage = '';
+export const protobufPackage = "media";
 
-export const _PACKAGE_NAME = '';
+/** 비디오 및 클립 상태를 나타내는 열거형 */
+export enum VideoStatus {
+  VIDEO_STATUS_UNSPECIFIED = 0,
+  /** VIDEO_STATUS_INGEST - 업로드 중이거나 가져오는 중인 영상 */
+  VIDEO_STATUS_INGEST = 1,
+  /** VIDEO_STATUS_PROCESSING - 후처리(트랜스코딩/클립화 등) 중 */
+  VIDEO_STATUS_PROCESSING = 2,
+  /** VIDEO_STATUS_READY - 재생/배포 가능한 상태 */
+  VIDEO_STATUS_READY = 3,
+  /** VIDEO_STATUS_ARCHIVED - 장기 보관용으로 아카이브된 상태 */
+  VIDEO_STATUS_ARCHIVED = 4,
+  /** VIDEO_STATUS_FAILED - 처리 실패 */
+  VIDEO_STATUS_FAILED = 5,
+  /** VIDEO_STATUS_DELETED - 논리적으로 삭제된 상태 */
+  VIDEO_STATUS_DELETED = 6,
+}
+
+/** 비디오 정보 */
+export interface Video {
+  id: string;
+  partnerId: string;
+  channelKey: string;
+  cameraId: string;
+  filePath: string;
+  fileName: string;
+  format: string;
+  durationSeconds: number;
+  resolution: string;
+  status: VideoStatus;
+  createdAt: Timestamp | undefined;
+  updatedAt: Timestamp | undefined;
+  deletedAt: Timestamp | undefined;
+  createdBy: string;
+  updatedBy: string;
+}
+
+/** 클립 정보 */
+export interface Clip {
+  id: string;
+  videoId: string;
+  startTimeSeconds: number;
+  endTimeSeconds: number;
+  filePath: string;
+  fileName: string;
+  status: VideoStatus;
+  createdAt: Timestamp | undefined;
+  updatedAt: Timestamp | undefined;
+  deletedAt: Timestamp | undefined;
+  createdBy: string;
+  updatedBy: string;
+}
+
+/** 썸네일 정보 */
+export interface Thumbnail {
+  id: string;
+  videoId: string;
+  clipId: string;
+  filePath: string;
+  fileName: string;
+  width: number;
+  height: number;
+  frameTimeSeconds: number;
+  createdAt: Timestamp | undefined;
+  updatedAt: Timestamp | undefined;
+  deletedAt: Timestamp | undefined;
+  createdBy: string;
+  updatedBy: string;
+}
+
+/** 스프라이트 인덱스 정보 */
+export interface SpriteIndex {
+  id: string;
+  videoId: string;
+  clipId: string;
+  vttPath: string;
+  spritePath: string;
+  tileWidth: number;
+  tileHeight: number;
+  tilesPerRow: number;
+  tilesPerColumn: number;
+  createdAt: Timestamp | undefined;
+  updatedAt: Timestamp | undefined;
+  deletedAt: Timestamp | undefined;
+  createdBy: string;
+  updatedBy: string;
+}
+
+/** 미디어 감사 로그 */
+export interface MediaAuditLog {
+  id: string;
+  createdAt: Timestamp | undefined;
+  actorId: string;
+  action: string;
+  resourceType: string;
+  resourceId: string;
+  description: string;
+  /** JSON string */
+  oldValue: string;
+  /** JSON string */
+  newValue: string;
+  /** JSON string */
+  metadata: string;
+  deletedAt: Timestamp | undefined;
+}
+
+/** 비디오 생성 요청 */
+export interface CreateVideoRequest {
+  partnerId: string;
+  channelKey: string;
+  cameraId: string;
+  filePath: string;
+  fileName: string;
+  format: string;
+  durationSeconds: number;
+  resolution: string;
+  createdBy: string;
+}
+
+/** 비디오 생성 응답 */
+export interface CreateVideoResponse {
+  video: Video | undefined;
+}
+
+/** 비디오 조회 요청 */
+export interface GetVideoRequest {
+  id: string;
+}
+
+/** 비디오 조회 응답 */
+export interface GetVideoResponse {
+  video: Video | undefined;
+}
+
+/** 비디오 목록 조회 요청 */
+export interface ListVideosRequest {
+  partnerId: string;
+  channelKey: string;
+  cameraId: string;
+  status: VideoStatus;
+  page: number;
+  limit: number;
+}
+
+/** 비디오 목록 조회 응답 */
+export interface ListVideosResponse {
+  videos: Video[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+/** 비디오 업데이트 요청 */
+export interface UpdateVideoRequest {
+  id: string;
+  fileName: string;
+  format: string;
+  durationSeconds: number;
+  resolution: string;
+  status: VideoStatus;
+  updatedBy: string;
+}
+
+/** 비디오 업데이트 응답 */
+export interface UpdateVideoResponse {
+  video: Video | undefined;
+}
+
+/** 비디오 삭제 요청 */
+export interface DeleteVideoRequest {
+  id: string;
+  deletedBy: string;
+}
+
+/** 클립 생성 요청 */
+export interface CreateClipRequest {
+  videoId: string;
+  startTimeSeconds: number;
+  endTimeSeconds: number;
+  filePath: string;
+  fileName: string;
+  createdBy: string;
+}
+
+/** 클립 생성 응답 */
+export interface CreateClipResponse {
+  clip: Clip | undefined;
+}
+
+/** 클립 조회 요청 */
+export interface GetClipRequest {
+  id: string;
+}
+
+/** 클립 조회 응답 */
+export interface GetClipResponse {
+  clip: Clip | undefined;
+}
+
+/** 클립 목록 조회 요청 */
+export interface ListClipsRequest {
+  videoId: string;
+  status: VideoStatus;
+  page: number;
+  limit: number;
+}
+
+/** 클립 목록 조회 응답 */
+export interface ListClipsResponse {
+  clips: Clip[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+/** 썸네일 생성 요청 */
+export interface CreateThumbnailRequest {
+  videoId: string;
+  clipId: string;
+  filePath: string;
+  fileName: string;
+  width: number;
+  height: number;
+  frameTimeSeconds: number;
+  createdBy: string;
+}
+
+/** 썸네일 생성 응답 */
+export interface CreateThumbnailResponse {
+  thumbnail: Thumbnail | undefined;
+}
+
+/** 스프라이트 인덱스 생성 요청 */
+export interface CreateSpriteIndexRequest {
+  videoId: string;
+  clipId: string;
+  vttPath: string;
+  spritePath: string;
+  tileWidth: number;
+  tileHeight: number;
+  tilesPerRow: number;
+  tilesPerColumn: number;
+  createdBy: string;
+}
+
+/** 스프라이트 인덱스 생성 응답 */
+export interface CreateSpriteIndexResponse {
+  spriteIndex: SpriteIndex | undefined;
+}
+
+/** 감사 로그 생성 요청 */
+export interface CreateAuditLogRequest {
+  actorId: string;
+  action: string;
+  resourceType: string;
+  resourceId: string;
+  description: string;
+  oldValue: string;
+  newValue: string;
+  metadata: string;
+}
+
+/** 감사 로그 생성 응답 */
+export interface CreateAuditLogResponse {
+  auditLog: MediaAuditLog | undefined;
+}
+
+/** 감사 로그 목록 조회 요청 */
+export interface ListAuditLogsRequest {
+  actorId: string;
+  action: string;
+  resourceType: string;
+  resourceId: string;
+  startDate: Timestamp | undefined;
+  endDate: Timestamp | undefined;
+  page: number;
+  limit: number;
+}
+
+/** 감사 로그 목록 조회 응답 */
+export interface ListAuditLogsResponse {
+  auditLogs: MediaAuditLog[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export const MEDIA_PACKAGE_NAME = "media";
+
+function createBaseVideo(): Video {
+  return {
+    id: "",
+    partnerId: "",
+    channelKey: "",
+    cameraId: "",
+    filePath: "",
+    fileName: "",
+    format: "",
+    durationSeconds: 0,
+    resolution: "",
+    status: 0,
+    createdAt: undefined,
+    updatedAt: undefined,
+    deletedAt: undefined,
+    createdBy: "",
+    updatedBy: "",
+  };
+}
+
+export const Video: MessageFns<Video> = {
+  encode(message: Video, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.partnerId !== "") {
+      writer.uint32(18).string(message.partnerId);
+    }
+    if (message.channelKey !== "") {
+      writer.uint32(26).string(message.channelKey);
+    }
+    if (message.cameraId !== "") {
+      writer.uint32(34).string(message.cameraId);
+    }
+    if (message.filePath !== "") {
+      writer.uint32(42).string(message.filePath);
+    }
+    if (message.fileName !== "") {
+      writer.uint32(50).string(message.fileName);
+    }
+    if (message.format !== "") {
+      writer.uint32(58).string(message.format);
+    }
+    if (message.durationSeconds !== 0) {
+      writer.uint32(64).int32(message.durationSeconds);
+    }
+    if (message.resolution !== "") {
+      writer.uint32(74).string(message.resolution);
+    }
+    if (message.status !== 0) {
+      writer.uint32(80).int32(message.status);
+    }
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(90).fork()).join();
+    }
+    if (message.updatedAt !== undefined) {
+      Timestamp.encode(message.updatedAt, writer.uint32(98).fork()).join();
+    }
+    if (message.deletedAt !== undefined) {
+      Timestamp.encode(message.deletedAt, writer.uint32(106).fork()).join();
+    }
+    if (message.createdBy !== "") {
+      writer.uint32(114).string(message.createdBy);
+    }
+    if (message.updatedBy !== "") {
+      writer.uint32(122).string(message.updatedBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Video {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseVideo();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.channelKey = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.cameraId = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.filePath = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.fileName = reader.string();
+          continue;
+        }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.format = reader.string();
+          continue;
+        }
+        case 8: {
+          if (tag !== 64) {
+            break;
+          }
+
+          message.durationSeconds = reader.int32();
+          continue;
+        }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.resolution = reader.string();
+          continue;
+        }
+        case 10: {
+          if (tag !== 80) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        }
+        case 11: {
+          if (tag !== 90) {
+            break;
+          }
+
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 12: {
+          if (tag !== 98) {
+            break;
+          }
+
+          message.updatedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 13: {
+          if (tag !== 106) {
+            break;
+          }
+
+          message.deletedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 14: {
+          if (tag !== 114) {
+            break;
+          }
+
+          message.createdBy = reader.string();
+          continue;
+        }
+        case 15: {
+          if (tag !== 122) {
+            break;
+          }
+
+          message.updatedBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseClip(): Clip {
+  return {
+    id: "",
+    videoId: "",
+    startTimeSeconds: 0,
+    endTimeSeconds: 0,
+    filePath: "",
+    fileName: "",
+    status: 0,
+    createdAt: undefined,
+    updatedAt: undefined,
+    deletedAt: undefined,
+    createdBy: "",
+    updatedBy: "",
+  };
+}
+
+export const Clip: MessageFns<Clip> = {
+  encode(message: Clip, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.videoId !== "") {
+      writer.uint32(18).string(message.videoId);
+    }
+    if (message.startTimeSeconds !== 0) {
+      writer.uint32(24).int32(message.startTimeSeconds);
+    }
+    if (message.endTimeSeconds !== 0) {
+      writer.uint32(32).int32(message.endTimeSeconds);
+    }
+    if (message.filePath !== "") {
+      writer.uint32(42).string(message.filePath);
+    }
+    if (message.fileName !== "") {
+      writer.uint32(50).string(message.fileName);
+    }
+    if (message.status !== 0) {
+      writer.uint32(56).int32(message.status);
+    }
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(66).fork()).join();
+    }
+    if (message.updatedAt !== undefined) {
+      Timestamp.encode(message.updatedAt, writer.uint32(74).fork()).join();
+    }
+    if (message.deletedAt !== undefined) {
+      Timestamp.encode(message.deletedAt, writer.uint32(82).fork()).join();
+    }
+    if (message.createdBy !== "") {
+      writer.uint32(90).string(message.createdBy);
+    }
+    if (message.updatedBy !== "") {
+      writer.uint32(98).string(message.updatedBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Clip {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseClip();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.videoId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.startTimeSeconds = reader.int32();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.endTimeSeconds = reader.int32();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.filePath = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.fileName = reader.string();
+          continue;
+        }
+        case 7: {
+          if (tag !== 56) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.updatedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 10: {
+          if (tag !== 82) {
+            break;
+          }
+
+          message.deletedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 11: {
+          if (tag !== 90) {
+            break;
+          }
+
+          message.createdBy = reader.string();
+          continue;
+        }
+        case 12: {
+          if (tag !== 98) {
+            break;
+          }
+
+          message.updatedBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseThumbnail(): Thumbnail {
+  return {
+    id: "",
+    videoId: "",
+    clipId: "",
+    filePath: "",
+    fileName: "",
+    width: 0,
+    height: 0,
+    frameTimeSeconds: 0,
+    createdAt: undefined,
+    updatedAt: undefined,
+    deletedAt: undefined,
+    createdBy: "",
+    updatedBy: "",
+  };
+}
+
+export const Thumbnail: MessageFns<Thumbnail> = {
+  encode(message: Thumbnail, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.videoId !== "") {
+      writer.uint32(18).string(message.videoId);
+    }
+    if (message.clipId !== "") {
+      writer.uint32(26).string(message.clipId);
+    }
+    if (message.filePath !== "") {
+      writer.uint32(34).string(message.filePath);
+    }
+    if (message.fileName !== "") {
+      writer.uint32(42).string(message.fileName);
+    }
+    if (message.width !== 0) {
+      writer.uint32(48).int32(message.width);
+    }
+    if (message.height !== 0) {
+      writer.uint32(56).int32(message.height);
+    }
+    if (message.frameTimeSeconds !== 0) {
+      writer.uint32(64).int32(message.frameTimeSeconds);
+    }
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(74).fork()).join();
+    }
+    if (message.updatedAt !== undefined) {
+      Timestamp.encode(message.updatedAt, writer.uint32(82).fork()).join();
+    }
+    if (message.deletedAt !== undefined) {
+      Timestamp.encode(message.deletedAt, writer.uint32(90).fork()).join();
+    }
+    if (message.createdBy !== "") {
+      writer.uint32(98).string(message.createdBy);
+    }
+    if (message.updatedBy !== "") {
+      writer.uint32(106).string(message.updatedBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Thumbnail {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseThumbnail();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.videoId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.clipId = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.filePath = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.fileName = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.width = reader.int32();
+          continue;
+        }
+        case 7: {
+          if (tag !== 56) {
+            break;
+          }
+
+          message.height = reader.int32();
+          continue;
+        }
+        case 8: {
+          if (tag !== 64) {
+            break;
+          }
+
+          message.frameTimeSeconds = reader.int32();
+          continue;
+        }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 10: {
+          if (tag !== 82) {
+            break;
+          }
+
+          message.updatedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 11: {
+          if (tag !== 90) {
+            break;
+          }
+
+          message.deletedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 12: {
+          if (tag !== 98) {
+            break;
+          }
+
+          message.createdBy = reader.string();
+          continue;
+        }
+        case 13: {
+          if (tag !== 106) {
+            break;
+          }
+
+          message.updatedBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseSpriteIndex(): SpriteIndex {
+  return {
+    id: "",
+    videoId: "",
+    clipId: "",
+    vttPath: "",
+    spritePath: "",
+    tileWidth: 0,
+    tileHeight: 0,
+    tilesPerRow: 0,
+    tilesPerColumn: 0,
+    createdAt: undefined,
+    updatedAt: undefined,
+    deletedAt: undefined,
+    createdBy: "",
+    updatedBy: "",
+  };
+}
+
+export const SpriteIndex: MessageFns<SpriteIndex> = {
+  encode(message: SpriteIndex, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.videoId !== "") {
+      writer.uint32(18).string(message.videoId);
+    }
+    if (message.clipId !== "") {
+      writer.uint32(26).string(message.clipId);
+    }
+    if (message.vttPath !== "") {
+      writer.uint32(34).string(message.vttPath);
+    }
+    if (message.spritePath !== "") {
+      writer.uint32(42).string(message.spritePath);
+    }
+    if (message.tileWidth !== 0) {
+      writer.uint32(48).int32(message.tileWidth);
+    }
+    if (message.tileHeight !== 0) {
+      writer.uint32(56).int32(message.tileHeight);
+    }
+    if (message.tilesPerRow !== 0) {
+      writer.uint32(64).int32(message.tilesPerRow);
+    }
+    if (message.tilesPerColumn !== 0) {
+      writer.uint32(72).int32(message.tilesPerColumn);
+    }
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(82).fork()).join();
+    }
+    if (message.updatedAt !== undefined) {
+      Timestamp.encode(message.updatedAt, writer.uint32(90).fork()).join();
+    }
+    if (message.deletedAt !== undefined) {
+      Timestamp.encode(message.deletedAt, writer.uint32(98).fork()).join();
+    }
+    if (message.createdBy !== "") {
+      writer.uint32(106).string(message.createdBy);
+    }
+    if (message.updatedBy !== "") {
+      writer.uint32(114).string(message.updatedBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SpriteIndex {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSpriteIndex();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.videoId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.clipId = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.vttPath = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.spritePath = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.tileWidth = reader.int32();
+          continue;
+        }
+        case 7: {
+          if (tag !== 56) {
+            break;
+          }
+
+          message.tileHeight = reader.int32();
+          continue;
+        }
+        case 8: {
+          if (tag !== 64) {
+            break;
+          }
+
+          message.tilesPerRow = reader.int32();
+          continue;
+        }
+        case 9: {
+          if (tag !== 72) {
+            break;
+          }
+
+          message.tilesPerColumn = reader.int32();
+          continue;
+        }
+        case 10: {
+          if (tag !== 82) {
+            break;
+          }
+
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 11: {
+          if (tag !== 90) {
+            break;
+          }
+
+          message.updatedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 12: {
+          if (tag !== 98) {
+            break;
+          }
+
+          message.deletedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 13: {
+          if (tag !== 106) {
+            break;
+          }
+
+          message.createdBy = reader.string();
+          continue;
+        }
+        case 14: {
+          if (tag !== 114) {
+            break;
+          }
+
+          message.updatedBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseMediaAuditLog(): MediaAuditLog {
+  return {
+    id: "",
+    createdAt: undefined,
+    actorId: "",
+    action: "",
+    resourceType: "",
+    resourceId: "",
+    description: "",
+    oldValue: "",
+    newValue: "",
+    metadata: "",
+    deletedAt: undefined,
+  };
+}
+
+export const MediaAuditLog: MessageFns<MediaAuditLog> = {
+  encode(message: MediaAuditLog, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(18).fork()).join();
+    }
+    if (message.actorId !== "") {
+      writer.uint32(26).string(message.actorId);
+    }
+    if (message.action !== "") {
+      writer.uint32(34).string(message.action);
+    }
+    if (message.resourceType !== "") {
+      writer.uint32(42).string(message.resourceType);
+    }
+    if (message.resourceId !== "") {
+      writer.uint32(50).string(message.resourceId);
+    }
+    if (message.description !== "") {
+      writer.uint32(58).string(message.description);
+    }
+    if (message.oldValue !== "") {
+      writer.uint32(66).string(message.oldValue);
+    }
+    if (message.newValue !== "") {
+      writer.uint32(74).string(message.newValue);
+    }
+    if (message.metadata !== "") {
+      writer.uint32(82).string(message.metadata);
+    }
+    if (message.deletedAt !== undefined) {
+      Timestamp.encode(message.deletedAt, writer.uint32(90).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): MediaAuditLog {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMediaAuditLog();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.actorId = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.action = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.resourceType = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.resourceId = reader.string();
+          continue;
+        }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.description = reader.string();
+          continue;
+        }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.oldValue = reader.string();
+          continue;
+        }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.newValue = reader.string();
+          continue;
+        }
+        case 10: {
+          if (tag !== 82) {
+            break;
+          }
+
+          message.metadata = reader.string();
+          continue;
+        }
+        case 11: {
+          if (tag !== 90) {
+            break;
+          }
+
+          message.deletedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseCreateVideoRequest(): CreateVideoRequest {
+  return {
+    partnerId: "",
+    channelKey: "",
+    cameraId: "",
+    filePath: "",
+    fileName: "",
+    format: "",
+    durationSeconds: 0,
+    resolution: "",
+    createdBy: "",
+  };
+}
+
+export const CreateVideoRequest: MessageFns<CreateVideoRequest> = {
+  encode(message: CreateVideoRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
+      writer.uint32(10).string(message.partnerId);
+    }
+    if (message.channelKey !== "") {
+      writer.uint32(18).string(message.channelKey);
+    }
+    if (message.cameraId !== "") {
+      writer.uint32(26).string(message.cameraId);
+    }
+    if (message.filePath !== "") {
+      writer.uint32(34).string(message.filePath);
+    }
+    if (message.fileName !== "") {
+      writer.uint32(42).string(message.fileName);
+    }
+    if (message.format !== "") {
+      writer.uint32(50).string(message.format);
+    }
+    if (message.durationSeconds !== 0) {
+      writer.uint32(56).int32(message.durationSeconds);
+    }
+    if (message.resolution !== "") {
+      writer.uint32(66).string(message.resolution);
+    }
+    if (message.createdBy !== "") {
+      writer.uint32(74).string(message.createdBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateVideoRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateVideoRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.channelKey = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.cameraId = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.filePath = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.fileName = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.format = reader.string();
+          continue;
+        }
+        case 7: {
+          if (tag !== 56) {
+            break;
+          }
+
+          message.durationSeconds = reader.int32();
+          continue;
+        }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.resolution = reader.string();
+          continue;
+        }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.createdBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseCreateVideoResponse(): CreateVideoResponse {
+  return { video: undefined };
+}
+
+export const CreateVideoResponse: MessageFns<CreateVideoResponse> = {
+  encode(message: CreateVideoResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.video !== undefined) {
+      Video.encode(message.video, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateVideoResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateVideoResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.video = Video.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetVideoRequest(): GetVideoRequest {
+  return { id: "" };
+}
+
+export const GetVideoRequest: MessageFns<GetVideoRequest> = {
+  encode(message: GetVideoRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetVideoRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetVideoRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetVideoResponse(): GetVideoResponse {
+  return { video: undefined };
+}
+
+export const GetVideoResponse: MessageFns<GetVideoResponse> = {
+  encode(message: GetVideoResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.video !== undefined) {
+      Video.encode(message.video, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetVideoResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetVideoResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.video = Video.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseListVideosRequest(): ListVideosRequest {
+  return { partnerId: "", channelKey: "", cameraId: "", status: 0, page: 0, limit: 0 };
+}
+
+export const ListVideosRequest: MessageFns<ListVideosRequest> = {
+  encode(message: ListVideosRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
+      writer.uint32(10).string(message.partnerId);
+    }
+    if (message.channelKey !== "") {
+      writer.uint32(18).string(message.channelKey);
+    }
+    if (message.cameraId !== "") {
+      writer.uint32(26).string(message.cameraId);
+    }
+    if (message.status !== 0) {
+      writer.uint32(32).int32(message.status);
+    }
+    if (message.page !== 0) {
+      writer.uint32(40).int32(message.page);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(48).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListVideosRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListVideosRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.channelKey = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.cameraId = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        }
+        case 5: {
+          if (tag !== 40) {
+            break;
+          }
+
+          message.page = reader.int32();
+          continue;
+        }
+        case 6: {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseListVideosResponse(): ListVideosResponse {
+  return { videos: [], total: 0, page: 0, limit: 0 };
+}
+
+export const ListVideosResponse: MessageFns<ListVideosResponse> = {
+  encode(message: ListVideosResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.videos) {
+      Video.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.total !== 0) {
+      writer.uint32(16).int32(message.total);
+    }
+    if (message.page !== 0) {
+      writer.uint32(24).int32(message.page);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(32).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListVideosResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListVideosResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.videos.push(Video.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.total = reader.int32();
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.page = reader.int32();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseUpdateVideoRequest(): UpdateVideoRequest {
+  return { id: "", fileName: "", format: "", durationSeconds: 0, resolution: "", status: 0, updatedBy: "" };
+}
+
+export const UpdateVideoRequest: MessageFns<UpdateVideoRequest> = {
+  encode(message: UpdateVideoRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.fileName !== "") {
+      writer.uint32(18).string(message.fileName);
+    }
+    if (message.format !== "") {
+      writer.uint32(26).string(message.format);
+    }
+    if (message.durationSeconds !== 0) {
+      writer.uint32(32).int32(message.durationSeconds);
+    }
+    if (message.resolution !== "") {
+      writer.uint32(42).string(message.resolution);
+    }
+    if (message.status !== 0) {
+      writer.uint32(48).int32(message.status);
+    }
+    if (message.updatedBy !== "") {
+      writer.uint32(58).string(message.updatedBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdateVideoRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateVideoRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.fileName = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.format = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.durationSeconds = reader.int32();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.resolution = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.updatedBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseUpdateVideoResponse(): UpdateVideoResponse {
+  return { video: undefined };
+}
+
+export const UpdateVideoResponse: MessageFns<UpdateVideoResponse> = {
+  encode(message: UpdateVideoResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.video !== undefined) {
+      Video.encode(message.video, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdateVideoResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateVideoResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.video = Video.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseDeleteVideoRequest(): DeleteVideoRequest {
+  return { id: "", deletedBy: "" };
+}
+
+export const DeleteVideoRequest: MessageFns<DeleteVideoRequest> = {
+  encode(message: DeleteVideoRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.deletedBy !== "") {
+      writer.uint32(18).string(message.deletedBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DeleteVideoRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseDeleteVideoRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.deletedBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseCreateClipRequest(): CreateClipRequest {
+  return { videoId: "", startTimeSeconds: 0, endTimeSeconds: 0, filePath: "", fileName: "", createdBy: "" };
+}
+
+export const CreateClipRequest: MessageFns<CreateClipRequest> = {
+  encode(message: CreateClipRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.videoId !== "") {
+      writer.uint32(10).string(message.videoId);
+    }
+    if (message.startTimeSeconds !== 0) {
+      writer.uint32(16).int32(message.startTimeSeconds);
+    }
+    if (message.endTimeSeconds !== 0) {
+      writer.uint32(24).int32(message.endTimeSeconds);
+    }
+    if (message.filePath !== "") {
+      writer.uint32(34).string(message.filePath);
+    }
+    if (message.fileName !== "") {
+      writer.uint32(42).string(message.fileName);
+    }
+    if (message.createdBy !== "") {
+      writer.uint32(50).string(message.createdBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateClipRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateClipRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.videoId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.startTimeSeconds = reader.int32();
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.endTimeSeconds = reader.int32();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.filePath = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.fileName = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.createdBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseCreateClipResponse(): CreateClipResponse {
+  return { clip: undefined };
+}
+
+export const CreateClipResponse: MessageFns<CreateClipResponse> = {
+  encode(message: CreateClipResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.clip !== undefined) {
+      Clip.encode(message.clip, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateClipResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateClipResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.clip = Clip.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetClipRequest(): GetClipRequest {
+  return { id: "" };
+}
+
+export const GetClipRequest: MessageFns<GetClipRequest> = {
+  encode(message: GetClipRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetClipRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetClipRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetClipResponse(): GetClipResponse {
+  return { clip: undefined };
+}
+
+export const GetClipResponse: MessageFns<GetClipResponse> = {
+  encode(message: GetClipResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.clip !== undefined) {
+      Clip.encode(message.clip, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetClipResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetClipResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.clip = Clip.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseListClipsRequest(): ListClipsRequest {
+  return { videoId: "", status: 0, page: 0, limit: 0 };
+}
+
+export const ListClipsRequest: MessageFns<ListClipsRequest> = {
+  encode(message: ListClipsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.videoId !== "") {
+      writer.uint32(10).string(message.videoId);
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    if (message.page !== 0) {
+      writer.uint32(24).int32(message.page);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(32).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListClipsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListClipsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.videoId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.page = reader.int32();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseListClipsResponse(): ListClipsResponse {
+  return { clips: [], total: 0, page: 0, limit: 0 };
+}
+
+export const ListClipsResponse: MessageFns<ListClipsResponse> = {
+  encode(message: ListClipsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.clips) {
+      Clip.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.total !== 0) {
+      writer.uint32(16).int32(message.total);
+    }
+    if (message.page !== 0) {
+      writer.uint32(24).int32(message.page);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(32).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListClipsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListClipsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.clips.push(Clip.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.total = reader.int32();
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.page = reader.int32();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseCreateThumbnailRequest(): CreateThumbnailRequest {
+  return {
+    videoId: "",
+    clipId: "",
+    filePath: "",
+    fileName: "",
+    width: 0,
+    height: 0,
+    frameTimeSeconds: 0,
+    createdBy: "",
+  };
+}
+
+export const CreateThumbnailRequest: MessageFns<CreateThumbnailRequest> = {
+  encode(message: CreateThumbnailRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.videoId !== "") {
+      writer.uint32(10).string(message.videoId);
+    }
+    if (message.clipId !== "") {
+      writer.uint32(18).string(message.clipId);
+    }
+    if (message.filePath !== "") {
+      writer.uint32(26).string(message.filePath);
+    }
+    if (message.fileName !== "") {
+      writer.uint32(34).string(message.fileName);
+    }
+    if (message.width !== 0) {
+      writer.uint32(40).int32(message.width);
+    }
+    if (message.height !== 0) {
+      writer.uint32(48).int32(message.height);
+    }
+    if (message.frameTimeSeconds !== 0) {
+      writer.uint32(56).int32(message.frameTimeSeconds);
+    }
+    if (message.createdBy !== "") {
+      writer.uint32(66).string(message.createdBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateThumbnailRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateThumbnailRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.videoId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.clipId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.filePath = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.fileName = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 40) {
+            break;
+          }
+
+          message.width = reader.int32();
+          continue;
+        }
+        case 6: {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.height = reader.int32();
+          continue;
+        }
+        case 7: {
+          if (tag !== 56) {
+            break;
+          }
+
+          message.frameTimeSeconds = reader.int32();
+          continue;
+        }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.createdBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseCreateThumbnailResponse(): CreateThumbnailResponse {
+  return { thumbnail: undefined };
+}
+
+export const CreateThumbnailResponse: MessageFns<CreateThumbnailResponse> = {
+  encode(message: CreateThumbnailResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.thumbnail !== undefined) {
+      Thumbnail.encode(message.thumbnail, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateThumbnailResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateThumbnailResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.thumbnail = Thumbnail.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseCreateSpriteIndexRequest(): CreateSpriteIndexRequest {
+  return {
+    videoId: "",
+    clipId: "",
+    vttPath: "",
+    spritePath: "",
+    tileWidth: 0,
+    tileHeight: 0,
+    tilesPerRow: 0,
+    tilesPerColumn: 0,
+    createdBy: "",
+  };
+}
+
+export const CreateSpriteIndexRequest: MessageFns<CreateSpriteIndexRequest> = {
+  encode(message: CreateSpriteIndexRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.videoId !== "") {
+      writer.uint32(10).string(message.videoId);
+    }
+    if (message.clipId !== "") {
+      writer.uint32(18).string(message.clipId);
+    }
+    if (message.vttPath !== "") {
+      writer.uint32(26).string(message.vttPath);
+    }
+    if (message.spritePath !== "") {
+      writer.uint32(34).string(message.spritePath);
+    }
+    if (message.tileWidth !== 0) {
+      writer.uint32(40).int32(message.tileWidth);
+    }
+    if (message.tileHeight !== 0) {
+      writer.uint32(48).int32(message.tileHeight);
+    }
+    if (message.tilesPerRow !== 0) {
+      writer.uint32(56).int32(message.tilesPerRow);
+    }
+    if (message.tilesPerColumn !== 0) {
+      writer.uint32(64).int32(message.tilesPerColumn);
+    }
+    if (message.createdBy !== "") {
+      writer.uint32(74).string(message.createdBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateSpriteIndexRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateSpriteIndexRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.videoId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.clipId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.vttPath = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.spritePath = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 40) {
+            break;
+          }
+
+          message.tileWidth = reader.int32();
+          continue;
+        }
+        case 6: {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.tileHeight = reader.int32();
+          continue;
+        }
+        case 7: {
+          if (tag !== 56) {
+            break;
+          }
+
+          message.tilesPerRow = reader.int32();
+          continue;
+        }
+        case 8: {
+          if (tag !== 64) {
+            break;
+          }
+
+          message.tilesPerColumn = reader.int32();
+          continue;
+        }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.createdBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseCreateSpriteIndexResponse(): CreateSpriteIndexResponse {
+  return { spriteIndex: undefined };
+}
+
+export const CreateSpriteIndexResponse: MessageFns<CreateSpriteIndexResponse> = {
+  encode(message: CreateSpriteIndexResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.spriteIndex !== undefined) {
+      SpriteIndex.encode(message.spriteIndex, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateSpriteIndexResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateSpriteIndexResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.spriteIndex = SpriteIndex.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseCreateAuditLogRequest(): CreateAuditLogRequest {
+  return {
+    actorId: "",
+    action: "",
+    resourceType: "",
+    resourceId: "",
+    description: "",
+    oldValue: "",
+    newValue: "",
+    metadata: "",
+  };
+}
+
+export const CreateAuditLogRequest: MessageFns<CreateAuditLogRequest> = {
+  encode(message: CreateAuditLogRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.actorId !== "") {
+      writer.uint32(10).string(message.actorId);
+    }
+    if (message.action !== "") {
+      writer.uint32(18).string(message.action);
+    }
+    if (message.resourceType !== "") {
+      writer.uint32(26).string(message.resourceType);
+    }
+    if (message.resourceId !== "") {
+      writer.uint32(34).string(message.resourceId);
+    }
+    if (message.description !== "") {
+      writer.uint32(42).string(message.description);
+    }
+    if (message.oldValue !== "") {
+      writer.uint32(50).string(message.oldValue);
+    }
+    if (message.newValue !== "") {
+      writer.uint32(58).string(message.newValue);
+    }
+    if (message.metadata !== "") {
+      writer.uint32(66).string(message.metadata);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateAuditLogRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateAuditLogRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.actorId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.action = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.resourceType = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.resourceId = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.description = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.oldValue = reader.string();
+          continue;
+        }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.newValue = reader.string();
+          continue;
+        }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.metadata = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseCreateAuditLogResponse(): CreateAuditLogResponse {
+  return { auditLog: undefined };
+}
+
+export const CreateAuditLogResponse: MessageFns<CreateAuditLogResponse> = {
+  encode(message: CreateAuditLogResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.auditLog !== undefined) {
+      MediaAuditLog.encode(message.auditLog, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateAuditLogResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateAuditLogResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.auditLog = MediaAuditLog.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseListAuditLogsRequest(): ListAuditLogsRequest {
+  return {
+    actorId: "",
+    action: "",
+    resourceType: "",
+    resourceId: "",
+    startDate: undefined,
+    endDate: undefined,
+    page: 0,
+    limit: 0,
+  };
+}
+
+export const ListAuditLogsRequest: MessageFns<ListAuditLogsRequest> = {
+  encode(message: ListAuditLogsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.actorId !== "") {
+      writer.uint32(10).string(message.actorId);
+    }
+    if (message.action !== "") {
+      writer.uint32(18).string(message.action);
+    }
+    if (message.resourceType !== "") {
+      writer.uint32(26).string(message.resourceType);
+    }
+    if (message.resourceId !== "") {
+      writer.uint32(34).string(message.resourceId);
+    }
+    if (message.startDate !== undefined) {
+      Timestamp.encode(message.startDate, writer.uint32(42).fork()).join();
+    }
+    if (message.endDate !== undefined) {
+      Timestamp.encode(message.endDate, writer.uint32(50).fork()).join();
+    }
+    if (message.page !== 0) {
+      writer.uint32(56).int32(message.page);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(64).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListAuditLogsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListAuditLogsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.actorId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.action = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.resourceType = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.resourceId = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.startDate = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.endDate = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 7: {
+          if (tag !== 56) {
+            break;
+          }
+
+          message.page = reader.int32();
+          continue;
+        }
+        case 8: {
+          if (tag !== 64) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseListAuditLogsResponse(): ListAuditLogsResponse {
+  return { auditLogs: [], total: 0, page: 0, limit: 0 };
+}
+
+export const ListAuditLogsResponse: MessageFns<ListAuditLogsResponse> = {
+  encode(message: ListAuditLogsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.auditLogs) {
+      MediaAuditLog.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.total !== 0) {
+      writer.uint32(16).int32(message.total);
+    }
+    if (message.page !== 0) {
+      writer.uint32(24).int32(message.page);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(32).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListAuditLogsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListAuditLogsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.auditLogs.push(MediaAuditLog.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.total = reader.int32();
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.page = reader.int32();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+export interface MediaServiceClient {
+  /** 비디오 관리 */
+
+  createVideo(request: CreateVideoRequest): Observable<CreateVideoResponse>;
+
+  getVideo(request: GetVideoRequest): Observable<GetVideoResponse>;
+
+  listVideos(request: ListVideosRequest): Observable<ListVideosResponse>;
+
+  updateVideo(request: UpdateVideoRequest): Observable<UpdateVideoResponse>;
+
+  deleteVideo(request: DeleteVideoRequest): Observable<Empty>;
+
+  /** 클립 관리 */
+
+  createClip(request: CreateClipRequest): Observable<CreateClipResponse>;
+
+  getClip(request: GetClipRequest): Observable<GetClipResponse>;
+
+  listClips(request: ListClipsRequest): Observable<ListClipsResponse>;
+
+  /** 썸네일 관리 */
+
+  createThumbnail(request: CreateThumbnailRequest): Observable<CreateThumbnailResponse>;
+
+  /** 스프라이트 인덱스 관리 */
+
+  createSpriteIndex(request: CreateSpriteIndexRequest): Observable<CreateSpriteIndexResponse>;
+
+  /** 감사 로그 관리 */
+
+  createAuditLog(request: CreateAuditLogRequest): Observable<CreateAuditLogResponse>;
+
+  listAuditLogs(request: ListAuditLogsRequest): Observable<ListAuditLogsResponse>;
+}
+
+export interface MediaServiceController {
+  /** 비디오 관리 */
+
+  createVideo(
+    request: CreateVideoRequest,
+  ): Promise<CreateVideoResponse> | Observable<CreateVideoResponse> | CreateVideoResponse;
+
+  getVideo(request: GetVideoRequest): Promise<GetVideoResponse> | Observable<GetVideoResponse> | GetVideoResponse;
+
+  listVideos(
+    request: ListVideosRequest,
+  ): Promise<ListVideosResponse> | Observable<ListVideosResponse> | ListVideosResponse;
+
+  updateVideo(
+    request: UpdateVideoRequest,
+  ): Promise<UpdateVideoResponse> | Observable<UpdateVideoResponse> | UpdateVideoResponse;
+
+  deleteVideo(request: DeleteVideoRequest): void;
+
+  /** 클립 관리 */
+
+  createClip(
+    request: CreateClipRequest,
+  ): Promise<CreateClipResponse> | Observable<CreateClipResponse> | CreateClipResponse;
+
+  getClip(request: GetClipRequest): Promise<GetClipResponse> | Observable<GetClipResponse> | GetClipResponse;
+
+  listClips(request: ListClipsRequest): Promise<ListClipsResponse> | Observable<ListClipsResponse> | ListClipsResponse;
+
+  /** 썸네일 관리 */
+
+  createThumbnail(
+    request: CreateThumbnailRequest,
+  ): Promise<CreateThumbnailResponse> | Observable<CreateThumbnailResponse> | CreateThumbnailResponse;
+
+  /** 스프라이트 인덱스 관리 */
+
+  createSpriteIndex(
+    request: CreateSpriteIndexRequest,
+  ): Promise<CreateSpriteIndexResponse> | Observable<CreateSpriteIndexResponse> | CreateSpriteIndexResponse;
+
+  /** 감사 로그 관리 */
+
+  createAuditLog(
+    request: CreateAuditLogRequest,
+  ): Promise<CreateAuditLogResponse> | Observable<CreateAuditLogResponse> | CreateAuditLogResponse;
+
+  listAuditLogs(
+    request: ListAuditLogsRequest,
+  ): Promise<ListAuditLogsResponse> | Observable<ListAuditLogsResponse> | ListAuditLogsResponse;
+}
+
+export function MediaServiceControllerMethods() {
+  return function (constructor: Function) {
+    const grpcMethods: string[] = [
+      "createVideo",
+      "getVideo",
+      "listVideos",
+      "updateVideo",
+      "deleteVideo",
+      "createClip",
+      "getClip",
+      "listClips",
+      "createThumbnail",
+      "createSpriteIndex",
+      "createAuditLog",
+      "listAuditLogs",
+    ];
+    for (const method of grpcMethods) {
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
+      GrpcMethod("MediaService", method)(constructor.prototype[method], method, descriptor);
+    }
+    const grpcStreamMethods: string[] = [];
+    for (const method of grpcStreamMethods) {
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
+      GrpcStreamMethod("MediaService", method)(constructor.prototype[method], method, descriptor);
+    }
+  };
+}
+
+export const MEDIA_SERVICE_NAME = "MediaService";
+
+export type MediaServiceService = typeof MediaServiceService;
+export const MediaServiceService = {
+  /** 비디오 관리 */
+  createVideo: {
+    path: "/media.MediaService/CreateVideo",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: CreateVideoRequest): Buffer => Buffer.from(CreateVideoRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreateVideoRequest => CreateVideoRequest.decode(value),
+    responseSerialize: (value: CreateVideoResponse): Buffer => Buffer.from(CreateVideoResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CreateVideoResponse => CreateVideoResponse.decode(value),
+  },
+  getVideo: {
+    path: "/media.MediaService/GetVideo",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: GetVideoRequest): Buffer => Buffer.from(GetVideoRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetVideoRequest => GetVideoRequest.decode(value),
+    responseSerialize: (value: GetVideoResponse): Buffer => Buffer.from(GetVideoResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetVideoResponse => GetVideoResponse.decode(value),
+  },
+  listVideos: {
+    path: "/media.MediaService/ListVideos",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: ListVideosRequest): Buffer => Buffer.from(ListVideosRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ListVideosRequest => ListVideosRequest.decode(value),
+    responseSerialize: (value: ListVideosResponse): Buffer => Buffer.from(ListVideosResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ListVideosResponse => ListVideosResponse.decode(value),
+  },
+  updateVideo: {
+    path: "/media.MediaService/UpdateVideo",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: UpdateVideoRequest): Buffer => Buffer.from(UpdateVideoRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): UpdateVideoRequest => UpdateVideoRequest.decode(value),
+    responseSerialize: (value: UpdateVideoResponse): Buffer => Buffer.from(UpdateVideoResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): UpdateVideoResponse => UpdateVideoResponse.decode(value),
+  },
+  deleteVideo: {
+    path: "/media.MediaService/DeleteVideo",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: DeleteVideoRequest): Buffer => Buffer.from(DeleteVideoRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): DeleteVideoRequest => DeleteVideoRequest.decode(value),
+    responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
+    responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
+  },
+  /** 클립 관리 */
+  createClip: {
+    path: "/media.MediaService/CreateClip",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: CreateClipRequest): Buffer => Buffer.from(CreateClipRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreateClipRequest => CreateClipRequest.decode(value),
+    responseSerialize: (value: CreateClipResponse): Buffer => Buffer.from(CreateClipResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CreateClipResponse => CreateClipResponse.decode(value),
+  },
+  getClip: {
+    path: "/media.MediaService/GetClip",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: GetClipRequest): Buffer => Buffer.from(GetClipRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetClipRequest => GetClipRequest.decode(value),
+    responseSerialize: (value: GetClipResponse): Buffer => Buffer.from(GetClipResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetClipResponse => GetClipResponse.decode(value),
+  },
+  listClips: {
+    path: "/media.MediaService/ListClips",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: ListClipsRequest): Buffer => Buffer.from(ListClipsRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ListClipsRequest => ListClipsRequest.decode(value),
+    responseSerialize: (value: ListClipsResponse): Buffer => Buffer.from(ListClipsResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ListClipsResponse => ListClipsResponse.decode(value),
+  },
+  /** 썸네일 관리 */
+  createThumbnail: {
+    path: "/media.MediaService/CreateThumbnail",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: CreateThumbnailRequest): Buffer =>
+      Buffer.from(CreateThumbnailRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreateThumbnailRequest => CreateThumbnailRequest.decode(value),
+    responseSerialize: (value: CreateThumbnailResponse): Buffer =>
+      Buffer.from(CreateThumbnailResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CreateThumbnailResponse => CreateThumbnailResponse.decode(value),
+  },
+  /** 스프라이트 인덱스 관리 */
+  createSpriteIndex: {
+    path: "/media.MediaService/CreateSpriteIndex",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: CreateSpriteIndexRequest): Buffer =>
+      Buffer.from(CreateSpriteIndexRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreateSpriteIndexRequest => CreateSpriteIndexRequest.decode(value),
+    responseSerialize: (value: CreateSpriteIndexResponse): Buffer =>
+      Buffer.from(CreateSpriteIndexResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CreateSpriteIndexResponse => CreateSpriteIndexResponse.decode(value),
+  },
+  /** 감사 로그 관리 */
+  createAuditLog: {
+    path: "/media.MediaService/CreateAuditLog",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: CreateAuditLogRequest): Buffer =>
+      Buffer.from(CreateAuditLogRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreateAuditLogRequest => CreateAuditLogRequest.decode(value),
+    responseSerialize: (value: CreateAuditLogResponse): Buffer =>
+      Buffer.from(CreateAuditLogResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CreateAuditLogResponse => CreateAuditLogResponse.decode(value),
+  },
+  listAuditLogs: {
+    path: "/media.MediaService/ListAuditLogs",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: ListAuditLogsRequest): Buffer => Buffer.from(ListAuditLogsRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ListAuditLogsRequest => ListAuditLogsRequest.decode(value),
+    responseSerialize: (value: ListAuditLogsResponse): Buffer =>
+      Buffer.from(ListAuditLogsResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ListAuditLogsResponse => ListAuditLogsResponse.decode(value),
+  },
+} as const;
+
+export interface MediaServiceServer extends UntypedServiceImplementation {
+  /** 비디오 관리 */
+  createVideo: handleUnaryCall<CreateVideoRequest, CreateVideoResponse>;
+  getVideo: handleUnaryCall<GetVideoRequest, GetVideoResponse>;
+  listVideos: handleUnaryCall<ListVideosRequest, ListVideosResponse>;
+  updateVideo: handleUnaryCall<UpdateVideoRequest, UpdateVideoResponse>;
+  deleteVideo: handleUnaryCall<DeleteVideoRequest, Empty>;
+  /** 클립 관리 */
+  createClip: handleUnaryCall<CreateClipRequest, CreateClipResponse>;
+  getClip: handleUnaryCall<GetClipRequest, GetClipResponse>;
+  listClips: handleUnaryCall<ListClipsRequest, ListClipsResponse>;
+  /** 썸네일 관리 */
+  createThumbnail: handleUnaryCall<CreateThumbnailRequest, CreateThumbnailResponse>;
+  /** 스프라이트 인덱스 관리 */
+  createSpriteIndex: handleUnaryCall<CreateSpriteIndexRequest, CreateSpriteIndexResponse>;
+  /** 감사 로그 관리 */
+  createAuditLog: handleUnaryCall<CreateAuditLogRequest, CreateAuditLogResponse>;
+  listAuditLogs: handleUnaryCall<ListAuditLogsRequest, ListAuditLogsResponse>;
+}
+
+export interface MessageFns<T> {
+  encode(message: T, writer?: BinaryWriter): BinaryWriter;
+  decode(input: BinaryReader | Uint8Array, length?: number): T;
+}

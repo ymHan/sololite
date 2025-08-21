@@ -6,9 +6,10 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   ManyToMany,
+  JoinTable,
 } from 'typeorm';
-import { Admin } from './admin.entity';
 import { Permission } from './permission.entity';
+import { Admin } from './admin.entity';
 
 @Entity('roles')
 export class Role {
@@ -34,9 +35,14 @@ export class Role {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToMany(() => Admin)
-  admins: Admin[];
-
   @ManyToMany(() => Permission)
+  @JoinTable({
+    name: 'role_permissions',
+    joinColumn: { name: 'role_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'permission_id', referencedColumnName: 'id' },
+  })
   permissions: Permission[];
+
+  @ManyToMany(() => Admin, (admin) => admin.roles)
+  admins: Admin[];
 }

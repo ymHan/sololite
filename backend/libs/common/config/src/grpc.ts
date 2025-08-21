@@ -7,6 +7,7 @@ export const GRPC_PACKAGES = {
   CAMERA: 'camera',
   QUEUE: 'queue',
   MEDIA: 'media',
+  // BASIC: 'basic',
 } as const;
 
 export const GRPC_DEFAULT_PORTS = {
@@ -16,8 +17,11 @@ export const GRPC_DEFAULT_PORTS = {
   CAMERA: 50054,
   QUEUE: 50055,
   MEDIA: 50056,
+  // BASIC: 50057,
 } as const;
 
 export function getProtoPath(protoFileName: string): string {
-  return join(process.cwd(), 'libs', 'generated', protoFileName.replace('.proto', ''));
+  // protoFileName에서 서비스명 추출 (예: 'admin.proto' -> 'admin')
+  const serviceName = protoFileName.replace('.proto', '');
+  return join(process.cwd(), 'libs', 'proto', `${serviceName}-service`, protoFileName);
 }

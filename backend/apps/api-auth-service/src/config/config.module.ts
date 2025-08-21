@@ -18,7 +18,7 @@ import {
       envFilePath: ['apps/api-auth-service/.env', '.env'],
       validationSchema: mergeJoi(
         makeServerJoi(),
-        makeDbJoi('AUTH', { defaultSchema: 'auth' }),
+        makeDbJoi('AUTH'),
         makeRedisJoi('auth:'),
         makeJwtJoi(),
       ),

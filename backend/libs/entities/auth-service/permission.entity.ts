@@ -6,7 +6,6 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   ManyToMany,
-  JoinTable,
 } from 'typeorm';
 import { Role } from './role.entity';
 
@@ -31,6 +30,6 @@ export class Permission {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToMany(() => Role)
+  @ManyToMany(() => Role, (role) => role.permissions)
   roles: Role[];
 }

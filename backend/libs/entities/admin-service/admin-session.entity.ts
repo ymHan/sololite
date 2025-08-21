@@ -21,7 +21,7 @@ export class AdminSession {
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @Column({ name: 'last_seen_at', type: 'timestamptz', default: () => 'now()' })
+  @Column({ name: 'last_seen_at', type: 'timestamptz' })
   lastSeenAt: Date;
 
   @Column({ name: 'user_agent', type: 'text', nullable: true })

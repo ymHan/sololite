@@ -5,16 +5,16 @@
 // source: auth-service/auth.proto
 
 /* eslint-disable */
-import { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
-import type { handleUnaryCall, UntypedServiceImplementation } from '@grpc/grpc-js';
-import { GrpcMethod, GrpcStreamMethod } from '@nestjs/microservices';
-import { wrappers } from 'protobufjs';
-import { Observable } from 'rxjs';
-import { Empty } from '../google/protobuf/empty.pb';
-import { Struct } from '../google/protobuf/struct.pb';
-import { Timestamp } from '../google/protobuf/timestamp.pb';
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import type { handleUnaryCall, UntypedServiceImplementation } from "@grpc/grpc-js";
+import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
+import { wrappers } from "protobufjs";
+import { Observable } from "rxjs";
+import { Empty } from "../google/protobuf/empty.pb";
+import { Struct } from "../google/protobuf/struct.pb";
+import { Timestamp } from "../google/protobuf/timestamp.pb";
 
-export const protobufPackage = 'auth';
+export const protobufPackage = "auth";
 
 /**
  * -----------------------------------------------------------------------------
@@ -64,7 +64,9 @@ export interface UserEntity {
   /** MFA 시크릿. */
   mfaSecret: string;
   /** 마지막 로그인 시각. */
-  lastLoginAt: Timestamp | undefined;
+  lastLoginAt:
+    | Timestamp
+    | undefined;
   /** 표시 이름. */
   displayName: string;
   /** 계정 활성 여부. */
@@ -72,9 +74,13 @@ export interface UserEntity {
   /** 시스템 계정 여부. */
   isSystem: boolean;
   /** 생성 시각. */
-  createdAt: Timestamp | undefined;
+  createdAt:
+    | Timestamp
+    | undefined;
   /** 수정 시각. */
-  updatedAt: Timestamp | undefined;
+  updatedAt:
+    | Timestamp
+    | undefined;
   /** 삭제 시각. */
   deletedAt: Timestamp | undefined;
 }
@@ -378,11 +384,17 @@ export interface RevokedTokenEntity {
   /** 리보크 사유. */
   reason: string;
   /** 리보크 시각. */
-  revokedAt: Timestamp | undefined;
+  revokedAt:
+    | Timestamp
+    | undefined;
   /** 토큰 만료 시각. */
-  expiresAt: Timestamp | undefined;
+  expiresAt:
+    | Timestamp
+    | undefined;
   /** 수정 시각. */
-  updatedAt: Timestamp | undefined;
+  updatedAt:
+    | Timestamp
+    | undefined;
   /** 삭제 시각. */
   deletedAt: Timestamp | undefined;
 }
@@ -430,11 +442,17 @@ export interface AuditLogEntry {
   /** 대상 ID. */
   targetId: string;
   /** 추가 메타정보(JSON). */
-  meta: { [key: string]: any } | undefined;
+  meta:
+    | { [key: string]: any }
+    | undefined;
   /** 생성 시각. */
-  createdAt: Timestamp | undefined;
+  createdAt:
+    | Timestamp
+    | undefined;
   /** 수정 시각. */
-  updatedAt: Timestamp | undefined;
+  updatedAt:
+    | Timestamp
+    | undefined;
   /** 삭제 시각. */
   deletedAt: Timestamp | undefined;
 }
@@ -452,19 +470,19 @@ export interface ListAuditLogsResponse {
   auditLogs: AuditLogEntry[];
 }
 
-export const AUTH_PACKAGE_NAME = 'auth';
+export const AUTH_PACKAGE_NAME = "auth";
 
 function createBaseUserEntity(): UserEntity {
   return {
-    id: '',
-    partnerId: '',
-    email: '',
-    phone: '',
-    passwordHash: '',
-    passwordAlgo: '',
-    mfaSecret: '',
+    id: "",
+    partnerId: "",
+    email: "",
+    phone: "",
+    passwordHash: "",
+    passwordAlgo: "",
+    mfaSecret: "",
     lastLoginAt: undefined,
-    displayName: '',
+    displayName: "",
     isActive: false,
     isSystem: false,
     createdAt: undefined,
@@ -475,31 +493,31 @@ function createBaseUserEntity(): UserEntity {
 
 export const UserEntity: MessageFns<UserEntity> = {
   encode(message: UserEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(18).string(message.partnerId);
     }
-    if (message.email !== '') {
+    if (message.email !== "") {
       writer.uint32(26).string(message.email);
     }
-    if (message.phone !== '') {
+    if (message.phone !== "") {
       writer.uint32(34).string(message.phone);
     }
-    if (message.passwordHash !== '') {
+    if (message.passwordHash !== "") {
       writer.uint32(42).string(message.passwordHash);
     }
-    if (message.passwordAlgo !== '') {
+    if (message.passwordAlgo !== "") {
       writer.uint32(50).string(message.passwordAlgo);
     }
-    if (message.mfaSecret !== '') {
+    if (message.mfaSecret !== "") {
       writer.uint32(58).string(message.mfaSecret);
     }
     if (message.lastLoginAt !== undefined) {
       Timestamp.encode(message.lastLoginAt, writer.uint32(66).fork()).join();
     }
-    if (message.displayName !== '') {
+    if (message.displayName !== "") {
       writer.uint32(74).string(message.displayName);
     }
     if (message.isActive !== false) {
@@ -651,13 +669,13 @@ export const UserEntity: MessageFns<UserEntity> = {
 
 function createBaseCreateUserRequest(): CreateUserRequest {
   return {
-    partnerId: '',
-    email: '',
-    phone: '',
-    passwordHash: '',
-    passwordAlgo: '',
-    mfaSecret: '',
-    displayName: '',
+    partnerId: "",
+    email: "",
+    phone: "",
+    passwordHash: "",
+    passwordAlgo: "",
+    mfaSecret: "",
+    displayName: "",
     isActive: false,
     isSystem: false,
   };
@@ -665,25 +683,25 @@ function createBaseCreateUserRequest(): CreateUserRequest {
 
 export const CreateUserRequest: MessageFns<CreateUserRequest> = {
   encode(message: CreateUserRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
-    if (message.email !== '') {
+    if (message.email !== "") {
       writer.uint32(18).string(message.email);
     }
-    if (message.phone !== '') {
+    if (message.phone !== "") {
       writer.uint32(26).string(message.phone);
     }
-    if (message.passwordHash !== '') {
+    if (message.passwordHash !== "") {
       writer.uint32(34).string(message.passwordHash);
     }
-    if (message.passwordAlgo !== '') {
+    if (message.passwordAlgo !== "") {
       writer.uint32(42).string(message.passwordAlgo);
     }
-    if (message.mfaSecret !== '') {
+    if (message.mfaSecret !== "") {
       writer.uint32(50).string(message.mfaSecret);
     }
-    if (message.displayName !== '') {
+    if (message.displayName !== "") {
       writer.uint32(58).string(message.displayName);
     }
     if (message.isActive !== false) {
@@ -786,38 +804,38 @@ export const CreateUserRequest: MessageFns<CreateUserRequest> = {
 
 function createBaseUpdateUserRequest(): UpdateUserRequest {
   return {
-    id: '',
-    email: '',
-    phone: '',
-    passwordHash: '',
-    passwordAlgo: '',
-    mfaSecret: '',
-    displayName: '',
+    id: "",
+    email: "",
+    phone: "",
+    passwordHash: "",
+    passwordAlgo: "",
+    mfaSecret: "",
+    displayName: "",
     isActive: false,
   };
 }
 
 export const UpdateUserRequest: MessageFns<UpdateUserRequest> = {
   encode(message: UpdateUserRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.email !== '') {
+    if (message.email !== "") {
       writer.uint32(18).string(message.email);
     }
-    if (message.phone !== '') {
+    if (message.phone !== "") {
       writer.uint32(26).string(message.phone);
     }
-    if (message.passwordHash !== '') {
+    if (message.passwordHash !== "") {
       writer.uint32(34).string(message.passwordHash);
     }
-    if (message.passwordAlgo !== '') {
+    if (message.passwordAlgo !== "") {
       writer.uint32(42).string(message.passwordAlgo);
     }
-    if (message.mfaSecret !== '') {
+    if (message.mfaSecret !== "") {
       writer.uint32(50).string(message.mfaSecret);
     }
-    if (message.displayName !== '') {
+    if (message.displayName !== "") {
       writer.uint32(58).string(message.displayName);
     }
     if (message.isActive !== false) {
@@ -908,12 +926,12 @@ export const UpdateUserRequest: MessageFns<UpdateUserRequest> = {
 };
 
 function createBaseGetUserRequest(): GetUserRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const GetUserRequest: MessageFns<GetUserRequest> = {
   encode(message: GetUserRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -945,15 +963,15 @@ export const GetUserRequest: MessageFns<GetUserRequest> = {
 };
 
 function createBaseDeleteUserRequest(): DeleteUserRequest {
-  return { id: '', deletedBy: '' };
+  return { id: "", deletedBy: "" };
 }
 
 export const DeleteUserRequest: MessageFns<DeleteUserRequest> = {
   encode(message: DeleteUserRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.deletedBy !== '') {
+    if (message.deletedBy !== "") {
       writer.uint32(18).string(message.deletedBy);
     }
     return writer;
@@ -993,12 +1011,12 @@ export const DeleteUserRequest: MessageFns<DeleteUserRequest> = {
 };
 
 function createBaseListUsersRequest(): ListUsersRequest {
-  return { partnerId: '', page: 0, pageSize: 0 };
+  return { partnerId: "", page: 0, pageSize: 0 };
 }
 
 export const ListUsersRequest: MessageFns<ListUsersRequest> = {
   encode(message: ListUsersRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
     if (message.page !== 0) {
@@ -1089,25 +1107,18 @@ export const ListUsersResponse: MessageFns<ListUsersResponse> = {
 };
 
 function createBaseRoleEntity(): RoleEntity {
-  return {
-    id: '',
-    code: '',
-    name: '',
-    createdAt: undefined,
-    updatedAt: undefined,
-    deletedAt: undefined,
-  };
+  return { id: "", code: "", name: "", createdAt: undefined, updatedAt: undefined, deletedAt: undefined };
 }
 
 export const RoleEntity: MessageFns<RoleEntity> = {
   encode(message: RoleEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.code !== '') {
+    if (message.code !== "") {
       writer.uint32(18).string(message.code);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(26).string(message.name);
     }
     if (message.createdAt !== undefined) {
@@ -1188,15 +1199,15 @@ export const RoleEntity: MessageFns<RoleEntity> = {
 };
 
 function createBaseCreateRoleRequest(): CreateRoleRequest {
-  return { code: '', name: '' };
+  return { code: "", name: "" };
 }
 
 export const CreateRoleRequest: MessageFns<CreateRoleRequest> = {
   encode(message: CreateRoleRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.code !== '') {
+    if (message.code !== "") {
       writer.uint32(10).string(message.code);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(18).string(message.name);
     }
     return writer;
@@ -1236,18 +1247,18 @@ export const CreateRoleRequest: MessageFns<CreateRoleRequest> = {
 };
 
 function createBaseUpdateRoleRequest(): UpdateRoleRequest {
-  return { id: '', code: '', name: '' };
+  return { id: "", code: "", name: "" };
 }
 
 export const UpdateRoleRequest: MessageFns<UpdateRoleRequest> = {
   encode(message: UpdateRoleRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.code !== '') {
+    if (message.code !== "") {
       writer.uint32(18).string(message.code);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(26).string(message.name);
     }
     return writer;
@@ -1295,12 +1306,12 @@ export const UpdateRoleRequest: MessageFns<UpdateRoleRequest> = {
 };
 
 function createBaseGetRoleRequest(): GetRoleRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const GetRoleRequest: MessageFns<GetRoleRequest> = {
   encode(message: GetRoleRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -1332,12 +1343,12 @@ export const GetRoleRequest: MessageFns<GetRoleRequest> = {
 };
 
 function createBaseDeleteRoleRequest(): DeleteRoleRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const DeleteRoleRequest: MessageFns<DeleteRoleRequest> = {
   encode(message: DeleteRoleRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -1454,25 +1465,18 @@ export const ListRolesResponse: MessageFns<ListRolesResponse> = {
 };
 
 function createBasePermissionEntity(): PermissionEntity {
-  return {
-    id: '',
-    code: '',
-    name: '',
-    createdAt: undefined,
-    updatedAt: undefined,
-    deletedAt: undefined,
-  };
+  return { id: "", code: "", name: "", createdAt: undefined, updatedAt: undefined, deletedAt: undefined };
 }
 
 export const PermissionEntity: MessageFns<PermissionEntity> = {
   encode(message: PermissionEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.code !== '') {
+    if (message.code !== "") {
       writer.uint32(18).string(message.code);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(26).string(message.name);
     }
     if (message.createdAt !== undefined) {
@@ -1553,18 +1557,15 @@ export const PermissionEntity: MessageFns<PermissionEntity> = {
 };
 
 function createBaseCreatePermissionRequest(): CreatePermissionRequest {
-  return { code: '', name: '' };
+  return { code: "", name: "" };
 }
 
 export const CreatePermissionRequest: MessageFns<CreatePermissionRequest> = {
-  encode(
-    message: CreatePermissionRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.code !== '') {
+  encode(message: CreatePermissionRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.code !== "") {
       writer.uint32(10).string(message.code);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(18).string(message.name);
     }
     return writer;
@@ -1604,21 +1605,18 @@ export const CreatePermissionRequest: MessageFns<CreatePermissionRequest> = {
 };
 
 function createBaseUpdatePermissionRequest(): UpdatePermissionRequest {
-  return { id: '', code: '', name: '' };
+  return { id: "", code: "", name: "" };
 }
 
 export const UpdatePermissionRequest: MessageFns<UpdatePermissionRequest> = {
-  encode(
-    message: UpdatePermissionRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.id !== '') {
+  encode(message: UpdatePermissionRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.code !== '') {
+    if (message.code !== "") {
       writer.uint32(18).string(message.code);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(26).string(message.name);
     }
     return writer;
@@ -1666,12 +1664,12 @@ export const UpdatePermissionRequest: MessageFns<UpdatePermissionRequest> = {
 };
 
 function createBaseGetPermissionRequest(): GetPermissionRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const GetPermissionRequest: MessageFns<GetPermissionRequest> = {
   encode(message: GetPermissionRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -1703,15 +1701,12 @@ export const GetPermissionRequest: MessageFns<GetPermissionRequest> = {
 };
 
 function createBaseDeletePermissionRequest(): DeletePermissionRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const DeletePermissionRequest: MessageFns<DeletePermissionRequest> = {
-  encode(
-    message: DeletePermissionRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.id !== '') {
+  encode(message: DeletePermissionRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -1795,10 +1790,7 @@ function createBaseListPermissionsResponse(): ListPermissionsResponse {
 }
 
 export const ListPermissionsResponse: MessageFns<ListPermissionsResponse> = {
-  encode(
-    message: ListPermissionsResponse,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
+  encode(message: ListPermissionsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     for (const v of message.permissions) {
       PermissionEntity.encode(v!, writer.uint32(10).fork()).join();
     }
@@ -1832,12 +1824,12 @@ export const ListPermissionsResponse: MessageFns<ListPermissionsResponse> = {
 
 function createBaseCameraEntity(): CameraEntity {
   return {
-    id: '',
-    partnerId: '',
-    cameraKey: '',
-    model: '',
+    id: "",
+    partnerId: "",
+    cameraKey: "",
+    model: "",
     status: 0,
-    note: '',
+    note: "",
     createdAt: undefined,
     updatedAt: undefined,
     deletedAt: undefined,
@@ -1846,22 +1838,22 @@ function createBaseCameraEntity(): CameraEntity {
 
 export const CameraEntity: MessageFns<CameraEntity> = {
   encode(message: CameraEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(18).string(message.partnerId);
     }
-    if (message.cameraKey !== '') {
+    if (message.cameraKey !== "") {
       writer.uint32(26).string(message.cameraKey);
     }
-    if (message.model !== '') {
+    if (message.model !== "") {
       writer.uint32(34).string(message.model);
     }
     if (message.status !== 0) {
       writer.uint32(40).int32(message.status);
     }
-    if (message.note !== '') {
+    if (message.note !== "") {
       writer.uint32(50).string(message.note);
     }
     if (message.createdAt !== undefined) {
@@ -1966,24 +1958,24 @@ export const CameraEntity: MessageFns<CameraEntity> = {
 };
 
 function createBaseCreateCameraRequest(): CreateCameraRequest {
-  return { partnerId: '', cameraKey: '', model: '', status: 0, note: '' };
+  return { partnerId: "", cameraKey: "", model: "", status: 0, note: "" };
 }
 
 export const CreateCameraRequest: MessageFns<CreateCameraRequest> = {
   encode(message: CreateCameraRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
-    if (message.cameraKey !== '') {
+    if (message.cameraKey !== "") {
       writer.uint32(18).string(message.cameraKey);
     }
-    if (message.model !== '') {
+    if (message.model !== "") {
       writer.uint32(26).string(message.model);
     }
     if (message.status !== 0) {
       writer.uint32(32).int32(message.status);
     }
-    if (message.note !== '') {
+    if (message.note !== "") {
       writer.uint32(42).string(message.note);
     }
     return writer;
@@ -2047,24 +2039,24 @@ export const CreateCameraRequest: MessageFns<CreateCameraRequest> = {
 };
 
 function createBaseUpdateCameraRequest(): UpdateCameraRequest {
-  return { id: '', cameraKey: '', model: '', status: 0, note: '' };
+  return { id: "", cameraKey: "", model: "", status: 0, note: "" };
 }
 
 export const UpdateCameraRequest: MessageFns<UpdateCameraRequest> = {
   encode(message: UpdateCameraRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.cameraKey !== '') {
+    if (message.cameraKey !== "") {
       writer.uint32(18).string(message.cameraKey);
     }
-    if (message.model !== '') {
+    if (message.model !== "") {
       writer.uint32(26).string(message.model);
     }
     if (message.status !== 0) {
       writer.uint32(32).int32(message.status);
     }
-    if (message.note !== '') {
+    if (message.note !== "") {
       writer.uint32(42).string(message.note);
     }
     return writer;
@@ -2128,12 +2120,12 @@ export const UpdateCameraRequest: MessageFns<UpdateCameraRequest> = {
 };
 
 function createBaseGetCameraRequest(): GetCameraRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const GetCameraRequest: MessageFns<GetCameraRequest> = {
   encode(message: GetCameraRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -2165,15 +2157,15 @@ export const GetCameraRequest: MessageFns<GetCameraRequest> = {
 };
 
 function createBaseDeleteCameraRequest(): DeleteCameraRequest {
-  return { id: '', deletedBy: '' };
+  return { id: "", deletedBy: "" };
 }
 
 export const DeleteCameraRequest: MessageFns<DeleteCameraRequest> = {
   encode(message: DeleteCameraRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.deletedBy !== '') {
+    if (message.deletedBy !== "") {
       writer.uint32(18).string(message.deletedBy);
     }
     return writer;
@@ -2213,12 +2205,12 @@ export const DeleteCameraRequest: MessageFns<DeleteCameraRequest> = {
 };
 
 function createBaseListCamerasRequest(): ListCamerasRequest {
-  return { partnerId: '', status: 0, page: 0, pageSize: 0 };
+  return { partnerId: "", status: 0, page: 0, pageSize: 0 };
 }
 
 export const ListCamerasRequest: MessageFns<ListCamerasRequest> = {
   encode(message: ListCamerasRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
     if (message.status !== 0) {
@@ -2321,10 +2313,10 @@ export const ListCamerasResponse: MessageFns<ListCamerasResponse> = {
 
 function createBaseCameraCredentialEntity(): CameraCredentialEntity {
   return {
-    id: '',
-    cameraId: '',
-    username: '',
-    passwordHash: '',
+    id: "",
+    cameraId: "",
+    username: "",
+    passwordHash: "",
     status: 0,
     activeFrom: undefined,
     activeUntil: undefined,
@@ -2337,16 +2329,16 @@ function createBaseCameraCredentialEntity(): CameraCredentialEntity {
 
 export const CameraCredentialEntity: MessageFns<CameraCredentialEntity> = {
   encode(message: CameraCredentialEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.cameraId !== '') {
+    if (message.cameraId !== "") {
       writer.uint32(18).string(message.cameraId);
     }
-    if (message.username !== '') {
+    if (message.username !== "") {
       writer.uint32(26).string(message.username);
     }
-    if (message.passwordHash !== '') {
+    if (message.passwordHash !== "") {
       writer.uint32(34).string(message.passwordHash);
     }
     if (message.status !== 0) {
@@ -2479,28 +2471,18 @@ export const CameraCredentialEntity: MessageFns<CameraCredentialEntity> = {
 };
 
 function createBaseCreateCameraCredentialRequest(): CreateCameraCredentialRequest {
-  return {
-    cameraId: '',
-    username: '',
-    passwordHash: '',
-    status: 0,
-    activeFrom: undefined,
-    activeUntil: undefined,
-  };
+  return { cameraId: "", username: "", passwordHash: "", status: 0, activeFrom: undefined, activeUntil: undefined };
 }
 
 export const CreateCameraCredentialRequest: MessageFns<CreateCameraCredentialRequest> = {
-  encode(
-    message: CreateCameraCredentialRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.cameraId !== '') {
+  encode(message: CreateCameraCredentialRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.cameraId !== "") {
       writer.uint32(10).string(message.cameraId);
     }
-    if (message.username !== '') {
+    if (message.username !== "") {
       writer.uint32(18).string(message.username);
     }
-    if (message.passwordHash !== '') {
+    if (message.passwordHash !== "") {
       writer.uint32(26).string(message.passwordHash);
     }
     if (message.status !== 0) {
@@ -2582,9 +2564,9 @@ export const CreateCameraCredentialRequest: MessageFns<CreateCameraCredentialReq
 
 function createBaseUpdateCameraCredentialRequest(): UpdateCameraCredentialRequest {
   return {
-    id: '',
-    username: '',
-    passwordHash: '',
+    id: "",
+    username: "",
+    passwordHash: "",
     status: 0,
     activeFrom: undefined,
     activeUntil: undefined,
@@ -2593,17 +2575,14 @@ function createBaseUpdateCameraCredentialRequest(): UpdateCameraCredentialReques
 }
 
 export const UpdateCameraCredentialRequest: MessageFns<UpdateCameraCredentialRequest> = {
-  encode(
-    message: UpdateCameraCredentialRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.id !== '') {
+  encode(message: UpdateCameraCredentialRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.username !== '') {
+    if (message.username !== "") {
       writer.uint32(18).string(message.username);
     }
-    if (message.passwordHash !== '') {
+    if (message.passwordHash !== "") {
       writer.uint32(26).string(message.passwordHash);
     }
     if (message.status !== 0) {
@@ -2695,15 +2674,12 @@ export const UpdateCameraCredentialRequest: MessageFns<UpdateCameraCredentialReq
 };
 
 function createBaseGetCameraCredentialRequest(): GetCameraCredentialRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const GetCameraCredentialRequest: MessageFns<GetCameraCredentialRequest> = {
-  encode(
-    message: GetCameraCredentialRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.id !== '') {
+  encode(message: GetCameraCredentialRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -2735,15 +2711,12 @@ export const GetCameraCredentialRequest: MessageFns<GetCameraCredentialRequest> 
 };
 
 function createBaseDeleteCameraCredentialRequest(): DeleteCameraCredentialRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const DeleteCameraCredentialRequest: MessageFns<DeleteCameraCredentialRequest> = {
-  encode(
-    message: DeleteCameraCredentialRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.id !== '') {
+  encode(message: DeleteCameraCredentialRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -2775,15 +2748,12 @@ export const DeleteCameraCredentialRequest: MessageFns<DeleteCameraCredentialReq
 };
 
 function createBaseListCameraCredentialsRequest(): ListCameraCredentialsRequest {
-  return { cameraId: '', page: 0, pageSize: 0 };
+  return { cameraId: "", page: 0, pageSize: 0 };
 }
 
 export const ListCameraCredentialsRequest: MessageFns<ListCameraCredentialsRequest> = {
-  encode(
-    message: ListCameraCredentialsRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.cameraId !== '') {
+  encode(message: ListCameraCredentialsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.cameraId !== "") {
       writer.uint32(10).string(message.cameraId);
     }
     if (message.page !== 0) {
@@ -2841,10 +2811,7 @@ function createBaseListCameraCredentialsResponse(): ListCameraCredentialsRespons
 }
 
 export const ListCameraCredentialsResponse: MessageFns<ListCameraCredentialsResponse> = {
-  encode(
-    message: ListCameraCredentialsResponse,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
+  encode(message: ListCameraCredentialsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     for (const v of message.credentials) {
       CameraCredentialEntity.encode(v!, writer.uint32(10).fork()).join();
     }
@@ -2878,11 +2845,11 @@ export const ListCameraCredentialsResponse: MessageFns<ListCameraCredentialsResp
 
 function createBaseApiKeyEntity(): ApiKeyEntity {
   return {
-    id: '',
-    ownerType: '',
-    ownerId: '',
-    keyId: '',
-    keySecretHash: '',
+    id: "",
+    ownerType: "",
+    ownerId: "",
+    keyId: "",
+    keySecretHash: "",
     isActive: false,
     expiresAt: undefined,
     createdAt: undefined,
@@ -2894,19 +2861,19 @@ function createBaseApiKeyEntity(): ApiKeyEntity {
 
 export const ApiKeyEntity: MessageFns<ApiKeyEntity> = {
   encode(message: ApiKeyEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.ownerType !== '') {
+    if (message.ownerType !== "") {
       writer.uint32(18).string(message.ownerType);
     }
-    if (message.ownerId !== '') {
+    if (message.ownerId !== "") {
       writer.uint32(26).string(message.ownerId);
     }
-    if (message.keyId !== '') {
+    if (message.keyId !== "") {
       writer.uint32(34).string(message.keyId);
     }
-    if (message.keySecretHash !== '') {
+    if (message.keySecretHash !== "") {
       writer.uint32(42).string(message.keySecretHash);
     }
     if (message.isActive !== false) {
@@ -3036,18 +3003,18 @@ export const ApiKeyEntity: MessageFns<ApiKeyEntity> = {
 };
 
 function createBaseCreateApiKeyRequest(): CreateApiKeyRequest {
-  return { ownerType: '', ownerId: '', keySecretHash: '', isActive: false, expiresAt: undefined };
+  return { ownerType: "", ownerId: "", keySecretHash: "", isActive: false, expiresAt: undefined };
 }
 
 export const CreateApiKeyRequest: MessageFns<CreateApiKeyRequest> = {
   encode(message: CreateApiKeyRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.ownerType !== '') {
+    if (message.ownerType !== "") {
       writer.uint32(10).string(message.ownerType);
     }
-    if (message.ownerId !== '') {
+    if (message.ownerId !== "") {
       writer.uint32(18).string(message.ownerId);
     }
-    if (message.keySecretHash !== '') {
+    if (message.keySecretHash !== "") {
       writer.uint32(26).string(message.keySecretHash);
     }
     if (message.isActive !== false) {
@@ -3117,12 +3084,12 @@ export const CreateApiKeyRequest: MessageFns<CreateApiKeyRequest> = {
 };
 
 function createBaseUpdateApiKeyRequest(): UpdateApiKeyRequest {
-  return { id: '', isActive: false, expiresAt: undefined };
+  return { id: "", isActive: false, expiresAt: undefined };
 }
 
 export const UpdateApiKeyRequest: MessageFns<UpdateApiKeyRequest> = {
   encode(message: UpdateApiKeyRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     if (message.isActive !== false) {
@@ -3176,12 +3143,12 @@ export const UpdateApiKeyRequest: MessageFns<UpdateApiKeyRequest> = {
 };
 
 function createBaseGetApiKeyRequest(): GetApiKeyRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const GetApiKeyRequest: MessageFns<GetApiKeyRequest> = {
   encode(message: GetApiKeyRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -3213,12 +3180,12 @@ export const GetApiKeyRequest: MessageFns<GetApiKeyRequest> = {
 };
 
 function createBaseDeleteApiKeyRequest(): DeleteApiKeyRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const DeleteApiKeyRequest: MessageFns<DeleteApiKeyRequest> = {
   encode(message: DeleteApiKeyRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -3250,12 +3217,12 @@ export const DeleteApiKeyRequest: MessageFns<DeleteApiKeyRequest> = {
 };
 
 function createBaseListApiKeysRequest(): ListApiKeysRequest {
-  return { ownerId: '', page: 0, pageSize: 0 };
+  return { ownerId: "", page: 0, pageSize: 0 };
 }
 
 export const ListApiKeysRequest: MessageFns<ListApiKeysRequest> = {
   encode(message: ListApiKeysRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.ownerId !== '') {
+    if (message.ownerId !== "") {
       writer.uint32(10).string(message.ownerId);
     }
     if (message.page !== 0) {
@@ -3347,9 +3314,9 @@ export const ListApiKeysResponse: MessageFns<ListApiKeysResponse> = {
 
 function createBaseRevokedTokenEntity(): RevokedTokenEntity {
   return {
-    jti: '',
-    subjectId: '',
-    reason: '',
+    jti: "",
+    subjectId: "",
+    reason: "",
     revokedAt: undefined,
     expiresAt: undefined,
     updatedAt: undefined,
@@ -3359,13 +3326,13 @@ function createBaseRevokedTokenEntity(): RevokedTokenEntity {
 
 export const RevokedTokenEntity: MessageFns<RevokedTokenEntity> = {
   encode(message: RevokedTokenEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.jti !== '') {
+    if (message.jti !== "") {
       writer.uint32(10).string(message.jti);
     }
-    if (message.subjectId !== '') {
+    if (message.subjectId !== "") {
       writer.uint32(18).string(message.subjectId);
     }
-    if (message.reason !== '') {
+    if (message.reason !== "") {
       writer.uint32(26).string(message.reason);
     }
     if (message.revokedAt !== undefined) {
@@ -3457,21 +3424,18 @@ export const RevokedTokenEntity: MessageFns<RevokedTokenEntity> = {
 };
 
 function createBaseCreateRevokedTokenRequest(): CreateRevokedTokenRequest {
-  return { jti: '', subjectId: '', reason: '', expiresAt: undefined };
+  return { jti: "", subjectId: "", reason: "", expiresAt: undefined };
 }
 
 export const CreateRevokedTokenRequest: MessageFns<CreateRevokedTokenRequest> = {
-  encode(
-    message: CreateRevokedTokenRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.jti !== '') {
+  encode(message: CreateRevokedTokenRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.jti !== "") {
       writer.uint32(10).string(message.jti);
     }
-    if (message.subjectId !== '') {
+    if (message.subjectId !== "") {
       writer.uint32(18).string(message.subjectId);
     }
-    if (message.reason !== '') {
+    if (message.reason !== "") {
       writer.uint32(26).string(message.reason);
     }
     if (message.expiresAt !== undefined) {
@@ -3530,12 +3494,12 @@ export const CreateRevokedTokenRequest: MessageFns<CreateRevokedTokenRequest> = 
 };
 
 function createBaseGetRevokedTokenRequest(): GetRevokedTokenRequest {
-  return { jti: '' };
+  return { jti: "" };
 }
 
 export const GetRevokedTokenRequest: MessageFns<GetRevokedTokenRequest> = {
   encode(message: GetRevokedTokenRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.jti !== '') {
+    if (message.jti !== "") {
       writer.uint32(10).string(message.jti);
     }
     return writer;
@@ -3567,15 +3531,12 @@ export const GetRevokedTokenRequest: MessageFns<GetRevokedTokenRequest> = {
 };
 
 function createBaseDeleteRevokedTokenRequest(): DeleteRevokedTokenRequest {
-  return { jti: '' };
+  return { jti: "" };
 }
 
 export const DeleteRevokedTokenRequest: MessageFns<DeleteRevokedTokenRequest> = {
-  encode(
-    message: DeleteRevokedTokenRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
-    if (message.jti !== '') {
+  encode(message: DeleteRevokedTokenRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.jti !== "") {
       writer.uint32(10).string(message.jti);
     }
     return writer;
@@ -3611,10 +3572,7 @@ function createBaseListRevokedTokensRequest(): ListRevokedTokensRequest {
 }
 
 export const ListRevokedTokensRequest: MessageFns<ListRevokedTokensRequest> = {
-  encode(
-    message: ListRevokedTokensRequest,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
+  encode(message: ListRevokedTokensRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.page !== 0) {
       writer.uint32(8).uint32(message.page);
     }
@@ -3662,10 +3620,7 @@ function createBaseListRevokedTokensResponse(): ListRevokedTokensResponse {
 }
 
 export const ListRevokedTokensResponse: MessageFns<ListRevokedTokensResponse> = {
-  encode(
-    message: ListRevokedTokensResponse,
-    writer: BinaryWriter = new BinaryWriter(),
-  ): BinaryWriter {
+  encode(message: ListRevokedTokensResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     for (const v of message.revokedTokens) {
       RevokedTokenEntity.encode(v!, writer.uint32(10).fork()).join();
     }
@@ -3700,11 +3655,11 @@ export const ListRevokedTokensResponse: MessageFns<ListRevokedTokensResponse> = 
 function createBaseAuditLogEntry(): AuditLogEntry {
   return {
     id: 0,
-    actorType: '',
-    actorId: '',
-    action: '',
-    targetType: '',
-    targetId: '',
+    actorType: "",
+    actorId: "",
+    action: "",
+    targetType: "",
+    targetId: "",
     meta: undefined,
     createdAt: undefined,
     updatedAt: undefined,
@@ -3717,19 +3672,19 @@ export const AuditLogEntry: MessageFns<AuditLogEntry> = {
     if (message.id !== 0) {
       writer.uint32(8).uint64(message.id);
     }
-    if (message.actorType !== '') {
+    if (message.actorType !== "") {
       writer.uint32(18).string(message.actorType);
     }
-    if (message.actorId !== '') {
+    if (message.actorId !== "") {
       writer.uint32(26).string(message.actorId);
     }
-    if (message.action !== '') {
+    if (message.action !== "") {
       writer.uint32(34).string(message.action);
     }
-    if (message.targetType !== '') {
+    if (message.targetType !== "") {
       writer.uint32(42).string(message.targetType);
     }
-    if (message.targetId !== '') {
+    if (message.targetId !== "") {
       writer.uint32(50).string(message.targetId);
     }
     if (message.meta !== undefined) {
@@ -3966,7 +3921,7 @@ export const ListAuditLogsResponse: MessageFns<ListAuditLogsResponse> = {
   },
 };
 
-wrappers['.google.protobuf.Struct'] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
+wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
 
 /**
  * -----------------------------------------------------------------------------
@@ -4025,19 +3980,13 @@ export interface AuthServiceClient {
 
   /** 카메라 자격증명 CRUD */
 
-  createCameraCredential(
-    request: CreateCameraCredentialRequest,
-  ): Observable<CameraCredentialEntity>;
+  createCameraCredential(request: CreateCameraCredentialRequest): Observable<CameraCredentialEntity>;
 
   getCameraCredential(request: GetCameraCredentialRequest): Observable<CameraCredentialEntity>;
 
-  listCameraCredentials(
-    request: ListCameraCredentialsRequest,
-  ): Observable<ListCameraCredentialsResponse>;
+  listCameraCredentials(request: ListCameraCredentialsRequest): Observable<ListCameraCredentialsResponse>;
 
-  updateCameraCredential(
-    request: UpdateCameraCredentialRequest,
-  ): Observable<CameraCredentialEntity>;
+  updateCameraCredential(request: UpdateCameraCredentialRequest): Observable<CameraCredentialEntity>;
 
   deleteCameraCredential(request: DeleteCameraCredentialRequest): Observable<Empty>;
 
@@ -4083,9 +4032,7 @@ export interface AuthServiceController {
 
   getUser(request: GetUserRequest): Promise<UserEntity> | Observable<UserEntity> | UserEntity;
 
-  listUsers(
-    request: ListUsersRequest,
-  ): Promise<ListUsersResponse> | Observable<ListUsersResponse> | ListUsersResponse;
+  listUsers(request: ListUsersRequest): Promise<ListUsersResponse> | Observable<ListUsersResponse> | ListUsersResponse;
 
   updateUser(request: UpdateUserRequest): Promise<UserEntity> | Observable<UserEntity> | UserEntity;
 
@@ -4097,9 +4044,7 @@ export interface AuthServiceController {
 
   getRole(request: GetRoleRequest): Promise<RoleEntity> | Observable<RoleEntity> | RoleEntity;
 
-  listRoles(
-    request: ListRolesRequest,
-  ): Promise<ListRolesResponse> | Observable<ListRolesResponse> | ListRolesResponse;
+  listRoles(request: ListRolesRequest): Promise<ListRolesResponse> | Observable<ListRolesResponse> | ListRolesResponse;
 
   updateRole(request: UpdateRoleRequest): Promise<RoleEntity> | Observable<RoleEntity> | RoleEntity;
 
@@ -4117,10 +4062,7 @@ export interface AuthServiceController {
 
   listPermissions(
     request: ListPermissionsRequest,
-  ):
-    | Promise<ListPermissionsResponse>
-    | Observable<ListPermissionsResponse>
-    | ListPermissionsResponse;
+  ): Promise<ListPermissionsResponse> | Observable<ListPermissionsResponse> | ListPermissionsResponse;
 
   updatePermission(
     request: UpdatePermissionRequest,
@@ -4130,21 +4072,15 @@ export interface AuthServiceController {
 
   /** 카메라 CRUD */
 
-  createCamera(
-    request: CreateCameraRequest,
-  ): Promise<CameraEntity> | Observable<CameraEntity> | CameraEntity;
+  createCamera(request: CreateCameraRequest): Promise<CameraEntity> | Observable<CameraEntity> | CameraEntity;
 
-  getCamera(
-    request: GetCameraRequest,
-  ): Promise<CameraEntity> | Observable<CameraEntity> | CameraEntity;
+  getCamera(request: GetCameraRequest): Promise<CameraEntity> | Observable<CameraEntity> | CameraEntity;
 
   listCameras(
     request: ListCamerasRequest,
   ): Promise<ListCamerasResponse> | Observable<ListCamerasResponse> | ListCamerasResponse;
 
-  updateCamera(
-    request: UpdateCameraRequest,
-  ): Promise<CameraEntity> | Observable<CameraEntity> | CameraEntity;
+  updateCamera(request: UpdateCameraRequest): Promise<CameraEntity> | Observable<CameraEntity> | CameraEntity;
 
   deleteCamera(request: DeleteCameraRequest): void;
 
@@ -4160,10 +4096,7 @@ export interface AuthServiceController {
 
   listCameraCredentials(
     request: ListCameraCredentialsRequest,
-  ):
-    | Promise<ListCameraCredentialsResponse>
-    | Observable<ListCameraCredentialsResponse>
-    | ListCameraCredentialsResponse;
+  ): Promise<ListCameraCredentialsResponse> | Observable<ListCameraCredentialsResponse> | ListCameraCredentialsResponse;
 
   updateCameraCredential(
     request: UpdateCameraCredentialRequest,
@@ -4173,21 +4106,15 @@ export interface AuthServiceController {
 
   /** API 키 CRUD */
 
-  createApiKey(
-    request: CreateApiKeyRequest,
-  ): Promise<ApiKeyEntity> | Observable<ApiKeyEntity> | ApiKeyEntity;
+  createApiKey(request: CreateApiKeyRequest): Promise<ApiKeyEntity> | Observable<ApiKeyEntity> | ApiKeyEntity;
 
-  getApiKey(
-    request: GetApiKeyRequest,
-  ): Promise<ApiKeyEntity> | Observable<ApiKeyEntity> | ApiKeyEntity;
+  getApiKey(request: GetApiKeyRequest): Promise<ApiKeyEntity> | Observable<ApiKeyEntity> | ApiKeyEntity;
 
   listApiKeys(
     request: ListApiKeysRequest,
   ): Promise<ListApiKeysResponse> | Observable<ListApiKeysResponse> | ListApiKeysResponse;
 
-  updateApiKey(
-    request: UpdateApiKeyRequest,
-  ): Promise<ApiKeyEntity> | Observable<ApiKeyEntity> | ApiKeyEntity;
+  updateApiKey(request: UpdateApiKeyRequest): Promise<ApiKeyEntity> | Observable<ApiKeyEntity> | ApiKeyEntity;
 
   deleteApiKey(request: DeleteApiKeyRequest): void;
 
@@ -4203,18 +4130,13 @@ export interface AuthServiceController {
 
   listRevokedTokens(
     request: ListRevokedTokensRequest,
-  ):
-    | Promise<ListRevokedTokensResponse>
-    | Observable<ListRevokedTokensResponse>
-    | ListRevokedTokensResponse;
+  ): Promise<ListRevokedTokensResponse> | Observable<ListRevokedTokensResponse> | ListRevokedTokensResponse;
 
   deleteRevokedToken(request: DeleteRevokedTokenRequest): void;
 
   /** 감사 로그 조회 */
 
-  getAuditLog(
-    request: GetAuditLogRequest,
-  ): Promise<AuditLogEntry> | Observable<AuditLogEntry> | AuditLogEntry;
+  getAuditLog(request: GetAuditLogRequest): Promise<AuditLogEntry> | Observable<AuditLogEntry> | AuditLogEntry;
 
   listAuditLogs(
     request: ListAuditLogsRequest,
@@ -4224,56 +4146,56 @@ export interface AuthServiceController {
 export function AuthServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = [
-      'createUser',
-      'getUser',
-      'listUsers',
-      'updateUser',
-      'deleteUser',
-      'createRole',
-      'getRole',
-      'listRoles',
-      'updateRole',
-      'deleteRole',
-      'createPermission',
-      'getPermission',
-      'listPermissions',
-      'updatePermission',
-      'deletePermission',
-      'createCamera',
-      'getCamera',
-      'listCameras',
-      'updateCamera',
-      'deleteCamera',
-      'createCameraCredential',
-      'getCameraCredential',
-      'listCameraCredentials',
-      'updateCameraCredential',
-      'deleteCameraCredential',
-      'createApiKey',
-      'getApiKey',
-      'listApiKeys',
-      'updateApiKey',
-      'deleteApiKey',
-      'createRevokedToken',
-      'getRevokedToken',
-      'listRevokedTokens',
-      'deleteRevokedToken',
-      'getAuditLog',
-      'listAuditLogs',
+      "createUser",
+      "getUser",
+      "listUsers",
+      "updateUser",
+      "deleteUser",
+      "createRole",
+      "getRole",
+      "listRoles",
+      "updateRole",
+      "deleteRole",
+      "createPermission",
+      "getPermission",
+      "listPermissions",
+      "updatePermission",
+      "deletePermission",
+      "createCamera",
+      "getCamera",
+      "listCameras",
+      "updateCamera",
+      "deleteCamera",
+      "createCameraCredential",
+      "getCameraCredential",
+      "listCameraCredentials",
+      "updateCameraCredential",
+      "deleteCameraCredential",
+      "createApiKey",
+      "getApiKey",
+      "listApiKeys",
+      "updateApiKey",
+      "deleteApiKey",
+      "createRevokedToken",
+      "getRevokedToken",
+      "listRevokedTokens",
+      "deleteRevokedToken",
+      "getAuditLog",
+      "listAuditLogs",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod('AuthService', method)(constructor.prototype[method], method, descriptor);
+      GrpcMethod("AuthService", method)(constructor.prototype[method], method, descriptor);
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod('AuthService', method)(constructor.prototype[method], method, descriptor);
+      GrpcStreamMethod("AuthService", method)(constructor.prototype[method], method, descriptor);
     }
   };
 }
 
-export const AUTH_SERVICE_NAME = 'AuthService';
+export const AUTH_SERVICE_NAME = "AuthService";
 
 /**
  * -----------------------------------------------------------------------------
@@ -4284,420 +4206,355 @@ export type AuthServiceService = typeof AuthServiceService;
 export const AuthServiceService = {
   /** 사용자 CRUD */
   createUser: {
-    path: '/auth.AuthService/CreateUser',
+    path: "/auth.AuthService/CreateUser",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: CreateUserRequest): Buffer =>
-      Buffer.from(CreateUserRequest.encode(value).finish()),
+    requestSerialize: (value: CreateUserRequest): Buffer => Buffer.from(CreateUserRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateUserRequest => CreateUserRequest.decode(value),
-    responseSerialize: (value: UserEntity): Buffer =>
-      Buffer.from(UserEntity.encode(value).finish()),
+    responseSerialize: (value: UserEntity): Buffer => Buffer.from(UserEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): UserEntity => UserEntity.decode(value),
   },
   getUser: {
-    path: '/auth.AuthService/GetUser',
+    path: "/auth.AuthService/GetUser",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetUserRequest): Buffer =>
-      Buffer.from(GetUserRequest.encode(value).finish()),
+    requestSerialize: (value: GetUserRequest): Buffer => Buffer.from(GetUserRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetUserRequest => GetUserRequest.decode(value),
-    responseSerialize: (value: UserEntity): Buffer =>
-      Buffer.from(UserEntity.encode(value).finish()),
+    responseSerialize: (value: UserEntity): Buffer => Buffer.from(UserEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): UserEntity => UserEntity.decode(value),
   },
   listUsers: {
-    path: '/auth.AuthService/ListUsers',
+    path: "/auth.AuthService/ListUsers",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListUsersRequest): Buffer =>
-      Buffer.from(ListUsersRequest.encode(value).finish()),
+    requestSerialize: (value: ListUsersRequest): Buffer => Buffer.from(ListUsersRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListUsersRequest => ListUsersRequest.decode(value),
-    responseSerialize: (value: ListUsersResponse): Buffer =>
-      Buffer.from(ListUsersResponse.encode(value).finish()),
+    responseSerialize: (value: ListUsersResponse): Buffer => Buffer.from(ListUsersResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ListUsersResponse => ListUsersResponse.decode(value),
   },
   updateUser: {
-    path: '/auth.AuthService/UpdateUser',
+    path: "/auth.AuthService/UpdateUser",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: UpdateUserRequest): Buffer =>
-      Buffer.from(UpdateUserRequest.encode(value).finish()),
+    requestSerialize: (value: UpdateUserRequest): Buffer => Buffer.from(UpdateUserRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateUserRequest => UpdateUserRequest.decode(value),
-    responseSerialize: (value: UserEntity): Buffer =>
-      Buffer.from(UserEntity.encode(value).finish()),
+    responseSerialize: (value: UserEntity): Buffer => Buffer.from(UserEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): UserEntity => UserEntity.decode(value),
   },
   deleteUser: {
-    path: '/auth.AuthService/DeleteUser',
+    path: "/auth.AuthService/DeleteUser",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: DeleteUserRequest): Buffer =>
-      Buffer.from(DeleteUserRequest.encode(value).finish()),
+    requestSerialize: (value: DeleteUserRequest): Buffer => Buffer.from(DeleteUserRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteUserRequest => DeleteUserRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 역할 CRUD */
   createRole: {
-    path: '/auth.AuthService/CreateRole',
+    path: "/auth.AuthService/CreateRole",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: CreateRoleRequest): Buffer =>
-      Buffer.from(CreateRoleRequest.encode(value).finish()),
+    requestSerialize: (value: CreateRoleRequest): Buffer => Buffer.from(CreateRoleRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateRoleRequest => CreateRoleRequest.decode(value),
-    responseSerialize: (value: RoleEntity): Buffer =>
-      Buffer.from(RoleEntity.encode(value).finish()),
+    responseSerialize: (value: RoleEntity): Buffer => Buffer.from(RoleEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): RoleEntity => RoleEntity.decode(value),
   },
   getRole: {
-    path: '/auth.AuthService/GetRole',
+    path: "/auth.AuthService/GetRole",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetRoleRequest): Buffer =>
-      Buffer.from(GetRoleRequest.encode(value).finish()),
+    requestSerialize: (value: GetRoleRequest): Buffer => Buffer.from(GetRoleRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetRoleRequest => GetRoleRequest.decode(value),
-    responseSerialize: (value: RoleEntity): Buffer =>
-      Buffer.from(RoleEntity.encode(value).finish()),
+    responseSerialize: (value: RoleEntity): Buffer => Buffer.from(RoleEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): RoleEntity => RoleEntity.decode(value),
   },
   listRoles: {
-    path: '/auth.AuthService/ListRoles',
+    path: "/auth.AuthService/ListRoles",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListRolesRequest): Buffer =>
-      Buffer.from(ListRolesRequest.encode(value).finish()),
+    requestSerialize: (value: ListRolesRequest): Buffer => Buffer.from(ListRolesRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListRolesRequest => ListRolesRequest.decode(value),
-    responseSerialize: (value: ListRolesResponse): Buffer =>
-      Buffer.from(ListRolesResponse.encode(value).finish()),
+    responseSerialize: (value: ListRolesResponse): Buffer => Buffer.from(ListRolesResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ListRolesResponse => ListRolesResponse.decode(value),
   },
   updateRole: {
-    path: '/auth.AuthService/UpdateRole',
+    path: "/auth.AuthService/UpdateRole",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: UpdateRoleRequest): Buffer =>
-      Buffer.from(UpdateRoleRequest.encode(value).finish()),
+    requestSerialize: (value: UpdateRoleRequest): Buffer => Buffer.from(UpdateRoleRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateRoleRequest => UpdateRoleRequest.decode(value),
-    responseSerialize: (value: RoleEntity): Buffer =>
-      Buffer.from(RoleEntity.encode(value).finish()),
+    responseSerialize: (value: RoleEntity): Buffer => Buffer.from(RoleEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): RoleEntity => RoleEntity.decode(value),
   },
   deleteRole: {
-    path: '/auth.AuthService/DeleteRole',
+    path: "/auth.AuthService/DeleteRole",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: DeleteRoleRequest): Buffer =>
-      Buffer.from(DeleteRoleRequest.encode(value).finish()),
+    requestSerialize: (value: DeleteRoleRequest): Buffer => Buffer.from(DeleteRoleRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteRoleRequest => DeleteRoleRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 권한 CRUD */
   createPermission: {
-    path: '/auth.AuthService/CreatePermission',
+    path: "/auth.AuthService/CreatePermission",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreatePermissionRequest): Buffer =>
       Buffer.from(CreatePermissionRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): CreatePermissionRequest =>
-      CreatePermissionRequest.decode(value),
-    responseSerialize: (value: PermissionEntity): Buffer =>
-      Buffer.from(PermissionEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreatePermissionRequest => CreatePermissionRequest.decode(value),
+    responseSerialize: (value: PermissionEntity): Buffer => Buffer.from(PermissionEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): PermissionEntity => PermissionEntity.decode(value),
   },
   getPermission: {
-    path: '/auth.AuthService/GetPermission',
+    path: "/auth.AuthService/GetPermission",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetPermissionRequest): Buffer =>
-      Buffer.from(GetPermissionRequest.encode(value).finish()),
+    requestSerialize: (value: GetPermissionRequest): Buffer => Buffer.from(GetPermissionRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetPermissionRequest => GetPermissionRequest.decode(value),
-    responseSerialize: (value: PermissionEntity): Buffer =>
-      Buffer.from(PermissionEntity.encode(value).finish()),
+    responseSerialize: (value: PermissionEntity): Buffer => Buffer.from(PermissionEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): PermissionEntity => PermissionEntity.decode(value),
   },
   listPermissions: {
-    path: '/auth.AuthService/ListPermissions',
+    path: "/auth.AuthService/ListPermissions",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListPermissionsRequest): Buffer =>
       Buffer.from(ListPermissionsRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): ListPermissionsRequest =>
-      ListPermissionsRequest.decode(value),
+    requestDeserialize: (value: Buffer): ListPermissionsRequest => ListPermissionsRequest.decode(value),
     responseSerialize: (value: ListPermissionsResponse): Buffer =>
       Buffer.from(ListPermissionsResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListPermissionsResponse =>
-      ListPermissionsResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListPermissionsResponse => ListPermissionsResponse.decode(value),
   },
   updatePermission: {
-    path: '/auth.AuthService/UpdatePermission',
+    path: "/auth.AuthService/UpdatePermission",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: UpdatePermissionRequest): Buffer =>
       Buffer.from(UpdatePermissionRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): UpdatePermissionRequest =>
-      UpdatePermissionRequest.decode(value),
-    responseSerialize: (value: PermissionEntity): Buffer =>
-      Buffer.from(PermissionEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): UpdatePermissionRequest => UpdatePermissionRequest.decode(value),
+    responseSerialize: (value: PermissionEntity): Buffer => Buffer.from(PermissionEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): PermissionEntity => PermissionEntity.decode(value),
   },
   deletePermission: {
-    path: '/auth.AuthService/DeletePermission',
+    path: "/auth.AuthService/DeletePermission",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: DeletePermissionRequest): Buffer =>
       Buffer.from(DeletePermissionRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): DeletePermissionRequest =>
-      DeletePermissionRequest.decode(value),
+    requestDeserialize: (value: Buffer): DeletePermissionRequest => DeletePermissionRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 카메라 CRUD */
   createCamera: {
-    path: '/auth.AuthService/CreateCamera',
+    path: "/auth.AuthService/CreateCamera",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: CreateCameraRequest): Buffer =>
-      Buffer.from(CreateCameraRequest.encode(value).finish()),
+    requestSerialize: (value: CreateCameraRequest): Buffer => Buffer.from(CreateCameraRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateCameraRequest => CreateCameraRequest.decode(value),
-    responseSerialize: (value: CameraEntity): Buffer =>
-      Buffer.from(CameraEntity.encode(value).finish()),
+    responseSerialize: (value: CameraEntity): Buffer => Buffer.from(CameraEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): CameraEntity => CameraEntity.decode(value),
   },
   getCamera: {
-    path: '/auth.AuthService/GetCamera',
+    path: "/auth.AuthService/GetCamera",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetCameraRequest): Buffer =>
-      Buffer.from(GetCameraRequest.encode(value).finish()),
+    requestSerialize: (value: GetCameraRequest): Buffer => Buffer.from(GetCameraRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetCameraRequest => GetCameraRequest.decode(value),
-    responseSerialize: (value: CameraEntity): Buffer =>
-      Buffer.from(CameraEntity.encode(value).finish()),
+    responseSerialize: (value: CameraEntity): Buffer => Buffer.from(CameraEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): CameraEntity => CameraEntity.decode(value),
   },
   listCameras: {
-    path: '/auth.AuthService/ListCameras',
+    path: "/auth.AuthService/ListCameras",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListCamerasRequest): Buffer =>
-      Buffer.from(ListCamerasRequest.encode(value).finish()),
+    requestSerialize: (value: ListCamerasRequest): Buffer => Buffer.from(ListCamerasRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListCamerasRequest => ListCamerasRequest.decode(value),
-    responseSerialize: (value: ListCamerasResponse): Buffer =>
-      Buffer.from(ListCamerasResponse.encode(value).finish()),
+    responseSerialize: (value: ListCamerasResponse): Buffer => Buffer.from(ListCamerasResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ListCamerasResponse => ListCamerasResponse.decode(value),
   },
   updateCamera: {
-    path: '/auth.AuthService/UpdateCamera',
+    path: "/auth.AuthService/UpdateCamera",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: UpdateCameraRequest): Buffer =>
-      Buffer.from(UpdateCameraRequest.encode(value).finish()),
+    requestSerialize: (value: UpdateCameraRequest): Buffer => Buffer.from(UpdateCameraRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateCameraRequest => UpdateCameraRequest.decode(value),
-    responseSerialize: (value: CameraEntity): Buffer =>
-      Buffer.from(CameraEntity.encode(value).finish()),
+    responseSerialize: (value: CameraEntity): Buffer => Buffer.from(CameraEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): CameraEntity => CameraEntity.decode(value),
   },
   deleteCamera: {
-    path: '/auth.AuthService/DeleteCamera',
+    path: "/auth.AuthService/DeleteCamera",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: DeleteCameraRequest): Buffer =>
-      Buffer.from(DeleteCameraRequest.encode(value).finish()),
+    requestSerialize: (value: DeleteCameraRequest): Buffer => Buffer.from(DeleteCameraRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteCameraRequest => DeleteCameraRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 카메라 자격증명 CRUD */
   createCameraCredential: {
-    path: '/auth.AuthService/CreateCameraCredential',
+    path: "/auth.AuthService/CreateCameraCredential",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreateCameraCredentialRequest): Buffer =>
       Buffer.from(CreateCameraCredentialRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): CreateCameraCredentialRequest =>
-      CreateCameraCredentialRequest.decode(value),
+    requestDeserialize: (value: Buffer): CreateCameraCredentialRequest => CreateCameraCredentialRequest.decode(value),
     responseSerialize: (value: CameraCredentialEntity): Buffer =>
       Buffer.from(CameraCredentialEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): CameraCredentialEntity =>
-      CameraCredentialEntity.decode(value),
+    responseDeserialize: (value: Buffer): CameraCredentialEntity => CameraCredentialEntity.decode(value),
   },
   getCameraCredential: {
-    path: '/auth.AuthService/GetCameraCredential',
+    path: "/auth.AuthService/GetCameraCredential",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: GetCameraCredentialRequest): Buffer =>
       Buffer.from(GetCameraCredentialRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): GetCameraCredentialRequest =>
-      GetCameraCredentialRequest.decode(value),
+    requestDeserialize: (value: Buffer): GetCameraCredentialRequest => GetCameraCredentialRequest.decode(value),
     responseSerialize: (value: CameraCredentialEntity): Buffer =>
       Buffer.from(CameraCredentialEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): CameraCredentialEntity =>
-      CameraCredentialEntity.decode(value),
+    responseDeserialize: (value: Buffer): CameraCredentialEntity => CameraCredentialEntity.decode(value),
   },
   listCameraCredentials: {
-    path: '/auth.AuthService/ListCameraCredentials',
+    path: "/auth.AuthService/ListCameraCredentials",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListCameraCredentialsRequest): Buffer =>
       Buffer.from(ListCameraCredentialsRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): ListCameraCredentialsRequest =>
-      ListCameraCredentialsRequest.decode(value),
+    requestDeserialize: (value: Buffer): ListCameraCredentialsRequest => ListCameraCredentialsRequest.decode(value),
     responseSerialize: (value: ListCameraCredentialsResponse): Buffer =>
       Buffer.from(ListCameraCredentialsResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListCameraCredentialsResponse =>
-      ListCameraCredentialsResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListCameraCredentialsResponse => ListCameraCredentialsResponse.decode(value),
   },
   updateCameraCredential: {
-    path: '/auth.AuthService/UpdateCameraCredential',
+    path: "/auth.AuthService/UpdateCameraCredential",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: UpdateCameraCredentialRequest): Buffer =>
       Buffer.from(UpdateCameraCredentialRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): UpdateCameraCredentialRequest =>
-      UpdateCameraCredentialRequest.decode(value),
+    requestDeserialize: (value: Buffer): UpdateCameraCredentialRequest => UpdateCameraCredentialRequest.decode(value),
     responseSerialize: (value: CameraCredentialEntity): Buffer =>
       Buffer.from(CameraCredentialEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): CameraCredentialEntity =>
-      CameraCredentialEntity.decode(value),
+    responseDeserialize: (value: Buffer): CameraCredentialEntity => CameraCredentialEntity.decode(value),
   },
   deleteCameraCredential: {
-    path: '/auth.AuthService/DeleteCameraCredential',
+    path: "/auth.AuthService/DeleteCameraCredential",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: DeleteCameraCredentialRequest): Buffer =>
       Buffer.from(DeleteCameraCredentialRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): DeleteCameraCredentialRequest =>
-      DeleteCameraCredentialRequest.decode(value),
+    requestDeserialize: (value: Buffer): DeleteCameraCredentialRequest => DeleteCameraCredentialRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** API 키 CRUD */
   createApiKey: {
-    path: '/auth.AuthService/CreateApiKey',
+    path: "/auth.AuthService/CreateApiKey",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: CreateApiKeyRequest): Buffer =>
-      Buffer.from(CreateApiKeyRequest.encode(value).finish()),
+    requestSerialize: (value: CreateApiKeyRequest): Buffer => Buffer.from(CreateApiKeyRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateApiKeyRequest => CreateApiKeyRequest.decode(value),
-    responseSerialize: (value: ApiKeyEntity): Buffer =>
-      Buffer.from(ApiKeyEntity.encode(value).finish()),
+    responseSerialize: (value: ApiKeyEntity): Buffer => Buffer.from(ApiKeyEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): ApiKeyEntity => ApiKeyEntity.decode(value),
   },
   getApiKey: {
-    path: '/auth.AuthService/GetApiKey',
+    path: "/auth.AuthService/GetApiKey",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetApiKeyRequest): Buffer =>
-      Buffer.from(GetApiKeyRequest.encode(value).finish()),
+    requestSerialize: (value: GetApiKeyRequest): Buffer => Buffer.from(GetApiKeyRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetApiKeyRequest => GetApiKeyRequest.decode(value),
-    responseSerialize: (value: ApiKeyEntity): Buffer =>
-      Buffer.from(ApiKeyEntity.encode(value).finish()),
+    responseSerialize: (value: ApiKeyEntity): Buffer => Buffer.from(ApiKeyEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): ApiKeyEntity => ApiKeyEntity.decode(value),
   },
   listApiKeys: {
-    path: '/auth.AuthService/ListApiKeys',
+    path: "/auth.AuthService/ListApiKeys",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListApiKeysRequest): Buffer =>
-      Buffer.from(ListApiKeysRequest.encode(value).finish()),
+    requestSerialize: (value: ListApiKeysRequest): Buffer => Buffer.from(ListApiKeysRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListApiKeysRequest => ListApiKeysRequest.decode(value),
-    responseSerialize: (value: ListApiKeysResponse): Buffer =>
-      Buffer.from(ListApiKeysResponse.encode(value).finish()),
+    responseSerialize: (value: ListApiKeysResponse): Buffer => Buffer.from(ListApiKeysResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ListApiKeysResponse => ListApiKeysResponse.decode(value),
   },
   updateApiKey: {
-    path: '/auth.AuthService/UpdateApiKey',
+    path: "/auth.AuthService/UpdateApiKey",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: UpdateApiKeyRequest): Buffer =>
-      Buffer.from(UpdateApiKeyRequest.encode(value).finish()),
+    requestSerialize: (value: UpdateApiKeyRequest): Buffer => Buffer.from(UpdateApiKeyRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateApiKeyRequest => UpdateApiKeyRequest.decode(value),
-    responseSerialize: (value: ApiKeyEntity): Buffer =>
-      Buffer.from(ApiKeyEntity.encode(value).finish()),
+    responseSerialize: (value: ApiKeyEntity): Buffer => Buffer.from(ApiKeyEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): ApiKeyEntity => ApiKeyEntity.decode(value),
   },
   deleteApiKey: {
-    path: '/auth.AuthService/DeleteApiKey',
+    path: "/auth.AuthService/DeleteApiKey",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: DeleteApiKeyRequest): Buffer =>
-      Buffer.from(DeleteApiKeyRequest.encode(value).finish()),
+    requestSerialize: (value: DeleteApiKeyRequest): Buffer => Buffer.from(DeleteApiKeyRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteApiKeyRequest => DeleteApiKeyRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 리보크된 토큰 관리 */
   createRevokedToken: {
-    path: '/auth.AuthService/CreateRevokedToken',
+    path: "/auth.AuthService/CreateRevokedToken",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreateRevokedTokenRequest): Buffer =>
       Buffer.from(CreateRevokedTokenRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): CreateRevokedTokenRequest =>
-      CreateRevokedTokenRequest.decode(value),
-    responseSerialize: (value: RevokedTokenEntity): Buffer =>
-      Buffer.from(RevokedTokenEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CreateRevokedTokenRequest => CreateRevokedTokenRequest.decode(value),
+    responseSerialize: (value: RevokedTokenEntity): Buffer => Buffer.from(RevokedTokenEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): RevokedTokenEntity => RevokedTokenEntity.decode(value),
   },
   getRevokedToken: {
-    path: '/auth.AuthService/GetRevokedToken',
+    path: "/auth.AuthService/GetRevokedToken",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: GetRevokedTokenRequest): Buffer =>
       Buffer.from(GetRevokedTokenRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): GetRevokedTokenRequest =>
-      GetRevokedTokenRequest.decode(value),
-    responseSerialize: (value: RevokedTokenEntity): Buffer =>
-      Buffer.from(RevokedTokenEntity.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetRevokedTokenRequest => GetRevokedTokenRequest.decode(value),
+    responseSerialize: (value: RevokedTokenEntity): Buffer => Buffer.from(RevokedTokenEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): RevokedTokenEntity => RevokedTokenEntity.decode(value),
   },
   listRevokedTokens: {
-    path: '/auth.AuthService/ListRevokedTokens',
+    path: "/auth.AuthService/ListRevokedTokens",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListRevokedTokensRequest): Buffer =>
       Buffer.from(ListRevokedTokensRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): ListRevokedTokensRequest =>
-      ListRevokedTokensRequest.decode(value),
+    requestDeserialize: (value: Buffer): ListRevokedTokensRequest => ListRevokedTokensRequest.decode(value),
     responseSerialize: (value: ListRevokedTokensResponse): Buffer =>
       Buffer.from(ListRevokedTokensResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListRevokedTokensResponse =>
-      ListRevokedTokensResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListRevokedTokensResponse => ListRevokedTokensResponse.decode(value),
   },
   deleteRevokedToken: {
-    path: '/auth.AuthService/DeleteRevokedToken',
+    path: "/auth.AuthService/DeleteRevokedToken",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: DeleteRevokedTokenRequest): Buffer =>
       Buffer.from(DeleteRevokedTokenRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): DeleteRevokedTokenRequest =>
-      DeleteRevokedTokenRequest.decode(value),
+    requestDeserialize: (value: Buffer): DeleteRevokedTokenRequest => DeleteRevokedTokenRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 감사 로그 조회 */
   getAuditLog: {
-    path: '/auth.AuthService/GetAuditLog',
+    path: "/auth.AuthService/GetAuditLog",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetAuditLogRequest): Buffer =>
-      Buffer.from(GetAuditLogRequest.encode(value).finish()),
+    requestSerialize: (value: GetAuditLogRequest): Buffer => Buffer.from(GetAuditLogRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetAuditLogRequest => GetAuditLogRequest.decode(value),
-    responseSerialize: (value: AuditLogEntry): Buffer =>
-      Buffer.from(AuditLogEntry.encode(value).finish()),
+    responseSerialize: (value: AuditLogEntry): Buffer => Buffer.from(AuditLogEntry.encode(value).finish()),
     responseDeserialize: (value: Buffer): AuditLogEntry => AuditLogEntry.decode(value),
   },
   listAuditLogs: {
-    path: '/auth.AuthService/ListAuditLogs',
+    path: "/auth.AuthService/ListAuditLogs",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListAuditLogsRequest): Buffer =>
-      Buffer.from(ListAuditLogsRequest.encode(value).finish()),
+    requestSerialize: (value: ListAuditLogsRequest): Buffer => Buffer.from(ListAuditLogsRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListAuditLogsRequest => ListAuditLogsRequest.decode(value),
     responseSerialize: (value: ListAuditLogsResponse): Buffer =>
       Buffer.from(ListAuditLogsResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListAuditLogsResponse =>
-      ListAuditLogsResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListAuditLogsResponse => ListAuditLogsResponse.decode(value),
   },
 } as const;
 
@@ -4729,10 +4586,7 @@ export interface AuthServiceServer extends UntypedServiceImplementation {
   /** 카메라 자격증명 CRUD */
   createCameraCredential: handleUnaryCall<CreateCameraCredentialRequest, CameraCredentialEntity>;
   getCameraCredential: handleUnaryCall<GetCameraCredentialRequest, CameraCredentialEntity>;
-  listCameraCredentials: handleUnaryCall<
-    ListCameraCredentialsRequest,
-    ListCameraCredentialsResponse
-  >;
+  listCameraCredentials: handleUnaryCall<ListCameraCredentialsRequest, ListCameraCredentialsResponse>;
   updateCameraCredential: handleUnaryCall<UpdateCameraCredentialRequest, CameraCredentialEntity>;
   deleteCameraCredential: handleUnaryCall<DeleteCameraCredentialRequest, Empty>;
   /** API 키 CRUD */
@@ -4754,10 +4608,10 @@ export interface AuthServiceServer extends UntypedServiceImplementation {
 function longToNumber(int64: { toString(): string }): number {
   const num = globalThis.Number(int64.toString());
   if (num > globalThis.Number.MAX_SAFE_INTEGER) {
-    throw new globalThis.Error('Value is larger than Number.MAX_SAFE_INTEGER');
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
   }
   if (num < globalThis.Number.MIN_SAFE_INTEGER) {
-    throw new globalThis.Error('Value is smaller than Number.MIN_SAFE_INTEGER');
+    throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
   }
   return num;
 }

@@ -33,6 +33,6 @@ export class Permission {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToMany(() => Role)
+  @ManyToMany(() => Role, (role) => role.permissions)
   roles: Role[];
 }

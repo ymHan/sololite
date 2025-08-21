@@ -28,11 +28,11 @@ export class Thumbnail {
   @Column({ name: 'file_name', type: 'text', nullable: true })
   fileName: string | null;
 
-  @Column({ type: 'integer', nullable: true })
-  width: number | null;
+  @Column({ type: 'integer' })
+  width: number;
 
-  @Column({ type: 'integer', nullable: true })
-  height: number | null;
+  @Column({ type: 'integer' })
+  height: number;
 
   @Column({ name: 'frame_time_seconds', type: 'integer', nullable: true })
   frameTimeSeconds: number | null;

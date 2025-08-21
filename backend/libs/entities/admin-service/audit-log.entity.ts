@@ -8,7 +8,7 @@ import {
 } from 'typeorm';
 import { Admin } from './admin.entity';
 
-@Entity('audit_logs', { schema: 'admin' })
+@Entity('audit_logs')
 export class AuditLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -32,16 +32,16 @@ export class AuditLog {
   description: string | null;
 
   @Column({ name: 'old_value', type: 'jsonb', nullable: true })
-  oldValue: Record<string, unknown> | null;
+  oldValue: Record<string, any> | null;
 
   @Column({ name: 'new_value', type: 'jsonb', nullable: true })
-  newValue: Record<string, unknown> | null;
+  newValue: Record<string, any> | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, unknown> | null;
+  metadata: Record<string, any> | null;
 
   // Relations
-  @ManyToOne(() => Admin, (admin) => admin.auditLogs, { nullable: true })
+  @ManyToOne(() => Admin, { nullable: true })
   @JoinColumn({ name: 'actor_admin_id' })
   actorAdmin: Admin | null;
 }

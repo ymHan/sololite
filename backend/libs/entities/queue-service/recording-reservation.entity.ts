@@ -6,24 +6,18 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   ManyToOne,
-  JoinColumn,
   OneToMany,
+  JoinColumn,
 } from 'typeorm';
 import { Channel } from './channel.entity';
 import { ReservationLog } from './reservation-log.entity';
 
-export enum RecordingStatus {
-  PENDING = 'pending',
-  RECORDING = 'recording',
+export enum ReservationStatus {
+  WAITING = 'waiting',
+  QUEUED = 'queued',
+  PROCESSING = 'processing',
   COMPLETED = 'completed',
   FAILED = 'failed',
-  CANCELLED = 'cancelled',
-}
-
-export enum ReservationStatus {
-  PENDING = 'pending',
-  APPROVED = 'approved',
-  REJECTED = 'rejected',
   CANCELLED = 'cancelled',
 }
 

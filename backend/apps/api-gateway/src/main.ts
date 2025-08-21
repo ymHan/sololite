@@ -2,49 +2,71 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
+import { getConfig } from './config/environment.config';
 async function bootstrap() {
+  // 환경변수 설정 로드
+  const config = getConfig();
+  
+  // 환경별 로그 레벨 설정
+  const loggerLevels = config.nodeEnv === 'production' 
+    ? ['error', 'warn', 'log']
+    : ['error', 'warn', 'log', 'debug', 'verbose'];
+
   const app = await NestFactory.create(AppModule, {
-    logger: ['error', 'warn', 'log', 'debug', 'verbose'],
+    logger: loggerLevels as any,
   });
 
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  // 전역 파이프 설정
+  app.useGlobalPipes(new ValidationPipe({ 
+    whitelist: config.validationWhitelist,
+    transform: config.validationTransform,
+    forbidNonWhitelisted: config.validationForbidNonWhitelisted,
+    forbidUnknownValues: config.validationForbidUnknownValues,
+  }));
 
-  const config = new DocumentBuilder()
-    .setTitle('Sololite API Gateway')
-    .setDescription('Sololite API Gateway - 통합 API 문서')
-    .setVersion('1.0')
-    .addTag('admin', '관리자 서비스 API')
-    .addTag('auth', '인증 서비스 API')
-    .addTag('partner', '파트너 서비스 API')
-    .addTag('camera', '카메라 서비스 API')
-    .addTag('media', '미디어 서비스 API')
-    .addTag('queue', '큐 서비스 API')
-    .addBearerAuth(
-      {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-        name: 'JWT',
-        description: 'Enter JWT token',
-        in: 'header',
-      },
-      'JWT-auth',
-    )
-    .build();
+  // CORS 설정
+  if (config.corsOrigin.length > 0) {
+    app.enableCors({
+      origin: config.corsOrigin,
+      credentials: config.corsCredentials,
+    });
+  }
 
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api-docs', app, document);
+  // Swagger 설정
+  if (config.swaggerEnabled) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle(config.swaggerTitle)
+      .setDescription(config.swaggerDescription)
+      .setVersion(config.swaggerVersion)
+      .addTag('admin', '관리자 서비스 API')
+      .addTag('auth', '인증 서비스 API')
+      .addTag('partner', '파트너 서비스 API')
+      .addTag('camera', '카메라 서비스 API')
+      .addTag('media', '미디어 서비스 API')
+      .addTag('queue', '큐 서비스 API')
+      .addBearerAuth(
+        {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          name: 'JWT',
+          description: 'Enter JWT token',
+          in: 'header',
+        },
+        'JWT-auth',
+      )
+      .build();
 
-  await app.listen(process.env.PORT || 3000);
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup(config.swaggerPath, app, document);
+  }
+
+  await app.listen(config.port, config.host);
   
   // 로거 초기화 완료 로그
-  const port = process.env.PORT || 3000;
-  const env = process.env.NODE_ENV || 'development';
-  const serviceName = process.env.SERVICE_NAME || 'api-gateway';
-  
-  console.log(`🚀 ${serviceName} is running on port ${port} in ${env} mode`);
-  console.log(`📚 API Documentation: http://localhost:${port}/api-docs`);
-  console.log(`🔍 Log Level: ${process.env.LOG_LEVEL || 'debug'}`);
+  console.log(`🚀 ${config.serviceName} is running on port ${config.port} in ${config.nodeEnv} mode`);
+  console.log(`📚 API Documentation: http://localhost:${config.port}/api-docs`);
+  console.log(`🔍 Log Level: ${config.logLevel}`);
 }
 
 bootstrap();

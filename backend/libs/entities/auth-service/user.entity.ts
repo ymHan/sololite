@@ -5,23 +5,14 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   DeleteDateColumn,
-  ManyToOne,
-  JoinColumn,
   ManyToMany,
   JoinTable,
 } from 'typeorm';
-import { Partner } from '@entities/partner-service/index';
 import { Role } from './role.entity';
 
 export enum DeviceStatus {
   ACTIVE = 'active',
   INACTIVE = 'inactive',
-  REVOKED = 'revoked',
-}
-
-export enum CredentialStatus {
-  ACTIVE = 'active',
-  ROTATING = 'rotating',
   REVOKED = 'revoked',
 }
 
@@ -33,8 +24,8 @@ export class User {
   @Column({ name: 'partner_id', type: 'uuid', nullable: true })
   partnerId: string | null;
 
-  @Column({ type: 'citext', unique: true })
-  email: string;
+  @Column({ type: 'citext', unique: true, nullable: true })
+  email: string | null;
 
   @Column({ type: 'text', nullable: true })
   phone: string | null;
@@ -70,10 +61,6 @@ export class User {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToOne(() => Partner, { nullable: true })
-  @JoinColumn({ name: 'partner_id' })
-  partner: Partner | null;
-
   @ManyToMany(() => Role)
   @JoinTable({
     name: 'user_roles',

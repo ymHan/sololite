@@ -4,13 +4,14 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { Observable } from 'rxjs';
 import { PartnerServiceClient } from '@libs/generated/partner-service/partner.pb';
 import { IssueApiKeyDto, CreatePartnerDto, UpdatePartnerDto } from './partner.dto';
+import { GRPC_PARTNER } from '../../../../libs/grpc/tokens';
 
 @ApiTags('Partner')
 @Controller('partners')
 export class PartnerController {
   private partnerService: PartnerServiceClient;
 
-  constructor(@Inject('partner') private readonly client: ClientGrpc) {}
+  constructor(@Inject(GRPC_PARTNER) private readonly client: ClientGrpc) {}
 
   onModuleInit() {
     this.partnerService = this.client.getService<PartnerServiceClient>('PartnerService');

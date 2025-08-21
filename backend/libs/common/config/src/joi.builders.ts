@@ -11,18 +11,18 @@ export const makeServerJoi = () =>
 /** DB 스키마(prefix 예: 'ADMIN' | 'AUTH' | 'CAMERA') */
 export const makeDbJoi = (
   prefix: string,
-  opts?: { defaultSchema?: string; defaultSsl?: boolean },
+  opts?: { defaultSsl?: boolean },
 ) => {
   const p = (k: string) => `${prefix}_DB_${k}`;
   return Joi.object({
-    [p('HOST')]: Joi.string().required(),
+    [p('HOST')]: Joi.string().default('localhost'),
     [p('PORT')]: Joi.number().default(5432),
-    [p('READ_HOST')]: Joi.string().default(Joi.ref(p('HOST'))),
+    [p('READ_HOST')]: Joi.string().default('localhost'),
     [p('READ_PORT')]: Joi.number().default(6432),
-    [p('USER')]: Joi.string().required(),
-    [p('PASS')]: Joi.string().allow('').required(),
-    [p('NAME')]: Joi.string().required(),
-    [p('SCHEMA')]: Joi.string().default(opts?.defaultSchema ?? undefined),
+    [p('USER')]: Joi.string().default('postgres'),
+    [p('PASS')]: Joi.string().allow('').default(''),
+    [p('NAME')]: Joi.string().default('sololite_db'),
+    [p('SCHEMA')]: Joi.string().optional(),
     [p('SSL')]: Joi.boolean()
       .truthy('true')
       .falsy('false')
@@ -53,5 +53,8 @@ export const makeJwtJoi = () =>
   });
 
 /** 여러 조각을 하나의 스키마로 합치기 */
-export const mergeJoi = (...schemas: Joi.ObjectSchema[]) =>
-  schemas.reduce((acc, s) => acc.keys(s.describe().keys ?? {}), Joi.object()) as Joi.ObjectSchema;
+export const mergeJoi = (...schemas: Joi.ObjectSchema[]) => {
+  return schemas.reduce((acc, schema) => {
+    return acc.concat(schema);
+  }, Joi.object());
+};

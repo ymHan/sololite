@@ -1,0 +1,325 @@
+syntax = "proto3";
+
+package media;
+
+option go_package = "github.com/sololite/backend/libs/proto/media-service";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+// =====================================================================
+// ENUM 정의
+// =====================================================================
+
+// 비디오 및 클립 상태를 나타내는 열거형
+enum VideoStatus {
+  VIDEO_STATUS_UNSPECIFIED = 0;
+  VIDEO_STATUS_INGEST = 1;      // 업로드 중이거나 가져오는 중인 영상
+  VIDEO_STATUS_PROCESSING = 2;  // 후처리(트랜스코딩/클립화 등) 중
+  VIDEO_STATUS_READY = 3;       // 재생/배포 가능한 상태
+  VIDEO_STATUS_ARCHIVED = 4;    // 장기 보관용으로 아카이브된 상태
+  VIDEO_STATUS_FAILED = 5;      // 처리 실패
+  VIDEO_STATUS_DELETED = 6;     // 논리적으로 삭제된 상태
+}
+
+// =====================================================================
+// 메시지 타입 정의
+// =====================================================================
+
+// 비디오 정보
+message Video {
+  string id = 1;
+  string partner_id = 2;
+  string channel_key = 3;
+  string camera_id = 4;
+  string file_path = 5;
+  string file_name = 6;
+  string format = 7;
+  int32 duration_seconds = 8;
+  string resolution = 9;
+  VideoStatus status = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  google.protobuf.Timestamp deleted_at = 13;
+  string created_by = 14;
+  string updated_by = 15;
+}
+
+// 클립 정보
+message Clip {
+  string id = 1;
+  string video_id = 2;
+  int32 start_time_seconds = 3;
+  int32 end_time_seconds = 4;
+  string file_path = 5;
+  string file_name = 6;
+  VideoStatus status = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  google.protobuf.Timestamp deleted_at = 10;
+  string created_by = 11;
+  string updated_by = 12;
+}
+
+// 썸네일 정보
+message Thumbnail {
+  string id = 1;
+  string video_id = 2;
+  string clip_id = 3;
+  string file_path = 4;
+  string file_name = 5;
+  int32 width = 6;
+  int32 height = 7;
+  int32 frame_time_seconds = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  google.protobuf.Timestamp deleted_at = 11;
+  string created_by = 12;
+  string updated_by = 13;
+}
+
+// 스프라이트 인덱스 정보
+message SpriteIndex {
+  string id = 1;
+  string video_id = 2;
+  string clip_id = 3;
+  string vtt_path = 4;
+  string sprite_path = 5;
+  int32 tile_width = 6;
+  int32 tile_height = 7;
+  int32 tiles_per_row = 8;
+  int32 tiles_per_column = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+  google.protobuf.Timestamp deleted_at = 12;
+  string created_by = 13;
+  string updated_by = 14;
+}
+
+// 미디어 감사 로그
+message MediaAuditLog {
+  string id = 1;
+  google.protobuf.Timestamp created_at = 2;
+  string actor_id = 3;
+  string action = 4;
+  string resource_type = 5;
+  string resource_id = 6;
+  string description = 7;
+  string old_value = 8;  // JSON string
+  string new_value = 9;  // JSON string
+  string metadata = 10;  // JSON string
+  google.protobuf.Timestamp deleted_at = 11;
+}
+
+// =====================================================================
+// 요청/응답 메시지 정의
+// =====================================================================
+
+// 비디오 생성 요청
+message CreateVideoRequest {
+  string partner_id = 1;
+  string channel_key = 2;
+  string camera_id = 3;
+  string file_path = 4;
+  string file_name = 5;
+  string format = 6;
+  int32 duration_seconds = 7;
+  string resolution = 8;
+  string created_by = 9;
+}
+
+// 비디오 생성 응답
+message CreateVideoResponse {
+  Video video = 1;
+}
+
+// 비디오 조회 요청
+message GetVideoRequest {
+  string id = 1;
+}
+
+// 비디오 조회 응답
+message GetVideoResponse {
+  Video video = 1;
+}
+
+// 비디오 목록 조회 요청
+message ListVideosRequest {
+  string partner_id = 1;
+  string channel_key = 2;
+  string camera_id = 3;
+  VideoStatus status = 4;
+  int32 page = 5;
+  int32 limit = 6;
+}
+
+// 비디오 목록 조회 응답
+message ListVideosResponse {
+  repeated Video videos = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+// 비디오 업데이트 요청
+message UpdateVideoRequest {
+  string id = 1;
+  string file_name = 2;
+  string format = 3;
+  int32 duration_seconds = 4;
+  string resolution = 5;
+  VideoStatus status = 6;
+  string updated_by = 7;
+}
+
+// 비디오 업데이트 응답
+message UpdateVideoResponse {
+  Video video = 1;
+}
+
+// 비디오 삭제 요청
+message DeleteVideoRequest {
+  string id = 1;
+  string deleted_by = 2;
+}
+
+// 클립 생성 요청
+message CreateClipRequest {
+  string video_id = 1;
+  int32 start_time_seconds = 2;
+  int32 end_time_seconds = 3;
+  string file_path = 4;
+  string file_name = 5;
+  string created_by = 6;
+}
+
+// 클립 생성 응답
+message CreateClipResponse {
+  Clip clip = 1;
+}
+
+// 클립 조회 요청
+message GetClipRequest {
+  string id = 1;
+}
+
+// 클립 조회 응답
+message GetClipResponse {
+  Clip clip = 1;
+}
+
+// 클립 목록 조회 요청
+message ListClipsRequest {
+  string video_id = 1;
+  VideoStatus status = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+// 클립 목록 조회 응답
+message ListClipsResponse {
+  repeated Clip clips = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+// 썸네일 생성 요청
+message CreateThumbnailRequest {
+  string video_id = 1;
+  string clip_id = 2;
+  string file_path = 3;
+  string file_name = 4;
+  int32 width = 5;
+  int32 height = 6;
+  int32 frame_time_seconds = 7;
+  string created_by = 8;
+}
+
+// 썸네일 생성 응답
+message CreateThumbnailResponse {
+  Thumbnail thumbnail = 1;
+}
+
+// 스프라이트 인덱스 생성 요청
+message CreateSpriteIndexRequest {
+  string video_id = 1;
+  string clip_id = 2;
+  string vtt_path = 3;
+  string sprite_path = 4;
+  int32 tile_width = 5;
+  int32 tile_height = 6;
+  int32 tiles_per_row = 7;
+  int32 tiles_per_column = 8;
+  string created_by = 9;
+}
+
+// 스프라이트 인덱스 생성 응답
+message CreateSpriteIndexResponse {
+  SpriteIndex sprite_index = 1;
+}
+
+// 감사 로그 생성 요청
+message CreateAuditLogRequest {
+  string actor_id = 1;
+  string action = 2;
+  string resource_type = 3;
+  string resource_id = 4;
+  string description = 5;
+  string old_value = 6;
+  string new_value = 7;
+  string metadata = 8;
+}
+
+// 감사 로그 생성 응답
+message CreateAuditLogResponse {
+  MediaAuditLog audit_log = 1;
+}
+
+// 감사 로그 목록 조회 요청
+message ListAuditLogsRequest {
+  string actor_id = 1;
+  string action = 2;
+  string resource_type = 3;
+  string resource_id = 4;
+  google.protobuf.Timestamp start_date = 5;
+  google.protobuf.Timestamp end_date = 6;
+  int32 page = 7;
+  int32 limit = 8;
+}
+
+// 감사 로그 목록 조회 응답
+message ListAuditLogsResponse {
+  repeated MediaAuditLog audit_logs = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+// =====================================================================
+// gRPC 서비스 정의
+// =====================================================================
+
+service MediaService {
+  // 비디오 관리
+  rpc CreateVideo(CreateVideoRequest) returns (CreateVideoResponse);
+  rpc GetVideo(GetVideoRequest) returns (GetVideoResponse);
+  rpc ListVideos(ListVideosRequest) returns (ListVideosResponse);
+  rpc UpdateVideo(UpdateVideoRequest) returns (UpdateVideoResponse);
+  rpc DeleteVideo(DeleteVideoRequest) returns (google.protobuf.Empty);
+
+  // 클립 관리
+  rpc CreateClip(CreateClipRequest) returns (CreateClipResponse);
+  rpc GetClip(GetClipRequest) returns (GetClipResponse);
+  rpc ListClips(ListClipsRequest) returns (ListClipsResponse);
+
+  // 썸네일 관리
+  rpc CreateThumbnail(CreateThumbnailRequest) returns (CreateThumbnailResponse);
+
+  // 스프라이트 인덱스 관리
+  rpc CreateSpriteIndex(CreateSpriteIndexRequest) returns (CreateSpriteIndexResponse);
+
+  // 감사 로그 관리
+  rpc CreateAuditLog(CreateAuditLogRequest) returns (CreateAuditLogResponse);
+  rpc ListAuditLogs(ListAuditLogsRequest) returns (ListAuditLogsResponse);
+}

@@ -13,7 +13,6 @@ import { Role } from './role.entity';
 import { AdminApiKey } from './admin-api-key.entity';
 import { AdminSession } from './admin-session.entity';
 import { AdminLoginAttempt } from './admin-login-attempt.entity';
-import { AuditLog } from './audit-log.entity';
 
 export enum AdminStatus {
   ACTIVE = 'active',
@@ -41,7 +40,7 @@ export class Admin {
   @Column({ name: 'password_algo', type: 'varchar', length: 32 })
   passwordAlgo: string;
 
-  @Column({ name: 'password_updated_at', type: 'timestamptz', default: () => 'now()' })
+  @Column({ name: 'password_updated_at', type: 'timestamptz' })
   passwordUpdatedAt: Date;
 
   @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
@@ -79,7 +78,4 @@ export class Admin {
 
   @OneToMany(() => AdminLoginAttempt, (attempt) => attempt.admin)
   loginAttempts: AdminLoginAttempt[];
-
-  @OneToMany(() => AuditLog, (log) => log.actorAdmin)
-  auditLogs: AuditLog[];
 }

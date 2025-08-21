@@ -8,6 +8,7 @@
     "moduleResolution": "node",
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
+    "useDefineForClassFields": false,
     "strictPropertyInitialization": false,
     "strictNullChecks": false,
     "importHelpers": true,
@@ -18,7 +19,6 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@libs/*": ["libs/common/*"],
       "@libs/grpc/*": ["libs/grpc/*"],
       "@libs/generated/*": ["libs/generated/*"],
       "@entities-admin/*": ["libs/entities/admin-service/*"],
@@ -37,5 +37,5 @@
     }
   },
   "exclude": ["node_modules", "tmp"],
-  "include": ["libs/**/*"]
+  "include": ["libs/**/*", "apps/**/*"]
 }

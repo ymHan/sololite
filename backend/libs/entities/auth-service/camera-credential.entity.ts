@@ -9,7 +9,12 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Camera } from './camera.entity';
-import { CredentialStatus } from './user.entity';
+
+export enum CredentialStatus {
+  ACTIVE = 'active',
+  ROTATING = 'rotating',
+  REVOKED = 'revoked',
+}
 
 @Entity('camera_credentials')
 export class CameraCredential {
@@ -28,7 +33,7 @@ export class CameraCredential {
   @Column({ type: 'enum', enum: CredentialStatus, default: CredentialStatus.ACTIVE })
   status: CredentialStatus;
 
-  @Column({ name: 'active_from', type: 'timestamptz', default: () => 'now()' })
+  @Column({ name: 'active_from', type: 'timestamptz' })
   activeFrom: Date;
 
   @Column({ name: 'active_until', type: 'timestamptz', nullable: true })

@@ -5,14 +5,14 @@
 // source: partner-service/partner.proto
 
 /* eslint-disable */
-import { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
-import type { handleUnaryCall, UntypedServiceImplementation } from '@grpc/grpc-js';
-import { GrpcMethod, GrpcStreamMethod } from '@nestjs/microservices';
-import { Observable } from 'rxjs';
-import { Empty } from '../google/protobuf/empty.pb';
-import { Timestamp } from '../google/protobuf/timestamp.pb';
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import type { handleUnaryCall, UntypedServiceImplementation } from "@grpc/grpc-js";
+import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
+import { Observable } from "rxjs";
+import { Empty } from "../google/protobuf/empty.pb";
+import { Timestamp } from "../google/protobuf/timestamp.pb";
 
-export const protobufPackage = 'partner';
+export const protobufPackage = "partner";
 
 /**
  * 시스템에서 파트너를 나타내는 메시지입니다. 이는 partner_service.sql 스키마를 반영하며
@@ -26,7 +26,9 @@ export interface PartnerEntity {
   /** 파트너를 대신하여 요청을 인증하기 위한 64자리 API 키. */
   apiKey: string;
   /** API 키의 만료 타임스탬프. 키가 만료되지 않을 경우 null일 수 있습니다. */
-  apiKeyExpiresAt: Timestamp | undefined;
+  apiKeyExpiresAt:
+    | Timestamp
+    | undefined;
   /** 파트너 계정이 활성 상태인지 여부를 나타냅니다. */
   isActive: boolean;
   /** 파트너를 생성한 사용자 또는 서비스 식별자. */
@@ -34,9 +36,13 @@ export interface PartnerEntity {
   /** 파트너를 마지막으로 수정한 사용자 또는 서비스 식별자. */
   updatedBy: string;
   /** 생성 타임스탬프. */
-  createdAt: Timestamp | undefined;
+  createdAt:
+    | Timestamp
+    | undefined;
   /** 마지막 업데이트 타임스탬프. */
-  updatedAt: Timestamp | undefined;
+  updatedAt:
+    | Timestamp
+    | undefined;
   /** 소프트 삭제 타임스탬프. 설정되면 해당 레코드는 삭제된 것으로 간주됩니다. */
   deletedAt: Timestamp | undefined;
 }
@@ -116,7 +122,9 @@ export interface ApiKey {
   /** 키가 사용된 횟수. */
   usageCount: number;
   /** 마지막 사용 타임스탬프. */
-  lastUsedAt: Timestamp | undefined;
+  lastUsedAt:
+    | Timestamp
+    | undefined;
   /** 키에 대한 사람이 읽을 수 있는 설명. */
   description: string;
   /** 키가 발급된 소스 또는 애플리케이션. */
@@ -124,7 +132,9 @@ export interface ApiKey {
   /** 키를 생성한 사용자 또는 서비스의 식별자. */
   createdBy: string;
   /** 생성 타임스탬프. */
-  createdAt: Timestamp | undefined;
+  createdAt:
+    | Timestamp
+    | undefined;
   /** 만료 타임스탬프. 이 시간 이후 키는 유효하지 않습니다. */
   expiredAt: Timestamp | undefined;
 }
@@ -155,17 +165,17 @@ export interface ListApiKeysResponse {
   apiKeys: ApiKey[];
 }
 
-export const PARTNER_PACKAGE_NAME = 'partner';
+export const PARTNER_PACKAGE_NAME = "partner";
 
 function createBasePartnerEntity(): PartnerEntity {
   return {
-    id: '',
-    name: '',
-    apiKey: '',
+    id: "",
+    name: "",
+    apiKey: "",
     apiKeyExpiresAt: undefined,
     isActive: false,
-    createdBy: '',
-    updatedBy: '',
+    createdBy: "",
+    updatedBy: "",
     createdAt: undefined,
     updatedAt: undefined,
     deletedAt: undefined,
@@ -174,13 +184,13 @@ function createBasePartnerEntity(): PartnerEntity {
 
 export const PartnerEntity: MessageFns<PartnerEntity> = {
   encode(message: PartnerEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(18).string(message.name);
     }
-    if (message.apiKey !== '') {
+    if (message.apiKey !== "") {
       writer.uint32(26).string(message.apiKey);
     }
     if (message.apiKeyExpiresAt !== undefined) {
@@ -189,10 +199,10 @@ export const PartnerEntity: MessageFns<PartnerEntity> = {
     if (message.isActive !== false) {
       writer.uint32(40).bool(message.isActive);
     }
-    if (message.createdBy !== '') {
+    if (message.createdBy !== "") {
       writer.uint32(50).string(message.createdBy);
     }
-    if (message.updatedBy !== '') {
+    if (message.updatedBy !== "") {
       writer.uint32(58).string(message.updatedBy);
     }
     if (message.createdAt !== undefined) {
@@ -305,15 +315,15 @@ export const PartnerEntity: MessageFns<PartnerEntity> = {
 };
 
 function createBaseCreatePartnerRequest(): CreatePartnerRequest {
-  return { name: '', apiKey: '', apiKeyExpiresAt: undefined, isActive: false, createdBy: '' };
+  return { name: "", apiKey: "", apiKeyExpiresAt: undefined, isActive: false, createdBy: "" };
 }
 
 export const CreatePartnerRequest: MessageFns<CreatePartnerRequest> = {
   encode(message: CreatePartnerRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(10).string(message.name);
     }
-    if (message.apiKey !== '') {
+    if (message.apiKey !== "") {
       writer.uint32(18).string(message.apiKey);
     }
     if (message.apiKeyExpiresAt !== undefined) {
@@ -322,7 +332,7 @@ export const CreatePartnerRequest: MessageFns<CreatePartnerRequest> = {
     if (message.isActive !== false) {
       writer.uint32(32).bool(message.isActive);
     }
-    if (message.createdBy !== '') {
+    if (message.createdBy !== "") {
       writer.uint32(42).string(message.createdBy);
     }
     return writer;
@@ -386,25 +396,18 @@ export const CreatePartnerRequest: MessageFns<CreatePartnerRequest> = {
 };
 
 function createBaseUpdatePartnerRequest(): UpdatePartnerRequest {
-  return {
-    id: '',
-    name: '',
-    apiKey: '',
-    apiKeyExpiresAt: undefined,
-    isActive: false,
-    updatedBy: '',
-  };
+  return { id: "", name: "", apiKey: "", apiKeyExpiresAt: undefined, isActive: false, updatedBy: "" };
 }
 
 export const UpdatePartnerRequest: MessageFns<UpdatePartnerRequest> = {
   encode(message: UpdatePartnerRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.name !== '') {
+    if (message.name !== "") {
       writer.uint32(18).string(message.name);
     }
-    if (message.apiKey !== '') {
+    if (message.apiKey !== "") {
       writer.uint32(26).string(message.apiKey);
     }
     if (message.apiKeyExpiresAt !== undefined) {
@@ -413,7 +416,7 @@ export const UpdatePartnerRequest: MessageFns<UpdatePartnerRequest> = {
     if (message.isActive !== false) {
       writer.uint32(40).bool(message.isActive);
     }
-    if (message.updatedBy !== '') {
+    if (message.updatedBy !== "") {
       writer.uint32(50).string(message.updatedBy);
     }
     return writer;
@@ -485,12 +488,12 @@ export const UpdatePartnerRequest: MessageFns<UpdatePartnerRequest> = {
 };
 
 function createBaseGetPartnerRequest(): GetPartnerRequest {
-  return { id: '' };
+  return { id: "" };
 }
 
 export const GetPartnerRequest: MessageFns<GetPartnerRequest> = {
   encode(message: GetPartnerRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -522,15 +525,15 @@ export const GetPartnerRequest: MessageFns<GetPartnerRequest> = {
 };
 
 function createBaseDeletePartnerRequest(): DeletePartnerRequest {
-  return { id: '', deletedBy: '' };
+  return { id: "", deletedBy: "" };
 }
 
 export const DeletePartnerRequest: MessageFns<DeletePartnerRequest> = {
   encode(message: DeletePartnerRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.deletedBy !== '') {
+    if (message.deletedBy !== "") {
       writer.uint32(18).string(message.deletedBy);
     }
     return writer;
@@ -656,19 +659,19 @@ export const ListPartnersResponse: MessageFns<ListPartnersResponse> = {
 
 function createBaseApiKey(): ApiKey {
   return {
-    id: '',
-    partnerId: '',
-    apiKey: '',
-    apiSecretHash: '',
-    hashAlgo: '',
-    status: '',
+    id: "",
+    partnerId: "",
+    apiKey: "",
+    apiSecretHash: "",
+    hashAlgo: "",
+    status: "",
     allowedIps: [],
     allowedDomains: [],
     usageCount: 0,
     lastUsedAt: undefined,
-    description: '',
-    issuedFrom: '',
-    createdBy: '',
+    description: "",
+    issuedFrom: "",
+    createdBy: "",
     createdAt: undefined,
     expiredAt: undefined,
   };
@@ -676,22 +679,22 @@ function createBaseApiKey(): ApiKey {
 
 export const ApiKey: MessageFns<ApiKey> = {
   encode(message: ApiKey, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(18).string(message.partnerId);
     }
-    if (message.apiKey !== '') {
+    if (message.apiKey !== "") {
       writer.uint32(26).string(message.apiKey);
     }
-    if (message.apiSecretHash !== '') {
+    if (message.apiSecretHash !== "") {
       writer.uint32(34).string(message.apiSecretHash);
     }
-    if (message.hashAlgo !== '') {
+    if (message.hashAlgo !== "") {
       writer.uint32(42).string(message.hashAlgo);
     }
-    if (message.status !== '') {
+    if (message.status !== "") {
       writer.uint32(50).string(message.status);
     }
     for (const v of message.allowedIps) {
@@ -706,13 +709,13 @@ export const ApiKey: MessageFns<ApiKey> = {
     if (message.lastUsedAt !== undefined) {
       Timestamp.encode(message.lastUsedAt, writer.uint32(82).fork()).join();
     }
-    if (message.description !== '') {
+    if (message.description !== "") {
       writer.uint32(90).string(message.description);
     }
-    if (message.issuedFrom !== '') {
+    if (message.issuedFrom !== "") {
       writer.uint32(98).string(message.issuedFrom);
     }
-    if (message.createdBy !== '') {
+    if (message.createdBy !== "") {
       writer.uint32(106).string(message.createdBy);
     }
     if (message.createdAt !== undefined) {
@@ -862,21 +865,21 @@ export const ApiKey: MessageFns<ApiKey> = {
 };
 
 function createBaseIssueApiKeyRequest(): IssueApiKeyRequest {
-  return { partnerId: '', description: '', issuedFrom: '', createdBy: '' };
+  return { partnerId: "", description: "", issuedFrom: "", createdBy: "" };
 }
 
 export const IssueApiKeyRequest: MessageFns<IssueApiKeyRequest> = {
   encode(message: IssueApiKeyRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
-    if (message.description !== '') {
+    if (message.description !== "") {
       writer.uint32(18).string(message.description);
     }
-    if (message.issuedFrom !== '') {
+    if (message.issuedFrom !== "") {
       writer.uint32(26).string(message.issuedFrom);
     }
-    if (message.createdBy !== '') {
+    if (message.createdBy !== "") {
       writer.uint32(34).string(message.createdBy);
     }
     return writer;
@@ -932,15 +935,15 @@ export const IssueApiKeyRequest: MessageFns<IssueApiKeyRequest> = {
 };
 
 function createBaseRevokeApiKeyRequest(): RevokeApiKeyRequest {
-  return { id: '', revokedBy: '' };
+  return { id: "", revokedBy: "" };
 }
 
 export const RevokeApiKeyRequest: MessageFns<RevokeApiKeyRequest> = {
   encode(message: RevokeApiKeyRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== '') {
+    if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.revokedBy !== '') {
+    if (message.revokedBy !== "") {
       writer.uint32(18).string(message.revokedBy);
     }
     return writer;
@@ -980,12 +983,12 @@ export const RevokeApiKeyRequest: MessageFns<RevokeApiKeyRequest> = {
 };
 
 function createBaseListApiKeysRequest(): ListApiKeysRequest {
-  return { partnerId: '', page: 0, pageSize: 0 };
+  return { partnerId: "", page: 0, pageSize: 0 };
 }
 
 export const ListApiKeysRequest: MessageFns<ListApiKeysRequest> = {
   encode(message: ListApiKeysRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== '') {
+    if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
     if (message.page !== 0) {
@@ -1120,15 +1123,11 @@ export interface PartnerServiceClient {
 export interface PartnerServiceController {
   /** 새 파트너를 생성하고 영구 엔터티를 반환합니다. 서비스는 API 키와 같은 생략된 필드에 대해 기본값을 생성해야 합니다. */
 
-  createPartner(
-    request: CreatePartnerRequest,
-  ): Promise<PartnerEntity> | Observable<PartnerEntity> | PartnerEntity;
+  createPartner(request: CreatePartnerRequest): Promise<PartnerEntity> | Observable<PartnerEntity> | PartnerEntity;
 
   /** ID로 파트너를 검색합니다. */
 
-  getPartner(
-    request: GetPartnerRequest,
-  ): Promise<PartnerEntity> | Observable<PartnerEntity> | PartnerEntity;
+  getPartner(request: GetPartnerRequest): Promise<PartnerEntity> | Observable<PartnerEntity> | PartnerEntity;
 
   /** 파트너를 나열하며, 선택적으로 페이지 매김을 지원합니다. */
 
@@ -1136,9 +1135,7 @@ export interface PartnerServiceController {
     request: ListPartnersRequest,
   ): Promise<ListPartnersResponse> | Observable<ListPartnersResponse> | ListPartnersResponse;
 
-  updatePartner(
-    request: UpdatePartnerRequest,
-  ): Promise<PartnerEntity> | Observable<PartnerEntity> | PartnerEntity;
+  updatePartner(request: UpdatePartnerRequest): Promise<PartnerEntity> | Observable<PartnerEntity> | PartnerEntity;
 
   /** 파트너를 소프트 삭제합니다. 삭제된 파트너는 대부분의 목록에서 숨겨집니다. */
 
@@ -1162,28 +1159,28 @@ export interface PartnerServiceController {
 export function PartnerServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = [
-      'createPartner',
-      'getPartner',
-      'listPartners',
-      'updatePartner',
-      'deletePartner',
-      'issueApiKey',
-      'listApiKeys',
-      'revokeApiKey',
+      "createPartner",
+      "getPartner",
+      "listPartners",
+      "updatePartner",
+      "deletePartner",
+      "issueApiKey",
+      "listApiKeys",
+      "revokeApiKey",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod('PartnerService', method)(constructor.prototype[method], method, descriptor);
+      GrpcMethod("PartnerService", method)(constructor.prototype[method], method, descriptor);
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod('PartnerService', method)(constructor.prototype[method], method, descriptor);
+      GrpcStreamMethod("PartnerService", method)(constructor.prototype[method], method, descriptor);
     }
   };
 }
 
-export const PARTNER_SERVICE_NAME = 'PartnerService';
+export const PARTNER_SERVICE_NAME = "PartnerService";
 
 /**
  * 파트너 관리를 위한 gRPC 서비스 정의입니다. 각 RPC는 파트너 도메인의
@@ -1193,93 +1190,80 @@ export type PartnerServiceService = typeof PartnerServiceService;
 export const PartnerServiceService = {
   /** 새 파트너를 생성하고 영구 엔터티를 반환합니다. 서비스는 API 키와 같은 생략된 필드에 대해 기본값을 생성해야 합니다. */
   createPartner: {
-    path: '/partner.PartnerService/CreatePartner',
+    path: "/partner.PartnerService/CreatePartner",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: CreatePartnerRequest): Buffer =>
-      Buffer.from(CreatePartnerRequest.encode(value).finish()),
+    requestSerialize: (value: CreatePartnerRequest): Buffer => Buffer.from(CreatePartnerRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreatePartnerRequest => CreatePartnerRequest.decode(value),
-    responseSerialize: (value: PartnerEntity): Buffer =>
-      Buffer.from(PartnerEntity.encode(value).finish()),
+    responseSerialize: (value: PartnerEntity): Buffer => Buffer.from(PartnerEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): PartnerEntity => PartnerEntity.decode(value),
   },
   /** ID로 파트너를 검색합니다. */
   getPartner: {
-    path: '/partner.PartnerService/GetPartner',
+    path: "/partner.PartnerService/GetPartner",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: GetPartnerRequest): Buffer =>
-      Buffer.from(GetPartnerRequest.encode(value).finish()),
+    requestSerialize: (value: GetPartnerRequest): Buffer => Buffer.from(GetPartnerRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetPartnerRequest => GetPartnerRequest.decode(value),
-    responseSerialize: (value: PartnerEntity): Buffer =>
-      Buffer.from(PartnerEntity.encode(value).finish()),
+    responseSerialize: (value: PartnerEntity): Buffer => Buffer.from(PartnerEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): PartnerEntity => PartnerEntity.decode(value),
   },
   /** 파트너를 나열하며, 선택적으로 페이지 매김을 지원합니다. */
   listPartners: {
-    path: '/partner.PartnerService/ListPartners',
+    path: "/partner.PartnerService/ListPartners",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListPartnersRequest): Buffer =>
-      Buffer.from(ListPartnersRequest.encode(value).finish()),
+    requestSerialize: (value: ListPartnersRequest): Buffer => Buffer.from(ListPartnersRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListPartnersRequest => ListPartnersRequest.decode(value),
     responseSerialize: (value: ListPartnersResponse): Buffer =>
       Buffer.from(ListPartnersResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListPartnersResponse =>
-      ListPartnersResponse.decode(value),
+    responseDeserialize: (value: Buffer): ListPartnersResponse => ListPartnersResponse.decode(value),
   },
   updatePartner: {
-    path: '/partner.PartnerService/UpdatePartner',
+    path: "/partner.PartnerService/UpdatePartner",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: UpdatePartnerRequest): Buffer =>
-      Buffer.from(UpdatePartnerRequest.encode(value).finish()),
+    requestSerialize: (value: UpdatePartnerRequest): Buffer => Buffer.from(UpdatePartnerRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdatePartnerRequest => UpdatePartnerRequest.decode(value),
-    responseSerialize: (value: PartnerEntity): Buffer =>
-      Buffer.from(PartnerEntity.encode(value).finish()),
+    responseSerialize: (value: PartnerEntity): Buffer => Buffer.from(PartnerEntity.encode(value).finish()),
     responseDeserialize: (value: Buffer): PartnerEntity => PartnerEntity.decode(value),
   },
   /** 파트너를 소프트 삭제합니다. 삭제된 파트너는 대부분의 목록에서 숨겨집니다. */
   deletePartner: {
-    path: '/partner.PartnerService/DeletePartner',
+    path: "/partner.PartnerService/DeletePartner",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: DeletePartnerRequest): Buffer =>
-      Buffer.from(DeletePartnerRequest.encode(value).finish()),
+    requestSerialize: (value: DeletePartnerRequest): Buffer => Buffer.from(DeletePartnerRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeletePartnerRequest => DeletePartnerRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   /** 파트너를 위한 새 API 키를 발급합니다. */
   issueApiKey: {
-    path: '/partner.PartnerService/IssueApiKey',
+    path: "/partner.PartnerService/IssueApiKey",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: IssueApiKeyRequest): Buffer =>
-      Buffer.from(IssueApiKeyRequest.encode(value).finish()),
+    requestSerialize: (value: IssueApiKeyRequest): Buffer => Buffer.from(IssueApiKeyRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): IssueApiKeyRequest => IssueApiKeyRequest.decode(value),
     responseSerialize: (value: ApiKey): Buffer => Buffer.from(ApiKey.encode(value).finish()),
     responseDeserialize: (value: Buffer): ApiKey => ApiKey.decode(value),
   },
   /** 파트너의 모든 API 키를 나열합니다. */
   listApiKeys: {
-    path: '/partner.PartnerService/ListApiKeys',
+    path: "/partner.PartnerService/ListApiKeys",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListApiKeysRequest): Buffer =>
-      Buffer.from(ListApiKeysRequest.encode(value).finish()),
+    requestSerialize: (value: ListApiKeysRequest): Buffer => Buffer.from(ListApiKeysRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): ListApiKeysRequest => ListApiKeysRequest.decode(value),
-    responseSerialize: (value: ListApiKeysResponse): Buffer =>
-      Buffer.from(ListApiKeysResponse.encode(value).finish()),
+    responseSerialize: (value: ListApiKeysResponse): Buffer => Buffer.from(ListApiKeysResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ListApiKeysResponse => ListApiKeysResponse.decode(value),
   },
   /** 기존 API 키를 해지합니다. */
   revokeApiKey: {
-    path: '/partner.PartnerService/RevokeApiKey',
+    path: "/partner.PartnerService/RevokeApiKey",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: RevokeApiKeyRequest): Buffer =>
-      Buffer.from(RevokeApiKeyRequest.encode(value).finish()),
+    requestSerialize: (value: RevokeApiKeyRequest): Buffer => Buffer.from(RevokeApiKeyRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): RevokeApiKeyRequest => RevokeApiKeyRequest.decode(value),
     responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
     responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
@@ -1307,10 +1291,10 @@ export interface PartnerServiceServer extends UntypedServiceImplementation {
 function longToNumber(int64: { toString(): string }): number {
   const num = globalThis.Number(int64.toString());
   if (num > globalThis.Number.MAX_SAFE_INTEGER) {
-    throw new globalThis.Error('Value is larger than Number.MAX_SAFE_INTEGER');
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
   }
   if (num < globalThis.Number.MIN_SAFE_INTEGER) {
-    throw new globalThis.Error('Value is smaller than Number.MIN_SAFE_INTEGER');
+    throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
   }
   return num;
 }

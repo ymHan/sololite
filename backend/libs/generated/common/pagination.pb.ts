@@ -5,10 +5,10 @@
 // source: common/pagination.proto
 
 /* eslint-disable */
-import { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
-import { Timestamp } from '../google/protobuf/timestamp.pb';
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { Timestamp } from "../google/protobuf/timestamp.pb";
 
-export const protobufPackage = 'sololite.common';
+export const protobufPackage = "sololite.common";
 
 /** 오프셋 방식 */
 export interface OffsetPageRequest {
@@ -73,10 +73,10 @@ export interface CursorPageMeta {
   durationMs: number;
 }
 
-export const SOLOLITE_COMMON_PACKAGE_NAME = 'sololite.common';
+export const SOLOLITE_COMMON_PACKAGE_NAME = "sololite.common";
 
 function createBaseOffsetPageRequest(): OffsetPageRequest {
-  return { page: 0, pageSize: 0, query: '', sortBy: '', sortDir: '', includeTotal: false };
+  return { page: 0, pageSize: 0, query: "", sortBy: "", sortDir: "", includeTotal: false };
 }
 
 export const OffsetPageRequest: MessageFns<OffsetPageRequest> = {
@@ -87,13 +87,13 @@ export const OffsetPageRequest: MessageFns<OffsetPageRequest> = {
     if (message.pageSize !== 0) {
       writer.uint32(16).uint32(message.pageSize);
     }
-    if (message.query !== '') {
+    if (message.query !== "") {
       writer.uint32(26).string(message.query);
     }
-    if (message.sortBy !== '') {
+    if (message.sortBy !== "") {
       writer.uint32(34).string(message.sortBy);
     }
-    if (message.sortDir !== '') {
+    if (message.sortDir !== "") {
       writer.uint32(42).string(message.sortDir);
     }
     if (message.includeTotal !== false) {
@@ -168,24 +168,24 @@ export const OffsetPageRequest: MessageFns<OffsetPageRequest> = {
 };
 
 function createBaseCursorPageRequest(): CursorPageRequest {
-  return { cursor: '', limit: 0, query: '', sortBy: '', sortDir: '' };
+  return { cursor: "", limit: 0, query: "", sortBy: "", sortDir: "" };
 }
 
 export const CursorPageRequest: MessageFns<CursorPageRequest> = {
   encode(message: CursorPageRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.cursor !== '') {
+    if (message.cursor !== "") {
       writer.uint32(10).string(message.cursor);
     }
     if (message.limit !== 0) {
       writer.uint32(16).uint32(message.limit);
     }
-    if (message.query !== '') {
+    if (message.query !== "") {
       writer.uint32(26).string(message.query);
     }
-    if (message.sortBy !== '') {
+    if (message.sortBy !== "") {
       writer.uint32(34).string(message.sortBy);
     }
-    if (message.sortDir !== '') {
+    if (message.sortDir !== "") {
       writer.uint32(42).string(message.sortDir);
     }
     return writer;
@@ -249,15 +249,15 @@ export const CursorPageRequest: MessageFns<CursorPageRequest> = {
 };
 
 function createBaseFilter(): Filter {
-  return { key: '', value: '' };
+  return { key: "", value: "" };
 }
 
 export const Filter: MessageFns<Filter> = {
   encode(message: Filter, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.key !== '') {
+    if (message.key !== "") {
       writer.uint32(10).string(message.key);
     }
-    if (message.value !== '') {
+    if (message.value !== "") {
       writer.uint32(18).string(message.value);
     }
     return writer;
@@ -297,13 +297,7 @@ export const Filter: MessageFns<Filter> = {
 };
 
 function createBaseFilterSet(): FilterSet {
-  return {
-    filters: [],
-    timeFrom: undefined,
-    timeTo: undefined,
-    withDeleted: false,
-    withRelations: false,
-  };
+  return { filters: [], timeFrom: undefined, timeTo: undefined, withDeleted: false, withRelations: false };
 }
 
 export const FilterSet: MessageFns<FilterSet> = {
@@ -384,16 +378,7 @@ export const FilterSet: MessageFns<FilterSet> = {
 };
 
 function createBaseOffsetPageMeta(): OffsetPageMeta {
-  return {
-    total: 0,
-    page: 0,
-    pageSize: 0,
-    hasNext: false,
-    hasPrev: false,
-    sortBy: '',
-    sortDir: '',
-    durationMs: 0,
-  };
+  return { total: 0, page: 0, pageSize: 0, hasNext: false, hasPrev: false, sortBy: "", sortDir: "", durationMs: 0 };
 }
 
 export const OffsetPageMeta: MessageFns<OffsetPageMeta> = {
@@ -413,10 +398,10 @@ export const OffsetPageMeta: MessageFns<OffsetPageMeta> = {
     if (message.hasPrev !== false) {
       writer.uint32(40).bool(message.hasPrev);
     }
-    if (message.sortBy !== '') {
+    if (message.sortBy !== "") {
       writer.uint32(50).string(message.sortBy);
     }
-    if (message.sortDir !== '') {
+    if (message.sortDir !== "") {
       writer.uint32(58).string(message.sortDir);
     }
     if (message.durationMs !== 0) {
@@ -507,24 +492,24 @@ export const OffsetPageMeta: MessageFns<OffsetPageMeta> = {
 };
 
 function createBaseCursorPageMeta(): CursorPageMeta {
-  return { nextCursor: '', prevCursor: '', hasNext: false, sortBy: '', sortDir: '', durationMs: 0 };
+  return { nextCursor: "", prevCursor: "", hasNext: false, sortBy: "", sortDir: "", durationMs: 0 };
 }
 
 export const CursorPageMeta: MessageFns<CursorPageMeta> = {
   encode(message: CursorPageMeta, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.nextCursor !== '') {
+    if (message.nextCursor !== "") {
       writer.uint32(10).string(message.nextCursor);
     }
-    if (message.prevCursor !== '') {
+    if (message.prevCursor !== "") {
       writer.uint32(18).string(message.prevCursor);
     }
     if (message.hasNext !== false) {
       writer.uint32(24).bool(message.hasNext);
     }
-    if (message.sortBy !== '') {
+    if (message.sortBy !== "") {
       writer.uint32(34).string(message.sortBy);
     }
-    if (message.sortDir !== '') {
+    if (message.sortDir !== "") {
       writer.uint32(42).string(message.sortDir);
     }
     if (message.durationMs !== 0) {

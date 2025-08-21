@@ -8,8 +8,8 @@ import {
   ManyToMany,
   JoinTable,
 } from 'typeorm';
-import { User } from './user.entity';
 import { Permission } from './permission.entity';
+import { User } from './user.entity';
 
 @Entity('roles')
 export class Role {
@@ -32,9 +32,6 @@ export class Role {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToMany(() => User)
-  users: User[];
-
   @ManyToMany(() => Permission)
   @JoinTable({
     name: 'role_permissions',
@@ -42,4 +39,7 @@ export class Role {
     inverseJoinColumn: { name: 'permission_id', referencedColumnName: 'id' },
   })
   permissions: Permission[];
+
+  @ManyToMany(() => User, (user) => user.roles)
+  users: User[];
 }

@@ -16,7 +16,7 @@ import {
       envFilePath: ['apps/api-camera-service/.env', '.env'],
       validationSchema: mergeJoi(
         makeServerJoi(),
-        makeDbJoi('CAMERA', { defaultSchema: 'camera' }),
+        makeDbJoi('CAMERA'),
         makeRedisJoi('camera:'),
       ),
       load: [

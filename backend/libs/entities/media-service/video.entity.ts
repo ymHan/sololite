@@ -6,23 +6,18 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   OneToMany,
-  JoinColumn,
 } from 'typeorm';
 import { Clip } from './clip.entity';
 import { Thumbnail } from './thumbnail.entity';
 import { SpriteIndex } from './sprite-index.entity';
 
 export enum VideoStatus {
+  INGEST = 'ingest',
   PROCESSING = 'processing',
   READY = 'ready',
-  FAILED = 'failed',
   ARCHIVED = 'archived',
-}
-
-export enum VideoType {
-  RECORDING = 'recording',
-  CLIP = 'clip',
-  SNAPSHOT = 'snapshot',
+  FAILED = 'failed',
+  DELETED = 'deleted',
 }
 
 @Entity('videos')

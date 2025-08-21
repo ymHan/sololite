@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR, APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { PartnerController } from './partner/partner.controller';
 import { AdminController } from './admin/admin.controller';
@@ -13,12 +12,15 @@ import {
   LoggingInterceptor, 
   AllExceptionsFilter 
 } from '@logger/index';
+import { CommonConfigModule, makeServerJoi } from '@common/config';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
+    CommonConfigModule.register({
+      envFilePath: ['.env.development', '.env.production'],
+      validationSchema: makeServerJoi(),
+      load: [],
       isGlobal: true,
-      envFilePath: ['.env.local', '.env.development', '.env'],
     }),
     CommonLoggerModule, 
     GrpcClientFactoryModule

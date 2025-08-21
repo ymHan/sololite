@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   CreateDateColumn,
   UpdateDateColumn,
@@ -9,10 +9,7 @@ import {
 
 @Entity('revoked_tokens')
 export class RevokedToken {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'text' })
+  @PrimaryColumn({ type: 'text' })
   jti: string;
 
   @Column({ name: 'subject_id', type: 'uuid', nullable: true })
@@ -21,7 +18,7 @@ export class RevokedToken {
   @Column({ type: 'text', nullable: true })
   reason: string | null;
 
-  @CreateDateColumn({ name: 'revoked_at' })
+  @Column({ name: 'revoked_at', type: 'timestamptz' })
   revokedAt: Date;
 
   @Column({ name: 'expires_at', type: 'timestamptz', nullable: true })
