@@ -26,6 +26,9 @@ import { FosControllerService } from './fos-controller/fos-controller.service';
 import { MediaDistributionService } from './media-distribution/media-distribution.service';
 import { FosWorkerService } from './fos-worker/fos-worker.service';
 import { WowzaMonitorService } from './common/services/wowza-monitor.service';
+import { RedisService } from './common/services/redis.service';
+import { ConsistentHashService } from './common/services/consistent-hash.service';
+import { CameraDestinationService } from './common/services/camera-destination.service';
 
 @Module({
   imports: [
@@ -57,6 +60,9 @@ import { WowzaMonitorService } from './common/services/wowza-monitor.service';
     MediaDistributionService,     // 미디어 서버 로드 밸런싱 서비스
     FosWorkerService,            // FOS Worker 관리 서비스
     WowzaMonitorService,         // Wowza 서버 모니터링 서비스
+    RedisService,                // Redis TTL 기반 워커 관리 서비스
+    ConsistentHashService,       // 일관성 해시 + 가중치 분배 정책 서비스
+    CameraDestinationService,    // 카메라 자동 목적지 제어 서비스
     
     // ===== 전역 미들웨어 =====
     // 전역 로깅 인터셉터 - 모든 요청/응답 로깅

@@ -1,262 +1,389 @@
 # FOS Worker Service
 
-## 개요
-
-FOS Worker Service는 실제 오버레이 작업을 수행하는 서비스입니다. 카메라로부터 RTMP 영상을 수신하고, GStreamer를 사용해서 오버레이를 적용한 후, Wowza Media Server로 전달하는 역할을 담당합니다.
+FOS (Face Overlay System) Worker Service는 GStreamer/FFmpeg을 사용하여 RTMP 스트림에 실시간 오버레이를 적용하는 고성능 워커 서비스입니다.
 
 ## 주요 기능
 
-### 1. RTMP 스트림 수신
-- **카메라 연결**: 다양한 카메라 소스로부터 RTMP 스트림 수신
-- **스트림 검증**: 입력 스트림의 품질 및 형식 검증
-- **연결 관리**: 안정적인 RTMP 연결 유지 및 재연결 처리
+### 🎬 GStreamer/FFmpeg 프로세스 실행
+- **child_process spawn**을 통한 안전한 프로세스 관리
+- **파이프라인 preset** 시스템 (CPU x264, GPU NVENC)
+- **자동 재시작 정책** 및 장애 복구
+- **프로세스 생명주기** 모니터링
 
-### 2. GStreamer 기반 오버레이 처리
-- **다양한 오버레이 타입 지원**:
-  - 텍스트 오버레이 (폰트, 크기, 색상, 위치 등)
-  - 이미지 오버레이 (로고, 워터마크 등)
-  - 비디오 오버레이
-  - 타임스탬프
-  - 사용자 정의 오버레이
-- **실시간 처리**: 지연 시간 최소화를 위한 최적화된 파이프라인
-- **품질 보장**: 고품질 비디오 출력 유지
+### 🔄 RTMP in→overlay→RTMP out 파이프라인
+- **CPU x264 preset**: 소프트웨어 기반 H.264 인코딩
+- **GPU NVENC preset**: NVIDIA GPU 가속 H.264 인코딩
+- **실시간 오버레이**: 텍스트, 이미지, 워터마크 등
+- **스트림 품질 유지**: 원본 품질 보존
 
-### 3. Wowza Media Server 전달
-- **스트림 출력**: 처리된 영상을 Wowza로 RTMP 전송
-- **형식 변환**: 다양한 출력 형식 지원 (H.264, H.265 등)
-- **대역폭 최적화**: 네트워크 상황에 따른 적응형 품질 조정
+### 📊 헬스비트 및 메트릭
+- **ingress FPS/bitrate/latency** 모니터링
+- **Prometheus 메트릭** 내보내기
+- **실시간 성능 지표** 수집
+- **시스템 리소스** 사용량 추적
 
-### 4. 작업 관리 및 모니터링
-- **작업 큐 관리**: 우선순위 기반 작업 스케줄링
-- **실시간 모니터링**: 처리 상태, 성능 메트릭, 오류 추적
-- **자동 복구**: 장애 발생 시 자동 복구 및 재시작
+### ⚡ 작업 관리 및 백프레셔
+- **동시 파이프라인 N개** 제한
+- **작업 큐** 및 우선순위 관리
+- **백프레셔 제어** 시스템
+- **자동 부하 분산**
 
 ## 아키텍처
 
 ```
-┌─────────────────┐    ┌──────────────────────┐    ┌─────────────────┐
-│   Camera       │───▶│  FOS Worker         │───▶│  Wowza Media    │
-│   (RTMP)       │    │  Service             │    │  Server         │
-└─────────────────┘    │                      │    └─────────────────┘
-                       │  ┌─────────────────┐ │
-                       │  │  RTMP Input     │ │
-                       │  │  Handler        │ │
-                       │  └─────────────────┘ │
-                       │           │          │
-                       │  ┌─────────────────┐ │
-                       │  │  GStreamer      │ │
-                       │  │  Pipeline       │ │
-                       │  │  (Overlay)      │ │
-                       │  └─────────────────┘ │
-                       │           │          │
-                       │  ┌─────────────────┐ │
-                       │  │  RTMP Output    │ │
-                       │  │  Handler        │ │
-                       │  └─────────────────┘ │
-                       └──────────────────────┘
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   RTMP Input    │───▶│  GStreamer      │───▶│  RTMP Output    │
+│   Stream        │    │  Pipeline       │    │  Stream         │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+                                │
+                                ▼
+                       ┌─────────────────┐
+                       │   Overlay       │
+                       │   Engine        │
+                       └─────────────────┘
 ```
 
-## 기술 스택
+## 설치 및 실행
 
-### 백엔드
-- **NestJS**: Node.js 기반 프레임워크
-- **TypeScript**: 타입 안전성 보장
-- **Swagger**: API 문서화
+### 필수 요구사항
 
-### 미디어 처리
-- **GStreamer**: 멀티미디어 파이프라인 처리
-- **FFmpeg**: 비디오/오디오 코덱 지원
-- **RTMP**: 실시간 스트리밍 프로토콜
+- **Node.js** 18+ 
+- **GStreamer** 1.0+
+- **FFmpeg** 4.0+
+- **NVIDIA GPU** (NVENC 사용 시)
 
-### 모니터링
-- **로깅**: 구조화된 로그 시스템
-- **메트릭**: 성능 지표 수집
-- **헬스 체크**: 서비스 상태 모니터링
+### 환경 설정
+
+```bash
+# 환경 변수 파일 복사
+cp env.example .env
+
+# 환경 변수 설정
+NODE_ENV=development
+PORT=3001
+WORKER_ID=worker-001
+MAX_CONCURRENT_JOBS=4
+MAX_CONCURRENT_PIPELINES=4
+```
+
+### 의존성 설치
+
+```bash
+# 프로젝트 루트에서
+npm install
+
+# GStreamer 플러그인 설치 (Ubuntu/Debian)
+sudo apt-get install gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+                     gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly \
+                     gstreamer1.0-libav gstreamer1.0-tools
+
+# FFmpeg 설치
+sudo apt-get install ffmpeg
+```
+
+### 서비스 실행
+
+```bash
+# 개발 모드
+npm run serve:worker
+
+# 프로덕션 빌드
+npm run build:worker
+npm run serve:worker:production
+```
 
 ## API 엔드포인트
 
-### FOS Worker
-- `GET /fos-worker/health` - Worker 상태 확인
-- `GET /fos-worker/info` - Worker 정보 조회
-- `POST /fos-worker/register` - FOS Controller에 등록
+### GStreamer 파이프라인 관리
 
-### 오버레이 작업
-- `POST /overlay/jobs` - 오버레이 작업 생성
-- `GET /overlay/jobs/:jobId` - 작업 상태 조회
-- `PUT /overlay/jobs/:jobId/status` - 작업 상태 업데이트
-- `DELETE /overlay/jobs/:jobId` - 작업 취소
+```http
+# 파이프라인 생성
+POST /api/gstreamer/pipelines
+{
+  "name": "overlay-pipeline",
+  "config": {
+    "input": { "type": "rtmp", "url": "rtmp://input/stream" },
+    "output": { "type": "rtmp", "url": "rtmp://output/stream", "codec": "x264" },
+    "overlays": [...]
+  }
+}
 
-### RTMP 처리
-- `POST /rtmp/streams` - RTMP 스트림 시작
-- `GET /rtmp/streams/:streamId` - 스트림 상태 조회
-- `DELETE /rtmp/streams/:streamId` - 스트림 중지
+# 파이프라인 상태 조회
+GET /api/gstreamer/pipelines/{id}
 
-### GStreamer
-- `POST /gstreamer/pipelines` - 파이프라인 생성
-- `GET /gstreamer/pipelines/:pipelineId` - 파이프라인 상태
-- `PUT /gstreamer/pipelines/:pipelineId/control` - 파이프라인 제어
-- `GET /gstreamer/pipelines/:pipelineId/metrics` - 성능 메트릭
+# 파이프라인 제어
+PUT /api/gstreamer/pipelines/{id}/control
+{
+  "command": "start|stop|restart"
+}
 
-## 환경 설정
-
-### 필수 환경 변수
-```bash
-# 서비스 설정
-SERVICE_NAME=api-fos-worker-service
-PORT=3006
-NODE_ENV=development
-
-# FOS Controller 연결
-FOS_CONTROLLER_ENDPOINT=http://localhost:3005
-WORKER_ID=worker-001
-WORKER_NAME=FOS Worker 1
-
-# RTMP 설정
-RTMP_INPUT_ENDPOINT=rtmp://localhost:1935
-RTMP_INPUT_APP=live
-
-# GStreamer 설정
-GSTREAMER_PIPELINE_CONFIG=./config/gstreamer-pipeline.json
-GSTREAMER_PLUGIN_PATH=/usr/lib/gstreamer-1.0
-
-# Wowza 설정
-WOWZA_SERVER_ENDPOINT=rtmp://localhost:1935
-WOWZA_STREAM_NAME=overlay
+# Prometheus 메트릭
+GET /api/gstreamer/metrics/prometheus
 ```
 
-## 실행 방법
+### 오버레이 작업 관리
 
-### 1. 의존성 설치
-```bash
-npm install
+```http
+# 작업 제출
+POST /api/overlay/jobs
+{
+  "jobId": "job-001",
+  "inputStreamUrl": "rtmp://input/stream",
+  "outputStreamUrl": "rtmp://output/stream",
+  "overlays": [
+    {
+      "type": "text",
+      "text": "Live Overlay",
+      "position": "top-left",
+      "x": 10,
+      "y": 10
+    }
+  ]
+}
+
+# 작업 상태 조회
+GET /api/overlay/jobs/{id}
+
+# 큐 상태 확인
+GET /api/overlay/queue/status
+
+# 백프레셔 상태
+GET /api/overlay/queue/backpressure
 ```
 
-### 2. 환경 설정
-```bash
-cp env.example .env
-# .env 파일을 편집하여 실제 설정값 입력
+### RTMP 스트림 관리
+
+```http
+# 스트림 상태 확인
+GET /api/rtmp/health
+
+# 시스템 리소스
+GET /api/gstreamer/system/resources
 ```
 
-### 3. GStreamer 설치 (Ubuntu/Debian)
-```bash
-sudo apt-get update
-sudo apt-get install gstreamer1.0-tools gstreamer1.0-plugins-base \
-                     gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
-                     gstreamer1.0-plugins-ugly gstreamer1.0-libav \
-                     gstreamer1.0-dev libgstreamer1.0-dev \
-                     libgstreamer-plugins-base1.0-dev
-```
+## 파이프라인 Preset
 
-### 4. 개발 모드 실행
-```bash
-npm run serve
-```
-
-### 5. 프로덕션 빌드
-```bash
-npm run build
-npm run serve:production
-```
-
-## GStreamer 파이프라인 예시
-
-### 기본 RTMP → RTMP 파이프라인
+### CPU x264 Preset
 ```bash
 gst-launch-1.0 \
-  rtmpsrc location=rtmp://localhost:1935/live/input ! \
-  flvdemux ! \
-  h264parse ! \
-  avdec_h264 ! \
-  videoconvert ! \
-  textoverlay text="FOS Overlay" font-desc="Sans 24" \
-    x-absolute=10 y-absolute=10 ! \
-  videoconvert ! \
+  rtspsrc location=rtmp://input/stream ! \
+  h264parse ! avdec_h264 ! \
+  textoverlay text="Overlay Text" xpos=10 ypos=10 ! \
   x264enc ! \
-  h264parse ! \
-  flvmux ! \
-  rtmpsink location=rtmp://localhost:1935/live/output
+  h264parse ! flvmux ! \
+  rtmpsink location=rtmp://output/stream
 ```
 
-### 고급 오버레이 파이프라인
+### GPU NVENC Preset
 ```bash
 gst-launch-1.0 \
-  rtmpsrc location=rtmp://localhost:1935/live/input ! \
-  flvdemux ! \
-  h264parse ! \
-  avdec_h264 ! \
-  videoconvert ! \
-  textoverlay text="Live Stream" font-desc="Arial 32" \
-    x-absolute=20 y-absolute=20 color=0xFFFFFFFF ! \
-  textoverlay text="Timestamp: %Y-%m-%d %H:%M:%S" \
-    font-desc="Monospace 16" x-absolute=20 y-absolute=60 ! \
-  videoconvert ! \
-  x264enc bitrate=2000 ! \
-  h264parse ! \
-  flvmux ! \
-  rtmpsink location=rtmp://localhost:1935/live/output
+  rtspsrc location=rtmp://input/stream ! \
+  h264parse ! avdec_h264 ! \
+  textoverlay text="Overlay Text" xpos=10 ypos=10 ! \
+  nvenc ! \
+  h264parse ! flvmux ! \
+  rtmpsink location=rtmp://output/stream
 ```
 
-## 모니터링 및 로깅
+## 모니터링 및 메트릭
+
+### Prometheus 메트릭
+
+```prometheus
+# 파이프라인 상태
+fos_worker_pipeline_state{id="pipeline-001",name="overlay-pipeline"} 1
+
+# 성능 메트릭
+fos_worker_pipeline_fps{id="pipeline-001"} 30.5
+fos_worker_pipeline_bitrate{id="pipeline-001"} 5000000
+fos_worker_pipeline_latency{id="pipeline-001"} 75.2
+
+# RTMP 스트림 메트릭
+fos_worker_rtmp_stream_state{id="stream-001",name="live-stream"} 1
+fos_worker_rtmp_stream_fps{id="stream-001"} 29.8
+```
+
+### 헬스 체크
+
+```http
+GET /api/gstreamer/health
+GET /api/overlay/health
+GET /api/rtmp/health
+
+Response:
+{
+  "status": "healthy",
+  "timestamp": "2024-01-01T00:00:00.000Z",
+  "service": "GStreamer"
+}
+```
+
+## 성능 튜닝
+
+### 동시성 설정
+```bash
+# 동시 작업 수
+MAX_CONCURRENT_JOBS=4
+
+# 동시 파이프라인 수
+MAX_CONCURRENT_PIPELINES=4
+
+# 동시 RTMP 스트림 수
+MAX_CONCURRENT_STREAMS=8
+```
+
+### 백프레셔 제어
+```bash
+# 백프레셔 임계값 (0.0-1.0)
+BACKPRESSURE_THRESHOLD=0.8
+
+# 큐 크기
+MAX_QUEUE_SIZE=100
+
+# 작업 타임아웃 (ms)
+JOB_TIMEOUT=300000
+```
+
+### GPU 최적화
+```bash
+# NVIDIA GPU 사용
+ENABLE_NVIDIA_GPU=true
+
+# NVENC 프리셋
+NVENC_PRESET=fast
+
+# NVENC 품질 (낮을수록 고품질)
+NVENC_QUALITY=23
+```
+
+## 장애 복구
+
+### 자동 재시작
+- **파이프라인 크래시** 시 자동 재시작
+- **최대 재시작 시도 횟수** 제한
+- **지연 재시작**으로 시스템 안정성 확보
+
+### 오류 처리
+- **프로세스 종료 코드** 모니터링
+- **stderr 로그** 분석 및 오류 추적
+- **타임아웃 기반** 장애 감지
+
+### 상태 복구
+- **서비스 재시작** 시 이전 상태 복원
+- **작업 큐** 지속성 보장
+- **메트릭 데이터** 보존
+
+## 로깅
 
 ### 로그 레벨
-- **ERROR**: 오류 및 장애 상황
-- **WARN**: 경고 및 주의사항
-- **INFO**: 일반 정보 및 상태 변경
-- **DEBUG**: 상세 디버깅 정보
-- **VERBOSE**: 매우 상세한 정보
-
-### 성능 메트릭
-- **FPS**: 초당 처리 프레임 수
-- **Latency**: 처리 지연 시간
-- **CPU Usage**: CPU 사용률
-- **Memory Usage**: 메모리 사용률
-- **Network Bandwidth**: 네트워크 대역폭 사용률
-
-## 트러블슈팅
-
-### 일반적인 문제
-1. **GStreamer 플러그인 누락**: 필요한 플러그인 설치 확인
-2. **RTMP 연결 실패**: 네트워크 및 방화벽 설정 확인
-3. **메모리 부족**: 동시 작업 수 제한 또는 리소스 증가
-4. **성능 저하**: GStreamer 파이프라인 최적화
-
-### 로그 확인
 ```bash
-# 서비스 로그 확인
-tail -f logs/fos-worker.log
-
-# GStreamer 로그 확인
-export GST_DEBUG=3
-export GST_DEBUG_FILE=./logs/gstreamer.log
-
-# 에러 로그 확인
-grep "ERROR" logs/fos-worker.log
+LOG_LEVEL=info  # debug, info, warn, error
+LOG_FORMAT=json # json, simple
 ```
 
-## 확장성
+### 로그 예시
+```json
+{
+  "level": "info",
+  "timestamp": "2024-01-01T00:00:00.000Z",
+  "service": "GStreamer",
+  "message": "Pipeline pipeline-001 started successfully",
+  "pipelineId": "pipeline-001",
+  "preset": "cpu-x264"
+}
+```
 
-### 수평 확장
-- 여러 FOS Worker 인스턴스 실행
-- 로드 밸런서를 통한 작업 분산
-- 공유 저장소를 통한 상태 동기화
+## 개발 가이드
 
-### 수직 확장
-- 고성능 하드웨어 사용
-- GPU 가속 활용 (NVENC, QSV 등)
-- 메모리 및 CPU 리소스 증가
+### 새로운 Preset 추가
+```typescript
+// gstreamer.service.ts
+private initializePresets(): void {
+  this.pipelinePresets.set('custom-preset', {
+    name: 'custom-preset',
+    description: '사용자 정의 프리셋',
+    config: { ... },
+    gstreamerCommand: 'gst-launch-1.0',
+    ffmpegCommand: 'ffmpeg',
+  });
+}
+```
 
-## 보안
+### 새로운 오버레이 타입 추가
+```typescript
+// overlay-job.dto.ts
+export enum OverlayType {
+  TEXT = 'text',
+  IMAGE = 'image',
+  VIDEO = 'video',
+  CUSTOM = 'custom', // 새로운 타입
+}
+```
 
-### 인증
-- JWT 기반 API 인증
-- Worker 간 통신 암호화
-- 접근 권한 관리
+### 메트릭 확장
+```typescript
+// gstreamer.service.ts
+getPrometheusMetrics(): string {
+  let metrics = '';
+  
+  // 새로운 메트릭 추가
+  metrics += `# HELP fos_worker_custom_metric Custom metric\n`;
+  metrics += `# TYPE fos_worker_custom_metric gauge\n`;
+  metrics += `fos_worker_custom_metric{id="${id}"} ${value}\n`;
+  
+  return metrics;
+}
+```
 
-### 네트워크 보안
-- RTMP over SSL/TLS
-- 방화벽 규칙 설정
-- VPN 또는 프라이빗 네트워크 사용
+## 문제 해결
 
-## 라이센스
+### 일반적인 문제
 
-이 프로젝트는 MIT 라이센스 하에 배포됩니다.
+1. **GStreamer 플러그인 누락**
+   ```bash
+   sudo apt-get install gstreamer1.0-plugins-ugly
+   ```
+
+2. **NVIDIA GPU 인식 실패**
+   ```bash
+   nvidia-smi  # GPU 상태 확인
+   sudo apt-get install nvidia-utils-xxx
+   ```
+
+3. **포트 충돌**
+   ```bash
+   netstat -tulpn | grep :3001  # 포트 사용 확인
+   ```
+
+4. **메모리 부족**
+   ```bash
+   # 동시 파이프라인 수 줄이기
+   MAX_CONCURRENT_PIPELINES=2
+   ```
+
+### 디버깅
+
+```bash
+# GStreamer 디버그 로그
+export GST_DEBUG=2
+
+# 상세 로그 레벨
+LOG_LEVEL=debug
+
+# 메트릭 수집 간격 줄이기
+METRICS_COLLECTION_INTERVAL=1000
+```
+
+## 라이선스
+
+이 프로젝트는 MIT 라이선스 하에 배포됩니다.
+
+## 기여
+
+버그 리포트, 기능 제안, 풀 리퀘스트를 환영합니다.
+
+## 연락처
+
+- **개발팀**: dev@company.com
+- **문서**: https://docs.company.com/fos-worker
+- **이슈 트래커**: https://github.com/company/fos-worker/issues
