@@ -1,0 +1,51 @@
+# GStreamer Worker Service Security Configuration
+# =============================================
+
+# HMAC Security
+# =============
+# HMAC 시크릿 키 (프로덕션에서는 반드시 변경)
+SECURITY_HMAC_SECRET=your-super-secret-hmac-key-change-in-production
+# HMAC 알고리즘 (sha256 또는 sha512)
+SECURITY_HMAC_ALGORITHM=sha256
+
+# Network Security
+# ===============
+# 허용된 네트워크 CIDR (쉼표로 구분)
+SECURITY_ALLOWED_NETWORKS=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+# 워커/mediamtx/Wowza VLAN
+SECURITY_VLAN_WORKER=30
+# 컨트롤러/관리 CMS VLAN
+SECURITY_VLAN_CONTROLLER=20
+
+# Firewall Rules
+# ==============
+# RTMP 포트
+SECURITY_FIREWALL_RTMP_PORT=1935
+# 워커 API 포트
+SECURITY_FIREWALL_WORKER_API_PORT=3000
+# 특별 허용 IP 주소 (쉼표로 구분)
+SECURITY_FIREWALL_ALLOWED_IPS=192.168.1.100,10.0.0.100
+
+# Process Lifecycle Management
+# ===========================
+# SIGTERM 대기 시간 (밀리초)
+SECURITY_PROCESS_TIMEOUT_SIGTERM=5000
+# SIGKILL 강제 종료 시간 (밀리초)
+SECURITY_PROCESS_TIMEOUT_SIGKILL=3000
+
+# GStreamer Configuration
+# ======================
+# 최대 동시 파이프라인 수
+ENVIRONMENT_MAX_CONCURRENT_PIPELINES=4
+
+# Redis Configuration
+# ==================
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+REDIS_DB=0
+
+# MediaMTX Configuration
+# =====================
+MEDIAMTX_CONFIG_PATH=./mediamtx.yml
+MEDIAMTX_RTMP_PORT=1935

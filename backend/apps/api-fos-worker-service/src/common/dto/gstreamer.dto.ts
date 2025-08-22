@@ -119,7 +119,7 @@ export class GStreamerPipelineConfig {
   @ApiProperty({ description: '오버레이 설정', type: [Object] })
   @IsArray()
   overlays: Array<{
-    type: string;
+    type: 'text' | 'image' | 'video';
     position: string;
     x: number;
     y: number;
