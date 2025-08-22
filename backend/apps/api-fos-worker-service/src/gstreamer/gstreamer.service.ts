@@ -48,7 +48,7 @@ export interface GStreamerPipeline {
  */
 export interface PipelineConfig {
   input: {
-    type: 'rtmp' | 'udp' | 'file' | 'http';
+    type: 'rtmp' | 'rtsp' | 'udp' | 'file' | 'http';
     url: string;
     format: string;
     resolution: string;
@@ -133,6 +133,12 @@ export class GStreamerService implements OnModuleInit, OnModuleDestroy {
   private isNvidiaGpuAvailable: boolean = false;
   private cpuCores: number = os.cpus().length;
   
+  // ===== RTMP 수신기 =====
+  private rtmpIngestProcess?: ChildProcess;
+  private rtmpIngestState: 'stopped' | 'starting' | 'running' | 'error' = 'stopped';
+  private rtmpIngestPort: number = 1935;
+  private rtmpCameras: Map<string, any> = new Map();
+  
   // ===== 메트릭 수집 =====
   private metricsInterval: NodeJS.Timeout;
   private healthCheckInterval: NodeJS.Timeout;
@@ -149,6 +155,9 @@ export class GStreamerService implements OnModuleInit, OnModuleDestroy {
   async onModuleInit() {
     this.logger.log('Initializing GStreamer service...');
     
+    // RTMP 수신기 시작
+    await this.startRtmpIngest();
+    
     // 정기적인 메트릭 수집 시작
     this.startMetricsCollection();
     
@@ -163,6 +172,9 @@ export class GStreamerService implements OnModuleInit, OnModuleDestroy {
    */
   async onModuleDestroy() {
     this.logger.log('Shutting down GStreamer service...');
+    
+    // RTMP 수신기 정지
+    await this.stopRtmpIngest();
     
     // 모든 파이프라인 정지
     await this.stopAllPipelines();
@@ -262,6 +274,160 @@ export class GStreamerService implements OnModuleInit, OnModuleDestroy {
     } catch (error) {
       this.isNvidiaGpuAvailable = false;
       this.logger.log('NVIDIA GPU check failed');
+    }
+  }
+
+  /**
+   * RTMP 수신기 시작
+   */
+  private async startRtmpIngest(): Promise<void> {
+    try {
+      this.rtmpIngestState = 'starting';
+      this.logger.log('Starting RTMP ingest with MediaMTX...');
+
+      // MediaMTX 프로세스 시작
+      this.rtmpIngestProcess = spawn('mediamtx', ['--config', './mediamtx.yml'], {
+        stdio: ['pipe', 'pipe', 'pipe'],
+        env: { ...process.env },
+      });
+
+      // 프로세스 이벤트 처리
+      this.rtmpIngestProcess.stdout.on('data', (data) => {
+        const output = data.toString();
+        this.logger.debug(`MediaMTX stdout: ${output}`);
+        this.parseRtmpIngestOutput(output);
+      });
+
+      this.rtmpIngestProcess.stderr.on('data', (data) => {
+        const output = data.toString();
+        this.logger.debug(`MediaMTX stderr: ${output}`);
+        this.parseRtmpIngestOutput(output);
+      });
+
+      this.rtmpIngestProcess.on('close', (code) => {
+        this.logger.log(`MediaMTX process closed with code ${code}`);
+        this.rtmpIngestState = code === 0 ? 'stopped' : 'error';
+      });
+
+      this.rtmpIngestProcess.on('error', (error) => {
+        this.logger.error(`MediaMTX process error: ${error.message}`);
+        this.rtmpIngestState = 'error';
+      });
+
+      // 시작 대기
+      await this.waitForRtmpIngestReady();
+      
+      this.rtmpIngestState = 'running';
+      this.logger.log(`RTMP ingest started successfully on port ${this.rtmpIngestPort}`);
+      
+    } catch (error) {
+      this.rtmpIngestState = 'error';
+      this.logger.error(`Failed to start RTMP ingest: ${error.message}`);
+      // RTMP 수신기 실패해도 GStreamer 서비스는 계속 실행
+    }
+  }
+
+  /**
+   * RTMP 수신기 준비 대기
+   */
+  private async waitForRtmpIngestReady(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        reject(new Error('RTMP ingest startup timeout'));
+      }, 10000); // 10초 타임아웃
+
+      const checkReady = () => {
+        if (this.rtmpIngestState === 'running') {
+          clearTimeout(timeout);
+          resolve();
+        } else if (this.rtmpIngestState === 'error') {
+          clearTimeout(timeout);
+          reject(new Error('RTMP ingest failed to start'));
+        } else {
+          setTimeout(checkReady, 500);
+        }
+      };
+
+      checkReady();
+    });
+  }
+
+  /**
+   * RTMP 수신기 출력 파싱
+   */
+  private parseRtmpIngestOutput(output: string): void {
+    // 카메라 연결 감지
+    if (output.includes('publisher connected')) {
+      this.handleRtmpCameraConnected(output);
+    } else if (output.includes('publisher disconnected')) {
+      this.handleRtmpCameraDisconnected(output);
+    }
+  }
+
+  /**
+   * RTMP 카메라 연결 처리
+   */
+  private handleRtmpCameraConnected(output: string): void {
+    const match = output.match(/publisher connected.*?path=([^\s]+)/);
+    if (match) {
+      const streamKey = match[1];
+      const cameraId = `rtmp_${Date.now()}`;
+      
+      this.rtmpCameras.set(cameraId, {
+        id: cameraId,
+        streamKey,
+        rtmpUrl: `rtmp://localhost:${this.rtmpIngestPort}/${streamKey}`,
+        isConnected: true,
+        lastSeen: new Date(),
+      });
+      
+      this.logger.log(`RTMP camera connected: ${streamKey}`);
+    }
+  }
+
+  /**
+   * RTMP 카메라 연결 해제 처리
+   */
+  private handleRtmpCameraDisconnected(output: string): void {
+    const match = output.match(/publisher disconnected.*?path=([^\s]+)/);
+    if (match) {
+      const streamKey = match[1];
+      
+      for (const [id, camera] of this.rtmpCameras) {
+        if (camera.streamKey === streamKey) {
+          camera.isConnected = false;
+          this.logger.log(`RTMP camera disconnected: ${streamKey}`);
+          break;
+        }
+      }
+    }
+  }
+
+  /**
+   * RTMP 수신기 정지
+   */
+  private async stopRtmpIngest(): Promise<void> {
+    if (this.rtmpIngestState === 'stopped') {
+      return;
+    }
+
+    try {
+      this.rtmpIngestState = 'stopped';
+      
+      if (this.rtmpIngestProcess) {
+        this.rtmpIngestProcess.kill('SIGTERM');
+        
+        // 강제 종료를 위한 타임아웃
+        setTimeout(() => {
+          if (this.rtmpIngestProcess && this.rtmpIngestState !== 'stopped') {
+            this.rtmpIngestProcess.kill('SIGKILL');
+          }
+        }, 5000);
+      }
+      
+      this.logger.log('RTMP ingest stopped');
+    } catch (error) {
+      this.logger.error(`Failed to stop RTMP ingest: ${error.message}`);
     }
   }
 
@@ -395,13 +561,30 @@ export class GStreamerService implements OnModuleInit, OnModuleDestroy {
     
     let command = '';
     
-    // 입력 소스
+    // 입력 소스 (RTMP 풀 방식)
     if (config.input.type === 'rtmp') {
+      command += `rtmpsrc location=${config.input.url} ! `;
+      command += `flvdemux name=demuxer ! `;
+      command += `queue ! `;
+    } else if (config.input.type === 'rtsp') {
       command += `rtspsrc location=${config.input.url} ! `;
+      command += `rtph264depay ! `;
+    } else if (config.input.type === 'udp') {
+      command += `udpsrc port=${config.input.url.split(':')[1] || '5000'} ! `;
+      command += `rtph264depay ! `;
+    } else if (config.input.type === 'file') {
+      command += `filesrc location=${config.input.url} ! `;
+      command += `decodebin ! `;
     }
     
-    // 디코더
-    command += `h264parse ! avdec_h264 ! `;
+    // H.264 스트림 처리
+    if (config.input.type === 'rtmp') {
+      // RTMP는 flvdemux에서 나온 raw video stream
+      command += `videoconvert ! `;
+    } else {
+      // RTSP/UDP는 h264parse 필요
+      command += `h264parse ! avdec_h264 ! `;
+    }
     
     // 오버레이 처리
     if (config.overlays.length > 0) {
@@ -660,6 +843,12 @@ export class GStreamerService implements OnModuleInit, OnModuleDestroy {
       nvidiaGpuAvailable: this.isNvidiaGpuAvailable,
       memoryUsage: process.memoryUsage(),
       cpuUsage: process.cpuUsage(),
+      rtmpIngest: {
+        state: this.rtmpIngestState,
+        port: this.rtmpIngestPort,
+        connectedCameras: Array.from(this.rtmpCameras.values()).filter(c => c.isConnected).length,
+        totalCameras: this.rtmpCameras.size,
+      },
     };
   }
 
