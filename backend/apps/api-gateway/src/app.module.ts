@@ -17,7 +17,12 @@ import { CommonConfigModule, makeServerJoi } from '@common/config';
 @Module({
   imports: [
     CommonConfigModule.register({
-      envFilePath: ['.env.development', '.env.production'],
+      envFilePath: [
+        'apps/api-gateway/.env',              // 1순위: 서비스별 고유 설정
+        '.env.development',                   // 2순위: 개발 환경 공통 설정
+        '.env.production',                    // 3순위: 프로덕션 환경 공통 설정
+        '.env.common'                         // 4순위: 모든 환경 공통 설정
+      ],
       validationSchema: makeServerJoi(),
       load: [],
       isGlobal: true,
