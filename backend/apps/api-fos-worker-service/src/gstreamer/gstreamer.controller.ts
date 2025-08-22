@@ -12,11 +12,15 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/s
 import { Response } from 'express';
 import { GStreamerService, PipelineState } from './gstreamer.service';
 import { CreatePipelineRequestDto, ControlPipelineRequestDto } from '../common/dto/gstreamer.dto';
+import { WorkerRegistryService } from '../redis/worker-registry.service';
 
 @ApiTags('GStreamer')
 @Controller('api/gstreamer')
 export class GStreamerController {
-  constructor(private readonly gstreamerService: GStreamerService) {}
+  constructor(
+    private readonly gstreamerService: GStreamerService,
+    private readonly workerRegistryService: WorkerRegistryService
+  ) {}
 
   @Get('health')
   @ApiOperation({ summary: 'GStreamer 서비스 헬스 체크' })
@@ -348,5 +352,363 @@ export class GStreamerController {
       success: true,
       status,
     };
+  }
+
+  // ===== Redis 기반 워커 레지스트리 조회 메서드들 =====
+
+  @Get('workers')
+  @ApiOperation({ summary: '모든 워커 노드 목록 조회 (Redis 기반)' })
+  @ApiResponse({ status: 200, description: '워커 목록 반환' })
+  async getAllWorkers() {
+    try {
+      const workers = await this.workerRegistryService.getAllWorkers();
+      
+      return {
+        success: true,
+        workers: workers.map(worker => ({
+          id: worker.id,
+          name: worker.name,
+          endpoint: worker.endpoint,
+          hostname: worker.hostname,
+          ipAddress: worker.ipAddress,
+          port: worker.port,
+          version: worker.version,
+          capabilities: worker.capabilities,
+          status: worker.status,
+          lastHeartbeat: worker.lastHeartbeat,
+          registeredAt: worker.registeredAt,
+          metadata: worker.metadata,
+        })),
+        count: workers.length,
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: 'Failed to retrieve workers from Redis',
+      };
+    }
+  }
+
+  @Get('workers/online')
+  @ApiOperation({ summary: '온라인 워커 노드 목록 조회 (Redis 기반)' })
+  @ApiResponse({ status: 200, description: '온라인 워커 목록 반환' })
+  async getOnlineWorkers() {
+    try {
+      const workers = await this.workerRegistryService.getOnlineWorkers();
+      
+      return {
+        success: true,
+        workers: workers.map(worker => ({
+          id: worker.id,
+          name: worker.name,
+          endpoint: worker.endpoint,
+          hostname: worker.hostname,
+          ipAddress: worker.ipAddress,
+          port: worker.port,
+          version: worker.version,
+          capabilities: worker.capabilities,
+          status: worker.status,
+          lastHeartbeat: worker.lastHeartbeat,
+          registeredAt: worker.registeredAt,
+          metadata: worker.metadata,
+        })),
+        count: workers.length,
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: 'Failed to retrieve online workers from Redis',
+      };
+    }
+  }
+
+  @Get('workers/:id')
+  @ApiOperation({ summary: '특정 워커 노드 정보 조회 (Redis 기반)' })
+  @ApiParam({ name: 'id', description: '워커 ID' })
+  @ApiResponse({ status: 200, description: '워커 정보 반환' })
+  @ApiResponse({ status: 404, description: '워커를 찾을 수 없음' })
+  async getWorker(@Param('id') id: string) {
+    try {
+      const worker = await this.workerRegistryService.getWorker(id);
+      
+      if (!worker) {
+        return {
+          success: false,
+          error: 'Worker not found',
+          message: `Worker with ID ${id} not found in Redis`,
+        };
+      }
+
+      return {
+        success: true,
+        worker: {
+          id: worker.id,
+          name: worker.name,
+          endpoint: worker.endpoint,
+          hostname: worker.hostname,
+          ipAddress: worker.ipAddress,
+          port: worker.port,
+          version: worker.version,
+          capabilities: worker.capabilities,
+          status: worker.status,
+          lastHeartbeat: worker.lastHeartbeat,
+          registeredAt: worker.registeredAt,
+          metadata: worker.metadata,
+        },
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: `Failed to retrieve worker ${id} from Redis`,
+      };
+    }
+  }
+
+  @Get('workers/capability/:capability')
+  @ApiOperation({ summary: '특정 기능을 지원하는 워커 노드 조회 (Redis 기반)' })
+  @ApiParam({ name: 'capability', description: '워커 기능 (예: gpu-nvenc, cpu-x264)' })
+  @ApiResponse({ status: 200, description: '지원 워커 목록 반환' })
+  async getWorkersByCapability(@Param('capability') capability: string) {
+    try {
+      const workers = await this.workerRegistryService.getWorkersByCapability(capability);
+      
+      return {
+        success: true,
+        capability,
+        workers: workers.map(worker => ({
+          id: worker.id,
+          name: worker.name,
+          endpoint: worker.endpoint,
+          hostname: worker.hostname,
+          ipAddress: worker.ipAddress,
+          port: worker.port,
+          version: worker.version,
+          capabilities: worker.capabilities,
+          status: worker.status,
+          lastHeartbeat: worker.lastHeartbeat,
+          registeredAt: worker.registeredAt,
+          metadata: worker.metadata,
+        })),
+        count: workers.length,
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: `Failed to retrieve workers with capability ${capability} from Redis`,
+      };
+    }
+  }
+
+  @Get('workers/stats/overview')
+  @ApiOperation({ summary: '워커 노드 통계 정보 조회 (Redis 기반)' })
+  @ApiResponse({ status: 200, description: '워커 통계 반환' })
+  async getWorkerStats() {
+    try {
+      const stats = await this.workerRegistryService.getWorkerStats();
+      
+      if (!stats) {
+        return {
+          success: false,
+          error: 'Failed to retrieve worker stats',
+          message: 'Could not retrieve worker statistics from Redis',
+        };
+      }
+
+      return {
+        success: true,
+        stats: {
+          total: stats.total,
+          online: stats.online,
+          offline: stats.offline,
+          statusDistribution: stats.statusDistribution,
+          capabilityDistribution: stats.capabilityDistribution,
+          lastUpdated: stats.lastUpdated,
+        },
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: 'Failed to retrieve worker statistics from Redis',
+      };
+    }
+  }
+
+  @Get('workers/registry/status')
+  @ApiOperation({ summary: 'Redis 워커 레지스트리 서비스 상태 조회' })
+  @ApiResponse({ status: 200, description: '레지스트리 서비스 상태 반환' })
+  async getWorkerRegistryStatus() {
+    try {
+      const status = this.workerRegistryService.getServiceStatus();
+      
+      return {
+        success: true,
+        registryStatus: {
+          workerId: status.workerId,
+          isRegistered: status.isRegistered,
+          status: status.status,
+          lastHeartbeat: status.lastHeartbeat,
+          registeredAt: status.registeredAt,
+          heartbeatInterval: status.heartbeatInterval,
+          heartbeatTtl: status.heartbeatTtl,
+          redisConnected: status.redisConnected,
+        },
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: 'Failed to retrieve worker registry service status',
+      };
+    }
+  }
+
+  @Get('workers/health/cluster')
+  @ApiOperation({ summary: '클러스터 전체 워커 헬스 상태 조회 (Redis 기반)' })
+  @ApiResponse({ status: 200, description: '클러스터 헬스 상태 반환' })
+  async getClusterHealth() {
+    try {
+      const allWorkers = await this.workerRegistryService.getAllWorkers();
+      const onlineWorkers = await this.workerRegistryService.getOnlineWorkers();
+      const stats = await this.workerRegistryService.getWorkerStats();
+      
+      // 헬스 점수 계산 (0-100)
+      const totalWorkers = allWorkers.length;
+      const onlineRatio = totalWorkers > 0 ? (onlineWorkers.length / totalWorkers) : 0;
+      const healthScore = Math.round(onlineRatio * 100);
+      
+      // 상태별 분류
+      const statusBreakdown = allWorkers.reduce((acc, worker) => {
+        acc[worker.status] = (acc[worker.status] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      
+      // 기능별 분류
+      const capabilityBreakdown = allWorkers.reduce((acc, worker) => {
+        worker.capabilities.forEach(cap => {
+          acc[cap] = (acc[cap] || 0) + 1;
+        });
+        return acc;
+      }, {} as Record<string, number>);
+      
+      // 헬스 등급 결정
+      let healthGrade = 'unknown';
+      if (healthScore >= 90) healthGrade = 'excellent';
+      else if (healthScore >= 75) healthGrade = 'good';
+      else if (healthScore >= 50) healthGrade = 'fair';
+      else if (healthScore >= 25) healthGrade = 'poor';
+      else healthGrade = 'critical';
+      
+      return {
+        success: true,
+        clusterHealth: {
+          overall: {
+            score: healthScore,
+            grade: healthGrade,
+            status: healthScore >= 75 ? 'healthy' : healthScore >= 50 ? 'degraded' : 'unhealthy',
+          },
+          workers: {
+            total: totalWorkers,
+            online: onlineWorkers.length,
+            offline: totalWorkers - onlineWorkers.length,
+            onlineRatio: onlineRatio,
+          },
+          statusDistribution: statusBreakdown,
+          capabilityDistribution: capabilityBreakdown,
+          lastUpdated: new Date(),
+        },
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: 'Failed to retrieve cluster health from Redis',
+      };
+    }
+  }
+
+  @Get('workers/load/balance')
+  @ApiOperation({ summary: '워커 로드 밸런싱 정보 조회 (Redis 기반)' })
+  @ApiResponse({ status: 200, description: '로드 밸런싱 정보 반환' })
+  async getLoadBalanceInfo() {
+    try {
+      const onlineWorkers = await this.workerRegistryService.getOnlineWorkers();
+      
+      // 각 워커의 로드 정보 수집
+      const workerLoads = onlineWorkers.map(worker => {
+        const metadata = worker.metadata || {};
+        const currentJobs = metadata.currentJobs || 0;
+        const maxJobs = metadata.maxJobs || 10; // 기본값
+        const cpuUsage = metadata.cpuUsage || 0;
+        const memoryUsage = metadata.memoryUsage || 0;
+        const loadPercentage = Math.round((currentJobs / maxJobs) * 100);
+        
+        return {
+          id: worker.id,
+          name: worker.name,
+          endpoint: worker.endpoint,
+          capabilities: worker.capabilities,
+          load: {
+            currentJobs,
+            maxJobs,
+            loadPercentage,
+            cpuUsage,
+            memoryUsage,
+            isOverloaded: loadPercentage > 90,
+            isUnderloaded: loadPercentage < 20,
+          },
+        };
+      });
+      
+      // 로드 밸런싱 권장사항 생성
+      const recommendations = [];
+      const overloadedWorkers = workerLoads.filter(w => w.load.isOverloaded);
+      const underloadedWorkers = workerLoads.filter(w => w.load.isUnderloaded);
+      
+      if (overloadedWorkers.length > 0) {
+        recommendations.push(`${overloadedWorkers.length} workers are overloaded. Consider redistributing jobs.`);
+      }
+      
+      if (underloadedWorkers.length > 0) {
+        recommendations.push(`${underloadedWorkers.length} workers are underloaded. Can accept more jobs.`);
+      }
+      
+      if (overloadedWorkers.length === 0 && underloadedWorkers.length === 0) {
+        recommendations.push('Load is well distributed across workers.');
+      }
+      
+      return {
+        success: true,
+        loadBalance: {
+          totalWorkers: onlineWorkers.length,
+          workerLoads,
+          summary: {
+            overloaded: overloadedWorkers.length,
+            underloaded: underloadedWorkers.length,
+            balanced: onlineWorkers.length - overloadedWorkers.length - underloadedWorkers.length,
+          },
+          recommendations,
+          lastUpdated: new Date(),
+        },
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: 'Failed to retrieve load balance information from Redis',
+      };
+    }
   }
 }

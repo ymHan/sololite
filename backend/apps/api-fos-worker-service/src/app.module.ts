@@ -22,6 +22,7 @@ import { FosWorkerService } from './fos-worker/fos-worker.service';
 import { OverlayService } from './overlay/overlay.service';
 import { RtmpService } from './rtmp/rtmp.service';
 import { GStreamerService } from './gstreamer/gstreamer.service';
+import { WorkerRegistryService } from './redis/worker-registry.service';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { GStreamerService } from './gstreamer/gstreamer.service';
     OverlayService,           // 오버레이 작업 처리 서비스
     RtmpService,              // RTMP 스트림 처리 서비스
     GStreamerService,         // GStreamer 파이프라인 관리 서비스
+    WorkerRegistryService,   // Redis 워커 레지스트리 서비스
     
     // ===== 전역 미들웨어 =====
     // 전역 로깅 인터셉터 - 모든 요청/응답 로깅
