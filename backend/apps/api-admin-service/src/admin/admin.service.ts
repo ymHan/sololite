@@ -2,8 +2,6 @@ import { Injectable, NotFoundException, ConflictException } from '@nestjs/common
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Admin } from '@entities-admin/admin.entity';
-import { AdminSession } from '@entities-admin/admin-session.entity';
-import { AdminLoginAttempt } from '@entities-admin/admin-login-attempt.entity';
 import { Role } from '@entities-admin/role.entity';
 import { Permission } from '@entities-admin/permission.entity';
 import { AdminApiKey } from '@entities-admin/admin-api-key.entity';
@@ -37,14 +35,6 @@ import {
   ListAdminApiKeysRequest,
   ListAdminApiKeysResponse,
   AdminApiKeyEntity,
-  GetAdminSessionRequest,
-  ListAdminSessionsRequest,
-  ListAdminSessionsResponse,
-  AdminSessionEntity,
-  GetAdminLoginAttemptRequest,
-  ListAdminLoginAttemptsRequest,
-  ListAdminLoginAttemptsResponse,
-  AdminLoginAttemptEntity,
   GetAdminAuditLogRequest,
   ListAdminAuditLogsRequest,
   ListAdminAuditLogsResponse,
@@ -56,10 +46,6 @@ export class AdminService {
   constructor(
     @InjectRepository(Admin)
     private adminRepository: Repository<Admin>,
-    @InjectRepository(AdminSession)
-    private sessionRepository: Repository<AdminSession>,
-    @InjectRepository(AdminLoginAttempt)
-    private loginAttemptRepository: Repository<AdminLoginAttempt>,
     @InjectRepository(Role)
     private roleRepository: Repository<Role>,
     @InjectRepository(Permission)
@@ -110,7 +96,7 @@ export class AdminService {
     const query = this.adminRepository.createQueryBuilder('admin');
     
     if (request.status !== undefined) {
-      query.where('admin.status = :status', { status: request.status });
+      query.andWhere('admin.status = :status', { status: this.mapProtoStatusToEntity(request.status) });
     }
     
     query.skip((request.page - 1) * request.pageSize)
@@ -121,6 +107,7 @@ export class AdminService {
     
     return {
       admins: admins.map(admin => this.mapToAdminEntity(admin)),
+      total,
     };
   }
 
@@ -133,14 +120,24 @@ export class AdminService {
       throw new NotFoundException('Admin not found');
     }
 
+    // 이메일 변경 시 중복 확인
+    if (request.email && request.email !== admin.email) {
+      const existingAdmin = await this.adminRepository.findOne({
+        where: { email: request.email },
+      });
+      if (existingAdmin) {
+        throw new ConflictException('Email already exists');
+      }
+    }
+
     Object.assign(admin, {
-      email: request.email,
-      displayName: request.displayName,
-      passwordHash: request.passwordHash,
-      passwordAlgo: request.passwordAlgo,
-      mfaSecret: request.mfaSecret,
-      isSuperAdmin: request.isSuperAdmin,
-      status: this.mapProtoStatusToEntity(request.status),
+      email: request.email || admin.email,
+      displayName: request.displayName || admin.displayName,
+      passwordHash: request.passwordHash || admin.passwordHash,
+      passwordAlgo: request.passwordAlgo || admin.passwordAlgo,
+      mfaSecret: request.mfaSecret || admin.mfaSecret,
+      isSuperAdmin: request.isSuperAdmin !== undefined ? request.isSuperAdmin : admin.isSuperAdmin,
+      status: request.status !== undefined ? this.mapProtoStatusToEntity(request.status) : admin.status,
     });
 
     const updatedAdmin = await this.adminRepository.save(admin);
@@ -156,7 +153,7 @@ export class AdminService {
       throw new NotFoundException('Admin not found');
     }
 
-    await this.adminRepository.remove(admin);
+    await this.adminRepository.softDelete(request.id);
   }
 
   // 역할 CRUD
@@ -194,6 +191,7 @@ export class AdminService {
     
     return {
       roles: roles.map(role => this.mapToAdminRoleEntity(role)),
+      total,
     };
   }
 
@@ -207,9 +205,9 @@ export class AdminService {
     }
 
     Object.assign(role, {
-      code: request.code,
-      name: request.name,
-      description: request.description,
+      code: request.code || role.code,
+      name: request.name || role.name,
+      description: request.description || role.description,
     });
 
     const updatedRole = await this.roleRepository.save(role);
@@ -225,7 +223,7 @@ export class AdminService {
       throw new NotFoundException('Admin role not found');
     }
 
-    await this.roleRepository.remove(role);
+    await this.roleRepository.softDelete(request.id);
   }
 
   // 권한 CRUD
@@ -263,6 +261,7 @@ export class AdminService {
     
     return {
       permissions: permissions.map(permission => this.mapToAdminPermissionEntity(permission)),
+      total,
     };
   }
 
@@ -276,9 +275,9 @@ export class AdminService {
     }
 
     Object.assign(permission, {
-      code: request.code,
-      name: request.name,
-      description: request.description,
+      code: request.code || permission.code,
+      name: request.name || permission.name,
+      description: request.description || permission.description,
     });
 
     const updatedPermission = await this.permissionRepository.save(permission);
@@ -294,7 +293,7 @@ export class AdminService {
       throw new NotFoundException('Admin permission not found');
     }
 
-    await this.permissionRepository.remove(permission);
+    await this.permissionRepository.softDelete(request.id);
   }
 
   // 관리자 API 키 관리
@@ -303,7 +302,7 @@ export class AdminService {
       adminId: request.adminId,
       name: request.name,
       apiKeyHash: request.apiKeyHash,
-      expiresAt: request.expiresAt ? new Date(request.expiresAt.seconds * 1000) : null,
+      expiresAt: request.expiresAt ? new Date(request.expiresAt.seconds * 1000) : undefined,
       isActive: request.isActive,
     });
 
@@ -327,7 +326,7 @@ export class AdminService {
     const query = this.apiKeyRepository.createQueryBuilder('apiKey');
     
     if (request.adminId) {
-      query.where('apiKey.adminId = :adminId', { adminId: request.adminId });
+      query.andWhere('apiKey.adminId = :adminId', { adminId: request.adminId });
     }
     
     query.skip((request.page - 1) * request.pageSize)
@@ -338,6 +337,7 @@ export class AdminService {
     
     return {
       apiKeys: apiKeys.map(apiKey => this.mapToAdminApiKeyEntity(apiKey)),
+      total,
     };
   }
 
@@ -351,9 +351,9 @@ export class AdminService {
     }
 
     Object.assign(apiKey, {
-      name: request.name,
-      expiresAt: request.expiresAt ? new Date(request.expiresAt.seconds * 1000) : null,
-      isActive: request.isActive,
+      name: request.name || apiKey.name,
+      expiresAt: request.expiresAt ? new Date(request.expiresAt.seconds * 1000) : apiKey.expiresAt,
+      isActive: request.isActive !== undefined ? request.isActive : apiKey.isActive,
     });
 
     const updatedApiKey = await this.apiKeyRepository.save(apiKey);
@@ -369,73 +369,7 @@ export class AdminService {
       throw new NotFoundException('Admin API key not found');
     }
 
-    await this.apiKeyRepository.remove(apiKey);
-  }
-
-  // 세션 조회
-  async getAdminSession(request: GetAdminSessionRequest): Promise<AdminSessionEntity> {
-    const session = await this.sessionRepository.findOne({
-      where: { id: request.id },
-    });
-
-    if (!session) {
-      throw new NotFoundException('Admin session not found');
-    }
-
-    return this.mapToAdminSessionEntity(session);
-  }
-
-  async listAdminSessions(request: ListAdminSessionsRequest): Promise<ListAdminSessionsResponse> {
-    const query = this.sessionRepository.createQueryBuilder('session');
-    
-    if (request.adminId) {
-      query.where('session.adminId = :adminId', { adminId: request.adminId });
-    }
-    
-    query.skip((request.page - 1) * request.pageSize)
-         .take(request.pageSize)
-         .orderBy('session.createdAt', 'DESC');
-
-    const [sessions, total] = await query.getManyAndCount();
-    
-    return {
-      sessions: sessions.map(session => this.mapToAdminSessionEntity(session)),
-    };
-  }
-
-  // 로그인 시도 조회
-  async getAdminLoginAttempt(request: GetAdminLoginAttemptRequest): Promise<AdminLoginAttemptEntity> {
-    const loginAttempt = await this.loginAttemptRepository.findOne({
-      where: { id: request.id },
-    });
-
-    if (!loginAttempt) {
-      throw new NotFoundException('Admin login attempt not found');
-    }
-
-    return this.mapToAdminLoginAttemptEntity(loginAttempt);
-  }
-
-  async listAdminLoginAttempts(request: ListAdminLoginAttemptsRequest): Promise<ListAdminLoginAttemptsResponse> {
-    const query = this.loginAttemptRepository.createQueryBuilder('loginAttempt');
-    
-    if (request.adminId) {
-      query.where('loginAttempt.adminId = :adminId', { adminId: request.adminId });
-    }
-    
-    if (request.email) {
-      query.andWhere('loginAttempt.email = :email', { email: request.email });
-    }
-    
-    query.skip((request.page - 1) * request.pageSize)
-         .take(request.pageSize)
-         .orderBy('loginAttempt.createdAt', 'DESC');
-
-    const [loginAttempts, total] = await query.getManyAndCount();
-    
-    return {
-      attempts: loginAttempts.map(loginAttempt => this.mapToAdminLoginAttemptEntity(loginAttempt)),
-    };
+    await this.apiKeyRepository.softDelete(request.id);
   }
 
   // 감사 로그 조회
@@ -462,6 +396,7 @@ export class AdminService {
     
     return {
       auditLogs: auditLogs.map(auditLog => this.mapToAdminAuditLogEntry(auditLog)),
+      total,
     };
   }
 
@@ -546,34 +481,6 @@ export class AdminService {
       createdAt: apiKey.createdAt ? { seconds: Math.floor(apiKey.createdAt.getTime() / 1000), nanos: 0 } : undefined,
       updatedAt: apiKey.updatedAt ? { seconds: Math.floor(apiKey.updatedAt.getTime() / 1000), nanos: 0 } : undefined,
       deletedAt: apiKey.deletedAt ? { seconds: Math.floor(apiKey.deletedAt.getTime() / 1000), nanos: 0 } : undefined,
-    };
-  }
-
-  private mapToAdminSessionEntity(session: AdminSession): AdminSessionEntity {
-    return {
-      id: session.id,
-      adminId: session.adminId,
-      createdAt: session.createdAt ? { seconds: Math.floor(session.createdAt.getTime() / 1000), nanos: 0 } : undefined,
-      lastSeenAt: session.lastSeenAt ? { seconds: Math.floor(session.lastSeenAt.getTime() / 1000), nanos: 0 } : undefined,
-      userAgent: session.userAgent || '',
-      ipAddress: session.ipAddress || '',
-      updatedAt: session.updatedAt ? { seconds: Math.floor(session.updatedAt.getTime() / 1000), nanos: 0 } : undefined,
-      deletedAt: session.deletedAt ? { seconds: Math.floor(session.deletedAt.getTime() / 1000), nanos: 0 } : undefined,
-    };
-  }
-
-  private mapToAdminLoginAttemptEntity(loginAttempt: AdminLoginAttempt): AdminLoginAttemptEntity {
-    return {
-      id: loginAttempt.id,
-      adminId: loginAttempt.adminId || '',
-      email: loginAttempt.email || '',
-      success: loginAttempt.success,
-      ipAddress: loginAttempt.ipAddress || '',
-      userAgent: loginAttempt.userAgent || '',
-      errorCode: loginAttempt.errorCode || '',
-      createdAt: loginAttempt.createdAt ? { seconds: Math.floor(loginAttempt.createdAt.getTime() / 1000), nanos: 0 } : undefined,
-      updatedAt: loginAttempt.updatedAt ? { seconds: Math.floor(loginAttempt.updatedAt.getTime() / 1000), nanos: 0 } : undefined,
-      deletedAt: loginAttempt.deletedAt ? { seconds: Math.floor(loginAttempt.deletedAt.getTime() / 1000), nanos: 0 } : undefined,
     };
   }
 

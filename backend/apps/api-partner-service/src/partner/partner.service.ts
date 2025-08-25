@@ -96,15 +96,15 @@ export class PartnerService {
     const apiSecretHash = await bcrypt.hashSync(apiKeyPlain, 10);
 
     const apiKey = this.apiKeyRepo.create({
-      partner_id: partnerId,
-      api_key: apiKeyPlain,
-      api_secret_hash: apiSecretHash,
-      allowed_ips: payload.allowed_ips,
-      allowed_domains: payload.allowed_domains,
+      partnerId: partnerId, // 컬럼명 수정
+      apiKey: apiKeyPlain, // 컬럼명 수정
+      apiSecretHash: apiSecretHash, // 컬럼명 수정
+      allowedIps: payload.allowed_ips, // 컬럼명 수정
+      allowedDomains: payload.allowed_domains, // 컬럼명 수정
       description: payload.description,
-      issued_from: payload.issued_from,
-      created_by: payload.created_by,
-      expired_at: payload.expired_at,
+      issuedFrom: payload.issued_from, // 컬럼명 수정
+      createdBy: payload.created_by, // 컬럼명 수정
+      expiredAt: payload.expired_at, // 컬럼명 수정
     });
 
     const savedKey = await this.apiKeyRepo.save(apiKey);
@@ -129,6 +129,93 @@ export class PartnerService {
   }
 
   async listApiKeys(partnerId: string) {
-    return this.apiKeyRepo.find({ where: { partner_id: partnerId } });
+    return this.apiKeyRepo.find({ where: { partnerId: partnerId } }); // 컬럼명 수정
+  }
+
+  /**
+   * 파트너 인증코드 검증
+   */
+  async validateAuthCode(authCode: string): Promise<Partner | null> {
+    try {
+      // API 키로 파트너 검색
+      const apiKey = await this.apiKeyRepo.findOne({
+        where: {
+          apiKey: authCode, // 컬럼명 수정
+          status: ApiKeyStatus.ACTIVE,
+        },
+        relations: ['partner'],
+      });
+
+      if (!apiKey || !apiKey.partner) {
+        return null;
+      }
+
+      // 파트너 상태 확인
+      if (apiKey.partner.status !== PartnerStatus.ACTIVE) {
+        return null;
+      }
+
+      // 만료일 확인
+      if (apiKey.expiredAt && new Date() > apiKey.expiredAt) { // 컬럼명 수정
+        return null;
+      }
+
+      // IP 제한 확인 (헤더에서 IP 추출이 필요한 경우)
+      // if (apiKey.allowedIps && apiKey.allowedIps.length > 0) { // 컬럼명 수정
+      //   // IP 검증 로직 추가
+      // }
+
+      // 도메인 제한 확인
+      // if (apiKey.allowedDomains && apiKey.allowedDomains.length > 0) { // 컬럼명 수정
+      //   // 도메인 검증 로직 추가
+      // }
+
+      return apiKey.partner;
+    } catch (error) {
+      console.error('Error validating auth code:', error);
+      return null;
+    }
+  }
+
+  /**
+   * 파트너 인증코드로 API 키 정보 조회
+   */
+  async getApiKeyByAuthCode(authCode: string): Promise<ApiKey | null> {
+    return await this.apiKeyRepo.findOne({
+      where: {
+        apiKey: authCode, // 컬럼명 수정
+        status: ApiKeyStatus.ACTIVE,
+      },
+    });
+  }
+
+  /**
+   * 파트너 인증코드 사용 기록
+   */
+  async recordAuthCodeUsage(authCode: string, requestInfo: {
+    ip?: string;
+    userAgent?: string;
+    endpoint?: string;
+    method?: string;
+  }) {
+    try {
+      const apiKey = await this.getApiKeyByAuthCode(authCode);
+      if (!apiKey) return;
+
+      await this.apiKeyHistoryRepo.save({
+        api_key_id: apiKey.id,
+        action: 'api_usage',
+        acted_by: 'system',
+        metadata: {
+          ip: requestInfo.ip,
+          userAgent: requestInfo.userAgent,
+          endpoint: requestInfo.endpoint,
+          method: requestInfo.method,
+          timestamp: new Date(),
+        },
+      });
+    } catch (error) {
+      console.error('Error recording auth code usage:', error);
+    }
   }
 }

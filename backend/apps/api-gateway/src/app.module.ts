@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR, APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { PartnerController } from './partner/partner.controller';
 import { AdminController } from './admin/admin.controller';
-import { AuthController } from './auth/auth.controller';
 import { CameraController } from './camera/camera.controller';
 import { MediaController } from './media/media.controller';
 import { QueueController } from './queue/queue.controller';
@@ -13,6 +12,7 @@ import {
   AllExceptionsFilter 
 } from '@logger/index';
 import { CommonConfigModule, makeServerJoi } from '@common/config';
+import { PartnerAuthGuard } from './guards/partner-auth.guard';
 
 @Module({
   imports: [
@@ -33,12 +33,16 @@ import { CommonConfigModule, makeServerJoi } from '@common/config';
   controllers: [
     PartnerController,
     AdminController,
-    AuthController,
     CameraController,
     MediaController,
     QueueController,
   ],
   providers: [
+    // 전역 인증 가드 (우선순위 높음)
+    {
+      provide: APP_GUARD,
+      useClass: PartnerAuthGuard,
+    },
     // 전역 로깅 인터셉터
     {
       provide: APP_INTERCEPTOR,

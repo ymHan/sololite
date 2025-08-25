@@ -1,115 +1,253 @@
-import { Controller, Post, Get, Body, UseGuards, Req } from '@nestjs/common';
+import { Controller, Post, Get, Body, UseGuards, Req, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
-import { ClientGrpc } from '@nestjs/microservices';
-import { Inject } from '@nestjs/common';
-import { GRPC_AUTH } from '@libs/grpc/tokens';
+import { AuthService } from './auth.service';
+import { Public } from '../guards/partner-auth.guard';
+
+export interface PartnerLoginDto {
+  authCode: string;
+}
+
+export interface AdminLoginDto {
+  email: string;
+  password: string;
+}
+
+export interface AdminRefreshDto {
+  refreshToken: string;
+}
+
+export interface AdminLogoutDto {
+  refreshToken: string;
+}
+
+export interface PartnerAuthResult {
+  partner: any;
+  apiKey: any;
+  accessToken: string;
+}
+
+export interface AdminAuthResult {
+  admin: any;
+  accessToken: string;
+  refreshToken: string;
+}
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  private authService: any;
+  constructor(private readonly authService: AuthService) {}
 
-  constructor(
-    @Inject(GRPC_AUTH) private readonly authClient: ClientGrpc,
-  ) {}
+  @Post('partner/login')
+  @Public()
+  @ApiOperation({ summary: '파트너 로그인', description: '파트너 인증코드로 로그인하여 JWT 토큰을 발급받습니다.' })
+  @ApiResponse({ status: 200, description: '로그인 성공', type: PartnerAuthResult })
+  @ApiResponse({ status: 401, description: '인증 실패' })
+  @HttpCode(HttpStatus.OK)
+  async partnerLogin(@Body() body: PartnerLoginDto, @Req() req: any): Promise<PartnerAuthResult> {
+    const authCode = body.authCode || req.headers['x-partner-auth-code'] as string;
+    if (!authCode) {
+      throw new Error('Authentication code is required');
+    }
 
-  onModuleInit() {
-    this.authService = this.authClient.getService<any>('AuthService');
+    // 요청 정보 수집
+    const requestInfo = {
+      ipAddress: req.ip || req.connection.remoteAddress,
+      userAgent: req.headers['user-agent'],
+      timestamp: new Date(),
+    };
+
+    await this.authService.recordAuthCodeUsage(authCode, requestInfo);
+    return await this.authService.authenticatePartner(authCode);
   }
 
-  @Post('login')
-  @ApiOperation({ summary: '로그인', description: '사용자 로그인을 수행합니다.' })
-  @ApiResponse({ status: 200, description: '로그인이 성공했습니다.' })
-  @ApiResponse({ status: 401, description: '인증에 실패했습니다.' })
-  async login(@Body() loginDto: any) {
-    return this.authService.login(loginDto);
+  @Post('admin/login')
+  @Public()
+  @ApiOperation({ summary: '관리자 로그인', description: '관리자 이메일/비밀번호로 로그인하여 JWT 토큰을 발급받습니다.' })
+  @ApiResponse({ status: 200, description: '로그인 성공', type: AdminAuthResult })
+  @ApiResponse({ status: 401, description: '인증 실패' })
+  @HttpCode(HttpStatus.OK)
+  async adminLogin(@Body() body: AdminLoginDto, @Req() req: any): Promise<AdminAuthResult> {
+    const { email, password } = body;
+    
+    if (!email || !password) {
+      throw new Error('Email and password are required');
+    }
+
+    // 요청 정보 수집
+    const requestInfo = {
+      ipAddress: req.ip || req.connection.remoteAddress,
+      userAgent: req.headers['user-agent'],
+      timestamp: new Date(),
+    };
+
+    return await this.authService.authenticateAdmin(email, password, requestInfo);
   }
 
-  @Post('register')
-  @ApiOperation({ summary: '회원가입', description: '새로운 사용자를 등록합니다.' })
-  @ApiResponse({ status: 201, description: '회원가입이 성공했습니다.' })
-  @ApiResponse({ status: 400, description: '잘못된 요청입니다.' })
-  async register(@Body() registerDto: any) {
-    return this.authService.register(registerDto);
+  @Post('admin/refresh')
+  @Public()
+  @ApiOperation({ summary: '관리자 토큰 갱신', description: '리프레시 토큰으로 새로운 액세스 토큰을 발급받습니다.' })
+  @ApiResponse({ status: 200, description: '토큰 갱신 성공', type: AdminAuthResult })
+  @ApiResponse({ status: 401, description: '토큰 갱신 실패' })
+  @HttpCode(HttpStatus.OK)
+  async adminRefreshToken(@Body() body: AdminRefreshDto): Promise<AdminAuthResult> {
+    const { refreshToken } = body;
+    
+    if (!refreshToken) {
+      throw new Error('Refresh token is required');
+    }
+
+    // 리프레시 토큰 검증
+    const admin = await this.authService.validateAdminRefreshToken(refreshToken);
+    
+    // 새로운 토큰 발급
+    const payload = {
+      type: 'admin',
+      adminId: admin.id,
+      email: admin.email,
+      displayName: admin.displayName,
+      isSuperAdmin: admin.isSuperAdmin,
+      roles: admin.roles?.map(role => role.name) || [],
+      permissions: admin.roles?.flatMap(role => role.permissions?.map(p => p.name) || []) || [],
+    };
+
+    const accessToken = this.authService['jwtService'].sign(payload, { expiresIn: '1h' });
+    const newRefreshToken = this.authService['jwtService'].sign({ ...payload, type: 'refresh' }, { expiresIn: '7d' });
+
+    // 기존 세션 업데이트
+    await this.authService['adminSessionRepo'].update(
+      { adminId: admin.id, refreshToken },
+      { refreshToken: newRefreshToken, updatedAt: new Date() }
+    );
+
+    return {
+      admin,
+      accessToken,
+      refreshToken: newRefreshToken,
+    };
   }
 
-  @Post('refresh')
-  @ApiOperation({ summary: '토큰 갱신', description: '액세스 토큰을 갱신합니다.' })
-  @ApiResponse({ status: 200, description: '토큰이 성공적으로 갱신되었습니다.' })
-  @ApiResponse({ status: 401, description: '리프레시 토큰이 유효하지 않습니다.' })
-  async refreshToken(@Body() refreshDto: any) {
-    return this.authService.refreshToken(refreshDto);
+  @Post('admin/logout')
+  @Public()
+  @ApiOperation({ summary: '관리자 로그아웃', description: '관리자 로그아웃을 수행합니다.' })
+  @ApiResponse({ status: 200, description: '로그아웃 성공' })
+  @HttpCode(HttpStatus.OK)
+  async adminLogout(@Body() body: AdminLogoutDto, @Req() req: any): Promise<{ message: string }> {
+    const { refreshToken } = body;
+    
+    if (!refreshToken) {
+      throw new Error('Refresh token is required');
+    }
+
+    // JWT에서 adminId 추출
+    const payload = this.authService['jwtService'].verify(refreshToken);
+    const adminId = payload.adminId;
+
+    await this.authService.logoutAdmin(adminId, refreshToken);
+    
+    return { message: 'Logout successful' };
   }
 
-  @Post('logout')
-  @ApiOperation({ summary: '로그아웃', description: '사용자 로그아웃을 수행합니다.' })
-  @ApiResponse({ status: 200, description: '로그아웃이 성공했습니다.' })
-  async logout(@Body() logoutDto: any) {
-    return this.authService.logout(logoutDto);
+  @Post('partner/validate')
+  @Public()
+  @ApiOperation({ summary: '파트너 인증코드 검증', description: '파트너 인증코드의 유효성을 검증합니다.' })
+  @ApiResponse({ status: 200, description: '검증 결과 반환' })
+  @HttpCode(HttpStatus.OK)
+  async validatePartnerCode(@Body() body: PartnerLoginDto): Promise<{ isValid: boolean; message?: string }> {
+    const { authCode } = body;
+    
+    if (!authCode) {
+      return { isValid: false, message: 'Authentication code is required' };
+    }
+
+    const result = await this.authService.validateAuthCode(authCode);
+    return {
+      isValid: result.isValid,
+      message: result.error || 'Valid authentication code',
+    };
   }
 
-  @Get('profile')
-  @ApiOperation({ summary: '프로필 조회', description: '현재 로그인한 사용자의 프로필을 조회합니다.' })
-  @ApiResponse({ status: 200, description: '사용자 프로필을 반환합니다.' })
-  @ApiResponse({ status: 401, description: '인증이 필요합니다.' })
+  @Get('partner/profile')
+  @Public()
+  @ApiOperation({ summary: '파트너 프로필 조회', description: '현재 인증된 파트너의 프로필을 조회합니다.' })
+  @ApiResponse({ status: 200, description: '파트너 프로필 반환' })
+  @ApiResponse({ status: 401, description: '인증 필요' })
   @ApiBearerAuth('JWT-auth')
-  async getProfile(@Req() req: any) {
-    // JWT 토큰에서 사용자 ID 추출
-    const userId = req.user?.id;
-    return this.authService.getProfile({ id: userId });
+  @UseGuards()
+  async getPartnerProfile(@Req() req: any) {
+    // JWT 토큰에서 파트너 정보 추출
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (!token) {
+      throw new Error('JWT token is required');
+    }
+
+    const partner = await this.authService.validatePartnerToken(token);
+    return {
+      id: partner.id,
+      name: partner.name,
+      email: partner.email,
+      status: partner.status,
+      permissions: partner.permissions,
+    };
   }
 
-  @Post('change-password')
-  @ApiOperation({ summary: '비밀번호 변경', description: '사용자 비밀번호를 변경합니다.' })
-  @ApiResponse({ status: 200, description: '비밀번호가 성공적으로 변경되었습니다.' })
-  @ApiResponse({ status: 400, description: '잘못된 요청입니다.' })
+  @Get('admin/profile')
+  @Public()
+  @ApiOperation({ summary: '관리자 프로필 조회', description: '현재 인증된 관리자의 프로필을 조회합니다.' })
+  @ApiResponse({ status: 200, description: '관리자 프로필 반환' })
+  @ApiResponse({ status: 401, description: '인증 필요' })
   @ApiBearerAuth('JWT-auth')
-  async changePassword(@Body() changePasswordDto: any, @Req() req: any) {
-    const userId = req.user?.id;
-    return this.authService.changePassword({ userId, ...changePasswordDto });
+  @UseGuards()
+  async getAdminProfile(@Req() req: any) {
+    // JWT 토큰에서 관리자 정보 추출
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (!token) {
+      throw new Error('JWT token is required');
+    }
+
+    const admin = await this.authService.validateAdminToken(token);
+    return {
+      id: admin.id,
+      email: admin.email,
+      displayName: admin.displayName,
+      isSuperAdmin: admin.isSuperAdmin,
+      status: admin.status,
+      roles: admin.roles?.map(role => ({
+        id: role.id,
+        name: role.name,
+        permissions: role.permissions?.map(p => p.name) || [],
+      })) || [],
+    };
   }
 
-  @Post('forgot-password')
-  @ApiOperation({ summary: '비밀번호 찾기', description: '비밀번호 재설정 이메일을 발송합니다.' })
-  @ApiResponse({ status: 200, description: '비밀번호 재설정 이메일이 발송되었습니다.' })
-  async forgotPassword(@Body() forgotPasswordDto: any) {
-    return this.authService.forgotPassword(forgotPasswordDto);
+  @Post('token/verify')
+  @Public()
+  @ApiOperation({ summary: '토큰 검증', description: 'JWT 토큰의 유효성을 검증합니다.' })
+  @ApiResponse({ status: 200, description: '토큰 검증 결과 반환' })
+  @HttpCode(HttpStatus.OK)
+  async verifyToken(@Body() body: { token: string }): Promise<{ isValid: boolean; payload?: any; error?: string }> {
+    const { token } = body;
+    
+    if (!token) {
+      return { isValid: false, error: 'Token is required' };
+    }
+
+    try {
+      const payload = await this.authService.validateToken(token);
+      return { isValid: true, payload };
+    } catch (error) {
+      return { isValid: false, error: error.message };
+    }
   }
 
-  @Post('reset-password')
-  @ApiOperation({ summary: '비밀번호 재설정', description: '비밀번호를 재설정합니다.' })
-  @ApiResponse({ status: 200, description: '비밀번호가 성공적으로 재설정되었습니다.' })
-  async resetPassword(@Body() resetPasswordDto: any) {
-    return this.authService.resetPassword(resetPasswordDto);
-  }
-
-  @Post('verify-email')
-  @ApiOperation({ summary: '이메일 인증', description: '이메일 인증을 수행합니다.' })
-  @ApiResponse({ status: 200, description: '이메일이 성공적으로 인증되었습니다.' })
-  async verifyEmail(@Body() verifyEmailDto: any) {
-    return this.authService.verifyEmail(verifyEmailDto);
-  }
-
-  @Post('resend-verification')
-  @ApiOperation({ summary: '인증 이메일 재발송', description: '인증 이메일을 재발송합니다.' })
-  @ApiResponse({ status: 200, description: '인증 이메일이 재발송되었습니다.' })
-  async resendVerification(@Body() resendVerificationDto: any) {
-    return this.authService.resendVerification(resendVerificationDto);
-  }
-
-  @Post('enable-2fa')
-  @ApiOperation({ summary: '2FA 활성화', description: '2단계 인증을 활성화합니다.' })
-  @ApiResponse({ status: 200, description: '2FA가 성공적으로 활성화되었습니다.' })
-  @ApiBearerAuth('JWT-auth')
-  async enable2FA(@Body() enable2FADto: any, @Req() req: any) {
-    const userId = req.user?.id;
-    return this.authService.enable2FA({ userId, ...enable2FADto });
-  }
-
-  @Post('verify-2fa')
-  @ApiOperation({ summary: '2FA 인증', description: '2단계 인증 코드를 검증합니다.' })
-  @ApiResponse({ status: 200, description: '2FA 인증이 성공했습니다.' })
-  async verify2FA(@Body() verify2FADto: any) {
-    return this.authService.verify2FA(verify2FADto);
+  @Get('health')
+  @Public()
+  @ApiOperation({ summary: '서비스 상태 확인', description: '인증 서비스의 상태를 확인합니다.' })
+  @ApiResponse({ status: 200, description: '서비스 정상 동작' })
+  async health() {
+    return {
+      status: 'ok',
+      service: 'auth-service',
+      timestamp: new Date().toISOString(),
+    };
   }
 }

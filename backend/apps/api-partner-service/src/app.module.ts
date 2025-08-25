@@ -5,7 +5,7 @@ import { Partner } from './partner/partner.entity';
 import { ApiKey } from './partner/api-key.entity';
 import { ApiKeyHistory } from './partner/api-key-history.entity';
 import { PartnerService } from './partner/partner.service';
-import { PartnerGrpcController } from './partner/partner.controller';
+import { PartnerController } from './partner/partner.controller';
 import { getDatabaseReplicationConfig } from './config/database.config';
 
 @Module({
@@ -25,7 +25,7 @@ import { getDatabaseReplicationConfig } from './config/database.config';
     }),
     TypeOrmModule.forFeature([Partner, ApiKey, ApiKeyHistory]),
   ],
-  controllers: [PartnerGrpcController],
+  controllers: [PartnerController],
   providers: [PartnerService],
 })
 export class AppModule {}

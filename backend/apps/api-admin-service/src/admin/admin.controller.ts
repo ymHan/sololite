@@ -30,14 +30,6 @@ import {
   ListAdminApiKeysRequest,
   ListAdminApiKeysResponse,
   AdminApiKeyEntity,
-  GetAdminSessionRequest,
-  ListAdminSessionsRequest,
-  ListAdminSessionsResponse,
-  AdminSessionEntity,
-  GetAdminLoginAttemptRequest,
-  ListAdminLoginAttemptsRequest,
-  ListAdminLoginAttemptsResponse,
-  AdminLoginAttemptEntity,
   GetAdminAuditLogRequest,
   ListAdminAuditLogsRequest,
   ListAdminAuditLogsResponse,
@@ -157,27 +149,7 @@ export class AdminController {
     return {};
   }
 
-  // 세션 조회
-  @GrpcMethod('AdminService', 'getAdminSession')
-  async getAdminSession(request: GetAdminSessionRequest): Promise<AdminSessionEntity> {
-    return this.adminService.getAdminSession(request);
-  }
 
-  @GrpcMethod('AdminService', 'listAdminSessions')
-  async listAdminSessions(request: ListAdminSessionsRequest): Promise<ListAdminSessionsResponse> {
-    return this.adminService.listAdminSessions(request);
-  }
-
-  // 로그인 시도 조회
-  @GrpcMethod('AdminService', 'getAdminLoginAttempt')
-  async getAdminLoginAttempt(request: GetAdminLoginAttemptRequest): Promise<AdminLoginAttemptEntity> {
-    return this.adminService.getAdminLoginAttempt(request);
-  }
-
-  @GrpcMethod('AdminService', 'listAdminLoginAttempts')
-  async listAdminLoginAttempts(request: ListAdminLoginAttemptsRequest): Promise<ListAdminLoginAttemptsResponse> {
-    return this.adminService.listAdminLoginAttempts(request);
-  }
 
   // 감사 로그 조회
   @GrpcMethod('AdminService', 'getAdminAuditLog')
