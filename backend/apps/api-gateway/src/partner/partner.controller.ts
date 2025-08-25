@@ -1,39 +1,60 @@
-import { Controller, Get, Param, Inject } from '@nestjs/common';
-import { ClientGrpc } from '@nestjs/microservices';
+import { Controller, Get, Post, Put, Delete, Param, Body, Inject } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
+import { ClientGrpc } from '@nestjs/microservices';
 import { Observable } from 'rxjs';
-import { PartnerServiceClient } from '@libs/generated/partner-service/partner.pb';
-import { IssueApiKeyDto, CreatePartnerDto, UpdatePartnerDto } from './partner.dto';
-import { GRPC_PARTNER } from '../../../../libs/grpc/tokens';
+import { GRPC_PARTNER } from '@libs/grpc/tokens';
+import { 
+  CreatePartnerDto, 
+  UpdatePartnerDto, 
+  IssueApiKeyDto, 
+  PartnerResponseDto, 
+  ApiKeyResponseDto 
+} from './partner.dto';
+
+export interface PartnerServiceClient {
+  getPartners(): Observable<any>;
+  getPartner(data: { id: string }): Observable<any>;
+  createPartner(data: CreatePartnerDto): Observable<any>;
+  updatePartner(data: { id: string; data: UpdatePartnerDto }): Observable<any>;
+  deletePartner(data: { id: string }): Observable<any>;
+  issueApiKey(data: IssueApiKeyDto): Observable<any>;
+  getPartnerApiKeys(data: { partnerId: string }): Observable<any>;
+}
 
 @ApiTags('Partner')
 @Controller('partners')
 export class PartnerController {
   private partnerService: PartnerServiceClient;
 
-  constructor(@Inject(GRPC_PARTNER) private readonly client: ClientGrpc) {}
+  constructor(@Inject(GRPC_PARTNER) private readonly client: ClientGrpc) {
+    console.log('🔧 PartnerController 생성자 호출됨');
+  }
 
   onModuleInit() {
     this.partnerService = this.client.getService<PartnerServiceClient>('PartnerService');
   }
 
-  @Get()
-  @ApiOperation({ summary: '파트너 목록 조회', description: '등록된 파트너 목록을 조회합니다.' })
-  @ApiResponse({ status: 200, description: '파트너 목록 반환' })
-  @ApiBearerAuth('JWT-auth')
-  async getPartners() {
-    // 파트너 목록 조회 로직 구현
-    return { message: 'Partner list endpoint' };
+  @Get('ping')
+  @ApiOperation({ summary: '파트너 서비스 핑', description: '파트너 서비스 상태를 확인합니다.' })
+  @ApiResponse({ status: 200, description: '핑 성공' })
+  async ping() {
+    console.log('🔍 /partners/ping 엔드포인트 호출됨');
+    return { 
+      message: 'pong', 
+      service: 'partner-service',
+      timestamp: new Date().toISOString()
+    };
   }
 
-  @Get(':id')
-  @ApiOperation({ summary: '파트너 상세 조회', description: '특정 파트너의 상세 정보를 조회합니다.' })
-  @ApiParam({ name: 'id', description: '파트너 ID' })
-  @ApiResponse({ status: 200, description: '파트너 정보 반환' })
-  @ApiResponse({ status: 404, description: '파트너를 찾을 수 없음' })
+  @Get()
+  @ApiOperation({ summary: '파트너 목록 조회', description: '등록된 파트너 목록을 조회합니다.' })
+  @ApiResponse({ status: 200, description: '파트너 목록 반환', type: [PartnerResponseDto] })
   @ApiBearerAuth('JWT-auth')
-  async getPartner(@Param('id') id: string) {
-    // 파트너 상세 조회 로직 구현
-    return { message: `Partner ${id} details` };
+  async getPartners() {
+    console.log('🔍 /partners 엔드포인트 호출됨');
+    if (!this.partnerService) {
+      throw new Error('PartnerService가 초기화되지 않았습니다.');
+    }
+    return this.partnerService.getPartners();
   }
 }

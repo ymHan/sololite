@@ -1,4 +1,4 @@
-import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import { Injectable, CanActivate, ExecutionContext, UnauthorizedException, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { ClientGrpc } from '@nestjs/microservices';
@@ -7,7 +7,7 @@ import { GRPC_AUTH } from '@libs/grpc/tokens';
 import { firstValueFrom } from 'rxjs';
 
 export const IS_PUBLIC_KEY = 'isPublic';
-export const Public = () => Reflector.prototype.getMetadata(IS_PUBLIC_KEY, true);
+export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 
 @Injectable()
 export class PartnerAuthGuard implements CanActivate {
@@ -40,16 +40,16 @@ export class PartnerAuthGuard implements CanActivate {
       try {
         const result = await firstValueFrom(
           this.authService.verifyToken({ token: jwtToken })
-        );
+        ) as any;
         
-        if (result.isValid) {
+        if (result && result.isValid) {
           // 토큰 타입에 따라 파트너 또는 관리자 정보 설정
-          if (result.payload.type === 'partner') {
+          if (result.payload && result.payload.type === 'partner') {
             const partner = await firstValueFrom(
               this.authService.validatePartnerToken({ token: jwtToken })
             );
             request['partner'] = partner;
-          } else if (result.payload.type === 'admin') {
+          } else if (result.payload && result.payload.type === 'admin') {
             const admin = await firstValueFrom(
               this.authService.validateAdminToken({ token: jwtToken })
             );
@@ -68,9 +68,9 @@ export class PartnerAuthGuard implements CanActivate {
       try {
         const result = await firstValueFrom(
           this.authService.validatePartnerCode({ authCode })
-        );
+        ) as any;
         
-        if (result.isValid) {
+        if (result && result.isValid) {
           // 파트너 정보를 request에 설정
           const partner = await firstValueFrom(
             this.authService.getPartnerByAuthCode({ authCode })

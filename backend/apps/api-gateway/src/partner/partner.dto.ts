@@ -1,70 +1,170 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsUUID, IsArray, IsDateString } from 'class-validator';
+import { IsString, IsOptional, IsEmail, IsArray, IsDateString, IsUUID } from 'class-validator';
 
 export class CreatePartnerDto {
-  @ApiProperty({ example: '(주)호각' })
+  @ApiProperty({ description: '파트너명' })
   @IsString()
   name: string;
 
-  @ApiProperty({ example: 'hogak@hogak.co.kr', required: false })
+  @ApiProperty({ description: '파트너 이메일' })
+  @IsEmail()
+  email: string;
+
+  @ApiProperty({ description: '파트너 전화번호', required: false })
   @IsOptional()
   @IsString()
-  contact_email?: string;
+  phone?: string;
 
-  @ApiProperty({ example: 'integrator', required: false })
+  @ApiProperty({ description: '파트너 주소', required: false })
   @IsOptional()
   @IsString()
-  type?: string;
-}
+  address?: string;
 
-export class UpdatePartnerDto {
-  @ApiProperty({ example: 'uuid-of-partner' })
-  @IsUUID()
-  id: string;
-
-  @ApiProperty({ example: 'New Partner Name', required: false })
-  @IsOptional()
-  @IsString()
-  name?: string;
-
-  @ApiProperty({ example: 'newmail@acme.com', required: false })
-  @IsOptional()
-  @IsString()
-  contact_email?: string;
-
-  @ApiProperty({ example: 'inactive', required: false })
-  @IsOptional()
-  @IsString()
-  status?: string;
-}
-
-export class IssueApiKeyDto {
-  @ApiProperty({ example: 'uuid-of-partner' })
-  @IsUUID()
-  partner_id: string;
-
-  @ApiProperty({ example: ['192.168.0.1'], required: false })
-  @IsOptional()
-  @IsArray()
-  allowed_ips?: string[];
-
-  @ApiProperty({ example: ['example.com'], required: false })
-  @IsOptional()
-  @IsArray()
-  allowed_domains?: string[];
-
-  @ApiProperty({ example: 'Key for internal usage', required: false })
+  @ApiProperty({ description: '파트너 설명', required: false })
   @IsOptional()
   @IsString()
   description?: string;
 
-  @ApiProperty({ example: 'Web Console', required: false })
+  @ApiProperty({ description: '허용된 IP 주소들', required: false, type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  allowedIps?: string[];
+}
+
+export class UpdatePartnerDto {
+  @ApiProperty({ description: '파트너명', required: false })
   @IsOptional()
   @IsString()
-  issued_from?: string;
+  name?: string;
 
-  @ApiProperty({ example: '2025-12-31T23:59:59Z', required: false })
+  @ApiProperty({ description: '파트너 이메일', required: false })
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @ApiProperty({ description: '파트너 전화번호', required: false })
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @ApiProperty({ description: '파트너 주소', required: false })
+  @IsOptional()
+  @IsString()
+  address?: string;
+
+  @ApiProperty({ description: '파트너 설명', required: false })
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @ApiProperty({ description: '허용된 IP 주소들', required: false, type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  allowedIps?: string[];
+}
+
+export class IssueApiKeyDto {
+  @ApiProperty({ description: '파트너 ID' })
+  @IsString()
+  partnerId: string;
+
+  @ApiProperty({ description: 'API 키 이름' })
+  @IsString()
+  name: string;
+
+  @ApiProperty({ description: 'API 키 설명', required: false })
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @ApiProperty({ description: '만료일', required: false })
   @IsOptional()
   @IsDateString()
-  expired_at?: string;
+  expiredAt?: string;
+
+  @ApiProperty({ description: '허용된 IP 주소들', required: false, type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  allowedIps?: string[];
+}
+
+// 응답 DTO들
+export class PartnerResponseDto {
+  @ApiProperty({ description: '파트너 ID' })
+  @IsUUID()
+  id: string;
+
+  @ApiProperty({ description: '파트너명' })
+  @IsString()
+  name: string;
+
+  @ApiProperty({ description: '파트너 이메일' })
+  @IsEmail()
+  email: string;
+
+  @ApiProperty({ description: '파트너 전화번호', required: false })
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @ApiProperty({ description: '파트너 주소', required: false })
+  @IsOptional()
+  @IsString()
+  address?: string;
+
+  @ApiProperty({ description: '파트너 설명', required: false })
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @ApiProperty({ description: '허용된 IP 주소들', required: false, type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  allowedIps?: string[];
+
+  @ApiProperty({ description: '생성일' })
+  @IsDateString()
+  createdAt: string;
+
+  @ApiProperty({ description: '수정일' })
+  @IsDateString()
+  updatedAt: string;
+}
+
+export class ApiKeyResponseDto {
+  @ApiProperty({ description: 'API 키 ID' })
+  @IsUUID()
+  id: string;
+
+  @ApiProperty({ description: 'API 키 이름' })
+  @IsString()
+  name: string;
+
+  @ApiProperty({ description: 'API 키 설명', required: false })
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @ApiProperty({ description: 'API 키' })
+  @IsString()
+  apiKey: string;
+
+  @ApiProperty({ description: '만료일', required: false })
+  @IsOptional()
+  @IsDateString()
+  expiredAt?: string;
+
+  @ApiProperty({ description: '허용된 IP 주소들', required: false, type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  allowedIps?: string[];
+
+  @ApiProperty({ description: '생성일' })
+  @IsDateString()
+  createdAt: string;
 }

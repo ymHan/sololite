@@ -80,7 +80,7 @@ export const getGatewayEnvironmentConfig = (): GatewayEnvironmentConfig => {
     corsCredentials: process.env.CORS_CREDENTIALS === 'true',
 
     // API Documentation
-    swaggerEnabled: process.env.SWAGGER_ENABLED === 'true',
+    swaggerEnabled: process.env.SWAGGER_ENABLED !== 'false', // 기본값을 true로 변경
     swaggerTitle: process.env.SWAGGER_TITLE || 'Sololite API Gateway',
     swaggerDescription: process.env.SWAGGER_DESCRIPTION || 'Sololite API Gateway - 통합 API 문서',
     swaggerVersion: process.env.SWAGGER_VERSION || '1.0.0',

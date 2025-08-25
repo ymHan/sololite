@@ -3,6 +3,7 @@ import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import { getConfig } from './config/environment.config';
+
 async function bootstrap() {
   // 환경변수 설정 로드
   const config = getConfig();
@@ -34,6 +35,8 @@ async function bootstrap() {
 
   // Swagger 설정
   if (config.swaggerEnabled) {
+    console.log('🔧 Swagger 설정 시작...');
+    
     const swaggerConfig = new DocumentBuilder()
       .setTitle(config.swaggerTitle)
       .setDescription(config.swaggerDescription)
@@ -58,14 +61,32 @@ async function bootstrap() {
       .build();
 
     const document = SwaggerModule.createDocument(app, swaggerConfig);
+    
+    // 스웨거 문서 생성 후 태그 확인
+    console.log('📋 생성된 스웨거 태그들:', Object.keys(document.tags || {}));
+    console.log('🔄 생성된 스웨거 경로들:', Object.keys(document.paths || {}));
+    
+    // Partner 관련 경로가 있는지 확인
+    const partnerPaths = Object.keys(document.paths || {}).filter(path => path.includes('partner'));
+    console.log('🤝 Partner 관련 경로들:', partnerPaths);
+    
+    // Partner 태그가 있는지 확인
+    if (document.tags) {
+      const partnerTag = document.tags.find(tag => tag.name === 'Partner');
+      console.log('🏷️ Partner 태그 정보:', partnerTag);
+    }
+    
     SwaggerModule.setup(config.swaggerPath, app, document);
+    console.log(`✅ Swagger 설정 완료: http://localhost:${config.port}/${config.swaggerPath}`);
+  } else {
+    console.log('⚠️ Swagger가 비활성화되어 있습니다.');
   }
 
   await app.listen(config.port, config.host);
   
   // 로거 초기화 완료 로그
   console.log(`🚀 ${config.serviceName} is running on port ${config.port} in ${config.nodeEnv} mode`);
-  console.log(`📚 API Documentation: http://localhost:${config.port}/api-docs`);
+  console.log(`📚 API Documentation: http://localhost:3000/api-docs`);
   console.log(`🔍 Log Level: ${config.logLevel}`);
 }
 

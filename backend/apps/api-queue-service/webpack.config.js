@@ -1,14 +1,17 @@
 // apps/api-queue-service/webpack.config.js
 const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin.js');
-const { join } = require('path');
+const { join, resolve } = require('path');
 const nodeExternals = require('webpack-node-externals');
+
+// Nx 호환성을 위해 CommonJS 사용, __dirname 대신 process.cwd() 사용
+const projectRoot = process.cwd();
 
 module.exports = {
   mode: 'development',               // 필요시 'production'
   target: 'node',
   entry: './src/main.ts',
   output: {
-    path: join(__dirname, '../../dist/apps/api-queue-service'),
+    path: join(projectRoot, 'dist/apps/api-queue-service'),
     filename: 'main.js',
     clean: true,                    // 빌드 시 dist 정리
   },

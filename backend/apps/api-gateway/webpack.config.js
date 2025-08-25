@@ -1,10 +1,12 @@
-import { join, dirname, resolve } from 'path';
-import { NxAppWebpackPlugin } from '@nx/webpack/app-plugin.js';
-import CopyWebpackPlugin from 'copy-webpack-plugin';
+const { join, resolve } = require('path');
+const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin.js');
 
-export default {
+// Nx 호환성을 위해 CommonJS 사용, __dirname 대신 process.cwd() 사용
+const projectRoot = process.cwd();
+
+module.exports = {
   output: {
-    path: join(__dirname, '../../dist/apps/api-gateway'),
+    path: join(projectRoot, 'dist/apps/api-gateway'),
   },
   plugins: [
     new NxAppWebpackPlugin({
@@ -15,15 +17,6 @@ export default {
       optimization: false,
       outputHashing: 'none',
       generatePackageJson: true,
-    }),
-    new CopyWebpackPlugin({
-      patterns: [
-        {
-          from: resolve(__dirname, '../../libs/proto'),
-          to: resolve(__dirname, '../../dist/libs/proto'),
-          globOptions: { ignore: ['**/*.ts', '**/*.js', '**/*.map'] },
-        },
-      ],
     }),
   ],
 };
