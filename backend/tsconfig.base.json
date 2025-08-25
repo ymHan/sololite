@@ -20,7 +20,6 @@
     "baseUrl": ".",
     "paths": {
       "@libs/grpc/*": ["libs/grpc/*"],
-      "@libs/generated/*": ["libs/generated/*"],
       "@entities-admin/*": ["libs/entities/admin-service/*"],
       "@entities-auth/*": ["libs/entities/auth-service/*"],
       "@entities-camera/*": ["libs/entities/camera-service/*"],
@@ -28,7 +27,7 @@
       "@entities-partner/*": ["libs/entities/partner-service/*"],
       "@entities-queue/*": ["libs/entities/queue-service/*"],
       "@type/*": ["libs/types/*"],
-      "@proto/*": ["libs/generated/*"],
+      "@proto/*": ["libs/proto/*"],
       "@common/config": ["libs/common/config/src"],
       "@common/config/*": ["libs/common/config/src/*"],
       "@protobuf/*": ["libs/generated/*"],

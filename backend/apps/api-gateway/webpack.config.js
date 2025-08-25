@@ -1,7 +1,8 @@
-const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin.js');
-const { join } = require('path');
+import { join, dirname, resolve } from 'path';
+import { NxAppWebpackPlugin } from '@nx/webpack/app-plugin.js';
+import CopyWebpackPlugin from 'copy-webpack-plugin';
 
-module.exports = {
+export default {
   output: {
     path: join(__dirname, '../../dist/apps/api-gateway'),
   },
@@ -14,6 +15,15 @@ module.exports = {
       optimization: false,
       outputHashing: 'none',
       generatePackageJson: true,
+    }),
+    new CopyWebpackPlugin({
+      patterns: [
+        {
+          from: resolve(__dirname, '../../libs/proto'),
+          to: resolve(__dirname, '../../dist/libs/proto'),
+          globOptions: { ignore: ['**/*.ts', '**/*.js', '**/*.map'] },
+        },
+      ],
     }),
   ],
 };
