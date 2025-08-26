@@ -1,21 +1,36 @@
-import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
-import { CommonConfigModule } from '@libs/config';
-import { CommonLoggerModule, RequestIdMiddleware } from '@libs/logger';
-import { CommonDatabaseModule } from '@libs/database';
-import { CommmonQueueModule } from '@libs/queue';
-import { QueueModule } from './queue.module';
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigService } from '@nestjs/config';
+import { AppConfigModule } from './config/config.module';
+import { QueueModule } from './queue/queue.module';
 
 @Module({
   imports: [
-    CommonConfigModule,
-    CommonLoggerModule,
-    CommonDatabaseModule,
-    CommmonQueueModule,
+    AppConfigModule,
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (cs: ConfigService) => {
+        const host = cs.get<string>('DB_WRITE_HOST') || 'localhost';
+        const port = cs.get<number>('DB_WRITE_PORT') || 5432;
+        const username = cs.get<string>('DB_USER') || 'postgres';
+        const password = cs.get<string>('DB_PASS') || 'password';
+        const database = cs.get<string>('DB_NAME') || 'sololite';
+
+        return {
+          type: 'postgres',
+          host,
+          port,
+          username,
+          password,
+          database,
+          entities: [__dirname + '/**/*.entity{.ts,.js}'],
+          synchronize: false,
+          autoLoadEntities: true,
+          logging: cs.get('NODE_ENV') === 'development',
+        };
+      },
+    }),
     QueueModule,
   ],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer) {
-    consumer.apply(RequestIdMiddleware).forRoutes('*'); // x-request-id 부여 + ALS 저장
-  }
-}
+export class AppModule {}

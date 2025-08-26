@@ -1,176 +1,97 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { PartnerService } from './partner.service';
+import { CreatePartnerDto, UpdatePartnerDto } from '../dto';
+import { Partner } from '../entities';
 
-@ApiTags('Partner Management')
-@Controller('api/partners')
+@ApiTags('Partner')
+@Controller('partner')
 export class PartnerController {
   constructor(private readonly partnerService: PartnerService) {}
 
-  @Get('health')
-  @ApiOperation({ summary: '파트너 서비스 헬스 체크' })
-  @ApiResponse({ status: 200, description: '서비스 정상 동작' })
-  async getHealth() {
-    return {
-      status: 'healthy',
-      timestamp: new Date().toISOString(),
-      service: 'Partner Service',
-    };
-  }
-
   @Post()
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: '새로운 파트너 생성' })
-  @ApiResponse({ status: 201, description: '파트너 생성 성공' })
-  async createPartner(@Body() data: any) {
-    const partner = await this.partnerService.createPartner(data);
-    return {
-      success: true,
-      partner,
-    };
+  @ApiOperation({ summary: '파트너 생성' })
+  @ApiResponse({ status: 201, description: '파트너가 성공적으로 생성되었습니다.' })
+  @ApiResponse({ status: 409, description: '이미 존재하는 파트너명 또는 API Key입니다.' })
+  async create(@Body() createPartnerDto: CreatePartnerDto): Promise<Partner> {
+    return this.partnerService.create(createPartnerDto);
   }
 
   @Get()
-  @ApiOperation({ summary: '모든 파트너 목록 조회' })
-  @ApiResponse({ status: 200, description: '파트너 목록 반환' })
-  async listPartners() {
-    const partners = await this.partnerService.listPartners();
-    return {
-      success: true,
-      partners,
-      count: partners.length,
-    };
+  @ApiOperation({ summary: '모든 파트너 조회' })
+  @ApiResponse({ status: 200, description: '파트너 목록을 성공적으로 조회했습니다.' })
+  async findAll(): Promise<Partner[]> {
+    return this.partnerService.findAll();
   }
 
   @Get(':id')
-  @ApiOperation({ summary: '특정 파트너 정보 조회' })
-  @ApiResponse({ status: 200, description: '파트너 정보 반환' })
-  @ApiResponse({ status: 404, description: '파트너를 찾을 수 없음' })
-  async getPartner(@Param('id') id: string) {
-    const partner = await this.partnerService.getPartner(id);
-    
-    if (!partner) {
-      return {
-        success: false,
-        error: 'Partner not found',
-        message: `Partner with ID ${id} not found`,
-      };
-    }
-
-    return {
-      success: true,
-      partner,
-    };
+  @ApiOperation({ summary: '특정 파트너 조회' })
+  @ApiResponse({ status: 200, description: '파트너를 성공적으로 조회했습니다.' })
+  @ApiResponse({ status: 404, description: '파트너를 찾을 수 없습니다.' })
+  async findOne(@Param('id') id: string): Promise<Partner> {
+    return this.partnerService.findOne(id);
   }
 
-  @Put(':id')
-  @ApiOperation({ summary: '파트너 정보 업데이트' })
-  @ApiResponse({ status: 200, description: '파트너 업데이트 성공' })
-  @ApiResponse({ status: 404, description: '파트너를 찾을 수 없음' })
-  async updatePartner(@Param('id') id: string, @Body() data: any) {
-    const updatedPartner = await this.partnerService.updatePartner(id, data);
-    
-    if (!updatedPartner) {
-      return {
-        success: false,
-        error: 'Partner not found',
-        message: `Partner with ID ${id} not found`,
-      };
-    }
-
-    return {
-      success: true,
-      partner: updatedPartner,
-    };
+  @Patch(':id')
+  @ApiOperation({ summary: '파트너 정보 수정' })
+  @ApiResponse({ status: 200, description: '파트너 정보가 성공적으로 수정되었습니다.' })
+  @ApiResponse({ status: 404, description: '파트너를 찾을 수 없습니다.' })
+  @ApiResponse({ status: 409, description: '이미 존재하는 파트너명입니다.' })
+  async update(
+    @Param('id') id: string,
+    @Body() updatePartnerDto: UpdatePartnerDto,
+  ): Promise<Partner> {
+    return this.partnerService.update(id, updatePartnerDto);
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: '파트너 삭제' })
-  @ApiResponse({ status: 200, description: '파트너 삭제 성공' })
-  @ApiResponse({ status: 404, description: '파트너를 찾을 수 없음' })
-  async deletePartner(@Param('id') id: string) {
-    const result = await this.partnerService.deletePartner(id);
-    
-    if (!result) {
-      return {
-        success: false,
-        error: 'Partner not found',
-        message: `Partner with ID ${id} not found`,
-      };
-    }
-
-    return {
-      success: true,
-      message: 'Partner deleted successfully',
-    };
+  @ApiOperation({ summary: '파트너 삭제 (소프트 삭제)' })
+  @ApiResponse({ status: 200, description: '파트너가 성공적으로 삭제되었습니다.' })
+  @ApiResponse({ status: 404, description: '파트너를 찾을 수 없습니다.' })
+  @HttpCode(HttpStatus.OK)
+  async remove(@Param('id') id: string): Promise<void> {
+    return this.partnerService.remove(id);
   }
 
-  @Post(':id/api-keys')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: '파트너용 새로운 API 키 발급' })
-  @ApiResponse({ status: 201, description: 'API 키 발급 성공' })
-  async issueApiKey(
-    @Param('id') partnerId: string,
-    @Body() payload: {
-      allowed_ips?: string[];
-      allowed_domains?: string[];
-      description?: string;
-      expired_at?: Date;
-    }
-  ) {
-    const apiKey = await this.partnerService.issueApiKey(partnerId, {
-      ...payload,
-      issued_from: 'admin-service',
-      created_by: 'system',
-    });
-
-    return {
-      success: true,
-      message: 'API key issued successfully',
-      apiKey: {
-        id: apiKey.id,
-        apiKey: apiKey.apiKey,
-        description: apiKey.description,
-        status: apiKey.status,
-        createdAt: apiKey.createdAt,
-        expiredAt: apiKey.expiredAt,
-      },
-    };
+  @Patch(':id/status')
+  @ApiOperation({ summary: '파트너 상태 변경' })
+  @ApiResponse({ status: 200, description: '상태가 성공적으로 변경되었습니다.' })
+  @ApiResponse({ status: 404, description: '파트너를 찾을 수 없습니다.' })
+  async updateStatus(
+    @Param('id') id: string,
+    @Body() body: { isActive: boolean },
+  ): Promise<Partner> {
+    return this.partnerService.updateStatus(id, body.isActive);
   }
 
-  @Get(':id/api-keys')
-  @ApiOperation({ summary: '파트너의 API 키 목록 조회' })
-  @ApiResponse({ status: 200, description: 'API 키 목록 조회 성공' })
-  async getApiKeys(@Param('id') partnerId: string) {
-    const apiKeys = await this.partnerService.listApiKeys(partnerId);
-    
-    return {
-      success: true,
-      apiKeys: apiKeys.map(key => ({
-        id: key.id,
-        description: key.description,
-        status: key.status,
-        createdAt: key.createdAt,
-        expiredAt: key.expiredAt,
-        usageCount: key.usageCount,
-        lastUsedAt: key.lastUsedAt,
-      })),
-    };
+  @Post(':id/regenerate-api-key')
+  @ApiOperation({ summary: 'API Key 재생성' })
+  @ApiResponse({ status: 200, description: 'API Key가 성공적으로 재생성되었습니다.' })
+  @ApiResponse({ status: 404, description: '파트너를 찾을 수 없습니다.' })
+  @HttpCode(HttpStatus.OK)
+  async regenerateApiKey(@Param('id') id: string): Promise<Partner> {
+    return this.partnerService.regenerateApiKey(id);
   }
 
-  @Post('api-keys/:keyId/revoke')
-  @ApiOperation({ summary: 'API 키 폐기' })
-  @ApiResponse({ status: 200, description: 'API 키 폐기 성공' })
-  async revokeApiKey(@Param('keyId') keyId: string) {
-    const apiKey = await this.partnerService.revokedApiKey(keyId, 'admin-service');
-    
-    return {
-      success: true,
-      message: 'API key revoked successfully',
-      apiKey: {
-        id: apiKey.id,
-        status: apiKey.status,
-      },
-    };
+  @Patch(':id/api-key-expiry')
+  @ApiOperation({ summary: 'API Key 만료일 변경' })
+  @ApiResponse({ status: 200, description: 'API Key 만료일이 성공적으로 변경되었습니다.' })
+  @ApiResponse({ status: 404, description: '파트너를 찾을 수 없습니다.' })
+  async updateApiKeyExpiry(
+    @Param('id') id: string,
+    @Body() body: { expiresAt: string },
+  ): Promise<Partner> {
+    return this.partnerService.updateApiKeyExpiry(id, new Date(body.expiresAt));
   }
 }
+

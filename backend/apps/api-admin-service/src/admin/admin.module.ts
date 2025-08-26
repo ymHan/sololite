@@ -2,20 +2,20 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
-import { Admin } from '@entities-admin/admin.entity';
-import { Role } from '@entities-admin/role.entity';
-import { Permission } from '@entities-admin/permission.entity';
-import { AdminApiKey } from '@entities-admin/admin-api-key.entity';
-import { AuditLog } from '@entities-admin/audit-log.entity';
+import { Admin, Role, Permission, RolePermission, AdminRole, AdminApiKey, AdminSession, AdminLoginAttempt, AuditLog } from '../entities';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      Admin, 
-      Role, 
-      Permission, 
-      AdminApiKey, 
-      AuditLog
+      Admin,
+      Role,
+      Permission,
+      RolePermission,
+      AdminRole,
+      AdminApiKey,
+      AdminSession,
+      AdminLoginAttempt,
+      AuditLog,
     ]),
   ],
   controllers: [AdminController],

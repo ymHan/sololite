@@ -1,164 +1,99 @@
-import { Controller } from '@nestjs/common';
-import { GrpcMethod } from '@nestjs/microservices';
-import { AdminService } from './admin.service';
 import {
-  CreateAdminRequest,
-  UpdateAdminRequest,
-  GetAdminRequest,
-  DeleteAdminRequest,
-  ListAdminsRequest,
-  ListAdminsResponse,
-  AdminEntity,
-  CreateAdminRoleRequest,
-  UpdateAdminRoleRequest,
-  GetAdminRoleRequest,
-  DeleteAdminRoleRequest,
-  ListAdminRolesRequest,
-  ListAdminRolesResponse,
-  AdminRoleEntity,
-  CreateAdminPermissionRequest,
-  UpdateAdminPermissionRequest,
-  GetAdminPermissionRequest,
-  DeleteAdminPermissionRequest,
-  ListAdminPermissionsRequest,
-  ListAdminPermissionsResponse,
-  AdminPermissionEntity,
-  CreateAdminApiKeyRequest,
-  UpdateAdminApiKeyRequest,
-  GetAdminApiKeyRequest,
-  DeleteAdminApiKeyRequest,
-  ListAdminApiKeysRequest,
-  ListAdminApiKeysResponse,
-  AdminApiKeyEntity,
-  GetAdminAuditLogRequest,
-  ListAdminAuditLogsRequest,
-  ListAdminAuditLogsResponse,
-  AdminAuditLogEntry,
-} from '@protobuf/admin-service/admin.pb';
-import { Empty } from '@protobuf/google/protobuf/empty.pb';
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { AdminService } from './admin.service';
+import { CreateAdminDto, UpdateAdminDto, LoginAdminDto } from '../dto';
+import { Admin, AdminStatus } from '../entities';
 
-@Controller()
+@ApiTags('Admin')
+@Controller('admin')
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
 
-  // 관리자 CRUD
-  @GrpcMethod('AdminService', 'createAdmin')
-  async createAdmin(request: CreateAdminRequest): Promise<AdminEntity> {
-    return this.adminService.createAdmin(request);
+  @Post()
+  @ApiOperation({ summary: '관리자 생성' })
+  @ApiResponse({ status: 201, description: '관리자가 성공적으로 생성되었습니다.' })
+  @ApiResponse({ status: 409, description: '이미 존재하는 이메일입니다.' })
+  async create(@Body() createAdminDto: CreateAdminDto): Promise<Admin> {
+    return this.adminService.create(createAdminDto);
   }
 
-  @GrpcMethod('AdminService', 'getAdmin')
-  async getAdmin(request: GetAdminRequest): Promise<AdminEntity> {
-    return this.adminService.getAdmin(request);
+  @Get()
+  @ApiOperation({ summary: '모든 관리자 조회' })
+  @ApiResponse({ status: 200, description: '관리자 목록을 성공적으로 조회했습니다.' })
+  async findAll(): Promise<Admin[]> {
+    return this.adminService.findAll();
   }
 
-  @GrpcMethod('AdminService', 'listAdmins')
-  async listAdmins(request: ListAdminsRequest): Promise<ListAdminsResponse> {
-    return this.adminService.listAdmins(request);
+  @Get(':id')
+  @ApiOperation({ summary: '특정 관리자 조회' })
+  @ApiResponse({ status: 200, description: '관리자를 성공적으로 조회했습니다.' })
+  @ApiResponse({ status: 404, description: '관리자를 찾을 수 없습니다.' })
+  async findOne(@Param('id') id: string): Promise<Admin> {
+    return this.adminService.findOne(id);
   }
 
-  @GrpcMethod('AdminService', 'updateAdmin')
-  async updateAdmin(request: UpdateAdminRequest): Promise<AdminEntity> {
-    return this.adminService.updateAdmin(request);
+  @Patch(':id')
+  @ApiOperation({ summary: '관리자 정보 수정' })
+  @ApiResponse({ status: 200, description: '관리자 정보가 성공적으로 수정되었습니다.' })
+  @ApiResponse({ status: 404, description: '관리자를 찾을 수 없습니다.' })
+  @ApiResponse({ status: 409, description: '이미 존재하는 이메일입니다.' })
+  async update(
+    @Param('id') id: string,
+    @Body() updateAdminDto: UpdateAdminDto,
+  ): Promise<Admin> {
+    return this.adminService.update(id, updateAdminDto);
   }
 
-  @GrpcMethod('AdminService', 'deleteAdmin')
-  async deleteAdmin(request: DeleteAdminRequest): Promise<Empty> {
-    await this.adminService.deleteAdmin(request);
-    return {};
+  @Delete(':id')
+  @ApiOperation({ summary: '관리자 삭제 (소프트 삭제)' })
+  @ApiResponse({ status: 200, description: '관리자가 성공적으로 삭제되었습니다.' })
+  @ApiResponse({ status: 404, description: '관리자를 찾을 수 없습니다.' })
+  @HttpCode(HttpStatus.OK)
+  async remove(@Param('id') id: string): Promise<void> {
+    return this.adminService.remove(id);
   }
 
-  // 역할 CRUD
-  @GrpcMethod('AdminService', 'createAdminRole')
-  async createAdminRole(request: CreateAdminRoleRequest): Promise<AdminRoleEntity> {
-    return this.adminService.createAdminRole(request);
+  @Post('login')
+  @ApiOperation({ summary: '관리자 로그인' })
+  @ApiResponse({ status: 200, description: '로그인이 성공했습니다.' })
+  @ApiResponse({ status: 400, description: '이메일 또는 비밀번호가 올바르지 않습니다.' })
+  @HttpCode(HttpStatus.OK)
+  async login(@Body() loginAdminDto: LoginAdminDto): Promise<Admin> {
+    return this.adminService.login(loginAdminDto);
   }
 
-  @GrpcMethod('AdminService', 'getAdminRole')
-  async getAdminRole(request: GetAdminRoleRequest): Promise<AdminRoleEntity> {
-    return this.adminService.getAdminRole(request);
+  @Post(':id/change-password')
+  @ApiOperation({ summary: '비밀번호 변경' })
+  @ApiResponse({ status: 200, description: '비밀번호가 성공적으로 변경되었습니다.' })
+  @ApiResponse({ status: 400, description: '기존 비밀번호가 올바르지 않습니다.' })
+  @ApiResponse({ status: 404, description: '관리자를 찾을 수 없습니다.' })
+  @HttpCode(HttpStatus.OK)
+  async changePassword(
+    @Param('id') id: string,
+    @Body() body: { oldPassword: string; newPassword: string },
+  ): Promise<void> {
+    return this.adminService.changePassword(id, body.oldPassword, body.newPassword);
   }
 
-  @GrpcMethod('AdminService', 'listAdminRoles')
-  async listAdminRoles(request: ListAdminRolesRequest): Promise<ListAdminRolesResponse> {
-    return this.adminService.listAdminRoles(request);
-  }
-
-  @GrpcMethod('AdminService', 'updateAdminRole')
-  async updateAdminRole(request: UpdateAdminRoleRequest): Promise<AdminRoleEntity> {
-    return this.adminService.updateAdminRole(request);
-  }
-
-  @GrpcMethod('AdminService', 'deleteAdminRole')
-  async deleteAdminRole(request: DeleteAdminRoleRequest): Promise<Empty> {
-    await this.adminService.deleteAdminRole(request);
-    return {};
-  }
-
-  // 권한 CRUD
-  @GrpcMethod('AdminService', 'createAdminPermission')
-  async createAdminPermission(request: CreateAdminPermissionRequest): Promise<AdminPermissionEntity> {
-    return this.adminService.createAdminPermission(request);
-  }
-
-  @GrpcMethod('AdminService', 'getAdminPermission')
-  async getAdminPermission(request: GetAdminPermissionRequest): Promise<AdminPermissionEntity> {
-    return this.adminService.getAdminPermission(request);
-  }
-
-  @GrpcMethod('AdminService', 'listAdminPermissions')
-  async listAdminPermissions(request: ListAdminPermissionsRequest): Promise<ListAdminPermissionsResponse> {
-    return this.adminService.listAdminPermissions(request);
-  }
-
-  @GrpcMethod('AdminService', 'updateAdminPermission')
-  async updateAdminPermission(request: UpdateAdminPermissionRequest): Promise<AdminPermissionEntity> {
-    return this.adminService.updateAdminPermission(request);
-  }
-
-  @GrpcMethod('AdminService', 'deleteAdminPermission')
-  async deleteAdminPermission(request: DeleteAdminPermissionRequest): Promise<Empty> {
-    await this.adminService.deleteAdminPermission(request);
-    return {};
-  }
-
-  // 관리자 API 키 관리
-  @GrpcMethod('AdminService', 'createAdminApiKey')
-  async createAdminApiKey(request: CreateAdminApiKeyRequest): Promise<AdminApiKeyEntity> {
-    return this.adminService.createAdminApiKey(request);
-  }
-
-  @GrpcMethod('AdminService', 'getAdminApiKey')
-  async getAdminApiKey(request: GetAdminApiKeyRequest): Promise<AdminApiKeyEntity> {
-    return this.adminService.getAdminApiKey(request);
-  }
-
-  @GrpcMethod('AdminService', 'listAdminApiKeys')
-  async listAdminApiKeys(request: ListAdminApiKeysRequest): Promise<ListAdminApiKeysResponse> {
-    return this.adminService.listAdminApiKeys(request);
-  }
-
-  @GrpcMethod('AdminService', 'updateAdminApiKey')
-  async updateAdminApiKey(request: UpdateAdminApiKeyRequest): Promise<AdminApiKeyEntity> {
-    return this.adminService.updateAdminApiKey(request);
-  }
-
-  @GrpcMethod('AdminService', 'deleteAdminApiKey')
-  async deleteAdminApiKey(request: DeleteAdminApiKeyRequest): Promise<Empty> {
-    await this.adminService.deleteAdminApiKey(request);
-    return {};
-  }
-
-
-
-  // 감사 로그 조회
-  @GrpcMethod('AdminService', 'getAdminAuditLog')
-  async getAdminAuditLog(request: GetAdminAuditLogRequest): Promise<AdminAuditLogEntry> {
-    return this.adminService.getAdminAuditLog(request);
-  }
-
-  @GrpcMethod('AdminService', 'listAdminAuditLogs')
-  async listAdminAuditLogs(request: ListAdminAuditLogsRequest): Promise<ListAdminAuditLogsResponse> {
-    return this.adminService.listAdminAuditLogs(request);
+  @Patch(':id/status')
+  @ApiOperation({ summary: '관리자 상태 변경' })
+  @ApiResponse({ status: 200, description: '상태가 성공적으로 변경되었습니다.' })
+  @ApiResponse({ status: 404, description: '관리자를 찾을 수 없습니다.' })
+  async updateStatus(
+    @Param('id') id: string,
+    @Body() body: { status: AdminStatus },
+  ): Promise<Admin> {
+    return this.adminService.updateStatus(id, body.status);
   }
 }

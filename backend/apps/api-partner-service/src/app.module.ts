@@ -1,31 +1,37 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Partner } from './partner/partner.entity';
-import { ApiKey } from './partner/api-key.entity';
-import { ApiKeyHistory } from './partner/api-key-history.entity';
-import { PartnerService } from './partner/partner.service';
-import { PartnerController } from './partner/partner.controller';
-import { getDatabaseReplicationConfig } from './config/database.config';
+import { ConfigService } from '@nestjs/config';
+import { AppConfigModule } from './config/config.module';
+import { PartnerModule } from './partner/partner.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: './.env',
-    }),
+    AppConfigModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        replication: getDatabaseReplicationConfig(config),
-        synchronize: false,
-        logging: true,
-      }),
+      useFactory: (cs: ConfigService) => {
+        const host = cs.get<string>('DB_WRITE_HOST') || 'localhost';
+        const port = cs.get<number>('DB_WRITE_PORT') || 5432;
+        const username = cs.get<string>('DB_USER') || 'postgres';
+        const password = cs.get<string>('DB_PASS') || 'password';
+        const database = cs.get<string>('DB_NAME') || 'sololite';
+
+        return {
+          type: 'postgres',
+          host,
+          port,
+          username,
+          password,
+          database,
+          entities: [__dirname + '/**/*.entity{.ts,.js}'],
+          synchronize: false,
+          autoLoadEntities: true,
+          logging: cs.get('NODE_ENV') === 'development',
+        };
+      },
     }),
-    TypeOrmModule.forFeature([Partner, ApiKey, ApiKeyHistory]),
+    PartnerModule,
   ],
-  controllers: [PartnerController],
-  providers: [PartnerService],
 })
 export class AppModule {}
+

@@ -1,30 +1,46 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
-import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { getProtoPath, GRPC_PACKAGES, GRPC_DEFAULT_PORTS } from '@common/config/grpc';
 
 async function bootstrap() {
-  const protoFile = getProtoPath('admin.proto');
-  const app = await NestFactory.createMicroservice<MicroserviceOptions>(AppModule, {
-    transport: Transport.GRPC,
-    options: {
-      package: GRPC_PACKAGES.ADMIN,
-      protoPath: protoFile,
-      url: process.env.GRPC_URL || `0.0.0.0:${GRPC_DEFAULT_PORTS.ADMIN}`,
-    },
+  const app = await NestFactory.create(AppModule);
+
+  // 전역 파이프 설정
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  }));
+
+  // CORS 설정
+  app.enableCors({
+    origin: process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000'],
+    credentials: true,
   });
 
-  await app.listen();
+  // Swagger 문서 설정
+  const config = new DocumentBuilder()
+    .setTitle('Admin Service API')
+    .setDescription('관리자 계정 및 권한 관리 서비스')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .addTag('Admin', '관리자 관련 API')
+    .build();
 
-  // 로거 초기화 완료 로그
-  const grpcUrl = process.env.GRPC_URL || `0.0.0.0:${GRPC_DEFAULT_PORTS.ADMIN}`;
-  const env = process.env.NODE_ENV || 'development';
-  const serviceName = process.env.SERVICE_NAME || 'api-admin-service';
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document);
 
-  console.log(`🚀 ${serviceName} is running on ${grpcUrl} in ${env} mode`);
-  console.log(`🔍 Log Level: ${process.env.LOG_LEVEL || 'debug'}`);
-  console.log(`📦 gRPC Package: ${GRPC_PACKAGES.ADMIN}`);
+  // 포트 설정
+  const port = process.env.PORT || 3001;
+  await app.listen(port);
+
+  console.log(`🚀 Admin Service is running on: http://localhost:${port}`);
+  console.log(`📚 API Documentation: http://localhost:${port}/api/docs`);
 }
 
-bootstrap();
+bootstrap().catch((error) => {
+  console.error('❌ Failed to start Admin Service:', error);
+  process.exit(1);
+});
