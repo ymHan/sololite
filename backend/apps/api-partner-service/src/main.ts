@@ -33,7 +33,7 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document);
 
   // 포트 설정
-  const port = process.env.PORT || 3002;
+  const port = process.env.PORT || 3008;
   await app.listen(port);
 
   console.log(`🚀 Partner Service is running on: http://localhost:${port}`);
