@@ -3,7 +3,17 @@ import { Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
 import { ConfigService } from '@nestjs/config';
 import { makeGrpcOptions } from './util/grpc.util';
-import { GRPC_ADMIN, GRPC_AUTH, GRPC_CAMERA, GRPC_MEDIA, GRPC_PARTNER, GRPC_QUEUE } from './tokens';
+import { 
+  GRPC_ADMIN, 
+  GRPC_AUTH, 
+  GRPC_BASIC,
+  GRPC_CAMERA, 
+  GRPC_CONTROL, 
+  GRPC_WORKER,
+  GRPC_MEDIA, 
+  GRPC_PARTNER, 
+  GRPC_QUEUE,
+} from './tokens';
 
 @Module({
   imports: [
@@ -14,7 +24,6 @@ import { GRPC_ADMIN, GRPC_AUTH, GRPC_CAMERA, GRPC_MEDIA, GRPC_PARTNER, GRPC_QUEU
         useFactory: (cs: ConfigService) => {
           const url = cs.get('ADMIN_SERVICE_URL') || process.env.ADMIN_SERVICE_URL || 'localhost:50051';
           if (!url) throw new Error('ADMIN_SERVICE_URL configuration is required');
-          // ⬇️ 디렉터리명만 넘김
           return makeGrpcOptions('admin-service', 'admin', url);
         },
       },
@@ -28,6 +37,15 @@ import { GRPC_ADMIN, GRPC_AUTH, GRPC_CAMERA, GRPC_MEDIA, GRPC_PARTNER, GRPC_QUEU
         },
       },
       {
+        name: GRPC_BASIC,
+        inject: [ConfigService],
+        useFactory: (cs: ConfigService) => {
+          const url = cs.get('BASIC_SERVICE_URL') || process.env.BASIC_SERVICE_URL || 'localhost:50053';
+          if (!url) throw new Error('BASIC_SERVICE_URL configuration is required');
+          return makeGrpcOptions('basic-service', 'basic', url);
+        },
+      },
+      {
         name: GRPC_CAMERA,
         inject: [ConfigService],
         useFactory: (cs: ConfigService) => {
@@ -37,10 +55,37 @@ import { GRPC_ADMIN, GRPC_AUTH, GRPC_CAMERA, GRPC_MEDIA, GRPC_PARTNER, GRPC_QUEU
         },
       },
       {
+        name: GRPC_CONTROL,
+        inject: [ConfigService],
+        useFactory: (cs: ConfigService) => {
+          const url = cs.get('CONTROL_SERVICE_URL') || process.env.CONTROL_SERVICE_URL || 'localhost:50055';
+          if (!url) throw new Error('CONTROL_SERVICE_URL configuration is required');
+          return makeGrpcOptions('control-service', 'control', url);
+        },
+      },
+      {
+        name: GRPC_WORKER,
+        inject: [ConfigService],
+        useFactory: (cs: ConfigService) => {
+          const url = cs.get('WORKER_SERVICE_URL') || process.env.WORKER_SERVICE_URL || 'localhost:50056';
+          if (!url) throw new Error('WORKER_SERVICE_URL configuration is required');
+          return makeGrpcOptions('worker-service', 'worker', url);
+        },
+      },
+      {
+        name: GRPC_MEDIA,
+        inject: [ConfigService],
+        useFactory: (cs: ConfigService) => {
+          const url = cs.get('MEDIA_SERVICE_URL') || process.env.MEDIA_SERVICE_URL || 'localhost:50057';
+          if (!url) throw new Error('MEDIA_SERVICE_URL configuration is required');
+          return makeGrpcOptions('media-service', 'media', url);
+        },
+      },
+      {
         name: GRPC_PARTNER,
         inject: [ConfigService],
         useFactory: (cs: ConfigService) => {
-          const url = cs.get('PARTNER_SERVICE_URL') || process.env.PARTNER_SERVICE_URL || 'localhost:50053';
+          const url = cs.get('PARTNER_SERVICE_URL') || process.env.PARTNER_SERVICE_URL || 'localhost:50058';
           if (!url) throw new Error('PARTNER_SERVICE_URL configuration is required');
           return makeGrpcOptions('partner-service', 'partner', url);
         },
@@ -49,18 +94,9 @@ import { GRPC_ADMIN, GRPC_AUTH, GRPC_CAMERA, GRPC_MEDIA, GRPC_PARTNER, GRPC_QUEU
         name: GRPC_QUEUE,
         inject: [ConfigService],
         useFactory: (cs: ConfigService) => {
-          const url = cs.get('QUEUE_SERVICE_URL') || process.env.QUEUE_SERVICE_URL || 'localhost:50056';
+          const url = cs.get('QUEUE_SERVICE_URL') || process.env.QUEUE_SERVICE_URL || 'localhost:50059';
           if (!url) throw new Error('QUEUE_SERVICE_URL configuration is required');
           return makeGrpcOptions('queue-service', 'queue', url);
-        },
-      },
-      {
-        name: GRPC_MEDIA,
-        inject: [ConfigService],
-        useFactory: (cs: ConfigService) => {
-          const url = cs.get('MEDIA_SERVICE_URL') || process.env.MEDIA_SERVICE_URL || 'localhost:50055';
-          if (!url) throw new Error('MEDIA_SERVICE_URL configuration is required');
-          return makeGrpcOptions('media-service', 'media', url);
         },
       },
     ]),

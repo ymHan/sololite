@@ -30,14 +30,12 @@ CREATE TABLE IF NOT EXISTS basic.jobs (
 
   -- 식별/연계
   partner_id        UUID,
-  channel_id        UUID,
   camera_id         UUID,
 
   -- 픽셀롯-like 입력 전용 공통 키(멱등성/중복 방지)
   intake_source     TEXT NOT NULL DEFAULT 'PIXELLOT_LIKE',   -- 입력 포맷 식별자
   intake_request_id TEXT,                                    -- 외부/클라이언트 요청 id
   intake_schema_ver TEXT,                                    -- 포맷 버전(예: "v1")
-
   -- 원문 전체 보존
   intake_payload    JSONB NOT NULL,
 
@@ -56,6 +54,8 @@ CREATE TABLE IF NOT EXISTS basic.jobs (
   ended_at          TIMESTAMPTZ,
 
   overlay           basic.overlay_policy NOT NULL DEFAULT 'auto',
+  overlay_url       TEXT,                                    -- 오버레이 URL
+  overlay_meta      JSONB,                                   -- 오버레이 메타
   source_url        TEXT,                                    -- 카메라/인제스트 URL 힌트
   target_cluster_hint TEXT,                                  -- wowza/fos-worker 힌트
   output_profile    TEXT,                                    -- ex) hls_1080p6m, vod_6profile

@@ -3,21 +3,26 @@ import { join } from 'path';
 export const GRPC_PACKAGES = {
   ADMIN: 'admin',
   AUTH: 'auth',
-  PARTNER: 'partner',
+  BASIC: 'basic',
   CAMERA: 'camera',
-  QUEUE: 'queue',
+  CONTROL: 'control',
+  WORKER: 'worker',
   MEDIA: 'media',
-  // BASIC: 'basic',
+  PARTNER: 'partner',
+  QUEUE: 'queue',
 } as const;
 
 export const GRPC_DEFAULT_PORTS = {
   ADMIN: 50051,
   AUTH: 50052,
-  PARTNER: 50053,
+  BASIC: 50053,
   CAMERA: 50054,
-  QUEUE: 50055,
-  MEDIA: 50056,
-  // BASIC: 50057,
+  CONTROL: 50055,
+  WORKER: 50056,
+  MEDIA: 50057,
+  PARTNER: 50058,
+  QUEUE: 50059,
+  
 } as const;
 
 export function getProtoPath(protoFileName: string): string {

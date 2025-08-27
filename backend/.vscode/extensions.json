@@ -4,5 +4,6 @@
   "eslint.validate": ["typescript", "javascript"],
   "editor.codeActionOnSave": {
     "source.fixAll.eslint": true
-  }
+  },
+  "recommendations": ["esbenp.prettier-vscode"]
 }
