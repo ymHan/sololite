@@ -1,0 +1,253 @@
+syntax = "proto3";
+
+package basic;
+
+option go_package = "github.com/sololite/basic-service/proto";
+option java_multiple_files = true;
+option java_package = "com.sololite.basic.service.proto";
+option java_outer_classname = "BasicServiceProto";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
+import "common/common.proto";
+
+// ENUM 정의
+enum JobType {
+  JOB_TYPE_UNSPECIFIED = 0;
+  JOB_TYPE_RECORDING = 1;
+  JOB_TYPE_CLIP = 2;
+  JOB_TYPE_THUMBNAIL = 3;
+  JOB_TYPE_TRANSCODE = 4;
+}
+
+enum JobStatus {
+  JOB_STATUS_UNSPECIFIED = 0;
+  JOB_STATUS_PENDING = 1;
+  JOB_STATUS_QUEUED = 2;
+  JOB_STATUS_RUNNING = 3;
+  JOB_STATUS_SUCCEEDED = 4;
+  JOB_STATUS_FAILED = 5;
+  JOB_STATUS_CANCELED = 6;
+}
+
+enum OverlayPolicy {
+  OVERLAY_POLICY_UNSPECIFIED = 0;
+  OVERLAY_POLICY_AUTO = 1;
+  OVERLAY_POLICY_REQUIRED = 2;
+  OVERLAY_POLICY_NONE = 3;
+}
+
+// Job 엔티티
+message Job {
+  string id = 1;
+  string partner_id = 2;
+  string camera_id = 3;
+  string intake_source = 4;
+  string intake_request_id = 5;
+  string intake_schema_ver = 6;
+  google.protobuf.Struct intake_payload = 7;
+  JobType type = 8;
+  JobStatus status = 9;
+  int32 priority = 10;
+  int32 retry_count = 11;
+  int32 max_retries = 12;
+  string tz = 13;
+  google.protobuf.Timestamp scheduled_at = 14;
+  string scheduled_date = 15;
+  google.protobuf.Timestamp started_at = 16;
+  google.protobuf.Timestamp ended_at = 17;
+  OverlayPolicy overlay = 18;
+  string overlay_url = 19;
+  google.protobuf.Struct overlay_meta = 20;
+  string source_url = 21;
+  string target_cluster_hint = 22;
+  string output_profile = 23;
+  string output_primary_url = 24;
+  google.protobuf.Struct output_meta = 25;
+  string created_by = 26;
+  string updated_by = 27;
+  google.protobuf.Timestamp created_at = 28;
+  google.protobuf.Timestamp updated_at = 29;
+  google.protobuf.Timestamp deleted_at = 30;
+}
+
+// JobLog 엔티티
+message JobLog {
+  string id = 1;
+  string job_id = 2;
+  google.protobuf.Timestamp at = 3;
+  string level = 4;
+  string from_service = 5;
+  string code = 6;
+  string message = 7;
+  google.protobuf.Struct context = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+// JobOutput 엔티티
+message JobOutput {
+  string id = 1;
+  string job_id = 2;
+  string kind = 3;
+  string uri = 4;
+  google.protobuf.Struct meta = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+// Job 생성 요청
+message CreateJobRequest {
+  string partner_id = 1;
+  string camera_id = 2;
+  string intake_source = 3;
+  string intake_request_id = 4;
+  string intake_schema_ver = 5;
+  google.protobuf.Struct intake_payload = 6;
+  JobType type = 7;
+  int32 priority = 8;
+  google.protobuf.Timestamp scheduled_at = 9;
+  OverlayPolicy overlay = 10;
+  string overlay_url = 11;
+  google.protobuf.Struct overlay_meta = 12;
+  string source_url = 13;
+  string target_cluster_hint = 14;
+  string output_profile = 15;
+  string created_by = 16;
+}
+
+// Job 생성 응답
+message CreateJobResponse {
+  Job job = 1;
+  string message = 2;
+}
+
+// Job 조회 요청
+message GetJobRequest {
+  string id = 1;
+}
+
+// Job 조회 응답
+message GetJobResponse {
+  Job job = 1;
+}
+
+// Job 목록 조회 요청
+message ListJobsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  JobStatus status = 3;
+  string partner_id = 4;
+  string camera_id = 5;
+}
+
+// Job 목록 조회 응답
+message ListJobsResponse {
+  repeated Job jobs = 1;
+  common.PaginationInfo pagination = 2;
+}
+
+// Job 상태 업데이트 요청
+message UpdateJobStatusRequest {
+  string id = 1;
+  JobStatus status = 2;
+  google.protobuf.Timestamp started_at = 3;
+  google.protobuf.Timestamp ended_at = 4;
+  string updated_by = 5;
+}
+
+// Job 상태 업데이트 응답
+message UpdateJobStatusResponse {
+  Job job = 1;
+  string message = 2;
+}
+
+// Job 로그 추가 요청
+message AddJobLogRequest {
+  string job_id = 1;
+  string level = 2;
+  string from_service = 3;
+  string code = 4;
+  string message = 5;
+  google.protobuf.Struct context = 6;
+}
+
+// Job 로그 추가 응답
+message AddJobLogResponse {
+  JobLog log = 1;
+  string message = 2;
+}
+
+// Job 출력 추가 요청
+message AddJobOutputRequest {
+  string job_id = 1;
+  string kind = 2;
+  string uri = 3;
+  google.protobuf.Struct meta = 4;
+}
+
+// Job 출력 추가 응답
+message AddJobOutputResponse {
+  JobOutput output = 1;
+  string message = 2;
+}
+
+// Job 삭제 요청
+message DeleteJobRequest {
+  string id = 1;
+  string deleted_by = 2;
+}
+
+// Job 삭제 응답
+message DeleteJobResponse {
+  string message = 3;
+}
+
+// 상태별 Job 조회 요청
+message GetJobsByStatusRequest {
+  JobStatus status = 1;
+}
+
+// 상태별 Job 조회 응답
+message GetJobsByStatusResponse {
+  repeated Job jobs = 1;
+}
+
+// 파트너별 Job 조회 요청
+message GetJobsByPartnerRequest {
+  string partner_id = 1;
+}
+
+// 파트너별 Job 조회 응답
+message GetJobsByPartnerResponse {
+  repeated Job jobs = 1;
+}
+
+// 카메라별 Job 조회 요청
+message GetJobsByCameraRequest {
+  string camera_id = 1;
+}
+
+// 카메라별 Job 조회 응답
+message GetJobsByCameraResponse {
+  repeated Job jobs = 1;
+}
+
+// Basic Service 정의
+service BasicService {
+  // Job 관리
+  rpc CreateJob(CreateJobRequest) returns (CreateJobResponse);
+  rpc GetJob(GetJobRequest) returns (GetJobResponse);
+  rpc ListJobs(ListJobsRequest) returns (ListJobsResponse);
+  rpc UpdateJobStatus(UpdateJobStatusRequest) returns (UpdateJobStatusResponse);
+  rpc DeleteJob(DeleteJobRequest) returns (DeleteJobResponse);
+  
+  // Job 로그 관리
+  rpc AddJobLog(AddJobLogRequest) returns (AddJobLogResponse);
+  
+  // Job 출력 관리
+  rpc AddJobOutput(AddJobOutputRequest) returns (AddJobOutputResponse);
+  
+  // Job 조회 (필터링)
+  rpc GetJobsByStatus(GetJobsByStatusRequest) returns (GetJobsByStatusResponse);
+  rpc GetJobsByPartner(GetJobsByPartnerRequest) returns (GetJobsByPartnerResponse);
+  rpc GetJobsByCamera(GetJobsByCameraRequest) returns (GetJobsByCameraResponse);
+}

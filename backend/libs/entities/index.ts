@@ -13,5 +13,5 @@ export * from './media-service';
 // Partner Service Entities
 export * from './partner-service';
 
-// Queue Service Entities
-export * from './queue-service';
+// Queue Service Entities (BullMQ)
+export * from './bullmq-service';

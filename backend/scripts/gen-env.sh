@@ -32,17 +32,10 @@ log_error() {
 # 루트 디렉토리로 이동
 cd "$(dirname "$0")/.."
 
-# 서비스 목록 (기존 .env 파일 패턴 기반)
+# 서비스 목록 (실제 존재하는 서비스만 포함)
 SERVICES=(
-    "api-admin-service:3001:50051:admin.v1:pochak_admin_service:admin_app"
-    "api-auth-service:3002:50052:auth.v1:pochak_auth_service:auth_app"
-    "api-basic-service:3003:50053:basic.v1:pochak_basic_service:basic_app"
-    "api-camera-service:3004:50054:camera.v1:pochak_camera_service:camera_app"
-    "api-fos-controller-service:3005:50055:fos_controller.v1:pochak_fos_controller_service:fos_controller_app"
-    "api-fos-worker-service:3006:50056:fos_worker.v1:pochak_fos_worker_service:fos_worker_app"
-    "api-media-service:3007:50057:media.v1:pochak_media_service:media_app"
-    "api-partner-service:3008:50058:partner.v1:pochak_partner_service:partner_app"
-    "api-queue-service:3009:50059:queue.v1:pochak_queue_service:queue_app"
+    "api-gateway:3000:50050:gateway.v1:sololite_gateway_service:postgres"
+    "api-bullmq:3001:50051:queue.v1:sololite_queue_service:postgres"
 )
 
 # .env 파일 템플릿 생성
@@ -59,15 +52,59 @@ create_env_template() {
 SERVICE_NAME=$service_name
 PORT=$port
 
-# Database Configuration
+# Database Configuration (HAProxy + PgBouncer + Patroni)
+# HAProxy 엔드포인트 (쓰기 전용)
+DB_WRITE_HOST=sl-v60-haproxy-prd-01.db.aisportstv.co.kr
+DB_WRITE_PORT=5432
+
+# HAProxy 엔드포인트 (읽기 전용)
+DB_READ_HOST=sl-v60-haproxy-prd-02.db.aisportstv.co.kr
+DB_READ_PORT=6432
+
+# 데이터베이스 정보 (쓰기용)
 DB_NAME=$db_name
 DB_USER=$db_user
-DB_PASS=12345
+DB_PASS=Z8tQmV4zYc7xJ2rN_9dLf0aB
+
+# 읽기 전용 복제본 연결 정보 (선택사항)
+DB_READ_USER=replicator
+DB_READ_PASS=k1Rz7Vd9mXy4p2qS-3nWf6gT
+
+# PgBouncer 인증 사용자 정보
+# 슈퍼 유저 (관리용)
+PGBOUNCER_SUPER_USER=pgbouncer
+PGBOUNCER_SUPER_PASS=PgB0unc3r!@#2025
+
+# 애플리케이션 쓰기 사용자
+PGBOUNCER_WRITE_USER=appuser
+PGBOUNCER_WRITE_PASS=AppUs3r!@#2025
+
+# 애플리케이션 읽기 사용자
+PGBOUNCER_READ_USER=app_ro
+PGBOUNCER_READ_PASS=AppR0!@#2025
+
+# PgBouncer 연결 풀 설정
+DB_POOL_MIN=2
+DB_POOL_MAX=20
+DB_POOL_ACQUIRE=30000
+DB_POOL_IDLE=10000
+DB_STATEMENT_TIMEOUT_MS=30000
+
+# Patroni 클러스터 설정
+DB_APPLICATION_NAME=$service_name
+DB_CONNECT_TIMEOUT=10000
+DB_KEEP_ALIVE=true
+DB_LOGGING=true
+
+# Redis Configuration
+REDIS_HOST=sl-v60-redis-prd-01.db.aisportstv.co.kr
+REDIS_PORT=6379
+REDIS_PASSWORD=Tz7#rQ2w!eH9@Lm6^pY4uX8&kB1nJ5c
 
 # gRPC Configuration
 GRPC_URL=0.0.0.0:$grpc_url
 GRPC_PACKAGE=$grpc_package
-GRPC_PROTP_PATH=libs/proto/${grpc_package%.*}.proto
+GRPC_PROTO_PATH=libs/proto/bullmq-service/bullmq.proto
 EOF
 }
 

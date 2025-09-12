@@ -48,6 +48,11 @@ message CreateAdminRequest {
   AdminStatus status = 7;   // 생략 시 기본 ACTIVE.
 }
 
+message CreateAdminResponse {
+  AdminEntity admin = 1;
+  string message = 2;
+}
+
 message UpdateAdminRequest {
   string id = 1;
   string email = 2;
@@ -59,12 +64,25 @@ message UpdateAdminRequest {
   AdminStatus status = 8;
 }
 
+message UpdateAdminResponse {
+  AdminEntity admin = 1;
+  string message = 2;
+}
+
 message GetAdminRequest {
   string id = 1;
 }
 
+message GetAdminResponse {
+  AdminEntity admin = 1;
+}
+
 message DeleteAdminRequest {
   string id = 1;
+}
+
+message DeleteAdminResponse {
+  string message = 3;
 }
 
 message ListAdminsRequest {
@@ -96,6 +114,11 @@ message CreateAdminRoleRequest {
   string description = 3;
 }
 
+message CreateAdminRoleResponse {
+  AdminRoleEntity role = 1;
+  string message = 2;
+}
+
 message UpdateAdminRoleRequest {
   string id = 1;
   string code = 2;
@@ -103,12 +126,25 @@ message UpdateAdminRoleRequest {
   string description = 4;
 }
 
+message UpdateAdminRoleResponse {
+  AdminRoleEntity role = 1;
+  string message = 2;
+}
+
 message GetAdminRoleRequest {
   string id = 1;
 }
 
+message GetAdminRoleResponse {
+  AdminRoleEntity role = 1;
+}
+
 message DeleteAdminRoleRequest {
   string id = 1;
+}
+
+message DeleteAdminRoleResponse {
+  string message = 2;
 }
 
 message ListAdminRolesRequest {
@@ -139,6 +175,11 @@ message CreateAdminPermissionRequest {
   string description = 3;
 }
 
+message CreateAdminPermissionResponse {
+  AdminPermissionEntity permission = 1;
+  string message = 2;
+}
+
 message UpdateAdminPermissionRequest {
   string id = 1;
   string code = 2;
@@ -146,12 +187,25 @@ message UpdateAdminPermissionRequest {
   string description = 4;
 }
 
+message UpdateAdminPermissionResponse {
+  AdminPermissionEntity permission = 1;
+  string message = 2;
+}
+
 message GetAdminPermissionRequest {
   string id = 1;
 }
 
+message GetAdminPermissionResponse {
+  AdminPermissionEntity permission = 1;
+}
+
 message DeleteAdminPermissionRequest {
   string id = 1;
+}
+
+message DeleteAdminPermissionResponse {
+  string message = 2;
 }
 
 message ListAdminPermissionsRequest {
@@ -186,19 +240,38 @@ message CreateAdminApiKeyRequest {
   bool is_active = 5;
 }
 
+message CreateAdminApiKeyResponse {
+  AdminApiKeyEntity api_key = 1;
+  string message = 2;
+}
+
 message UpdateAdminApiKeyRequest {
   string id = 1;
   string name = 2;
-  google.protobuf.Timestamp expires_at = 3;
-  bool is_active = 4;
+  string api_key_hash = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  bool is_active = 5;
+}
+
+message UpdateAdminApiKeyResponse {
+  AdminApiKeyEntity api_key = 1;
+  string message = 2;
 }
 
 message GetAdminApiKeyRequest {
   string id = 1;
 }
 
+message GetAdminApiKeyResponse {
+  AdminApiKeyEntity api_key = 1;
+}
+
 message DeleteAdminApiKeyRequest {
   string id = 1;
+}
+
+message DeleteAdminApiKeyResponse {
+  string message = 2;
 }
 
 message ListAdminApiKeysRequest {
@@ -217,16 +290,22 @@ message ListAdminApiKeysResponse {
 message AdminSessionEntity {
   string id = 1;
   string admin_id = 2;
-  google.protobuf.Timestamp created_at = 3;
-  google.protobuf.Timestamp last_seen_at = 4;
-  string user_agent = 5;
+  string session_token_hash = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  bool is_active = 5;
   string ip_address = 6;
-  google.protobuf.Timestamp updated_at = 7;
-  google.protobuf.Timestamp deleted_at = 8;
+  string user_agent = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  google.protobuf.Timestamp deleted_at = 10;
 }
 
 message GetAdminSessionRequest {
   string id = 1;
+}
+
+message GetAdminSessionResponse {
+  AdminSessionEntity session = 1;
 }
 
 message ListAdminSessionsRequest {
@@ -245,101 +324,107 @@ message ListAdminSessionsResponse {
 message AdminLoginAttemptEntity {
   string id = 1;
   string admin_id = 2;
-  string email = 3;
-  bool success = 4;
-  string ip_address = 5;
-  string user_agent = 6;
-  string error_code = 7;
-  google.protobuf.Timestamp created_at = 8;
-  google.protobuf.Timestamp updated_at = 9;
-  google.protobuf.Timestamp deleted_at = 10;
+  string ip_address = 3;
+  string user_agent = 4;
+  bool is_successful = 5;
+  string failure_reason = 6;
+  google.protobuf.Timestamp created_at = 7;
 }
 
 message GetAdminLoginAttemptRequest {
   string id = 1;
 }
 
+message GetAdminLoginAttemptResponse {
+  AdminLoginAttemptEntity login_attempt = 1;
+}
+
 message ListAdminLoginAttemptsRequest {
   string admin_id = 1;
-  string email = 2;
-  uint32 page = 3;
-  uint32 page_size = 4;
+  uint32 page = 2;
+  uint32 page_size = 3;
 }
 
 message ListAdminLoginAttemptsResponse {
-  repeated AdminLoginAttemptEntity attempts = 1;
+  repeated AdminLoginAttemptEntity login_attempts = 1;
 }
 
 // -----------------------------------------------------------------------------
-// MESSAGE: AdminAuditLogEntry
-// admin.audit_logs 테이블을 표현합니다. 관리자 도메인의 감사 로그입니다.
-message AdminAuditLogEntry {
+// MESSAGE: AdminAuditLogEntity
+// admin.admin_audit_logs 테이블을 표현합니다.
+message AdminAuditLogEntity {
   string id = 1;
-  google.protobuf.Timestamp created_at = 2;
-  string actor_admin_id = 3;
-  string action = 4;
-  string resource_type = 5;
-  string resource_id = 6;
-  string description = 7;
-  google.protobuf.Struct old_value = 8;
-  google.protobuf.Struct new_value = 9;
-  google.protobuf.Struct metadata = 10;
+  string admin_id = 2;
+  string action = 3;
+  string resource_type = 4;
+  string resource_id = 5;
+  google.protobuf.Struct details = 6;
+  string ip_address = 7;
+  string user_agent = 8;
+  google.protobuf.Timestamp created_at = 9;
 }
 
 message GetAdminAuditLogRequest {
   string id = 1;
 }
 
+message GetAdminAuditLogResponse {
+  AdminAuditLogEntity audit_log = 1;
+}
+
 message ListAdminAuditLogsRequest {
-  uint32 page = 1;
-  uint32 page_size = 2;
+  string admin_id = 1;
+  string action = 2;
+  string resource_type = 3;
+  uint32 page = 4;
+  uint32 page_size = 5;
 }
 
 message ListAdminAuditLogsResponse {
-  repeated AdminAuditLogEntry audit_logs = 1;
+  repeated AdminAuditLogEntity audit_logs = 1;
 }
 
 // -----------------------------------------------------------------------------
 // SERVICE: AdminService
-// 관리자 도메인의 계정/역할/권한/API 키/세션 관리 및 감사 로그 조회를 제공하는 gRPC 서비스입니다.
+// 관리자 도메인을 위한 gRPC 서비스입니다.
 service AdminService {
-  // 관리자 CRUD
-  rpc CreateAdmin (CreateAdminRequest) returns (AdminEntity);
-  rpc GetAdmin (GetAdminRequest) returns (AdminEntity);
-  rpc ListAdmins (ListAdminsRequest) returns (ListAdminsResponse);
-  rpc UpdateAdmin (UpdateAdminRequest) returns (AdminEntity);
-  rpc DeleteAdmin (DeleteAdminRequest) returns (google.protobuf.Empty);
+  // 관리자 계정 관리
+  rpc CreateAdmin(CreateAdminRequest) returns (CreateAdminResponse);
+  rpc GetAdmin(GetAdminRequest) returns (GetAdminResponse);
+  rpc ListAdmins(ListAdminsRequest) returns (ListAdminsResponse);
+  rpc UpdateAdmin(UpdateAdminRequest) returns (UpdateAdminResponse);
+  rpc DeleteAdmin(DeleteAdminRequest) returns (DeleteAdminResponse);
 
-  // 역할 CRUD
-  rpc CreateAdminRole (CreateAdminRoleRequest) returns (AdminRoleEntity);
-  rpc GetAdminRole (GetAdminRoleRequest) returns (AdminRoleEntity);
-  rpc ListAdminRoles (ListAdminRolesRequest) returns (ListAdminRolesResponse);
-  rpc UpdateAdminRole (UpdateAdminRoleRequest) returns (AdminRoleEntity);
-  rpc DeleteAdminRole (DeleteAdminRoleRequest) returns (google.protobuf.Empty);
+  // 관리자 역할 관리
+  rpc CreateAdminRole(CreateAdminRoleRequest) returns (CreateAdminRoleResponse);
+  rpc GetAdminRole(GetAdminRoleRequest) returns (GetAdminRoleResponse);
+  rpc ListAdminRoles(ListAdminRolesRequest) returns (ListAdminRolesResponse);
+  rpc UpdateAdminRole(UpdateAdminRoleRequest) returns (UpdateAdminRoleResponse);
+  rpc DeleteAdminRole(DeleteAdminRoleRequest) returns (DeleteAdminRoleResponse);
 
-  // 권한 CRUD
-  rpc CreateAdminPermission (CreateAdminPermissionRequest) returns (AdminPermissionEntity);
-  rpc GetAdminPermission (GetAdminPermissionRequest) returns (AdminPermissionEntity);
-  rpc ListAdminPermissions (ListAdminPermissionsRequest) returns (ListAdminPermissionsResponse);
-  rpc UpdateAdminPermission (UpdateAdminPermissionRequest) returns (AdminPermissionEntity);
-  rpc DeleteAdminPermission (DeleteAdminPermissionRequest) returns (google.protobuf.Empty);
+  // 관리자 권한 관리
+  rpc CreateAdminPermission(CreateAdminPermissionRequest) returns (CreateAdminPermissionResponse);
+  rpc GetAdminPermission(GetAdminPermissionRequest) returns (GetAdminPermissionResponse);
+  rpc ListAdminPermissions(ListAdminPermissionsRequest) returns (ListAdminPermissionsResponse);
+  rpc UpdateAdminPermission(UpdateAdminPermissionRequest) returns (UpdateAdminPermissionResponse);
+  rpc DeleteAdminPermission(DeleteAdminPermissionRequest) returns (DeleteAdminPermissionResponse);
 
   // 관리자 API 키 관리
-  rpc CreateAdminApiKey (CreateAdminApiKeyRequest) returns (AdminApiKeyEntity);
-  rpc GetAdminApiKey (GetAdminApiKeyRequest) returns (AdminApiKeyEntity);
-  rpc ListAdminApiKeys (ListAdminApiKeysRequest) returns (ListAdminApiKeysResponse);
-  rpc UpdateAdminApiKey (UpdateAdminApiKeyRequest) returns (AdminApiKeyEntity);
-  rpc DeleteAdminApiKey (DeleteAdminApiKeyRequest) returns (google.protobuf.Empty);
+  rpc CreateAdminApiKey(CreateAdminApiKeyRequest) returns (CreateAdminApiKeyResponse);
+  rpc GetAdminApiKey(GetAdminApiKeyRequest) returns (GetAdminApiKeyResponse);
+  rpc ListAdminApiKeys(ListAdminApiKeysRequest) returns (ListAdminApiKeysResponse);
+  rpc UpdateAdminApiKey(UpdateAdminApiKeyRequest) returns (UpdateAdminApiKeyResponse);
+  rpc DeleteAdminApiKey(DeleteAdminApiKeyRequest) returns (DeleteAdminApiKeyResponse);
 
-  // 세션 조회
-  rpc GetAdminSession (GetAdminSessionRequest) returns (AdminSessionEntity);
-  rpc ListAdminSessions (ListAdminSessionsRequest) returns (ListAdminSessionsResponse);
+  // 관리자 세션 관리
+  rpc GetAdminSession(GetAdminSessionRequest) returns (GetAdminSessionResponse);
+  rpc ListAdminSessions(ListAdminSessionsRequest) returns (ListAdminSessionsResponse);
 
-  // 로그인 시도 조회
-  rpc GetAdminLoginAttempt (GetAdminLoginAttemptRequest) returns (AdminLoginAttemptEntity);
-  rpc ListAdminLoginAttempts (ListAdminLoginAttemptsRequest) returns (ListAdminLoginAttemptsResponse);
+  // 관리자 로그인 시도 관리
+  rpc GetAdminLoginAttempt(GetAdminLoginAttemptRequest) returns (GetAdminLoginAttemptResponse);
+  rpc ListAdminLoginAttempts(ListAdminLoginAttemptsRequest) returns (ListAdminLoginAttemptsResponse);
 
-  // 감사 로그 조회
-  rpc GetAdminAuditLog (GetAdminAuditLogRequest) returns (AdminAuditLogEntry);
-  rpc ListAdminAuditLogs (ListAdminAuditLogsRequest) returns (ListAdminAuditLogsResponse);
+  // 관리자 감사 로그 관리
+  rpc GetAdminAuditLog(GetAdminAuditLogRequest) returns (GetAdminAuditLogResponse);
+  rpc ListAdminAuditLogs(ListAdminAuditLogsRequest) returns (ListAdminAuditLogsResponse);
 }

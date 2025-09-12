@@ -36,3 +36,15 @@ export interface JwtConfig {
   publicKeyPath: string;
   alg: 'RS256' | 'RS384' | 'RS512';
 }
+
+export interface CorsConfig {
+  enabled: boolean;
+  origin: string | string[] | boolean | ((origin: string, callback: (err: Error | null, allow?: boolean) => void) => void);
+  methods: string[];
+  allowedHeaders: string[];
+  exposedHeaders: string[];
+  credentials: boolean;
+  maxAge: number;
+  preflightContinue: boolean;
+  optionsSuccessStatus: number;
+}

@@ -10,7 +10,6 @@ import type { handleUnaryCall, UntypedServiceImplementation } from "@grpc/grpc-j
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { wrappers } from "protobufjs";
 import { Observable } from "rxjs";
-import { Empty } from "../google/protobuf/empty.pb";
 import { Struct } from "../google/protobuf/struct.pb";
 import { Timestamp } from "../google/protobuf/timestamp.pb";
 
@@ -62,6 +61,11 @@ export interface CreateAdminRequest {
   status: AdminStatus;
 }
 
+export interface CreateAdminResponse {
+  admin: AdminEntity | undefined;
+  message: string;
+}
+
 export interface UpdateAdminRequest {
   id: string;
   email: string;
@@ -73,12 +77,25 @@ export interface UpdateAdminRequest {
   status: AdminStatus;
 }
 
+export interface UpdateAdminResponse {
+  admin: AdminEntity | undefined;
+  message: string;
+}
+
 export interface GetAdminRequest {
   id: string;
 }
 
+export interface GetAdminResponse {
+  admin: AdminEntity | undefined;
+}
+
 export interface DeleteAdminRequest {
   id: string;
+}
+
+export interface DeleteAdminResponse {
+  message: string;
 }
 
 export interface ListAdminsRequest {
@@ -112,6 +129,11 @@ export interface CreateAdminRoleRequest {
   description: string;
 }
 
+export interface CreateAdminRoleResponse {
+  role: AdminRoleEntity | undefined;
+  message: string;
+}
+
 export interface UpdateAdminRoleRequest {
   id: string;
   code: string;
@@ -119,12 +141,25 @@ export interface UpdateAdminRoleRequest {
   description: string;
 }
 
+export interface UpdateAdminRoleResponse {
+  role: AdminRoleEntity | undefined;
+  message: string;
+}
+
 export interface GetAdminRoleRequest {
   id: string;
 }
 
+export interface GetAdminRoleResponse {
+  role: AdminRoleEntity | undefined;
+}
+
 export interface DeleteAdminRoleRequest {
   id: string;
+}
+
+export interface DeleteAdminRoleResponse {
+  message: string;
 }
 
 export interface ListAdminRolesRequest {
@@ -157,6 +192,11 @@ export interface CreateAdminPermissionRequest {
   description: string;
 }
 
+export interface CreateAdminPermissionResponse {
+  permission: AdminPermissionEntity | undefined;
+  message: string;
+}
+
 export interface UpdateAdminPermissionRequest {
   id: string;
   code: string;
@@ -164,12 +204,25 @@ export interface UpdateAdminPermissionRequest {
   description: string;
 }
 
+export interface UpdateAdminPermissionResponse {
+  permission: AdminPermissionEntity | undefined;
+  message: string;
+}
+
 export interface GetAdminPermissionRequest {
   id: string;
 }
 
+export interface GetAdminPermissionResponse {
+  permission: AdminPermissionEntity | undefined;
+}
+
 export interface DeleteAdminPermissionRequest {
   id: string;
+}
+
+export interface DeleteAdminPermissionResponse {
+  message: string;
 }
 
 export interface ListAdminPermissionsRequest {
@@ -206,19 +259,38 @@ export interface CreateAdminApiKeyRequest {
   isActive: boolean;
 }
 
+export interface CreateAdminApiKeyResponse {
+  apiKey: AdminApiKeyEntity | undefined;
+  message: string;
+}
+
 export interface UpdateAdminApiKeyRequest {
   id: string;
   name: string;
+  apiKeyHash: string;
   expiresAt: Timestamp | undefined;
   isActive: boolean;
+}
+
+export interface UpdateAdminApiKeyResponse {
+  apiKey: AdminApiKeyEntity | undefined;
+  message: string;
 }
 
 export interface GetAdminApiKeyRequest {
   id: string;
 }
 
+export interface GetAdminApiKeyResponse {
+  apiKey: AdminApiKeyEntity | undefined;
+}
+
 export interface DeleteAdminApiKeyRequest {
   id: string;
+}
+
+export interface DeleteAdminApiKeyResponse {
+  message: string;
 }
 
 export interface ListAdminApiKeysRequest {
@@ -239,16 +311,22 @@ export interface ListAdminApiKeysResponse {
 export interface AdminSessionEntity {
   id: string;
   adminId: string;
-  createdAt: Timestamp | undefined;
-  lastSeenAt: Timestamp | undefined;
-  userAgent: string;
+  sessionTokenHash: string;
+  expiresAt: Timestamp | undefined;
+  isActive: boolean;
   ipAddress: string;
+  userAgent: string;
+  createdAt: Timestamp | undefined;
   updatedAt: Timestamp | undefined;
   deletedAt: Timestamp | undefined;
 }
 
 export interface GetAdminSessionRequest {
   id: string;
+}
+
+export interface GetAdminSessionResponse {
+  session: AdminSessionEntity | undefined;
 }
 
 export interface ListAdminSessionsRequest {
@@ -269,60 +347,66 @@ export interface ListAdminSessionsResponse {
 export interface AdminLoginAttemptEntity {
   id: string;
   adminId: string;
-  email: string;
-  success: boolean;
   ipAddress: string;
   userAgent: string;
-  errorCode: string;
+  isSuccessful: boolean;
+  failureReason: string;
   createdAt: Timestamp | undefined;
-  updatedAt: Timestamp | undefined;
-  deletedAt: Timestamp | undefined;
 }
 
 export interface GetAdminLoginAttemptRequest {
   id: string;
 }
 
+export interface GetAdminLoginAttemptResponse {
+  loginAttempt: AdminLoginAttemptEntity | undefined;
+}
+
 export interface ListAdminLoginAttemptsRequest {
   adminId: string;
-  email: string;
   page: number;
   pageSize: number;
 }
 
 export interface ListAdminLoginAttemptsResponse {
-  attempts: AdminLoginAttemptEntity[];
+  loginAttempts: AdminLoginAttemptEntity[];
 }
 
 /**
  * -----------------------------------------------------------------------------
- * MESSAGE: AdminAuditLogEntry
- * admin.audit_logs 테이블을 표현합니다. 관리자 도메인의 감사 로그입니다.
+ * MESSAGE: AdminAuditLogEntity
+ * admin.admin_audit_logs 테이블을 표현합니다.
  */
-export interface AdminAuditLogEntry {
+export interface AdminAuditLogEntity {
   id: string;
-  createdAt: Timestamp | undefined;
-  actorAdminId: string;
+  adminId: string;
   action: string;
   resourceType: string;
   resourceId: string;
-  description: string;
-  oldValue: { [key: string]: any } | undefined;
-  newValue: { [key: string]: any } | undefined;
-  metadata: { [key: string]: any } | undefined;
+  details: { [key: string]: any } | undefined;
+  ipAddress: string;
+  userAgent: string;
+  createdAt: Timestamp | undefined;
 }
 
 export interface GetAdminAuditLogRequest {
   id: string;
 }
 
+export interface GetAdminAuditLogResponse {
+  auditLog: AdminAuditLogEntity | undefined;
+}
+
 export interface ListAdminAuditLogsRequest {
+  adminId: string;
+  action: string;
+  resourceType: string;
   page: number;
   pageSize: number;
 }
 
 export interface ListAdminAuditLogsResponse {
-  auditLogs: AdminAuditLogEntry[];
+  auditLogs: AdminAuditLogEntity[];
 }
 
 export const ADMIN_PACKAGE_NAME = "admin";
@@ -621,6 +705,54 @@ export const CreateAdminRequest: MessageFns<CreateAdminRequest> = {
   },
 };
 
+function createBaseCreateAdminResponse(): CreateAdminResponse {
+  return { admin: undefined, message: "" };
+}
+
+export const CreateAdminResponse: MessageFns<CreateAdminResponse> = {
+  encode(message: CreateAdminResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.admin !== undefined) {
+      AdminEntity.encode(message.admin, writer.uint32(10).fork()).join();
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateAdminResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateAdminResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.admin = AdminEntity.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseUpdateAdminRequest(): UpdateAdminRequest {
   return {
     id: "",
@@ -744,6 +876,54 @@ export const UpdateAdminRequest: MessageFns<UpdateAdminRequest> = {
   },
 };
 
+function createBaseUpdateAdminResponse(): UpdateAdminResponse {
+  return { admin: undefined, message: "" };
+}
+
+export const UpdateAdminResponse: MessageFns<UpdateAdminResponse> = {
+  encode(message: UpdateAdminResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.admin !== undefined) {
+      AdminEntity.encode(message.admin, writer.uint32(10).fork()).join();
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdateAdminResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateAdminResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.admin = AdminEntity.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseGetAdminRequest(): GetAdminRequest {
   return { id: "" };
 }
@@ -781,6 +961,43 @@ export const GetAdminRequest: MessageFns<GetAdminRequest> = {
   },
 };
 
+function createBaseGetAdminResponse(): GetAdminResponse {
+  return { admin: undefined };
+}
+
+export const GetAdminResponse: MessageFns<GetAdminResponse> = {
+  encode(message: GetAdminResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.admin !== undefined) {
+      AdminEntity.encode(message.admin, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetAdminResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAdminResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.admin = AdminEntity.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseDeleteAdminRequest(): DeleteAdminRequest {
   return { id: "" };
 }
@@ -806,6 +1023,43 @@ export const DeleteAdminRequest: MessageFns<DeleteAdminRequest> = {
           }
 
           message.id = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseDeleteAdminResponse(): DeleteAdminResponse {
+  return { message: "" };
+}
+
+export const DeleteAdminResponse: MessageFns<DeleteAdminResponse> = {
+  encode(message: DeleteAdminResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.message !== "") {
+      writer.uint32(26).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DeleteAdminResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseDeleteAdminResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.message = reader.string();
           continue;
         }
       }
@@ -1084,6 +1338,54 @@ export const CreateAdminRoleRequest: MessageFns<CreateAdminRoleRequest> = {
   },
 };
 
+function createBaseCreateAdminRoleResponse(): CreateAdminRoleResponse {
+  return { role: undefined, message: "" };
+}
+
+export const CreateAdminRoleResponse: MessageFns<CreateAdminRoleResponse> = {
+  encode(message: CreateAdminRoleResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.role !== undefined) {
+      AdminRoleEntity.encode(message.role, writer.uint32(10).fork()).join();
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateAdminRoleResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateAdminRoleResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.role = AdminRoleEntity.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseUpdateAdminRoleRequest(): UpdateAdminRoleRequest {
   return { id: "", code: "", name: "", description: "" };
 }
@@ -1154,6 +1456,54 @@ export const UpdateAdminRoleRequest: MessageFns<UpdateAdminRoleRequest> = {
   },
 };
 
+function createBaseUpdateAdminRoleResponse(): UpdateAdminRoleResponse {
+  return { role: undefined, message: "" };
+}
+
+export const UpdateAdminRoleResponse: MessageFns<UpdateAdminRoleResponse> = {
+  encode(message: UpdateAdminRoleResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.role !== undefined) {
+      AdminRoleEntity.encode(message.role, writer.uint32(10).fork()).join();
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdateAdminRoleResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateAdminRoleResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.role = AdminRoleEntity.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseGetAdminRoleRequest(): GetAdminRoleRequest {
   return { id: "" };
 }
@@ -1191,6 +1541,43 @@ export const GetAdminRoleRequest: MessageFns<GetAdminRoleRequest> = {
   },
 };
 
+function createBaseGetAdminRoleResponse(): GetAdminRoleResponse {
+  return { role: undefined };
+}
+
+export const GetAdminRoleResponse: MessageFns<GetAdminRoleResponse> = {
+  encode(message: GetAdminRoleResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.role !== undefined) {
+      AdminRoleEntity.encode(message.role, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetAdminRoleResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAdminRoleResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.role = AdminRoleEntity.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseDeleteAdminRoleRequest(): DeleteAdminRoleRequest {
   return { id: "" };
 }
@@ -1216,6 +1603,43 @@ export const DeleteAdminRoleRequest: MessageFns<DeleteAdminRoleRequest> = {
           }
 
           message.id = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseDeleteAdminRoleResponse(): DeleteAdminRoleResponse {
+  return { message: "" };
+}
+
+export const DeleteAdminRoleResponse: MessageFns<DeleteAdminRoleResponse> = {
+  encode(message: DeleteAdminRoleResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DeleteAdminRoleResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseDeleteAdminRoleResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
           continue;
         }
       }
@@ -1483,6 +1907,54 @@ export const CreateAdminPermissionRequest: MessageFns<CreateAdminPermissionReque
   },
 };
 
+function createBaseCreateAdminPermissionResponse(): CreateAdminPermissionResponse {
+  return { permission: undefined, message: "" };
+}
+
+export const CreateAdminPermissionResponse: MessageFns<CreateAdminPermissionResponse> = {
+  encode(message: CreateAdminPermissionResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.permission !== undefined) {
+      AdminPermissionEntity.encode(message.permission, writer.uint32(10).fork()).join();
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateAdminPermissionResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateAdminPermissionResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.permission = AdminPermissionEntity.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseUpdateAdminPermissionRequest(): UpdateAdminPermissionRequest {
   return { id: "", code: "", name: "", description: "" };
 }
@@ -1553,6 +2025,54 @@ export const UpdateAdminPermissionRequest: MessageFns<UpdateAdminPermissionReque
   },
 };
 
+function createBaseUpdateAdminPermissionResponse(): UpdateAdminPermissionResponse {
+  return { permission: undefined, message: "" };
+}
+
+export const UpdateAdminPermissionResponse: MessageFns<UpdateAdminPermissionResponse> = {
+  encode(message: UpdateAdminPermissionResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.permission !== undefined) {
+      AdminPermissionEntity.encode(message.permission, writer.uint32(10).fork()).join();
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdateAdminPermissionResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateAdminPermissionResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.permission = AdminPermissionEntity.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseGetAdminPermissionRequest(): GetAdminPermissionRequest {
   return { id: "" };
 }
@@ -1590,6 +2110,43 @@ export const GetAdminPermissionRequest: MessageFns<GetAdminPermissionRequest> = 
   },
 };
 
+function createBaseGetAdminPermissionResponse(): GetAdminPermissionResponse {
+  return { permission: undefined };
+}
+
+export const GetAdminPermissionResponse: MessageFns<GetAdminPermissionResponse> = {
+  encode(message: GetAdminPermissionResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.permission !== undefined) {
+      AdminPermissionEntity.encode(message.permission, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetAdminPermissionResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAdminPermissionResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.permission = AdminPermissionEntity.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseDeleteAdminPermissionRequest(): DeleteAdminPermissionRequest {
   return { id: "" };
 }
@@ -1615,6 +2172,43 @@ export const DeleteAdminPermissionRequest: MessageFns<DeleteAdminPermissionReque
           }
 
           message.id = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseDeleteAdminPermissionResponse(): DeleteAdminPermissionResponse {
+  return { message: "" };
+}
+
+export const DeleteAdminPermissionResponse: MessageFns<DeleteAdminPermissionResponse> = {
+  encode(message: DeleteAdminPermissionResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DeleteAdminPermissionResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseDeleteAdminPermissionResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
           continue;
         }
       }
@@ -1928,8 +2522,56 @@ export const CreateAdminApiKeyRequest: MessageFns<CreateAdminApiKeyRequest> = {
   },
 };
 
+function createBaseCreateAdminApiKeyResponse(): CreateAdminApiKeyResponse {
+  return { apiKey: undefined, message: "" };
+}
+
+export const CreateAdminApiKeyResponse: MessageFns<CreateAdminApiKeyResponse> = {
+  encode(message: CreateAdminApiKeyResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.apiKey !== undefined) {
+      AdminApiKeyEntity.encode(message.apiKey, writer.uint32(10).fork()).join();
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateAdminApiKeyResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateAdminApiKeyResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.apiKey = AdminApiKeyEntity.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseUpdateAdminApiKeyRequest(): UpdateAdminApiKeyRequest {
-  return { id: "", name: "", expiresAt: undefined, isActive: false };
+  return { id: "", name: "", apiKeyHash: "", expiresAt: undefined, isActive: false };
 }
 
 export const UpdateAdminApiKeyRequest: MessageFns<UpdateAdminApiKeyRequest> = {
@@ -1940,11 +2582,14 @@ export const UpdateAdminApiKeyRequest: MessageFns<UpdateAdminApiKeyRequest> = {
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
     }
+    if (message.apiKeyHash !== "") {
+      writer.uint32(26).string(message.apiKeyHash);
+    }
     if (message.expiresAt !== undefined) {
-      Timestamp.encode(message.expiresAt, writer.uint32(26).fork()).join();
+      Timestamp.encode(message.expiresAt, writer.uint32(34).fork()).join();
     }
     if (message.isActive !== false) {
-      writer.uint32(32).bool(message.isActive);
+      writer.uint32(40).bool(message.isActive);
     }
     return writer;
   },
@@ -1977,15 +2622,71 @@ export const UpdateAdminApiKeyRequest: MessageFns<UpdateAdminApiKeyRequest> = {
             break;
           }
 
-          message.expiresAt = Timestamp.decode(reader, reader.uint32());
+          message.apiKeyHash = reader.string();
           continue;
         }
         case 4: {
-          if (tag !== 32) {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.expiresAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 5: {
+          if (tag !== 40) {
             break;
           }
 
           message.isActive = reader.bool();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseUpdateAdminApiKeyResponse(): UpdateAdminApiKeyResponse {
+  return { apiKey: undefined, message: "" };
+}
+
+export const UpdateAdminApiKeyResponse: MessageFns<UpdateAdminApiKeyResponse> = {
+  encode(message: UpdateAdminApiKeyResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.apiKey !== undefined) {
+      AdminApiKeyEntity.encode(message.apiKey, writer.uint32(10).fork()).join();
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdateAdminApiKeyResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateAdminApiKeyResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.apiKey = AdminApiKeyEntity.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
           continue;
         }
       }
@@ -2035,6 +2736,43 @@ export const GetAdminApiKeyRequest: MessageFns<GetAdminApiKeyRequest> = {
   },
 };
 
+function createBaseGetAdminApiKeyResponse(): GetAdminApiKeyResponse {
+  return { apiKey: undefined };
+}
+
+export const GetAdminApiKeyResponse: MessageFns<GetAdminApiKeyResponse> = {
+  encode(message: GetAdminApiKeyResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.apiKey !== undefined) {
+      AdminApiKeyEntity.encode(message.apiKey, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetAdminApiKeyResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAdminApiKeyResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.apiKey = AdminApiKeyEntity.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseDeleteAdminApiKeyRequest(): DeleteAdminApiKeyRequest {
   return { id: "" };
 }
@@ -2060,6 +2798,43 @@ export const DeleteAdminApiKeyRequest: MessageFns<DeleteAdminApiKeyRequest> = {
           }
 
           message.id = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseDeleteAdminApiKeyResponse(): DeleteAdminApiKeyResponse {
+  return { message: "" };
+}
+
+export const DeleteAdminApiKeyResponse: MessageFns<DeleteAdminApiKeyResponse> = {
+  encode(message: DeleteAdminApiKeyResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DeleteAdminApiKeyResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseDeleteAdminApiKeyResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
           continue;
         }
       }
@@ -2172,10 +2947,12 @@ function createBaseAdminSessionEntity(): AdminSessionEntity {
   return {
     id: "",
     adminId: "",
-    createdAt: undefined,
-    lastSeenAt: undefined,
-    userAgent: "",
+    sessionTokenHash: "",
+    expiresAt: undefined,
+    isActive: false,
     ipAddress: "",
+    userAgent: "",
+    createdAt: undefined,
     updatedAt: undefined,
     deletedAt: undefined,
   };
@@ -2189,23 +2966,29 @@ export const AdminSessionEntity: MessageFns<AdminSessionEntity> = {
     if (message.adminId !== "") {
       writer.uint32(18).string(message.adminId);
     }
-    if (message.createdAt !== undefined) {
-      Timestamp.encode(message.createdAt, writer.uint32(26).fork()).join();
+    if (message.sessionTokenHash !== "") {
+      writer.uint32(26).string(message.sessionTokenHash);
     }
-    if (message.lastSeenAt !== undefined) {
-      Timestamp.encode(message.lastSeenAt, writer.uint32(34).fork()).join();
+    if (message.expiresAt !== undefined) {
+      Timestamp.encode(message.expiresAt, writer.uint32(34).fork()).join();
     }
-    if (message.userAgent !== "") {
-      writer.uint32(42).string(message.userAgent);
+    if (message.isActive !== false) {
+      writer.uint32(40).bool(message.isActive);
     }
     if (message.ipAddress !== "") {
       writer.uint32(50).string(message.ipAddress);
     }
+    if (message.userAgent !== "") {
+      writer.uint32(58).string(message.userAgent);
+    }
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(66).fork()).join();
+    }
     if (message.updatedAt !== undefined) {
-      Timestamp.encode(message.updatedAt, writer.uint32(58).fork()).join();
+      Timestamp.encode(message.updatedAt, writer.uint32(74).fork()).join();
     }
     if (message.deletedAt !== undefined) {
-      Timestamp.encode(message.deletedAt, writer.uint32(66).fork()).join();
+      Timestamp.encode(message.deletedAt, writer.uint32(82).fork()).join();
     }
     return writer;
   },
@@ -2238,7 +3021,7 @@ export const AdminSessionEntity: MessageFns<AdminSessionEntity> = {
             break;
           }
 
-          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          message.sessionTokenHash = reader.string();
           continue;
         }
         case 4: {
@@ -2246,15 +3029,15 @@ export const AdminSessionEntity: MessageFns<AdminSessionEntity> = {
             break;
           }
 
-          message.lastSeenAt = Timestamp.decode(reader, reader.uint32());
+          message.expiresAt = Timestamp.decode(reader, reader.uint32());
           continue;
         }
         case 5: {
-          if (tag !== 42) {
+          if (tag !== 40) {
             break;
           }
 
-          message.userAgent = reader.string();
+          message.isActive = reader.bool();
           continue;
         }
         case 6: {
@@ -2270,11 +3053,27 @@ export const AdminSessionEntity: MessageFns<AdminSessionEntity> = {
             break;
           }
 
-          message.updatedAt = Timestamp.decode(reader, reader.uint32());
+          message.userAgent = reader.string();
           continue;
         }
         case 8: {
           if (tag !== 66) {
+            break;
+          }
+
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.updatedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 10: {
+          if (tag !== 82) {
             break;
           }
 
@@ -2316,6 +3115,43 @@ export const GetAdminSessionRequest: MessageFns<GetAdminSessionRequest> = {
           }
 
           message.id = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetAdminSessionResponse(): GetAdminSessionResponse {
+  return { session: undefined };
+}
+
+export const GetAdminSessionResponse: MessageFns<GetAdminSessionResponse> = {
+  encode(message: GetAdminSessionResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.session !== undefined) {
+      AdminSessionEntity.encode(message.session, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetAdminSessionResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAdminSessionResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.session = AdminSessionEntity.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -2428,14 +3264,11 @@ function createBaseAdminLoginAttemptEntity(): AdminLoginAttemptEntity {
   return {
     id: "",
     adminId: "",
-    email: "",
-    success: false,
     ipAddress: "",
     userAgent: "",
-    errorCode: "",
+    isSuccessful: false,
+    failureReason: "",
     createdAt: undefined,
-    updatedAt: undefined,
-    deletedAt: undefined,
   };
 }
 
@@ -2447,29 +3280,20 @@ export const AdminLoginAttemptEntity: MessageFns<AdminLoginAttemptEntity> = {
     if (message.adminId !== "") {
       writer.uint32(18).string(message.adminId);
     }
-    if (message.email !== "") {
-      writer.uint32(26).string(message.email);
-    }
-    if (message.success !== false) {
-      writer.uint32(32).bool(message.success);
-    }
     if (message.ipAddress !== "") {
-      writer.uint32(42).string(message.ipAddress);
+      writer.uint32(26).string(message.ipAddress);
     }
     if (message.userAgent !== "") {
-      writer.uint32(50).string(message.userAgent);
+      writer.uint32(34).string(message.userAgent);
     }
-    if (message.errorCode !== "") {
-      writer.uint32(58).string(message.errorCode);
+    if (message.isSuccessful !== false) {
+      writer.uint32(40).bool(message.isSuccessful);
+    }
+    if (message.failureReason !== "") {
+      writer.uint32(50).string(message.failureReason);
     }
     if (message.createdAt !== undefined) {
-      Timestamp.encode(message.createdAt, writer.uint32(66).fork()).join();
-    }
-    if (message.updatedAt !== undefined) {
-      Timestamp.encode(message.updatedAt, writer.uint32(74).fork()).join();
-    }
-    if (message.deletedAt !== undefined) {
-      Timestamp.encode(message.deletedAt, writer.uint32(82).fork()).join();
+      Timestamp.encode(message.createdAt, writer.uint32(58).fork()).join();
     }
     return writer;
   },
@@ -2502,23 +3326,23 @@ export const AdminLoginAttemptEntity: MessageFns<AdminLoginAttemptEntity> = {
             break;
           }
 
-          message.email = reader.string();
+          message.ipAddress = reader.string();
           continue;
         }
         case 4: {
-          if (tag !== 32) {
+          if (tag !== 34) {
             break;
           }
 
-          message.success = reader.bool();
+          message.userAgent = reader.string();
           continue;
         }
         case 5: {
-          if (tag !== 42) {
+          if (tag !== 40) {
             break;
           }
 
-          message.ipAddress = reader.string();
+          message.isSuccessful = reader.bool();
           continue;
         }
         case 6: {
@@ -2526,7 +3350,7 @@ export const AdminLoginAttemptEntity: MessageFns<AdminLoginAttemptEntity> = {
             break;
           }
 
-          message.userAgent = reader.string();
+          message.failureReason = reader.string();
           continue;
         }
         case 7: {
@@ -2534,31 +3358,7 @@ export const AdminLoginAttemptEntity: MessageFns<AdminLoginAttemptEntity> = {
             break;
           }
 
-          message.errorCode = reader.string();
-          continue;
-        }
-        case 8: {
-          if (tag !== 66) {
-            break;
-          }
-
           message.createdAt = Timestamp.decode(reader, reader.uint32());
-          continue;
-        }
-        case 9: {
-          if (tag !== 74) {
-            break;
-          }
-
-          message.updatedAt = Timestamp.decode(reader, reader.uint32());
-          continue;
-        }
-        case 10: {
-          if (tag !== 82) {
-            break;
-          }
-
-          message.deletedAt = Timestamp.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -2608,8 +3408,45 @@ export const GetAdminLoginAttemptRequest: MessageFns<GetAdminLoginAttemptRequest
   },
 };
 
+function createBaseGetAdminLoginAttemptResponse(): GetAdminLoginAttemptResponse {
+  return { loginAttempt: undefined };
+}
+
+export const GetAdminLoginAttemptResponse: MessageFns<GetAdminLoginAttemptResponse> = {
+  encode(message: GetAdminLoginAttemptResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.loginAttempt !== undefined) {
+      AdminLoginAttemptEntity.encode(message.loginAttempt, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetAdminLoginAttemptResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAdminLoginAttemptResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.loginAttempt = AdminLoginAttemptEntity.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseListAdminLoginAttemptsRequest(): ListAdminLoginAttemptsRequest {
-  return { adminId: "", email: "", page: 0, pageSize: 0 };
+  return { adminId: "", page: 0, pageSize: 0 };
 }
 
 export const ListAdminLoginAttemptsRequest: MessageFns<ListAdminLoginAttemptsRequest> = {
@@ -2617,14 +3454,11 @@ export const ListAdminLoginAttemptsRequest: MessageFns<ListAdminLoginAttemptsReq
     if (message.adminId !== "") {
       writer.uint32(10).string(message.adminId);
     }
-    if (message.email !== "") {
-      writer.uint32(18).string(message.email);
-    }
     if (message.page !== 0) {
-      writer.uint32(24).uint32(message.page);
+      writer.uint32(16).uint32(message.page);
     }
     if (message.pageSize !== 0) {
-      writer.uint32(32).uint32(message.pageSize);
+      writer.uint32(24).uint32(message.pageSize);
     }
     return writer;
   },
@@ -2645,23 +3479,15 @@ export const ListAdminLoginAttemptsRequest: MessageFns<ListAdminLoginAttemptsReq
           continue;
         }
         case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.email = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag !== 24) {
+          if (tag !== 16) {
             break;
           }
 
           message.page = reader.uint32();
           continue;
         }
-        case 4: {
-          if (tag !== 32) {
+        case 3: {
+          if (tag !== 24) {
             break;
           }
 
@@ -2679,12 +3505,12 @@ export const ListAdminLoginAttemptsRequest: MessageFns<ListAdminLoginAttemptsReq
 };
 
 function createBaseListAdminLoginAttemptsResponse(): ListAdminLoginAttemptsResponse {
-  return { attempts: [] };
+  return { loginAttempts: [] };
 }
 
 export const ListAdminLoginAttemptsResponse: MessageFns<ListAdminLoginAttemptsResponse> = {
   encode(message: ListAdminLoginAttemptsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    for (const v of message.attempts) {
+    for (const v of message.loginAttempts) {
       AdminLoginAttemptEntity.encode(v!, writer.uint32(10).fork()).join();
     }
     return writer;
@@ -2702,7 +3528,7 @@ export const ListAdminLoginAttemptsResponse: MessageFns<ListAdminLoginAttemptsRe
             break;
           }
 
-          message.attempts.push(AdminLoginAttemptEntity.decode(reader, reader.uint32()));
+          message.loginAttempts.push(AdminLoginAttemptEntity.decode(reader, reader.uint32()));
           continue;
         }
       }
@@ -2715,60 +3541,56 @@ export const ListAdminLoginAttemptsResponse: MessageFns<ListAdminLoginAttemptsRe
   },
 };
 
-function createBaseAdminAuditLogEntry(): AdminAuditLogEntry {
+function createBaseAdminAuditLogEntity(): AdminAuditLogEntity {
   return {
     id: "",
-    createdAt: undefined,
-    actorAdminId: "",
+    adminId: "",
     action: "",
     resourceType: "",
     resourceId: "",
-    description: "",
-    oldValue: undefined,
-    newValue: undefined,
-    metadata: undefined,
+    details: undefined,
+    ipAddress: "",
+    userAgent: "",
+    createdAt: undefined,
   };
 }
 
-export const AdminAuditLogEntry: MessageFns<AdminAuditLogEntry> = {
-  encode(message: AdminAuditLogEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+export const AdminAuditLogEntity: MessageFns<AdminAuditLogEntity> = {
+  encode(message: AdminAuditLogEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
-    if (message.createdAt !== undefined) {
-      Timestamp.encode(message.createdAt, writer.uint32(18).fork()).join();
-    }
-    if (message.actorAdminId !== "") {
-      writer.uint32(26).string(message.actorAdminId);
+    if (message.adminId !== "") {
+      writer.uint32(18).string(message.adminId);
     }
     if (message.action !== "") {
-      writer.uint32(34).string(message.action);
+      writer.uint32(26).string(message.action);
     }
     if (message.resourceType !== "") {
-      writer.uint32(42).string(message.resourceType);
+      writer.uint32(34).string(message.resourceType);
     }
     if (message.resourceId !== "") {
-      writer.uint32(50).string(message.resourceId);
+      writer.uint32(42).string(message.resourceId);
     }
-    if (message.description !== "") {
-      writer.uint32(58).string(message.description);
+    if (message.details !== undefined) {
+      Struct.encode(Struct.wrap(message.details), writer.uint32(50).fork()).join();
     }
-    if (message.oldValue !== undefined) {
-      Struct.encode(Struct.wrap(message.oldValue), writer.uint32(66).fork()).join();
+    if (message.ipAddress !== "") {
+      writer.uint32(58).string(message.ipAddress);
     }
-    if (message.newValue !== undefined) {
-      Struct.encode(Struct.wrap(message.newValue), writer.uint32(74).fork()).join();
+    if (message.userAgent !== "") {
+      writer.uint32(66).string(message.userAgent);
     }
-    if (message.metadata !== undefined) {
-      Struct.encode(Struct.wrap(message.metadata), writer.uint32(82).fork()).join();
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(74).fork()).join();
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): AdminAuditLogEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number): AdminAuditLogEntity {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseAdminAuditLogEntry();
+    const message = createBaseAdminAuditLogEntity();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -2785,7 +3607,7 @@ export const AdminAuditLogEntry: MessageFns<AdminAuditLogEntry> = {
             break;
           }
 
-          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          message.adminId = reader.string();
           continue;
         }
         case 3: {
@@ -2793,7 +3615,7 @@ export const AdminAuditLogEntry: MessageFns<AdminAuditLogEntry> = {
             break;
           }
 
-          message.actorAdminId = reader.string();
+          message.action = reader.string();
           continue;
         }
         case 4: {
@@ -2801,7 +3623,7 @@ export const AdminAuditLogEntry: MessageFns<AdminAuditLogEntry> = {
             break;
           }
 
-          message.action = reader.string();
+          message.resourceType = reader.string();
           continue;
         }
         case 5: {
@@ -2809,7 +3631,7 @@ export const AdminAuditLogEntry: MessageFns<AdminAuditLogEntry> = {
             break;
           }
 
-          message.resourceType = reader.string();
+          message.resourceId = reader.string();
           continue;
         }
         case 6: {
@@ -2817,7 +3639,7 @@ export const AdminAuditLogEntry: MessageFns<AdminAuditLogEntry> = {
             break;
           }
 
-          message.resourceId = reader.string();
+          message.details = Struct.unwrap(Struct.decode(reader, reader.uint32()));
           continue;
         }
         case 7: {
@@ -2825,7 +3647,7 @@ export const AdminAuditLogEntry: MessageFns<AdminAuditLogEntry> = {
             break;
           }
 
-          message.description = reader.string();
+          message.ipAddress = reader.string();
           continue;
         }
         case 8: {
@@ -2833,7 +3655,7 @@ export const AdminAuditLogEntry: MessageFns<AdminAuditLogEntry> = {
             break;
           }
 
-          message.oldValue = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+          message.userAgent = reader.string();
           continue;
         }
         case 9: {
@@ -2841,15 +3663,7 @@ export const AdminAuditLogEntry: MessageFns<AdminAuditLogEntry> = {
             break;
           }
 
-          message.newValue = Struct.unwrap(Struct.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 10: {
-          if (tag !== 82) {
-            break;
-          }
-
-          message.metadata = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -2899,17 +3713,63 @@ export const GetAdminAuditLogRequest: MessageFns<GetAdminAuditLogRequest> = {
   },
 };
 
+function createBaseGetAdminAuditLogResponse(): GetAdminAuditLogResponse {
+  return { auditLog: undefined };
+}
+
+export const GetAdminAuditLogResponse: MessageFns<GetAdminAuditLogResponse> = {
+  encode(message: GetAdminAuditLogResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.auditLog !== undefined) {
+      AdminAuditLogEntity.encode(message.auditLog, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetAdminAuditLogResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAdminAuditLogResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.auditLog = AdminAuditLogEntity.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseListAdminAuditLogsRequest(): ListAdminAuditLogsRequest {
-  return { page: 0, pageSize: 0 };
+  return { adminId: "", action: "", resourceType: "", page: 0, pageSize: 0 };
 }
 
 export const ListAdminAuditLogsRequest: MessageFns<ListAdminAuditLogsRequest> = {
   encode(message: ListAdminAuditLogsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.adminId !== "") {
+      writer.uint32(10).string(message.adminId);
+    }
+    if (message.action !== "") {
+      writer.uint32(18).string(message.action);
+    }
+    if (message.resourceType !== "") {
+      writer.uint32(26).string(message.resourceType);
+    }
     if (message.page !== 0) {
-      writer.uint32(8).uint32(message.page);
+      writer.uint32(32).uint32(message.page);
     }
     if (message.pageSize !== 0) {
-      writer.uint32(16).uint32(message.pageSize);
+      writer.uint32(40).uint32(message.pageSize);
     }
     return writer;
   },
@@ -2922,15 +3782,39 @@ export const ListAdminAuditLogsRequest: MessageFns<ListAdminAuditLogsRequest> = 
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1: {
-          if (tag !== 8) {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.adminId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.action = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.resourceType = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
             break;
           }
 
           message.page = reader.uint32();
           continue;
         }
-        case 2: {
-          if (tag !== 16) {
+        case 5: {
+          if (tag !== 40) {
             break;
           }
 
@@ -2954,7 +3838,7 @@ function createBaseListAdminAuditLogsResponse(): ListAdminAuditLogsResponse {
 export const ListAdminAuditLogsResponse: MessageFns<ListAdminAuditLogsResponse> = {
   encode(message: ListAdminAuditLogsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     for (const v of message.auditLogs) {
-      AdminAuditLogEntry.encode(v!, writer.uint32(10).fork()).join();
+      AdminAuditLogEntity.encode(v!, writer.uint32(10).fork()).join();
     }
     return writer;
   },
@@ -2971,7 +3855,7 @@ export const ListAdminAuditLogsResponse: MessageFns<ListAdminAuditLogsResponse> 
             break;
           }
 
-          message.auditLogs.push(AdminAuditLogEntry.decode(reader, reader.uint32()));
+          message.auditLogs.push(AdminAuditLogEntity.decode(reader, reader.uint32()));
           continue;
         }
       }
@@ -2989,73 +3873,73 @@ wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrap, toObject: Struc
 /**
  * -----------------------------------------------------------------------------
  * SERVICE: AdminService
- * 관리자 도메인의 계정/역할/권한/API 키/세션 관리 및 감사 로그 조회를 제공하는 gRPC 서비스입니다.
+ * 관리자 도메인을 위한 gRPC 서비스입니다.
  */
 
 export interface AdminServiceClient {
-  /** 관리자 CRUD */
+  /** 관리자 계정 관리 */
 
-  createAdmin(request: CreateAdminRequest): Observable<AdminEntity>;
+  createAdmin(request: CreateAdminRequest): Observable<CreateAdminResponse>;
 
-  getAdmin(request: GetAdminRequest): Observable<AdminEntity>;
+  getAdmin(request: GetAdminRequest): Observable<GetAdminResponse>;
 
   listAdmins(request: ListAdminsRequest): Observable<ListAdminsResponse>;
 
-  updateAdmin(request: UpdateAdminRequest): Observable<AdminEntity>;
+  updateAdmin(request: UpdateAdminRequest): Observable<UpdateAdminResponse>;
 
-  deleteAdmin(request: DeleteAdminRequest): Observable<Empty>;
+  deleteAdmin(request: DeleteAdminRequest): Observable<DeleteAdminResponse>;
 
-  /** 역할 CRUD */
+  /** 관리자 역할 관리 */
 
-  createAdminRole(request: CreateAdminRoleRequest): Observable<AdminRoleEntity>;
+  createAdminRole(request: CreateAdminRoleRequest): Observable<CreateAdminRoleResponse>;
 
-  getAdminRole(request: GetAdminRoleRequest): Observable<AdminRoleEntity>;
+  getAdminRole(request: GetAdminRoleRequest): Observable<GetAdminRoleResponse>;
 
   listAdminRoles(request: ListAdminRolesRequest): Observable<ListAdminRolesResponse>;
 
-  updateAdminRole(request: UpdateAdminRoleRequest): Observable<AdminRoleEntity>;
+  updateAdminRole(request: UpdateAdminRoleRequest): Observable<UpdateAdminRoleResponse>;
 
-  deleteAdminRole(request: DeleteAdminRoleRequest): Observable<Empty>;
+  deleteAdminRole(request: DeleteAdminRoleRequest): Observable<DeleteAdminRoleResponse>;
 
-  /** 권한 CRUD */
+  /** 관리자 권한 관리 */
 
-  createAdminPermission(request: CreateAdminPermissionRequest): Observable<AdminPermissionEntity>;
+  createAdminPermission(request: CreateAdminPermissionRequest): Observable<CreateAdminPermissionResponse>;
 
-  getAdminPermission(request: GetAdminPermissionRequest): Observable<AdminPermissionEntity>;
+  getAdminPermission(request: GetAdminPermissionRequest): Observable<GetAdminPermissionResponse>;
 
   listAdminPermissions(request: ListAdminPermissionsRequest): Observable<ListAdminPermissionsResponse>;
 
-  updateAdminPermission(request: UpdateAdminPermissionRequest): Observable<AdminPermissionEntity>;
+  updateAdminPermission(request: UpdateAdminPermissionRequest): Observable<UpdateAdminPermissionResponse>;
 
-  deleteAdminPermission(request: DeleteAdminPermissionRequest): Observable<Empty>;
+  deleteAdminPermission(request: DeleteAdminPermissionRequest): Observable<DeleteAdminPermissionResponse>;
 
   /** 관리자 API 키 관리 */
 
-  createAdminApiKey(request: CreateAdminApiKeyRequest): Observable<AdminApiKeyEntity>;
+  createAdminApiKey(request: CreateAdminApiKeyRequest): Observable<CreateAdminApiKeyResponse>;
 
-  getAdminApiKey(request: GetAdminApiKeyRequest): Observable<AdminApiKeyEntity>;
+  getAdminApiKey(request: GetAdminApiKeyRequest): Observable<GetAdminApiKeyResponse>;
 
   listAdminApiKeys(request: ListAdminApiKeysRequest): Observable<ListAdminApiKeysResponse>;
 
-  updateAdminApiKey(request: UpdateAdminApiKeyRequest): Observable<AdminApiKeyEntity>;
+  updateAdminApiKey(request: UpdateAdminApiKeyRequest): Observable<UpdateAdminApiKeyResponse>;
 
-  deleteAdminApiKey(request: DeleteAdminApiKeyRequest): Observable<Empty>;
+  deleteAdminApiKey(request: DeleteAdminApiKeyRequest): Observable<DeleteAdminApiKeyResponse>;
 
-  /** 세션 조회 */
+  /** 관리자 세션 관리 */
 
-  getAdminSession(request: GetAdminSessionRequest): Observable<AdminSessionEntity>;
+  getAdminSession(request: GetAdminSessionRequest): Observable<GetAdminSessionResponse>;
 
   listAdminSessions(request: ListAdminSessionsRequest): Observable<ListAdminSessionsResponse>;
 
-  /** 로그인 시도 조회 */
+  /** 관리자 로그인 시도 관리 */
 
-  getAdminLoginAttempt(request: GetAdminLoginAttemptRequest): Observable<AdminLoginAttemptEntity>;
+  getAdminLoginAttempt(request: GetAdminLoginAttemptRequest): Observable<GetAdminLoginAttemptResponse>;
 
   listAdminLoginAttempts(request: ListAdminLoginAttemptsRequest): Observable<ListAdminLoginAttemptsResponse>;
 
-  /** 감사 로그 조회 */
+  /** 관리자 감사 로그 관리 */
 
-  getAdminAuditLog(request: GetAdminAuditLogRequest): Observable<AdminAuditLogEntry>;
+  getAdminAuditLog(request: GetAdminAuditLogRequest): Observable<GetAdminAuditLogResponse>;
 
   listAdminAuditLogs(request: ListAdminAuditLogsRequest): Observable<ListAdminAuditLogsResponse>;
 }
@@ -3063,31 +3947,39 @@ export interface AdminServiceClient {
 /**
  * -----------------------------------------------------------------------------
  * SERVICE: AdminService
- * 관리자 도메인의 계정/역할/권한/API 키/세션 관리 및 감사 로그 조회를 제공하는 gRPC 서비스입니다.
+ * 관리자 도메인을 위한 gRPC 서비스입니다.
  */
 
 export interface AdminServiceController {
-  /** 관리자 CRUD */
+  /** 관리자 계정 관리 */
 
-  createAdmin(request: CreateAdminRequest): Promise<AdminEntity> | Observable<AdminEntity> | AdminEntity;
+  createAdmin(
+    request: CreateAdminRequest,
+  ): Promise<CreateAdminResponse> | Observable<CreateAdminResponse> | CreateAdminResponse;
 
-  getAdmin(request: GetAdminRequest): Promise<AdminEntity> | Observable<AdminEntity> | AdminEntity;
+  getAdmin(request: GetAdminRequest): Promise<GetAdminResponse> | Observable<GetAdminResponse> | GetAdminResponse;
 
   listAdmins(
     request: ListAdminsRequest,
   ): Promise<ListAdminsResponse> | Observable<ListAdminsResponse> | ListAdminsResponse;
 
-  updateAdmin(request: UpdateAdminRequest): Promise<AdminEntity> | Observable<AdminEntity> | AdminEntity;
+  updateAdmin(
+    request: UpdateAdminRequest,
+  ): Promise<UpdateAdminResponse> | Observable<UpdateAdminResponse> | UpdateAdminResponse;
 
-  deleteAdmin(request: DeleteAdminRequest): void;
+  deleteAdmin(
+    request: DeleteAdminRequest,
+  ): Promise<DeleteAdminResponse> | Observable<DeleteAdminResponse> | DeleteAdminResponse;
 
-  /** 역할 CRUD */
+  /** 관리자 역할 관리 */
 
   createAdminRole(
     request: CreateAdminRoleRequest,
-  ): Promise<AdminRoleEntity> | Observable<AdminRoleEntity> | AdminRoleEntity;
+  ): Promise<CreateAdminRoleResponse> | Observable<CreateAdminRoleResponse> | CreateAdminRoleResponse;
 
-  getAdminRole(request: GetAdminRoleRequest): Promise<AdminRoleEntity> | Observable<AdminRoleEntity> | AdminRoleEntity;
+  getAdminRole(
+    request: GetAdminRoleRequest,
+  ): Promise<GetAdminRoleResponse> | Observable<GetAdminRoleResponse> | GetAdminRoleResponse;
 
   listAdminRoles(
     request: ListAdminRolesRequest,
@@ -3095,19 +3987,21 @@ export interface AdminServiceController {
 
   updateAdminRole(
     request: UpdateAdminRoleRequest,
-  ): Promise<AdminRoleEntity> | Observable<AdminRoleEntity> | AdminRoleEntity;
+  ): Promise<UpdateAdminRoleResponse> | Observable<UpdateAdminRoleResponse> | UpdateAdminRoleResponse;
 
-  deleteAdminRole(request: DeleteAdminRoleRequest): void;
+  deleteAdminRole(
+    request: DeleteAdminRoleRequest,
+  ): Promise<DeleteAdminRoleResponse> | Observable<DeleteAdminRoleResponse> | DeleteAdminRoleResponse;
 
-  /** 권한 CRUD */
+  /** 관리자 권한 관리 */
 
   createAdminPermission(
     request: CreateAdminPermissionRequest,
-  ): Promise<AdminPermissionEntity> | Observable<AdminPermissionEntity> | AdminPermissionEntity;
+  ): Promise<CreateAdminPermissionResponse> | Observable<CreateAdminPermissionResponse> | CreateAdminPermissionResponse;
 
   getAdminPermission(
     request: GetAdminPermissionRequest,
-  ): Promise<AdminPermissionEntity> | Observable<AdminPermissionEntity> | AdminPermissionEntity;
+  ): Promise<GetAdminPermissionResponse> | Observable<GetAdminPermissionResponse> | GetAdminPermissionResponse;
 
   listAdminPermissions(
     request: ListAdminPermissionsRequest,
@@ -3115,19 +4009,21 @@ export interface AdminServiceController {
 
   updateAdminPermission(
     request: UpdateAdminPermissionRequest,
-  ): Promise<AdminPermissionEntity> | Observable<AdminPermissionEntity> | AdminPermissionEntity;
+  ): Promise<UpdateAdminPermissionResponse> | Observable<UpdateAdminPermissionResponse> | UpdateAdminPermissionResponse;
 
-  deleteAdminPermission(request: DeleteAdminPermissionRequest): void;
+  deleteAdminPermission(
+    request: DeleteAdminPermissionRequest,
+  ): Promise<DeleteAdminPermissionResponse> | Observable<DeleteAdminPermissionResponse> | DeleteAdminPermissionResponse;
 
   /** 관리자 API 키 관리 */
 
   createAdminApiKey(
     request: CreateAdminApiKeyRequest,
-  ): Promise<AdminApiKeyEntity> | Observable<AdminApiKeyEntity> | AdminApiKeyEntity;
+  ): Promise<CreateAdminApiKeyResponse> | Observable<CreateAdminApiKeyResponse> | CreateAdminApiKeyResponse;
 
   getAdminApiKey(
     request: GetAdminApiKeyRequest,
-  ): Promise<AdminApiKeyEntity> | Observable<AdminApiKeyEntity> | AdminApiKeyEntity;
+  ): Promise<GetAdminApiKeyResponse> | Observable<GetAdminApiKeyResponse> | GetAdminApiKeyResponse;
 
   listAdminApiKeys(
     request: ListAdminApiKeysRequest,
@@ -3135,25 +4031,27 @@ export interface AdminServiceController {
 
   updateAdminApiKey(
     request: UpdateAdminApiKeyRequest,
-  ): Promise<AdminApiKeyEntity> | Observable<AdminApiKeyEntity> | AdminApiKeyEntity;
+  ): Promise<UpdateAdminApiKeyResponse> | Observable<UpdateAdminApiKeyResponse> | UpdateAdminApiKeyResponse;
 
-  deleteAdminApiKey(request: DeleteAdminApiKeyRequest): void;
+  deleteAdminApiKey(
+    request: DeleteAdminApiKeyRequest,
+  ): Promise<DeleteAdminApiKeyResponse> | Observable<DeleteAdminApiKeyResponse> | DeleteAdminApiKeyResponse;
 
-  /** 세션 조회 */
+  /** 관리자 세션 관리 */
 
   getAdminSession(
     request: GetAdminSessionRequest,
-  ): Promise<AdminSessionEntity> | Observable<AdminSessionEntity> | AdminSessionEntity;
+  ): Promise<GetAdminSessionResponse> | Observable<GetAdminSessionResponse> | GetAdminSessionResponse;
 
   listAdminSessions(
     request: ListAdminSessionsRequest,
   ): Promise<ListAdminSessionsResponse> | Observable<ListAdminSessionsResponse> | ListAdminSessionsResponse;
 
-  /** 로그인 시도 조회 */
+  /** 관리자 로그인 시도 관리 */
 
   getAdminLoginAttempt(
     request: GetAdminLoginAttemptRequest,
-  ): Promise<AdminLoginAttemptEntity> | Observable<AdminLoginAttemptEntity> | AdminLoginAttemptEntity;
+  ): Promise<GetAdminLoginAttemptResponse> | Observable<GetAdminLoginAttemptResponse> | GetAdminLoginAttemptResponse;
 
   listAdminLoginAttempts(
     request: ListAdminLoginAttemptsRequest,
@@ -3162,11 +4060,11 @@ export interface AdminServiceController {
     | Observable<ListAdminLoginAttemptsResponse>
     | ListAdminLoginAttemptsResponse;
 
-  /** 감사 로그 조회 */
+  /** 관리자 감사 로그 관리 */
 
   getAdminAuditLog(
     request: GetAdminAuditLogRequest,
-  ): Promise<AdminAuditLogEntry> | Observable<AdminAuditLogEntry> | AdminAuditLogEntry;
+  ): Promise<GetAdminAuditLogResponse> | Observable<GetAdminAuditLogResponse> | GetAdminAuditLogResponse;
 
   listAdminAuditLogs(
     request: ListAdminAuditLogsRequest,
@@ -3220,19 +4118,19 @@ export const ADMIN_SERVICE_NAME = "AdminService";
 /**
  * -----------------------------------------------------------------------------
  * SERVICE: AdminService
- * 관리자 도메인의 계정/역할/권한/API 키/세션 관리 및 감사 로그 조회를 제공하는 gRPC 서비스입니다.
+ * 관리자 도메인을 위한 gRPC 서비스입니다.
  */
 export type AdminServiceService = typeof AdminServiceService;
 export const AdminServiceService = {
-  /** 관리자 CRUD */
+  /** 관리자 계정 관리 */
   createAdmin: {
     path: "/admin.AdminService/CreateAdmin",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreateAdminRequest): Buffer => Buffer.from(CreateAdminRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateAdminRequest => CreateAdminRequest.decode(value),
-    responseSerialize: (value: AdminEntity): Buffer => Buffer.from(AdminEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminEntity => AdminEntity.decode(value),
+    responseSerialize: (value: CreateAdminResponse): Buffer => Buffer.from(CreateAdminResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CreateAdminResponse => CreateAdminResponse.decode(value),
   },
   getAdmin: {
     path: "/admin.AdminService/GetAdmin",
@@ -3240,8 +4138,8 @@ export const AdminServiceService = {
     responseStream: false,
     requestSerialize: (value: GetAdminRequest): Buffer => Buffer.from(GetAdminRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetAdminRequest => GetAdminRequest.decode(value),
-    responseSerialize: (value: AdminEntity): Buffer => Buffer.from(AdminEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminEntity => AdminEntity.decode(value),
+    responseSerialize: (value: GetAdminResponse): Buffer => Buffer.from(GetAdminResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetAdminResponse => GetAdminResponse.decode(value),
   },
   listAdmins: {
     path: "/admin.AdminService/ListAdmins",
@@ -3258,8 +4156,8 @@ export const AdminServiceService = {
     responseStream: false,
     requestSerialize: (value: UpdateAdminRequest): Buffer => Buffer.from(UpdateAdminRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateAdminRequest => UpdateAdminRequest.decode(value),
-    responseSerialize: (value: AdminEntity): Buffer => Buffer.from(AdminEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminEntity => AdminEntity.decode(value),
+    responseSerialize: (value: UpdateAdminResponse): Buffer => Buffer.from(UpdateAdminResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): UpdateAdminResponse => UpdateAdminResponse.decode(value),
   },
   deleteAdmin: {
     path: "/admin.AdminService/DeleteAdmin",
@@ -3267,10 +4165,10 @@ export const AdminServiceService = {
     responseStream: false,
     requestSerialize: (value: DeleteAdminRequest): Buffer => Buffer.from(DeleteAdminRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteAdminRequest => DeleteAdminRequest.decode(value),
-    responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
-    responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
+    responseSerialize: (value: DeleteAdminResponse): Buffer => Buffer.from(DeleteAdminResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): DeleteAdminResponse => DeleteAdminResponse.decode(value),
   },
-  /** 역할 CRUD */
+  /** 관리자 역할 관리 */
   createAdminRole: {
     path: "/admin.AdminService/CreateAdminRole",
     requestStream: false,
@@ -3278,8 +4176,9 @@ export const AdminServiceService = {
     requestSerialize: (value: CreateAdminRoleRequest): Buffer =>
       Buffer.from(CreateAdminRoleRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateAdminRoleRequest => CreateAdminRoleRequest.decode(value),
-    responseSerialize: (value: AdminRoleEntity): Buffer => Buffer.from(AdminRoleEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminRoleEntity => AdminRoleEntity.decode(value),
+    responseSerialize: (value: CreateAdminRoleResponse): Buffer =>
+      Buffer.from(CreateAdminRoleResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CreateAdminRoleResponse => CreateAdminRoleResponse.decode(value),
   },
   getAdminRole: {
     path: "/admin.AdminService/GetAdminRole",
@@ -3287,8 +4186,9 @@ export const AdminServiceService = {
     responseStream: false,
     requestSerialize: (value: GetAdminRoleRequest): Buffer => Buffer.from(GetAdminRoleRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetAdminRoleRequest => GetAdminRoleRequest.decode(value),
-    responseSerialize: (value: AdminRoleEntity): Buffer => Buffer.from(AdminRoleEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminRoleEntity => AdminRoleEntity.decode(value),
+    responseSerialize: (value: GetAdminRoleResponse): Buffer =>
+      Buffer.from(GetAdminRoleResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetAdminRoleResponse => GetAdminRoleResponse.decode(value),
   },
   listAdminRoles: {
     path: "/admin.AdminService/ListAdminRoles",
@@ -3308,8 +4208,9 @@ export const AdminServiceService = {
     requestSerialize: (value: UpdateAdminRoleRequest): Buffer =>
       Buffer.from(UpdateAdminRoleRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateAdminRoleRequest => UpdateAdminRoleRequest.decode(value),
-    responseSerialize: (value: AdminRoleEntity): Buffer => Buffer.from(AdminRoleEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminRoleEntity => AdminRoleEntity.decode(value),
+    responseSerialize: (value: UpdateAdminRoleResponse): Buffer =>
+      Buffer.from(UpdateAdminRoleResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): UpdateAdminRoleResponse => UpdateAdminRoleResponse.decode(value),
   },
   deleteAdminRole: {
     path: "/admin.AdminService/DeleteAdminRole",
@@ -3318,10 +4219,11 @@ export const AdminServiceService = {
     requestSerialize: (value: DeleteAdminRoleRequest): Buffer =>
       Buffer.from(DeleteAdminRoleRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteAdminRoleRequest => DeleteAdminRoleRequest.decode(value),
-    responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
-    responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
+    responseSerialize: (value: DeleteAdminRoleResponse): Buffer =>
+      Buffer.from(DeleteAdminRoleResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): DeleteAdminRoleResponse => DeleteAdminRoleResponse.decode(value),
   },
-  /** 권한 CRUD */
+  /** 관리자 권한 관리 */
   createAdminPermission: {
     path: "/admin.AdminService/CreateAdminPermission",
     requestStream: false,
@@ -3329,9 +4231,9 @@ export const AdminServiceService = {
     requestSerialize: (value: CreateAdminPermissionRequest): Buffer =>
       Buffer.from(CreateAdminPermissionRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateAdminPermissionRequest => CreateAdminPermissionRequest.decode(value),
-    responseSerialize: (value: AdminPermissionEntity): Buffer =>
-      Buffer.from(AdminPermissionEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminPermissionEntity => AdminPermissionEntity.decode(value),
+    responseSerialize: (value: CreateAdminPermissionResponse): Buffer =>
+      Buffer.from(CreateAdminPermissionResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CreateAdminPermissionResponse => CreateAdminPermissionResponse.decode(value),
   },
   getAdminPermission: {
     path: "/admin.AdminService/GetAdminPermission",
@@ -3340,9 +4242,9 @@ export const AdminServiceService = {
     requestSerialize: (value: GetAdminPermissionRequest): Buffer =>
       Buffer.from(GetAdminPermissionRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetAdminPermissionRequest => GetAdminPermissionRequest.decode(value),
-    responseSerialize: (value: AdminPermissionEntity): Buffer =>
-      Buffer.from(AdminPermissionEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminPermissionEntity => AdminPermissionEntity.decode(value),
+    responseSerialize: (value: GetAdminPermissionResponse): Buffer =>
+      Buffer.from(GetAdminPermissionResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetAdminPermissionResponse => GetAdminPermissionResponse.decode(value),
   },
   listAdminPermissions: {
     path: "/admin.AdminService/ListAdminPermissions",
@@ -3362,9 +4264,9 @@ export const AdminServiceService = {
     requestSerialize: (value: UpdateAdminPermissionRequest): Buffer =>
       Buffer.from(UpdateAdminPermissionRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateAdminPermissionRequest => UpdateAdminPermissionRequest.decode(value),
-    responseSerialize: (value: AdminPermissionEntity): Buffer =>
-      Buffer.from(AdminPermissionEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminPermissionEntity => AdminPermissionEntity.decode(value),
+    responseSerialize: (value: UpdateAdminPermissionResponse): Buffer =>
+      Buffer.from(UpdateAdminPermissionResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): UpdateAdminPermissionResponse => UpdateAdminPermissionResponse.decode(value),
   },
   deleteAdminPermission: {
     path: "/admin.AdminService/DeleteAdminPermission",
@@ -3373,8 +4275,9 @@ export const AdminServiceService = {
     requestSerialize: (value: DeleteAdminPermissionRequest): Buffer =>
       Buffer.from(DeleteAdminPermissionRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteAdminPermissionRequest => DeleteAdminPermissionRequest.decode(value),
-    responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
-    responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
+    responseSerialize: (value: DeleteAdminPermissionResponse): Buffer =>
+      Buffer.from(DeleteAdminPermissionResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): DeleteAdminPermissionResponse => DeleteAdminPermissionResponse.decode(value),
   },
   /** 관리자 API 키 관리 */
   createAdminApiKey: {
@@ -3384,8 +4287,9 @@ export const AdminServiceService = {
     requestSerialize: (value: CreateAdminApiKeyRequest): Buffer =>
       Buffer.from(CreateAdminApiKeyRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreateAdminApiKeyRequest => CreateAdminApiKeyRequest.decode(value),
-    responseSerialize: (value: AdminApiKeyEntity): Buffer => Buffer.from(AdminApiKeyEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminApiKeyEntity => AdminApiKeyEntity.decode(value),
+    responseSerialize: (value: CreateAdminApiKeyResponse): Buffer =>
+      Buffer.from(CreateAdminApiKeyResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CreateAdminApiKeyResponse => CreateAdminApiKeyResponse.decode(value),
   },
   getAdminApiKey: {
     path: "/admin.AdminService/GetAdminApiKey",
@@ -3394,8 +4298,9 @@ export const AdminServiceService = {
     requestSerialize: (value: GetAdminApiKeyRequest): Buffer =>
       Buffer.from(GetAdminApiKeyRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetAdminApiKeyRequest => GetAdminApiKeyRequest.decode(value),
-    responseSerialize: (value: AdminApiKeyEntity): Buffer => Buffer.from(AdminApiKeyEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminApiKeyEntity => AdminApiKeyEntity.decode(value),
+    responseSerialize: (value: GetAdminApiKeyResponse): Buffer =>
+      Buffer.from(GetAdminApiKeyResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetAdminApiKeyResponse => GetAdminApiKeyResponse.decode(value),
   },
   listAdminApiKeys: {
     path: "/admin.AdminService/ListAdminApiKeys",
@@ -3415,8 +4320,9 @@ export const AdminServiceService = {
     requestSerialize: (value: UpdateAdminApiKeyRequest): Buffer =>
       Buffer.from(UpdateAdminApiKeyRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdateAdminApiKeyRequest => UpdateAdminApiKeyRequest.decode(value),
-    responseSerialize: (value: AdminApiKeyEntity): Buffer => Buffer.from(AdminApiKeyEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminApiKeyEntity => AdminApiKeyEntity.decode(value),
+    responseSerialize: (value: UpdateAdminApiKeyResponse): Buffer =>
+      Buffer.from(UpdateAdminApiKeyResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): UpdateAdminApiKeyResponse => UpdateAdminApiKeyResponse.decode(value),
   },
   deleteAdminApiKey: {
     path: "/admin.AdminService/DeleteAdminApiKey",
@@ -3425,10 +4331,11 @@ export const AdminServiceService = {
     requestSerialize: (value: DeleteAdminApiKeyRequest): Buffer =>
       Buffer.from(DeleteAdminApiKeyRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeleteAdminApiKeyRequest => DeleteAdminApiKeyRequest.decode(value),
-    responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
-    responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
+    responseSerialize: (value: DeleteAdminApiKeyResponse): Buffer =>
+      Buffer.from(DeleteAdminApiKeyResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): DeleteAdminApiKeyResponse => DeleteAdminApiKeyResponse.decode(value),
   },
-  /** 세션 조회 */
+  /** 관리자 세션 관리 */
   getAdminSession: {
     path: "/admin.AdminService/GetAdminSession",
     requestStream: false,
@@ -3436,8 +4343,9 @@ export const AdminServiceService = {
     requestSerialize: (value: GetAdminSessionRequest): Buffer =>
       Buffer.from(GetAdminSessionRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetAdminSessionRequest => GetAdminSessionRequest.decode(value),
-    responseSerialize: (value: AdminSessionEntity): Buffer => Buffer.from(AdminSessionEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminSessionEntity => AdminSessionEntity.decode(value),
+    responseSerialize: (value: GetAdminSessionResponse): Buffer =>
+      Buffer.from(GetAdminSessionResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetAdminSessionResponse => GetAdminSessionResponse.decode(value),
   },
   listAdminSessions: {
     path: "/admin.AdminService/ListAdminSessions",
@@ -3450,7 +4358,7 @@ export const AdminServiceService = {
       Buffer.from(ListAdminSessionsResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ListAdminSessionsResponse => ListAdminSessionsResponse.decode(value),
   },
-  /** 로그인 시도 조회 */
+  /** 관리자 로그인 시도 관리 */
   getAdminLoginAttempt: {
     path: "/admin.AdminService/GetAdminLoginAttempt",
     requestStream: false,
@@ -3458,9 +4366,9 @@ export const AdminServiceService = {
     requestSerialize: (value: GetAdminLoginAttemptRequest): Buffer =>
       Buffer.from(GetAdminLoginAttemptRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetAdminLoginAttemptRequest => GetAdminLoginAttemptRequest.decode(value),
-    responseSerialize: (value: AdminLoginAttemptEntity): Buffer =>
-      Buffer.from(AdminLoginAttemptEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminLoginAttemptEntity => AdminLoginAttemptEntity.decode(value),
+    responseSerialize: (value: GetAdminLoginAttemptResponse): Buffer =>
+      Buffer.from(GetAdminLoginAttemptResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetAdminLoginAttemptResponse => GetAdminLoginAttemptResponse.decode(value),
   },
   listAdminLoginAttempts: {
     path: "/admin.AdminService/ListAdminLoginAttempts",
@@ -3474,7 +4382,7 @@ export const AdminServiceService = {
     responseDeserialize: (value: Buffer): ListAdminLoginAttemptsResponse =>
       ListAdminLoginAttemptsResponse.decode(value),
   },
-  /** 감사 로그 조회 */
+  /** 관리자 감사 로그 관리 */
   getAdminAuditLog: {
     path: "/admin.AdminService/GetAdminAuditLog",
     requestStream: false,
@@ -3482,8 +4390,9 @@ export const AdminServiceService = {
     requestSerialize: (value: GetAdminAuditLogRequest): Buffer =>
       Buffer.from(GetAdminAuditLogRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetAdminAuditLogRequest => GetAdminAuditLogRequest.decode(value),
-    responseSerialize: (value: AdminAuditLogEntry): Buffer => Buffer.from(AdminAuditLogEntry.encode(value).finish()),
-    responseDeserialize: (value: Buffer): AdminAuditLogEntry => AdminAuditLogEntry.decode(value),
+    responseSerialize: (value: GetAdminAuditLogResponse): Buffer =>
+      Buffer.from(GetAdminAuditLogResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetAdminAuditLogResponse => GetAdminAuditLogResponse.decode(value),
   },
   listAdminAuditLogs: {
     path: "/admin.AdminService/ListAdminAuditLogs",
@@ -3499,38 +4408,38 @@ export const AdminServiceService = {
 } as const;
 
 export interface AdminServiceServer extends UntypedServiceImplementation {
-  /** 관리자 CRUD */
-  createAdmin: handleUnaryCall<CreateAdminRequest, AdminEntity>;
-  getAdmin: handleUnaryCall<GetAdminRequest, AdminEntity>;
+  /** 관리자 계정 관리 */
+  createAdmin: handleUnaryCall<CreateAdminRequest, CreateAdminResponse>;
+  getAdmin: handleUnaryCall<GetAdminRequest, GetAdminResponse>;
   listAdmins: handleUnaryCall<ListAdminsRequest, ListAdminsResponse>;
-  updateAdmin: handleUnaryCall<UpdateAdminRequest, AdminEntity>;
-  deleteAdmin: handleUnaryCall<DeleteAdminRequest, Empty>;
-  /** 역할 CRUD */
-  createAdminRole: handleUnaryCall<CreateAdminRoleRequest, AdminRoleEntity>;
-  getAdminRole: handleUnaryCall<GetAdminRoleRequest, AdminRoleEntity>;
+  updateAdmin: handleUnaryCall<UpdateAdminRequest, UpdateAdminResponse>;
+  deleteAdmin: handleUnaryCall<DeleteAdminRequest, DeleteAdminResponse>;
+  /** 관리자 역할 관리 */
+  createAdminRole: handleUnaryCall<CreateAdminRoleRequest, CreateAdminRoleResponse>;
+  getAdminRole: handleUnaryCall<GetAdminRoleRequest, GetAdminRoleResponse>;
   listAdminRoles: handleUnaryCall<ListAdminRolesRequest, ListAdminRolesResponse>;
-  updateAdminRole: handleUnaryCall<UpdateAdminRoleRequest, AdminRoleEntity>;
-  deleteAdminRole: handleUnaryCall<DeleteAdminRoleRequest, Empty>;
-  /** 권한 CRUD */
-  createAdminPermission: handleUnaryCall<CreateAdminPermissionRequest, AdminPermissionEntity>;
-  getAdminPermission: handleUnaryCall<GetAdminPermissionRequest, AdminPermissionEntity>;
+  updateAdminRole: handleUnaryCall<UpdateAdminRoleRequest, UpdateAdminRoleResponse>;
+  deleteAdminRole: handleUnaryCall<DeleteAdminRoleRequest, DeleteAdminRoleResponse>;
+  /** 관리자 권한 관리 */
+  createAdminPermission: handleUnaryCall<CreateAdminPermissionRequest, CreateAdminPermissionResponse>;
+  getAdminPermission: handleUnaryCall<GetAdminPermissionRequest, GetAdminPermissionResponse>;
   listAdminPermissions: handleUnaryCall<ListAdminPermissionsRequest, ListAdminPermissionsResponse>;
-  updateAdminPermission: handleUnaryCall<UpdateAdminPermissionRequest, AdminPermissionEntity>;
-  deleteAdminPermission: handleUnaryCall<DeleteAdminPermissionRequest, Empty>;
+  updateAdminPermission: handleUnaryCall<UpdateAdminPermissionRequest, UpdateAdminPermissionResponse>;
+  deleteAdminPermission: handleUnaryCall<DeleteAdminPermissionRequest, DeleteAdminPermissionResponse>;
   /** 관리자 API 키 관리 */
-  createAdminApiKey: handleUnaryCall<CreateAdminApiKeyRequest, AdminApiKeyEntity>;
-  getAdminApiKey: handleUnaryCall<GetAdminApiKeyRequest, AdminApiKeyEntity>;
+  createAdminApiKey: handleUnaryCall<CreateAdminApiKeyRequest, CreateAdminApiKeyResponse>;
+  getAdminApiKey: handleUnaryCall<GetAdminApiKeyRequest, GetAdminApiKeyResponse>;
   listAdminApiKeys: handleUnaryCall<ListAdminApiKeysRequest, ListAdminApiKeysResponse>;
-  updateAdminApiKey: handleUnaryCall<UpdateAdminApiKeyRequest, AdminApiKeyEntity>;
-  deleteAdminApiKey: handleUnaryCall<DeleteAdminApiKeyRequest, Empty>;
-  /** 세션 조회 */
-  getAdminSession: handleUnaryCall<GetAdminSessionRequest, AdminSessionEntity>;
+  updateAdminApiKey: handleUnaryCall<UpdateAdminApiKeyRequest, UpdateAdminApiKeyResponse>;
+  deleteAdminApiKey: handleUnaryCall<DeleteAdminApiKeyRequest, DeleteAdminApiKeyResponse>;
+  /** 관리자 세션 관리 */
+  getAdminSession: handleUnaryCall<GetAdminSessionRequest, GetAdminSessionResponse>;
   listAdminSessions: handleUnaryCall<ListAdminSessionsRequest, ListAdminSessionsResponse>;
-  /** 로그인 시도 조회 */
-  getAdminLoginAttempt: handleUnaryCall<GetAdminLoginAttemptRequest, AdminLoginAttemptEntity>;
+  /** 관리자 로그인 시도 관리 */
+  getAdminLoginAttempt: handleUnaryCall<GetAdminLoginAttemptRequest, GetAdminLoginAttemptResponse>;
   listAdminLoginAttempts: handleUnaryCall<ListAdminLoginAttemptsRequest, ListAdminLoginAttemptsResponse>;
-  /** 감사 로그 조회 */
-  getAdminAuditLog: handleUnaryCall<GetAdminAuditLogRequest, AdminAuditLogEntry>;
+  /** 관리자 감사 로그 관리 */
+  getAdminAuditLog: handleUnaryCall<GetAdminAuditLogRequest, GetAdminAuditLogResponse>;
   listAdminAuditLogs: handleUnaryCall<ListAdminAuditLogsRequest, ListAdminAuditLogsResponse>;
 }
 

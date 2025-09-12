@@ -1,7 +1,5 @@
 {
-  "installation": {
-    "version": "21.3.5"
-  },
+  "installation": { "version": "21.5.1" },
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "plugins": [
     {
@@ -14,22 +12,12 @@
         "watchDepsTargetName": "watch-deps"
       }
     },
-    {
-      "plugin": "@nx/eslint/plugin",
-      "options": {
-        "targetName": "lint"
-      }
-    },
+    { "plugin": "@nx/eslint/plugin", "options": { "targetName": "lint" } },
     {
       "plugin": "@nx/jest/plugin",
-      "options": {
-        "targetName": "test"
-      },
+      "options": { "targetName": "test" },
       "exclude": ["apps-e2e/**/*"]
     }
   ],
-  "workspaceLayout": {
-    "appsDir": "apps",
-    "libsDir": "libs"    
-  }
+  "workspaceLayout": { "appsDir": "apps", "libsDir": "libs" }
 }

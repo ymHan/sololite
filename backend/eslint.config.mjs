@@ -1,25 +1,34 @@
-import tseslint from 'typescript-eslint';
-import prettier from 'eslint-plugin-prettier';
 import js from '@eslint/js';
+import tsParser from '@typescript-eslint/parser';
+import tsPlugin from '@typescript-eslint/eslint-plugin';
+import prettier from 'eslint-plugin-prettier';
+import prettierConfig from 'eslint-config-prettier';
 
 export default [
+  // 무시 경로
+  { ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**'] },
+
   // 기본 JS 추천 규칙
   js.configs.recommended,
 
-  // Typescript ESLint 추천 규칙
-  ...tseslint.configs.recommended,
+  // prettier 충돌 끄기
+  prettierConfig,
 
-  // 프로젝트 공통 규칙
+  //TS 규칙
   {
     files: ['**/*.ts'],
     languageOptions: {
-      parser: tseslint.parser,
+      parser: tsParser,
       parserOptions: {
-        parser: './tsconfig.json',
+        // 타입체크 기반 규칙을 쓰려면 다음 두 줄을 활성황
+        // project: ['./tsconfig.json'],
+        // tsconfigRootDir: new URL('.', import.meta.url),
         sourceType: 'module',
+        ecmaVersion: 'latest',
       },
     },
     plugins: {
+      '@typescript-eslint': tsPlugin,
       prettier,
     },
     rules: {
