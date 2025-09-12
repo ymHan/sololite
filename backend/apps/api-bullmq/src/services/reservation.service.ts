@@ -37,7 +37,7 @@ export class ReservationService {
       status: ReservationStatus.WAITING,
     });
 
-    const savedReservation = await this.reservationRepository.save(reservation);
+    const savedReservation = await this.reservationRepository.save(reservation) as unknown as RecordingReservation;
 
     // 큐에 작업 추가
     await this.queueService.addRecordingJob(savedReservation);

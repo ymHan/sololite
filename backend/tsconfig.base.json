@@ -23,10 +23,10 @@
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "paths": {
-      "@libs/common/*": ["libs/common/src/*"],
-      "@libs/entities/*": ["libs/entities/src/*"],
-      "@libs/generated/*": ["libs/generated/src/*"],
-      "@libs/grpc/*": ["libs/grpc/src/*"],
+      "@libs/common/*": ["libs/common/*"],
+      "@libs/entities/*": ["libs/entities/*"],
+      "@libs/generated/*": ["libs/generated/*"],
+      "@libs/grpc/*": ["libs/grpc/*"],
       "@libs/proto/*": ["libs/proto/*"]
     }
   },

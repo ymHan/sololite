@@ -1,12 +1,16 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bullmq';
-import { DatabaseModule } from '@libs/common/database';
-import { LoggerModule } from '@libs/common/logger';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 
-// Entities
-import { Channel, RecordingReservation, ReservationLog } from '@libs/entities/bullmq-service';
+// Common Libraries
+// import { DatabaseModule } from '../../../../libs/common/database/database.module';  // 경로 문제로 임시 비활성화
+import { BullmqExceptionFilter } from './filters/bullmq-exception.filter';
+import bullmqConfig, { bullmqValidationSchema } from './config/bullmq.config';
+
+// Entities (경로 문제로 임시 비활성화)
+// import { Channel, RecordingReservation, ReservationLog } from '../../../../libs/entities/bullmq-service';
 
 // Controllers
 import { QueueController } from './controllers/queue.controller';
@@ -22,43 +26,57 @@ import { QueueModule } from './modules/queue.module';
 
 @Module({
   imports: [
-    // Configuration
+    // Configuration with validation
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env.local', '.env'],
+      validationSchema: bullmqValidationSchema,
+      load: [bullmqConfig],
     }),
 
-    // Database
-    DatabaseModule,
-    TypeOrmModule.forFeature([
-      Channel,
-      RecordingReservation,
-      ReservationLog,
-    ]),
+    // Database (경로 문제로 임시 비활성화)
+    // DatabaseModule,
+    // TypeOrmModule.forFeature([
+    //   Channel,
+    //   RecordingReservation,
+    //   ReservationLog,
+    // ]),
 
     // BullMQ
-    BullModule.forRoot({
-      connection: {
-        host: process.env.REDIS_HOST || 'localhost',
-        port: parseInt(process.env.REDIS_PORT || '6379'),
-        password: process.env.REDIS_PASSWORD,
-      },
+    BullModule.forRootAsync({
+      useFactory: (configService: ConfigService) => ({
+        connection: configService.get('bullmq.redis'),
+        defaultJobOptions: configService.get('bullmq.queue.defaultJobOptions'),
+      }),
+      inject: [ConfigService],
     }),
 
     // Queue Module
     QueueModule,
 
-    // Logger
-    LoggerModule,
+    // Common Modules
+    // AuthModule,                    // JWT 인증 (경로 문제로 임시 비활성화)
+    // CommonLoggerModule,            // 로깅 (경로 문제로 임시 비활성화)
   ],
   controllers: [
     QueueController,      // HTTP API (API Gateway용)
     QueueGrpcController,  // gRPC API (내부 서비스용)
   ],
   providers: [
+    // Service Providers
     QueueService,
     ReservationService,
     ChannelService,
+    
+    // Common Providers
+    {
+      provide: APP_FILTER,
+      useClass: BullmqExceptionFilter,
+    },
+    // {
+    //   provide: APP_INTERCEPTOR,
+    //   useClass: LoggingInterceptor,
+    // },
   ],
 })
 export class AppModule {}

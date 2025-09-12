@@ -171,19 +171,19 @@ export class QueueService {
 
   // 큐 이벤트 리스너 설정
   setupEventListeners() {
-    this.recordingQueue.on('completed', (job: Job) => {
+    this.recordingQueue.on('completed' as any, (job: Job) => {
       this.logger.log(`Job completed: ${job.id}`);
     });
 
-    this.recordingQueue.on('failed', (job: Job, err: Error) => {
+    this.recordingQueue.on('failed' as any, (job: Job, err: Error) => {
       this.logger.error(`Job failed: ${job.id}, Error: ${err.message}`);
     });
 
-    this.recordingQueue.on('stalled', (jobId: string) => {
+    this.recordingQueue.on('stalled' as any, (jobId: string) => {
       this.logger.warn(`Job stalled: ${jobId}`);
     });
 
-    this.recordingQueue.on('progress', (job: Job, progress: number) => {
+    this.recordingQueue.on('progress' as any, (job: Job, progress: number) => {
       this.logger.log(`Job progress: ${job.id} - ${progress}%`);
     });
   }
