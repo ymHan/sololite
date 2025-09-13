@@ -2,6 +2,9 @@ export * from './config';
 export * from './database/database.module';
 export * from './bootstrap/bootstrap.util';
 
+// 로거 관련
+export * from './logger';
+
 // JWT 인증 관련
 export * from './auth';
 export * from './guards';

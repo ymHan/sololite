@@ -12,20 +12,26 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
+import { 
+  JwtAuthGuard,
+  ApiKeyGuard,
+  ResponseUtil,
+  RateLimit,
+  RateLimitOptions,
+  CurrentUser,
+  UserPayload,
+  normOffset,
+  normLimit
+} from '@libs/common';
 import { ReservationService } from '../services/reservation.service';
 import { ChannelService } from '../services/channel.service';
 import { CreateReservationDto, UpdateReservationDto, CreateChannelDto } from '../dto/create-reservation.dto';
-import { ReservationStatus } from '../../../../libs/entities/bullmq-service';
-
-// Common Libraries (경로 문제로 임시 비활성화)
-// import { JwtAuthGuard } from '../../../../libs/common/guards';
-// import { RateLimit } from '../../../../libs/common/decorators';
-// import { ResponseUtil } from '../../../../libs/common/utils';
+import { ReservationStatus } from '@libs/entities/bullmq-service';
 
 @ApiTags('Queue Management')
 @Controller('api/v1/queue')
-// @UseGuards(JwtAuthGuard)  // 경로 문제로 임시 비활성화
-// @ApiBearerAuth()
+@UseGuards(ApiKeyGuard)
+@ApiBearerAuth('JWT-auth')
 export class QueueController {
   constructor(
     private readonly reservationService: ReservationService,
@@ -40,20 +46,32 @@ export class QueueController {
   @ApiOperation({ summary: '채널 생성' })
   @ApiResponse({ status: 201, description: '채널이 성공적으로 생성됨' })
   @HttpCode(HttpStatus.CREATED)
-  // @RateLimit({ ttl: 60, limit: 10 })  // 경로 문제로 임시 비활성화
-  async createChannel(@Body() createChannelDto: CreateChannelDto) {
+  @RateLimit(RateLimitOptions.STRICT)
+  @UseGuards(JwtAuthGuard)
+  async createChannel(
+    @Body() createChannelDto: CreateChannelDto,
+    @CurrentUser() user?: UserPayload,
+  ) {
     const channel = await this.channelService.create(createChannelDto);
-    return { success: true, data: channel, message: '채널이 성공적으로 생성되었습니다.' };
+    return ResponseUtil.created(channel, '채널이 성공적으로 생성되었습니다.');
   }
 
   @Get('channels')
   @ApiOperation({ summary: '채널 목록 조회' })
   @ApiQuery({ name: 'partnerId', required: false, description: '파트너 ID로 필터링' })
+  @ApiQuery({ name: 'offset', required: false, description: '페이지 오프셋' })
+  @ApiQuery({ name: 'limit', required: false, description: '페이지 크기' })
   @ApiResponse({ status: 200, description: '채널 목록 조회 성공' })
-  // @RateLimit({ ttl: 60, limit: 100 })  // 경로 문제로 임시 비활성화
-  async getChannels(@Query('partnerId') partnerId?: string) {
+  @RateLimit(RateLimitOptions.DEFAULT)
+  async getChannels(
+    @Query('partnerId') partnerId?: string,
+    @Query('offset') offset?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const normalizedOffset = normOffset(offset);
+    const normalizedLimit = normLimit(limit);
     const channels = await this.channelService.findAll(partnerId);
-    return { success: true, data: channels, message: '채널 목록을 성공적으로 조회했습니다.' };
+    return ResponseUtil.list(channels, normalizedOffset, normalizedLimit, channels.length);
   }
 
   @Get('channels/:channelKey')
@@ -85,25 +103,31 @@ export class QueueController {
   @ApiQuery({ name: 'partnerId', required: false, description: '파트너 ID로 필터링' })
   @ApiQuery({ name: 'status', required: false, description: '상태로 필터링' })
   @ApiQuery({ name: 'channelKey', required: false, description: '채널 키로 필터링' })
+  @ApiQuery({ name: 'offset', required: false, description: '페이지 오프셋' })
+  @ApiQuery({ name: 'limit', required: false, description: '페이지 크기' })
   @ApiResponse({ status: 200, description: '예약 목록 조회 성공' })
-  // @RateLimit({ ttl: 60, limit: 100 })  // 경로 문제로 임시 비활성화
+  @RateLimit(RateLimitOptions.DEFAULT)
   async getReservations(
     @Query('partnerId') partnerId?: string,
     @Query('status') status?: ReservationStatus,
     @Query('channelKey') channelKey?: string,
+    @Query('offset') offset?: string,
+    @Query('limit') limit?: string,
   ) {
+    const normalizedOffset = normOffset(offset);
+    const normalizedLimit = normLimit(limit);
     const reservations = await this.reservationService.findAll({ partnerId, status, channelKey });
-    return { success: true, data: reservations, message: '예약 목록을 성공적으로 조회했습니다.' };
+    return ResponseUtil.list(reservations, normalizedOffset, normalizedLimit, reservations.length);
   }
 
   @Get('reservations/:id')
   @ApiOperation({ summary: '예약 상세 조회' })
   @ApiParam({ name: 'id', description: '예약 ID' })
   @ApiResponse({ status: 200, description: '예약 상세 조회 성공' })
-  // @RateLimit({ ttl: 60, limit: 100 })  // 경로 문제로 임시 비활성화
+  @RateLimit(RateLimitOptions.DEFAULT)
   async getReservation(@Param('id') id: string) {
     const reservation = await this.reservationService.findById(id);
-    return { success: true, data: reservation, message: '예약 정보를 성공적으로 조회했습니다.' };
+    return ResponseUtil.success(reservation, '예약 정보를 성공적으로 조회했습니다.');
   }
 
   @Put('reservations/:id')

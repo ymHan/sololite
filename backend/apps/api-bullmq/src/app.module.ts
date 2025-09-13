@@ -5,16 +5,22 @@ import { BullModule } from '@nestjs/bullmq';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 
 // Common Libraries
-// import { DatabaseModule } from '../../../../libs/common/database/database.module';  // 경로 문제로 임시 비활성화
+import { 
+  DatabaseModule,
+  CommonLoggerModule,
+  AuthModule as CommonAuthModule,
+  AppConfigModule
+} from '@libs/common';
 import { BullmqExceptionFilter } from './filters/bullmq-exception.filter';
 import bullmqConfig, { bullmqValidationSchema } from './config/bullmq.config';
 
-// Entities (경로 문제로 임시 비활성화)
-// import { Channel, RecordingReservation, ReservationLog } from '../../../../libs/entities/bullmq-service';
+// Entities
+import { Channel, RecordingReservation, ReservationLog } from '@libs/entities/bullmq-service';
 
 // Controllers
 import { QueueController } from './controllers/queue.controller';
 import { QueueGrpcController } from './controllers/queue-grpc.controller';
+import { HealthController } from './controllers/health.controller';
 
 // Services
 import { QueueService } from './services/queue.service';
@@ -29,18 +35,27 @@ import { QueueModule } from './modules/queue.module';
     // Configuration with validation
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['.env.local', '.env'],
+      envFilePath: ['.env.local', '.env.development', '.env.common', '.env'],
       validationSchema: bullmqValidationSchema,
       load: [bullmqConfig],
     }),
 
-    // Database (경로 문제로 임시 비활성화)
-    // DatabaseModule,
-    // TypeOrmModule.forFeature([
-    //   Channel,
-    //   RecordingReservation,
-    //   ReservationLog,
-    // ]),
+    // 공통 설정 모듈
+    AppConfigModule,
+
+    // 공통 로거 모듈
+    CommonLoggerModule,
+
+    // 공통 인증 모듈
+    CommonAuthModule,
+
+    // 공통 데이터베이스 모듈
+    DatabaseModule,
+    TypeOrmModule.forFeature([
+      Channel,
+      RecordingReservation,
+      ReservationLog,
+    ]),
 
     // BullMQ
     BullModule.forRootAsync({
@@ -53,14 +68,11 @@ import { QueueModule } from './modules/queue.module';
 
     // Queue Module
     QueueModule,
-
-    // Common Modules
-    // AuthModule,                    // JWT 인증 (경로 문제로 임시 비활성화)
-    // CommonLoggerModule,            // 로깅 (경로 문제로 임시 비활성화)
   ],
   controllers: [
     QueueController,      // HTTP API (API Gateway용)
     QueueGrpcController,  // gRPC API (내부 서비스용)
+    HealthController,     // 헬스체크 API
   ],
   providers: [
     // Service Providers
