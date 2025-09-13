@@ -9,165 +9,429 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import type { handleUnaryCall, UntypedServiceImplementation } from "@grpc/grpc-js";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
-import { Empty } from "../google/protobuf/empty.pb";
 import { Timestamp } from "../google/protobuf/timestamp.pb";
 
-export const protobufPackage = "partner";
+export const protobufPackage = "partner.v1";
 
-/**
- * 시스템에서 파트너를 나타내는 메시지입니다. 이는 partner_service.sql 스키마를 반영하며
- * 감사 및 라이프사이클 필드를 포함합니다.
- */
-export interface PartnerEntity {
-  /** 파트너의 고유 식별자(UUID 문자열로 인코딩됨). */
+/** 파트너 기본 정보 */
+export interface Partner {
+  /** 파트너 고유 식별자 (UUID) */
   id: string;
-  /** 사람이 읽을 수 있는 파트너 이름. */
+  /** 파트너명 (기관/회사명) */
   name: string;
-  /** 파트너를 대신하여 요청을 인증하기 위한 64자리 API 키. */
+  /** 파트너 API Key (인증용) */
   apiKey: string;
-  /** API 키의 만료 타임스탬프. 키가 만료되지 않을 경우 null일 수 있습니다. */
+  /** API Key 만료 시각 (NULL=만료 없음) */
   apiKeyExpiresAt:
     | Timestamp
     | undefined;
-  /** 파트너 계정이 활성 상태인지 여부를 나타냅니다. */
+  /** 활성 여부 (TRUE=사용 가능, FALSE=비활성화) */
   isActive: boolean;
-  /** 파트너를 생성한 사용자 또는 서비스 식별자. */
+  /** 생성자 ID (user/admin UUID) */
   createdBy: string;
-  /** 파트너를 마지막으로 수정한 사용자 또는 서비스 식별자. */
+  /** 마지막 수정자 ID */
   updatedBy: string;
-  /** 생성 타임스탬프. */
+  /** 생성 시각 */
   createdAt:
     | Timestamp
     | undefined;
-  /** 마지막 업데이트 타임스탬프. */
+  /** 수정 시각 */
   updatedAt:
     | Timestamp
     | undefined;
-  /** 소프트 삭제 타임스탬프. 설정되면 해당 레코드는 삭제된 것으로 간주됩니다. */
+  /** soft delete 시각 (NULL=유효) */
   deletedAt: Timestamp | undefined;
 }
 
-/**
- * 새 파트너를 생성하기 위한 요청 메시지입니다. API 키와 만료는 선택 사항이며,
- * 생략된 경우 서비스가 키를 생성하고 만료 없이 남겨둬야 합니다.
- */
-export interface CreatePartnerRequest {
-  name: string;
-  apiKey: string;
-  apiKeyExpiresAt: Timestamp | undefined;
-  isActive: boolean;
-  createdBy: string;
-}
-
-/**
- * 기존 파트너를 업데이트하기 위한 요청 메시지입니다. 설정되지 않은 필드(0 값)는
- * 서비스에서 무시해야 합니다.
- */
-export interface UpdatePartnerRequest {
+/** 파트너 설정 정보 */
+export interface PartnerSetting {
+  /** 설정 고유 식별자 */
   id: string;
-  name: string;
-  apiKey: string;
-  apiKeyExpiresAt: Timestamp | undefined;
-  isActive: boolean;
-  updatedBy: string;
-}
-
-/** ID로 단일 파트너를 검색하기 위한 요청 메시지입니다. */
-export interface GetPartnerRequest {
-  id: string;
-}
-
-/**
- * ID로 파트너를 삭제(소프트 삭제)하기 위한 요청 메시지입니다. 서비스는
- * deleted_at을 설정하여 논리적 삭제를 구현할 수 있습니다.
- */
-export interface DeletePartnerRequest {
-  id: string;
-  deletedBy: string;
-}
-
-/** 파트너 목록을 나열하기 위한 페이지 매개변수입니다. 페이지 번호는 1부터 시작합니다. */
-export interface ListPartnersRequest {
-  page: number;
-  pageSize: number;
-}
-
-/**
- * 파트너 목록을 포함하는 응답 메시지입니다. 향후 더 고급 페이지 매김을 위해
- * 총 개수와 같은 추가 필드를 추가할 수 있습니다.
- */
-export interface ListPartnersResponse {
-  partners: PartnerEntity[];
-}
-
-/**
- * 파트너에게 발급된 API 키를 나타내는 메시지입니다. 비밀 해시와 같은 민감한
- * 정보가 여기에 포함되지만, 소비자는 이를 로깅하거나 노출하지 않아야 합니다.
- */
-export interface ApiKey {
-  id: string;
+  /** 파트너 ID (FK) */
   partnerId: string;
-  /** 외부에서 볼 수 있는 API 키 문자열. */
-  apiKey: string;
-  /** 키의 비밀 부분의 해시(해당되는 경우). */
-  apiSecretHash: string;
-  /** 비밀 해시를 계산하는 데 사용된 해시 알고리즘(예: "bcrypt"). */
-  hashAlgo: string;
-  /** 키 상태(예: "active", "revoked"). */
-  status: string;
-  /** 이 키를 사용할 수 있는 IP 주소. */
-  allowedIps: string[];
-  /** 이 키를 사용할 수 있는 도메인 이름. */
-  allowedDomains: string[];
-  /** 키가 사용된 횟수. */
-  usageCount: number;
-  /** 마지막 사용 타임스탬프. */
-  lastUsedAt:
-    | Timestamp
-    | undefined;
-  /** 키에 대한 사람이 읽을 수 있는 설명. */
-  description: string;
-  /** 키가 발급된 소스 또는 애플리케이션. */
-  issuedFrom: string;
-  /** 키를 생성한 사용자 또는 서비스의 식별자. */
-  createdBy: string;
-  /** 생성 타임스탬프. */
+  /** 설정 키 (예: max_video_duration, allowed_formats) */
+  settingKey: string;
+  /** 설정 값 (JSON 문자열) */
+  settingValue: string;
+  /** 생성 시각 */
   createdAt:
     | Timestamp
     | undefined;
-  /** 만료 타임스탬프. 이 시간 이후 키는 유효하지 않습니다. */
-  expiredAt: Timestamp | undefined;
+  /** 수정 시각 */
+  updatedAt:
+    | Timestamp
+    | undefined;
+  /** soft delete 시각 */
+  deletedAt: Timestamp | undefined;
 }
 
-/** 파트너를 위한 새 API 키를 발급하기 위한 요청 메시지입니다. */
-export interface IssueApiKeyRequest {
+/** 파트너 권한 정보 */
+export interface PartnerPermission {
+  /** 권한 고유 식별자 */
+  id: string;
+  /** 파트너 ID (FK) */
   partnerId: string;
-  description: string;
-  issuedFrom: string;
+  /** 권한 키 (예: video.upload, clip.create) */
+  permissionKey: string;
+  /** 권한 부여 여부 (TRUE=허용, FALSE=차단) */
+  isGranted: boolean;
+  /** 생성 시각 */
+  createdAt:
+    | Timestamp
+    | undefined;
+  /** 수정 시각 */
+  updatedAt:
+    | Timestamp
+    | undefined;
+  /** soft delete 시각 */
+  deletedAt: Timestamp | undefined;
+}
+
+/** 파트너 사용량 정보 */
+export interface PartnerUsage {
+  /** 사용량 고유 식별자 */
+  id: string;
+  /** 파트너 ID (FK) */
+  partnerId: string;
+  /** 추적 월 (YYYY-MM-01 형식) */
+  month:
+    | Timestamp
+    | undefined;
+  /** 비디오 업로드 수 */
+  videoCount: number;
+  /** 사용 스토리지 (GB) */
+  storageGb: number;
+  /** API 호출 수 */
+  apiCallsCount: number;
+  /** 생성 시각 */
+  createdAt:
+    | Timestamp
+    | undefined;
+  /** 수정 시각 */
+  updatedAt: Timestamp | undefined;
+}
+
+/** 파트너 감사 로그 정보 */
+export interface PartnerAuditLog {
+  /** 감사 로그 고유 식별자 */
+  id: string;
+  /** 파트너 ID (FK) */
+  partnerId: string;
+  /** 수행된 작업 (예: created, updated, deleted, api_key_rotated) */
+  action: string;
+  /** 작업 수행자 ID (user/admin UUID) */
+  actorId: string;
+  /** 변경 전 값들 (JSON 문자열) */
+  oldValues: string;
+  /** 변경 후 값들 (JSON 문자열) */
+  newValues: string;
+  /** 작업 수행 IP 주소 */
+  ipAddress: string;
+  /** 사용자 에이전트 정보 */
+  userAgent: string;
+  /** 작업 수행 시각 */
+  createdAt: Timestamp | undefined;
+}
+
+/** 파트너 생성 요청 */
+export interface CreatePartnerRequest {
+  /** 파트너명 */
+  name: string;
+  /** API Key 만료 시각 (선택사항) */
+  apiKeyExpiresAt:
+    | Timestamp
+    | undefined;
+  /** 활성 여부 (기본값: true) */
+  isActive: boolean;
+  /** 생성자 ID */
   createdBy: string;
 }
 
-/** 기존 API 키를 해지하기 위한 요청 메시지입니다. */
-export interface RevokeApiKeyRequest {
+/** 파트너 생성 응답 */
+export interface CreatePartnerResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 생성된 파트너 정보 */
+  data: Partner | undefined;
+}
+
+/** 파트너 조회 요청 */
+export interface GetPartnerRequest {
+  /** 파트너 ID */
   id: string;
-  revokedBy: string;
 }
 
-/** 파트너의 API 키를 나열하기 위한 요청 메시지입니다. 페이지 매개변수는 선택 사항입니다. */
-export interface ListApiKeysRequest {
-  partnerId: string;
+/** 파트너 조회 응답 */
+export interface GetPartnerResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 파트너 정보 */
+  data: Partner | undefined;
+}
+
+/** 파트너 목록 조회 요청 */
+export interface ListPartnersRequest {
+  /** 페이지 번호 (기본값: 1) */
   page: number;
-  pageSize: number;
+  /** 페이지당 항목 수 (기본값: 20) */
+  limit: number;
+  /** 검색어 (파트너명) */
+  search: string;
+  /** 활성 상태 필터 */
+  isActive: boolean;
+  /** 정렬 기준 (기본값: created_at) */
+  sortBy: string;
+  /** 정렬 순서 (asc, desc) */
+  sortOrder: string;
 }
 
-/** API 키 목록을 포함하는 응답 메시지입니다. */
-export interface ListApiKeysResponse {
-  apiKeys: ApiKey[];
+/** 파트너 목록 조회 응답 */
+export interface ListPartnersResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 파트너 목록 */
+  data: Partner[];
+  /** 전체 항목 수 */
+  total: number;
+  /** 현재 페이지 */
+  page: number;
+  /** 페이지당 항목 수 */
+  limit: number;
 }
 
-export const PARTNER_PACKAGE_NAME = "partner";
+/** 파트너 수정 요청 */
+export interface UpdatePartnerRequest {
+  /** 파트너 ID */
+  id: string;
+  /** 파트너명 (선택사항) */
+  name: string;
+  /** API Key 만료 시각 (선택사항) */
+  apiKeyExpiresAt:
+    | Timestamp
+    | undefined;
+  /** 활성 여부 (선택사항) */
+  isActive: boolean;
+  /** 수정자 ID */
+  updatedBy: string;
+}
 
-function createBasePartnerEntity(): PartnerEntity {
+/** 파트너 수정 응답 */
+export interface UpdatePartnerResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 수정된 파트너 정보 */
+  data: Partner | undefined;
+}
+
+/** 파트너 삭제 요청 */
+export interface DeletePartnerRequest {
+  /** 파트너 ID */
+  id: string;
+  /** 삭제자 ID */
+  deletedBy: string;
+}
+
+/** 파트너 삭제 응답 */
+export interface DeletePartnerResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+}
+
+/** API Key 검증 요청 */
+export interface ValidateApiKeyRequest {
+  /** 검증할 API Key */
+  apiKey: string;
+}
+
+/** API Key 검증 응답 */
+export interface ValidateApiKeyResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 파트너 정보 (검증 성공 시) */
+  data: Partner | undefined;
+}
+
+/** API Key 재생성 요청 */
+export interface RegenerateApiKeyRequest {
+  /** 파트너 ID */
+  partnerId: string;
+  /** 새로운 만료 시각 (선택사항) */
+  expiresAt:
+    | Timestamp
+    | undefined;
+  /** 수정자 ID */
+  updatedBy: string;
+}
+
+/** API Key 재생성 응답 */
+export interface RegenerateApiKeyResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 새로운 API Key */
+  newApiKey: string;
+}
+
+/** 파트너 설정 생성/수정 요청 */
+export interface SetPartnerSettingRequest {
+  /** 파트너 ID */
+  partnerId: string;
+  /** 설정 키 */
+  settingKey: string;
+  /** 설정 값 (JSON 문자열) */
+  settingValue: string;
+}
+
+/** 파트너 설정 생성/수정 응답 */
+export interface SetPartnerSettingResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 설정 정보 */
+  data: PartnerSetting | undefined;
+}
+
+/** 파트너 설정 조회 요청 */
+export interface GetPartnerSettingsRequest {
+  /** 파트너 ID */
+  partnerId: string;
+}
+
+/** 파트너 설정 조회 응답 */
+export interface GetPartnerSettingsResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 설정 목록 */
+  data: PartnerSetting[];
+}
+
+/** 파트너 권한 설정 요청 */
+export interface SetPartnerPermissionRequest {
+  /** 파트너 ID */
+  partnerId: string;
+  /** 권한 키 */
+  permissionKey: string;
+  /** 권한 부여 여부 */
+  isGranted: boolean;
+}
+
+/** 파트너 권한 설정 응답 */
+export interface SetPartnerPermissionResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 권한 정보 */
+  data: PartnerPermission | undefined;
+}
+
+/** 파트너 권한 조회 요청 */
+export interface GetPartnerPermissionsRequest {
+  /** 파트너 ID */
+  partnerId: string;
+}
+
+/** 파트너 권한 조회 응답 */
+export interface GetPartnerPermissionsResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 권한 목록 */
+  data: PartnerPermission[];
+}
+
+/** 파트너 사용량 증가 요청 */
+export interface IncrementPartnerUsageRequest {
+  /** 파트너 ID */
+  partnerId: string;
+  /** 비디오 수 증가량 */
+  videoCount: number;
+  /** 스토리지 증가량 (GB) */
+  storageGb: number;
+  /** API 호출 수 증가량 */
+  apiCallsCount: number;
+}
+
+/** 파트너 사용량 증가 응답 */
+export interface IncrementPartnerUsageResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+}
+
+/** 파트너 사용량 조회 요청 */
+export interface GetPartnerUsageRequest {
+  /** 파트너 ID */
+  partnerId: string;
+  /** 조회 월 (선택사항, 기본값: 현재 월) */
+  month: Timestamp | undefined;
+}
+
+/** 파트너 사용량 조회 응답 */
+export interface GetPartnerUsageResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 사용량 정보 */
+  data: PartnerUsage | undefined;
+}
+
+/** 파트너 감사 로그 조회 요청 */
+export interface GetPartnerAuditLogsRequest {
+  /** 파트너 ID */
+  partnerId: string;
+  /** 페이지 번호 */
+  page: number;
+  /** 페이지당 항목 수 */
+  limit: number;
+  /** 작업 유형 필터 */
+  action: string;
+  /** 시작 날짜 */
+  fromDate:
+    | Timestamp
+    | undefined;
+  /** 종료 날짜 */
+  toDate: Timestamp | undefined;
+}
+
+/** 파트너 감사 로그 조회 응답 */
+export interface GetPartnerAuditLogsResponse {
+  /** 성공 여부 */
+  success: boolean;
+  /** 응답 메시지 */
+  message: string;
+  /** 감사 로그 목록 */
+  data: PartnerAuditLog[];
+  /** 전체 항목 수 */
+  total: number;
+  /** 현재 페이지 */
+  page: number;
+  /** 페이지당 항목 수 */
+  limit: number;
+}
+
+export const PARTNER_V1_PACKAGE_NAME = "partner.v1";
+
+function createBasePartner(): Partner {
   return {
     id: "",
     name: "",
@@ -182,8 +446,8 @@ function createBasePartnerEntity(): PartnerEntity {
   };
 }
 
-export const PartnerEntity: MessageFns<PartnerEntity> = {
-  encode(message: PartnerEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+export const Partner: MessageFns<Partner> = {
+  encode(message: Partner, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.id !== "") {
       writer.uint32(10).string(message.id);
     }
@@ -217,10 +481,10 @@ export const PartnerEntity: MessageFns<PartnerEntity> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PartnerEntity {
+  decode(input: BinaryReader | Uint8Array, length?: number): Partner {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePartnerEntity();
+    const message = createBasePartner();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -314,8 +578,488 @@ export const PartnerEntity: MessageFns<PartnerEntity> = {
   },
 };
 
+function createBasePartnerSetting(): PartnerSetting {
+  return {
+    id: "",
+    partnerId: "",
+    settingKey: "",
+    settingValue: "",
+    createdAt: undefined,
+    updatedAt: undefined,
+    deletedAt: undefined,
+  };
+}
+
+export const PartnerSetting: MessageFns<PartnerSetting> = {
+  encode(message: PartnerSetting, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.partnerId !== "") {
+      writer.uint32(18).string(message.partnerId);
+    }
+    if (message.settingKey !== "") {
+      writer.uint32(26).string(message.settingKey);
+    }
+    if (message.settingValue !== "") {
+      writer.uint32(34).string(message.settingValue);
+    }
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(42).fork()).join();
+    }
+    if (message.updatedAt !== undefined) {
+      Timestamp.encode(message.updatedAt, writer.uint32(50).fork()).join();
+    }
+    if (message.deletedAt !== undefined) {
+      Timestamp.encode(message.deletedAt, writer.uint32(58).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): PartnerSetting {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePartnerSetting();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.settingKey = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.settingValue = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.updatedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.deletedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBasePartnerPermission(): PartnerPermission {
+  return {
+    id: "",
+    partnerId: "",
+    permissionKey: "",
+    isGranted: false,
+    createdAt: undefined,
+    updatedAt: undefined,
+    deletedAt: undefined,
+  };
+}
+
+export const PartnerPermission: MessageFns<PartnerPermission> = {
+  encode(message: PartnerPermission, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.partnerId !== "") {
+      writer.uint32(18).string(message.partnerId);
+    }
+    if (message.permissionKey !== "") {
+      writer.uint32(26).string(message.permissionKey);
+    }
+    if (message.isGranted !== false) {
+      writer.uint32(32).bool(message.isGranted);
+    }
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(42).fork()).join();
+    }
+    if (message.updatedAt !== undefined) {
+      Timestamp.encode(message.updatedAt, writer.uint32(50).fork()).join();
+    }
+    if (message.deletedAt !== undefined) {
+      Timestamp.encode(message.deletedAt, writer.uint32(58).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): PartnerPermission {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePartnerPermission();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.permissionKey = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.isGranted = reader.bool();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.updatedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.deletedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBasePartnerUsage(): PartnerUsage {
+  return {
+    id: "",
+    partnerId: "",
+    month: undefined,
+    videoCount: 0,
+    storageGb: 0,
+    apiCallsCount: 0,
+    createdAt: undefined,
+    updatedAt: undefined,
+  };
+}
+
+export const PartnerUsage: MessageFns<PartnerUsage> = {
+  encode(message: PartnerUsage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.partnerId !== "") {
+      writer.uint32(18).string(message.partnerId);
+    }
+    if (message.month !== undefined) {
+      Timestamp.encode(message.month, writer.uint32(26).fork()).join();
+    }
+    if (message.videoCount !== 0) {
+      writer.uint32(32).int32(message.videoCount);
+    }
+    if (message.storageGb !== 0) {
+      writer.uint32(41).double(message.storageGb);
+    }
+    if (message.apiCallsCount !== 0) {
+      writer.uint32(48).int32(message.apiCallsCount);
+    }
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(58).fork()).join();
+    }
+    if (message.updatedAt !== undefined) {
+      Timestamp.encode(message.updatedAt, writer.uint32(66).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): PartnerUsage {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePartnerUsage();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.month = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.videoCount = reader.int32();
+          continue;
+        }
+        case 5: {
+          if (tag !== 41) {
+            break;
+          }
+
+          message.storageGb = reader.double();
+          continue;
+        }
+        case 6: {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.apiCallsCount = reader.int32();
+          continue;
+        }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.updatedAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBasePartnerAuditLog(): PartnerAuditLog {
+  return {
+    id: "",
+    partnerId: "",
+    action: "",
+    actorId: "",
+    oldValues: "",
+    newValues: "",
+    ipAddress: "",
+    userAgent: "",
+    createdAt: undefined,
+  };
+}
+
+export const PartnerAuditLog: MessageFns<PartnerAuditLog> = {
+  encode(message: PartnerAuditLog, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.partnerId !== "") {
+      writer.uint32(18).string(message.partnerId);
+    }
+    if (message.action !== "") {
+      writer.uint32(26).string(message.action);
+    }
+    if (message.actorId !== "") {
+      writer.uint32(34).string(message.actorId);
+    }
+    if (message.oldValues !== "") {
+      writer.uint32(42).string(message.oldValues);
+    }
+    if (message.newValues !== "") {
+      writer.uint32(50).string(message.newValues);
+    }
+    if (message.ipAddress !== "") {
+      writer.uint32(58).string(message.ipAddress);
+    }
+    if (message.userAgent !== "") {
+      writer.uint32(66).string(message.userAgent);
+    }
+    if (message.createdAt !== undefined) {
+      Timestamp.encode(message.createdAt, writer.uint32(74).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): PartnerAuditLog {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePartnerAuditLog();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.action = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.actorId = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.oldValues = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.newValues = reader.string();
+          continue;
+        }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.ipAddress = reader.string();
+          continue;
+        }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.userAgent = reader.string();
+          continue;
+        }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.createdAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 function createBaseCreatePartnerRequest(): CreatePartnerRequest {
-  return { name: "", apiKey: "", apiKeyExpiresAt: undefined, isActive: false, createdBy: "" };
+  return { name: "", apiKeyExpiresAt: undefined, isActive: false, createdBy: "" };
 }
 
 export const CreatePartnerRequest: MessageFns<CreatePartnerRequest> = {
@@ -323,17 +1067,14 @@ export const CreatePartnerRequest: MessageFns<CreatePartnerRequest> = {
     if (message.name !== "") {
       writer.uint32(10).string(message.name);
     }
-    if (message.apiKey !== "") {
-      writer.uint32(18).string(message.apiKey);
-    }
     if (message.apiKeyExpiresAt !== undefined) {
-      Timestamp.encode(message.apiKeyExpiresAt, writer.uint32(26).fork()).join();
+      Timestamp.encode(message.apiKeyExpiresAt, writer.uint32(18).fork()).join();
     }
     if (message.isActive !== false) {
-      writer.uint32(32).bool(message.isActive);
+      writer.uint32(24).bool(message.isActive);
     }
     if (message.createdBy !== "") {
-      writer.uint32(42).string(message.createdBy);
+      writer.uint32(34).string(message.createdBy);
     }
     return writer;
   },
@@ -358,27 +1099,19 @@ export const CreatePartnerRequest: MessageFns<CreatePartnerRequest> = {
             break;
           }
 
-          message.apiKey = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
           message.apiKeyExpiresAt = Timestamp.decode(reader, reader.uint32());
           continue;
         }
-        case 4: {
-          if (tag !== 32) {
+        case 3: {
+          if (tag !== 24) {
             break;
           }
 
           message.isActive = reader.bool();
           continue;
         }
-        case 5: {
-          if (tag !== 42) {
+        case 4: {
+          if (tag !== 34) {
             break;
           }
 
@@ -395,46 +1128,37 @@ export const CreatePartnerRequest: MessageFns<CreatePartnerRequest> = {
   },
 };
 
-function createBaseUpdatePartnerRequest(): UpdatePartnerRequest {
-  return { id: "", name: "", apiKey: "", apiKeyExpiresAt: undefined, isActive: false, updatedBy: "" };
+function createBaseCreatePartnerResponse(): CreatePartnerResponse {
+  return { success: false, message: "", data: undefined };
 }
 
-export const UpdatePartnerRequest: MessageFns<UpdatePartnerRequest> = {
-  encode(message: UpdatePartnerRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
-      writer.uint32(10).string(message.id);
+export const CreatePartnerResponse: MessageFns<CreatePartnerResponse> = {
+  encode(message: CreatePartnerResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
     }
-    if (message.name !== "") {
-      writer.uint32(18).string(message.name);
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
     }
-    if (message.apiKey !== "") {
-      writer.uint32(26).string(message.apiKey);
-    }
-    if (message.apiKeyExpiresAt !== undefined) {
-      Timestamp.encode(message.apiKeyExpiresAt, writer.uint32(34).fork()).join();
-    }
-    if (message.isActive !== false) {
-      writer.uint32(40).bool(message.isActive);
-    }
-    if (message.updatedBy !== "") {
-      writer.uint32(50).string(message.updatedBy);
+    if (message.data !== undefined) {
+      Partner.encode(message.data, writer.uint32(26).fork()).join();
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): UpdatePartnerRequest {
+  decode(input: BinaryReader | Uint8Array, length?: number): CreatePartnerResponse {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUpdatePartnerRequest();
+    const message = createBaseCreatePartnerResponse();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1: {
-          if (tag !== 10) {
+          if (tag !== 8) {
             break;
           }
 
-          message.id = reader.string();
+          message.success = reader.bool();
           continue;
         }
         case 2: {
@@ -442,7 +1166,7 @@ export const UpdatePartnerRequest: MessageFns<UpdatePartnerRequest> = {
             break;
           }
 
-          message.name = reader.string();
+          message.message = reader.string();
           continue;
         }
         case 3: {
@@ -450,31 +1174,7 @@ export const UpdatePartnerRequest: MessageFns<UpdatePartnerRequest> = {
             break;
           }
 
-          message.apiKey = reader.string();
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.apiKeyExpiresAt = Timestamp.decode(reader, reader.uint32());
-          continue;
-        }
-        case 5: {
-          if (tag !== 40) {
-            break;
-          }
-
-          message.isActive = reader.bool();
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.updatedBy = reader.string();
+          message.data = Partner.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -512,6 +1212,389 @@ export const GetPartnerRequest: MessageFns<GetPartnerRequest> = {
           }
 
           message.id = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetPartnerResponse(): GetPartnerResponse {
+  return { success: false, message: "", data: undefined };
+}
+
+export const GetPartnerResponse: MessageFns<GetPartnerResponse> = {
+  encode(message: GetPartnerResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    if (message.data !== undefined) {
+      Partner.encode(message.data, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPartnerResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetPartnerResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.data = Partner.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseListPartnersRequest(): ListPartnersRequest {
+  return { page: 0, limit: 0, search: "", isActive: false, sortBy: "", sortOrder: "" };
+}
+
+export const ListPartnersRequest: MessageFns<ListPartnersRequest> = {
+  encode(message: ListPartnersRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.page !== 0) {
+      writer.uint32(8).int32(message.page);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(16).int32(message.limit);
+    }
+    if (message.search !== "") {
+      writer.uint32(26).string(message.search);
+    }
+    if (message.isActive !== false) {
+      writer.uint32(32).bool(message.isActive);
+    }
+    if (message.sortBy !== "") {
+      writer.uint32(42).string(message.sortBy);
+    }
+    if (message.sortOrder !== "") {
+      writer.uint32(50).string(message.sortOrder);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListPartnersRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListPartnersRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.page = reader.int32();
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.search = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.isActive = reader.bool();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.sortBy = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.sortOrder = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseListPartnersResponse(): ListPartnersResponse {
+  return { success: false, message: "", data: [], total: 0, page: 0, limit: 0 };
+}
+
+export const ListPartnersResponse: MessageFns<ListPartnersResponse> = {
+  encode(message: ListPartnersResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    for (const v of message.data) {
+      Partner.encode(v!, writer.uint32(26).fork()).join();
+    }
+    if (message.total !== 0) {
+      writer.uint32(32).int32(message.total);
+    }
+    if (message.page !== 0) {
+      writer.uint32(40).int32(message.page);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(48).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListPartnersResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListPartnersResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.data.push(Partner.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.total = reader.int32();
+          continue;
+        }
+        case 5: {
+          if (tag !== 40) {
+            break;
+          }
+
+          message.page = reader.int32();
+          continue;
+        }
+        case 6: {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseUpdatePartnerRequest(): UpdatePartnerRequest {
+  return { id: "", name: "", apiKeyExpiresAt: undefined, isActive: false, updatedBy: "" };
+}
+
+export const UpdatePartnerRequest: MessageFns<UpdatePartnerRequest> = {
+  encode(message: UpdatePartnerRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    if (message.apiKeyExpiresAt !== undefined) {
+      Timestamp.encode(message.apiKeyExpiresAt, writer.uint32(26).fork()).join();
+    }
+    if (message.isActive !== false) {
+      writer.uint32(32).bool(message.isActive);
+    }
+    if (message.updatedBy !== "") {
+      writer.uint32(42).string(message.updatedBy);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdatePartnerRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdatePartnerRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.apiKeyExpiresAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.isActive = reader.bool();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.updatedBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseUpdatePartnerResponse(): UpdatePartnerResponse {
+  return { success: false, message: "", data: undefined };
+}
+
+export const UpdatePartnerResponse: MessageFns<UpdatePartnerResponse> = {
+  encode(message: UpdatePartnerResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    if (message.data !== undefined) {
+      Partner.encode(message.data, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdatePartnerResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdatePartnerResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.data = Partner.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -572,25 +1655,25 @@ export const DeletePartnerRequest: MessageFns<DeletePartnerRequest> = {
   },
 };
 
-function createBaseListPartnersRequest(): ListPartnersRequest {
-  return { page: 0, pageSize: 0 };
+function createBaseDeletePartnerResponse(): DeletePartnerResponse {
+  return { success: false, message: "" };
 }
 
-export const ListPartnersRequest: MessageFns<ListPartnersRequest> = {
-  encode(message: ListPartnersRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.page !== 0) {
-      writer.uint32(8).uint32(message.page);
+export const DeletePartnerResponse: MessageFns<DeletePartnerResponse> = {
+  encode(message: DeletePartnerResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
     }
-    if (message.pageSize !== 0) {
-      writer.uint32(16).uint32(message.pageSize);
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ListPartnersRequest {
+  decode(input: BinaryReader | Uint8Array, length?: number): DeletePartnerResponse {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListPartnersRequest();
+    const message = createBaseDeletePartnerResponse();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -599,147 +1682,7 @@ export const ListPartnersRequest: MessageFns<ListPartnersRequest> = {
             break;
           }
 
-          message.page = reader.uint32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.pageSize = reader.uint32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
-    }
-    return message;
-  },
-};
-
-function createBaseListPartnersResponse(): ListPartnersResponse {
-  return { partners: [] };
-}
-
-export const ListPartnersResponse: MessageFns<ListPartnersResponse> = {
-  encode(message: ListPartnersResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    for (const v of message.partners) {
-      PartnerEntity.encode(v!, writer.uint32(10).fork()).join();
-    }
-    return writer;
-  },
-
-  decode(input: BinaryReader | Uint8Array, length?: number): ListPartnersResponse {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListPartnersResponse();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.partners.push(PartnerEntity.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
-    }
-    return message;
-  },
-};
-
-function createBaseApiKey(): ApiKey {
-  return {
-    id: "",
-    partnerId: "",
-    apiKey: "",
-    apiSecretHash: "",
-    hashAlgo: "",
-    status: "",
-    allowedIps: [],
-    allowedDomains: [],
-    usageCount: 0,
-    lastUsedAt: undefined,
-    description: "",
-    issuedFrom: "",
-    createdBy: "",
-    createdAt: undefined,
-    expiredAt: undefined,
-  };
-}
-
-export const ApiKey: MessageFns<ApiKey> = {
-  encode(message: ApiKey, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
-      writer.uint32(10).string(message.id);
-    }
-    if (message.partnerId !== "") {
-      writer.uint32(18).string(message.partnerId);
-    }
-    if (message.apiKey !== "") {
-      writer.uint32(26).string(message.apiKey);
-    }
-    if (message.apiSecretHash !== "") {
-      writer.uint32(34).string(message.apiSecretHash);
-    }
-    if (message.hashAlgo !== "") {
-      writer.uint32(42).string(message.hashAlgo);
-    }
-    if (message.status !== "") {
-      writer.uint32(50).string(message.status);
-    }
-    for (const v of message.allowedIps) {
-      writer.uint32(58).string(v!);
-    }
-    for (const v of message.allowedDomains) {
-      writer.uint32(66).string(v!);
-    }
-    if (message.usageCount !== 0) {
-      writer.uint32(72).uint64(message.usageCount);
-    }
-    if (message.lastUsedAt !== undefined) {
-      Timestamp.encode(message.lastUsedAt, writer.uint32(82).fork()).join();
-    }
-    if (message.description !== "") {
-      writer.uint32(90).string(message.description);
-    }
-    if (message.issuedFrom !== "") {
-      writer.uint32(98).string(message.issuedFrom);
-    }
-    if (message.createdBy !== "") {
-      writer.uint32(106).string(message.createdBy);
-    }
-    if (message.createdAt !== undefined) {
-      Timestamp.encode(message.createdAt, writer.uint32(114).fork()).join();
-    }
-    if (message.expiredAt !== undefined) {
-      Timestamp.encode(message.expiredAt, writer.uint32(122).fork()).join();
-    }
-    return writer;
-  },
-
-  decode(input: BinaryReader | Uint8Array, length?: number): ApiKey {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseApiKey();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.id = reader.string();
+          message.success = reader.bool();
           continue;
         }
         case 2: {
@@ -747,113 +1690,46 @@ export const ApiKey: MessageFns<ApiKey> = {
             break;
           }
 
-          message.partnerId = reader.string();
+          message.message = reader.string();
           continue;
         }
-        case 3: {
-          if (tag !== 26) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseValidateApiKeyRequest(): ValidateApiKeyRequest {
+  return { apiKey: "" };
+}
+
+export const ValidateApiKeyRequest: MessageFns<ValidateApiKeyRequest> = {
+  encode(message: ValidateApiKeyRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.apiKey !== "") {
+      writer.uint32(10).string(message.apiKey);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ValidateApiKeyRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseValidateApiKeyRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
             break;
           }
 
           message.apiKey = reader.string();
           continue;
         }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.apiSecretHash = reader.string();
-          continue;
-        }
-        case 5: {
-          if (tag !== 42) {
-            break;
-          }
-
-          message.hashAlgo = reader.string();
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.status = reader.string();
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          message.allowedIps.push(reader.string());
-          continue;
-        }
-        case 8: {
-          if (tag !== 66) {
-            break;
-          }
-
-          message.allowedDomains.push(reader.string());
-          continue;
-        }
-        case 9: {
-          if (tag !== 72) {
-            break;
-          }
-
-          message.usageCount = longToNumber(reader.uint64());
-          continue;
-        }
-        case 10: {
-          if (tag !== 82) {
-            break;
-          }
-
-          message.lastUsedAt = Timestamp.decode(reader, reader.uint32());
-          continue;
-        }
-        case 11: {
-          if (tag !== 90) {
-            break;
-          }
-
-          message.description = reader.string();
-          continue;
-        }
-        case 12: {
-          if (tag !== 98) {
-            break;
-          }
-
-          message.issuedFrom = reader.string();
-          continue;
-        }
-        case 13: {
-          if (tag !== 106) {
-            break;
-          }
-
-          message.createdBy = reader.string();
-          continue;
-        }
-        case 14: {
-          if (tag !== 114) {
-            break;
-          }
-
-          message.createdAt = Timestamp.decode(reader, reader.uint32());
-          continue;
-        }
-        case 15: {
-          if (tag !== 122) {
-            break;
-          }
-
-          message.expiredAt = Timestamp.decode(reader, reader.uint32());
-          continue;
-        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -864,40 +1740,37 @@ export const ApiKey: MessageFns<ApiKey> = {
   },
 };
 
-function createBaseIssueApiKeyRequest(): IssueApiKeyRequest {
-  return { partnerId: "", description: "", issuedFrom: "", createdBy: "" };
+function createBaseValidateApiKeyResponse(): ValidateApiKeyResponse {
+  return { success: false, message: "", data: undefined };
 }
 
-export const IssueApiKeyRequest: MessageFns<IssueApiKeyRequest> = {
-  encode(message: IssueApiKeyRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.partnerId !== "") {
-      writer.uint32(10).string(message.partnerId);
+export const ValidateApiKeyResponse: MessageFns<ValidateApiKeyResponse> = {
+  encode(message: ValidateApiKeyResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
     }
-    if (message.description !== "") {
-      writer.uint32(18).string(message.description);
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
     }
-    if (message.issuedFrom !== "") {
-      writer.uint32(26).string(message.issuedFrom);
-    }
-    if (message.createdBy !== "") {
-      writer.uint32(34).string(message.createdBy);
+    if (message.data !== undefined) {
+      Partner.encode(message.data, writer.uint32(26).fork()).join();
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): IssueApiKeyRequest {
+  decode(input: BinaryReader | Uint8Array, length?: number): ValidateApiKeyResponse {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseIssueApiKeyRequest();
+    const message = createBaseValidateApiKeyResponse();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1: {
-          if (tag !== 10) {
+          if (tag !== 8) {
             break;
           }
 
-          message.partnerId = reader.string();
+          message.success = reader.bool();
           continue;
         }
         case 2: {
@@ -905,7 +1778,7 @@ export const IssueApiKeyRequest: MessageFns<IssueApiKeyRequest> = {
             break;
           }
 
-          message.description = reader.string();
+          message.message = reader.string();
           continue;
         }
         case 3: {
@@ -913,15 +1786,7 @@ export const IssueApiKeyRequest: MessageFns<IssueApiKeyRequest> = {
             break;
           }
 
-          message.issuedFrom = reader.string();
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.createdBy = reader.string();
+          message.data = Partner.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -934,76 +1799,28 @@ export const IssueApiKeyRequest: MessageFns<IssueApiKeyRequest> = {
   },
 };
 
-function createBaseRevokeApiKeyRequest(): RevokeApiKeyRequest {
-  return { id: "", revokedBy: "" };
+function createBaseRegenerateApiKeyRequest(): RegenerateApiKeyRequest {
+  return { partnerId: "", expiresAt: undefined, updatedBy: "" };
 }
 
-export const RevokeApiKeyRequest: MessageFns<RevokeApiKeyRequest> = {
-  encode(message: RevokeApiKeyRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== "") {
-      writer.uint32(10).string(message.id);
-    }
-    if (message.revokedBy !== "") {
-      writer.uint32(18).string(message.revokedBy);
-    }
-    return writer;
-  },
-
-  decode(input: BinaryReader | Uint8Array, length?: number): RevokeApiKeyRequest {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseRevokeApiKeyRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.id = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.revokedBy = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
-    }
-    return message;
-  },
-};
-
-function createBaseListApiKeysRequest(): ListApiKeysRequest {
-  return { partnerId: "", page: 0, pageSize: 0 };
-}
-
-export const ListApiKeysRequest: MessageFns<ListApiKeysRequest> = {
-  encode(message: ListApiKeysRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+export const RegenerateApiKeyRequest: MessageFns<RegenerateApiKeyRequest> = {
+  encode(message: RegenerateApiKeyRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.partnerId !== "") {
       writer.uint32(10).string(message.partnerId);
     }
-    if (message.page !== 0) {
-      writer.uint32(16).uint32(message.page);
+    if (message.expiresAt !== undefined) {
+      Timestamp.encode(message.expiresAt, writer.uint32(18).fork()).join();
     }
-    if (message.pageSize !== 0) {
-      writer.uint32(24).uint32(message.pageSize);
+    if (message.updatedBy !== "") {
+      writer.uint32(26).string(message.updatedBy);
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ListApiKeysRequest {
+  decode(input: BinaryReader | Uint8Array, length?: number): RegenerateApiKeyRequest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListApiKeysRequest();
+    const message = createBaseRegenerateApiKeyRequest();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -1016,11 +1833,343 @@ export const ListApiKeysRequest: MessageFns<ListApiKeysRequest> = {
           continue;
         }
         case 2: {
-          if (tag !== 16) {
+          if (tag !== 18) {
             break;
           }
 
-          message.page = reader.uint32();
+          message.expiresAt = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.updatedBy = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseRegenerateApiKeyResponse(): RegenerateApiKeyResponse {
+  return { success: false, message: "", newApiKey: "" };
+}
+
+export const RegenerateApiKeyResponse: MessageFns<RegenerateApiKeyResponse> = {
+  encode(message: RegenerateApiKeyResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    if (message.newApiKey !== "") {
+      writer.uint32(26).string(message.newApiKey);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RegenerateApiKeyResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseRegenerateApiKeyResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.newApiKey = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseSetPartnerSettingRequest(): SetPartnerSettingRequest {
+  return { partnerId: "", settingKey: "", settingValue: "" };
+}
+
+export const SetPartnerSettingRequest: MessageFns<SetPartnerSettingRequest> = {
+  encode(message: SetPartnerSettingRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
+      writer.uint32(10).string(message.partnerId);
+    }
+    if (message.settingKey !== "") {
+      writer.uint32(18).string(message.settingKey);
+    }
+    if (message.settingValue !== "") {
+      writer.uint32(26).string(message.settingValue);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SetPartnerSettingRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSetPartnerSettingRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.settingKey = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.settingValue = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseSetPartnerSettingResponse(): SetPartnerSettingResponse {
+  return { success: false, message: "", data: undefined };
+}
+
+export const SetPartnerSettingResponse: MessageFns<SetPartnerSettingResponse> = {
+  encode(message: SetPartnerSettingResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    if (message.data !== undefined) {
+      PartnerSetting.encode(message.data, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SetPartnerSettingResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSetPartnerSettingResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.data = PartnerSetting.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetPartnerSettingsRequest(): GetPartnerSettingsRequest {
+  return { partnerId: "" };
+}
+
+export const GetPartnerSettingsRequest: MessageFns<GetPartnerSettingsRequest> = {
+  encode(message: GetPartnerSettingsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
+      writer.uint32(10).string(message.partnerId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPartnerSettingsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetPartnerSettingsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetPartnerSettingsResponse(): GetPartnerSettingsResponse {
+  return { success: false, message: "", data: [] };
+}
+
+export const GetPartnerSettingsResponse: MessageFns<GetPartnerSettingsResponse> = {
+  encode(message: GetPartnerSettingsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    for (const v of message.data) {
+      PartnerSetting.encode(v!, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPartnerSettingsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetPartnerSettingsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.data.push(PartnerSetting.decode(reader, reader.uint32()));
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseSetPartnerPermissionRequest(): SetPartnerPermissionRequest {
+  return { partnerId: "", permissionKey: "", isGranted: false };
+}
+
+export const SetPartnerPermissionRequest: MessageFns<SetPartnerPermissionRequest> = {
+  encode(message: SetPartnerPermissionRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
+      writer.uint32(10).string(message.partnerId);
+    }
+    if (message.permissionKey !== "") {
+      writer.uint32(18).string(message.permissionKey);
+    }
+    if (message.isGranted !== false) {
+      writer.uint32(24).bool(message.isGranted);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SetPartnerPermissionRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSetPartnerPermissionRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.permissionKey = reader.string();
           continue;
         }
         case 3: {
@@ -1028,7 +2177,7 @@ export const ListApiKeysRequest: MessageFns<ListApiKeysRequest> = {
             break;
           }
 
-          message.pageSize = reader.uint32();
+          message.isGranted = reader.bool();
           continue;
         }
       }
@@ -1041,22 +2190,81 @@ export const ListApiKeysRequest: MessageFns<ListApiKeysRequest> = {
   },
 };
 
-function createBaseListApiKeysResponse(): ListApiKeysResponse {
-  return { apiKeys: [] };
+function createBaseSetPartnerPermissionResponse(): SetPartnerPermissionResponse {
+  return { success: false, message: "", data: undefined };
 }
 
-export const ListApiKeysResponse: MessageFns<ListApiKeysResponse> = {
-  encode(message: ListApiKeysResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    for (const v of message.apiKeys) {
-      ApiKey.encode(v!, writer.uint32(10).fork()).join();
+export const SetPartnerPermissionResponse: MessageFns<SetPartnerPermissionResponse> = {
+  encode(message: SetPartnerPermissionResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    if (message.data !== undefined) {
+      PartnerPermission.encode(message.data, writer.uint32(26).fork()).join();
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ListApiKeysResponse {
+  decode(input: BinaryReader | Uint8Array, length?: number): SetPartnerPermissionResponse {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListApiKeysResponse();
+    const message = createBaseSetPartnerPermissionResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.data = PartnerPermission.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetPartnerPermissionsRequest(): GetPartnerPermissionsRequest {
+  return { partnerId: "" };
+}
+
+export const GetPartnerPermissionsRequest: MessageFns<GetPartnerPermissionsRequest> = {
+  encode(message: GetPartnerPermissionsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
+      writer.uint32(10).string(message.partnerId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPartnerPermissionsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetPartnerPermissionsRequest();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -1065,7 +2273,475 @@ export const ListApiKeysResponse: MessageFns<ListApiKeysResponse> = {
             break;
           }
 
-          message.apiKeys.push(ApiKey.decode(reader, reader.uint32()));
+          message.partnerId = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetPartnerPermissionsResponse(): GetPartnerPermissionsResponse {
+  return { success: false, message: "", data: [] };
+}
+
+export const GetPartnerPermissionsResponse: MessageFns<GetPartnerPermissionsResponse> = {
+  encode(message: GetPartnerPermissionsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    for (const v of message.data) {
+      PartnerPermission.encode(v!, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPartnerPermissionsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetPartnerPermissionsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.data.push(PartnerPermission.decode(reader, reader.uint32()));
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseIncrementPartnerUsageRequest(): IncrementPartnerUsageRequest {
+  return { partnerId: "", videoCount: 0, storageGb: 0, apiCallsCount: 0 };
+}
+
+export const IncrementPartnerUsageRequest: MessageFns<IncrementPartnerUsageRequest> = {
+  encode(message: IncrementPartnerUsageRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
+      writer.uint32(10).string(message.partnerId);
+    }
+    if (message.videoCount !== 0) {
+      writer.uint32(16).int32(message.videoCount);
+    }
+    if (message.storageGb !== 0) {
+      writer.uint32(25).double(message.storageGb);
+    }
+    if (message.apiCallsCount !== 0) {
+      writer.uint32(32).int32(message.apiCallsCount);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): IncrementPartnerUsageRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseIncrementPartnerUsageRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.videoCount = reader.int32();
+          continue;
+        }
+        case 3: {
+          if (tag !== 25) {
+            break;
+          }
+
+          message.storageGb = reader.double();
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.apiCallsCount = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseIncrementPartnerUsageResponse(): IncrementPartnerUsageResponse {
+  return { success: false, message: "" };
+}
+
+export const IncrementPartnerUsageResponse: MessageFns<IncrementPartnerUsageResponse> = {
+  encode(message: IncrementPartnerUsageResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): IncrementPartnerUsageResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseIncrementPartnerUsageResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetPartnerUsageRequest(): GetPartnerUsageRequest {
+  return { partnerId: "", month: undefined };
+}
+
+export const GetPartnerUsageRequest: MessageFns<GetPartnerUsageRequest> = {
+  encode(message: GetPartnerUsageRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
+      writer.uint32(10).string(message.partnerId);
+    }
+    if (message.month !== undefined) {
+      Timestamp.encode(message.month, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPartnerUsageRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetPartnerUsageRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.month = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetPartnerUsageResponse(): GetPartnerUsageResponse {
+  return { success: false, message: "", data: undefined };
+}
+
+export const GetPartnerUsageResponse: MessageFns<GetPartnerUsageResponse> = {
+  encode(message: GetPartnerUsageResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    if (message.data !== undefined) {
+      PartnerUsage.encode(message.data, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPartnerUsageResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetPartnerUsageResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.data = PartnerUsage.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetPartnerAuditLogsRequest(): GetPartnerAuditLogsRequest {
+  return { partnerId: "", page: 0, limit: 0, action: "", fromDate: undefined, toDate: undefined };
+}
+
+export const GetPartnerAuditLogsRequest: MessageFns<GetPartnerAuditLogsRequest> = {
+  encode(message: GetPartnerAuditLogsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.partnerId !== "") {
+      writer.uint32(10).string(message.partnerId);
+    }
+    if (message.page !== 0) {
+      writer.uint32(16).int32(message.page);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(24).int32(message.limit);
+    }
+    if (message.action !== "") {
+      writer.uint32(34).string(message.action);
+    }
+    if (message.fromDate !== undefined) {
+      Timestamp.encode(message.fromDate, writer.uint32(42).fork()).join();
+    }
+    if (message.toDate !== undefined) {
+      Timestamp.encode(message.toDate, writer.uint32(50).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPartnerAuditLogsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetPartnerAuditLogsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.partnerId = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.page = reader.int32();
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.action = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.fromDate = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.toDate = Timestamp.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseGetPartnerAuditLogsResponse(): GetPartnerAuditLogsResponse {
+  return { success: false, message: "", data: [], total: 0, page: 0, limit: 0 };
+}
+
+export const GetPartnerAuditLogsResponse: MessageFns<GetPartnerAuditLogsResponse> = {
+  encode(message: GetPartnerAuditLogsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    for (const v of message.data) {
+      PartnerAuditLog.encode(v!, writer.uint32(26).fork()).join();
+    }
+    if (message.total !== 0) {
+      writer.uint32(32).int32(message.total);
+    }
+    if (message.page !== 0) {
+      writer.uint32(40).int32(message.page);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(48).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetPartnerAuditLogsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetPartnerAuditLogsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.data.push(PartnerAuditLog.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 4: {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.total = reader.int32();
+          continue;
+        }
+        case 5: {
+          if (tag !== 40) {
+            break;
+          }
+
+          message.page = reader.int32();
+          continue;
+        }
+        case 6: {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.limit = reader.int32();
           continue;
         }
       }
@@ -1079,81 +2755,127 @@ export const ListApiKeysResponse: MessageFns<ListApiKeysResponse> = {
 };
 
 /**
- * 파트너 관리를 위한 gRPC 서비스 정의입니다. 각 RPC는 파트너 도메인의
- * 비즈니스 작업에 매핑됩니다.
+ * =====================================================================
+ * Partner Service gRPC 서비스 정의
+ * =====================================================================
  */
 
 export interface PartnerServiceClient {
-  /** 새 파트너를 생성하고 영구 엔터티를 반환합니다. 서비스는 API 키와 같은 생략된 필드에 대해 기본값을 생성해야 합니다. */
+  /** 파트너 기본 관리 */
 
-  createPartner(request: CreatePartnerRequest): Observable<PartnerEntity>;
+  createPartner(request: CreatePartnerRequest): Observable<CreatePartnerResponse>;
 
-  /** ID로 파트너를 검색합니다. */
-
-  getPartner(request: GetPartnerRequest): Observable<PartnerEntity>;
-
-  /** 파트너를 나열하며, 선택적으로 페이지 매김을 지원합니다. */
+  getPartner(request: GetPartnerRequest): Observable<GetPartnerResponse>;
 
   listPartners(request: ListPartnersRequest): Observable<ListPartnersResponse>;
 
-  updatePartner(request: UpdatePartnerRequest): Observable<PartnerEntity>;
+  updatePartner(request: UpdatePartnerRequest): Observable<UpdatePartnerResponse>;
 
-  /** 파트너를 소프트 삭제합니다. 삭제된 파트너는 대부분의 목록에서 숨겨집니다. */
+  deletePartner(request: DeletePartnerRequest): Observable<DeletePartnerResponse>;
 
-  deletePartner(request: DeletePartnerRequest): Observable<Empty>;
+  /** API Key 관리 */
 
-  /** 파트너를 위한 새 API 키를 발급합니다. */
+  validateApiKey(request: ValidateApiKeyRequest): Observable<ValidateApiKeyResponse>;
 
-  issueApiKey(request: IssueApiKeyRequest): Observable<ApiKey>;
+  regenerateApiKey(request: RegenerateApiKeyRequest): Observable<RegenerateApiKeyResponse>;
 
-  /** 파트너의 모든 API 키를 나열합니다. */
+  /** 설정 관리 */
 
-  listApiKeys(request: ListApiKeysRequest): Observable<ListApiKeysResponse>;
+  setPartnerSetting(request: SetPartnerSettingRequest): Observable<SetPartnerSettingResponse>;
 
-  /** 기존 API 키를 해지합니다. */
+  getPartnerSettings(request: GetPartnerSettingsRequest): Observable<GetPartnerSettingsResponse>;
 
-  revokeApiKey(request: RevokeApiKeyRequest): Observable<Empty>;
+  /** 권한 관리 */
+
+  setPartnerPermission(request: SetPartnerPermissionRequest): Observable<SetPartnerPermissionResponse>;
+
+  getPartnerPermissions(request: GetPartnerPermissionsRequest): Observable<GetPartnerPermissionsResponse>;
+
+  /** 사용량 관리 */
+
+  incrementPartnerUsage(request: IncrementPartnerUsageRequest): Observable<IncrementPartnerUsageResponse>;
+
+  getPartnerUsage(request: GetPartnerUsageRequest): Observable<GetPartnerUsageResponse>;
+
+  /** 감사 로그 */
+
+  getPartnerAuditLogs(request: GetPartnerAuditLogsRequest): Observable<GetPartnerAuditLogsResponse>;
 }
 
 /**
- * 파트너 관리를 위한 gRPC 서비스 정의입니다. 각 RPC는 파트너 도메인의
- * 비즈니스 작업에 매핑됩니다.
+ * =====================================================================
+ * Partner Service gRPC 서비스 정의
+ * =====================================================================
  */
 
 export interface PartnerServiceController {
-  /** 새 파트너를 생성하고 영구 엔터티를 반환합니다. 서비스는 API 키와 같은 생략된 필드에 대해 기본값을 생성해야 합니다. */
+  /** 파트너 기본 관리 */
 
-  createPartner(request: CreatePartnerRequest): Promise<PartnerEntity> | Observable<PartnerEntity> | PartnerEntity;
+  createPartner(
+    request: CreatePartnerRequest,
+  ): Promise<CreatePartnerResponse> | Observable<CreatePartnerResponse> | CreatePartnerResponse;
 
-  /** ID로 파트너를 검색합니다. */
-
-  getPartner(request: GetPartnerRequest): Promise<PartnerEntity> | Observable<PartnerEntity> | PartnerEntity;
-
-  /** 파트너를 나열하며, 선택적으로 페이지 매김을 지원합니다. */
+  getPartner(
+    request: GetPartnerRequest,
+  ): Promise<GetPartnerResponse> | Observable<GetPartnerResponse> | GetPartnerResponse;
 
   listPartners(
     request: ListPartnersRequest,
   ): Promise<ListPartnersResponse> | Observable<ListPartnersResponse> | ListPartnersResponse;
 
-  updatePartner(request: UpdatePartnerRequest): Promise<PartnerEntity> | Observable<PartnerEntity> | PartnerEntity;
+  updatePartner(
+    request: UpdatePartnerRequest,
+  ): Promise<UpdatePartnerResponse> | Observable<UpdatePartnerResponse> | UpdatePartnerResponse;
 
-  /** 파트너를 소프트 삭제합니다. 삭제된 파트너는 대부분의 목록에서 숨겨집니다. */
+  deletePartner(
+    request: DeletePartnerRequest,
+  ): Promise<DeletePartnerResponse> | Observable<DeletePartnerResponse> | DeletePartnerResponse;
 
-  deletePartner(request: DeletePartnerRequest): void;
+  /** API Key 관리 */
 
-  /** 파트너를 위한 새 API 키를 발급합니다. */
+  validateApiKey(
+    request: ValidateApiKeyRequest,
+  ): Promise<ValidateApiKeyResponse> | Observable<ValidateApiKeyResponse> | ValidateApiKeyResponse;
 
-  issueApiKey(request: IssueApiKeyRequest): Promise<ApiKey> | Observable<ApiKey> | ApiKey;
+  regenerateApiKey(
+    request: RegenerateApiKeyRequest,
+  ): Promise<RegenerateApiKeyResponse> | Observable<RegenerateApiKeyResponse> | RegenerateApiKeyResponse;
 
-  /** 파트너의 모든 API 키를 나열합니다. */
+  /** 설정 관리 */
 
-  listApiKeys(
-    request: ListApiKeysRequest,
-  ): Promise<ListApiKeysResponse> | Observable<ListApiKeysResponse> | ListApiKeysResponse;
+  setPartnerSetting(
+    request: SetPartnerSettingRequest,
+  ): Promise<SetPartnerSettingResponse> | Observable<SetPartnerSettingResponse> | SetPartnerSettingResponse;
 
-  /** 기존 API 키를 해지합니다. */
+  getPartnerSettings(
+    request: GetPartnerSettingsRequest,
+  ): Promise<GetPartnerSettingsResponse> | Observable<GetPartnerSettingsResponse> | GetPartnerSettingsResponse;
 
-  revokeApiKey(request: RevokeApiKeyRequest): void;
+  /** 권한 관리 */
+
+  setPartnerPermission(
+    request: SetPartnerPermissionRequest,
+  ): Promise<SetPartnerPermissionResponse> | Observable<SetPartnerPermissionResponse> | SetPartnerPermissionResponse;
+
+  getPartnerPermissions(
+    request: GetPartnerPermissionsRequest,
+  ): Promise<GetPartnerPermissionsResponse> | Observable<GetPartnerPermissionsResponse> | GetPartnerPermissionsResponse;
+
+  /** 사용량 관리 */
+
+  incrementPartnerUsage(
+    request: IncrementPartnerUsageRequest,
+  ): Promise<IncrementPartnerUsageResponse> | Observable<IncrementPartnerUsageResponse> | IncrementPartnerUsageResponse;
+
+  getPartnerUsage(
+    request: GetPartnerUsageRequest,
+  ): Promise<GetPartnerUsageResponse> | Observable<GetPartnerUsageResponse> | GetPartnerUsageResponse;
+
+  /** 감사 로그 */
+
+  getPartnerAuditLogs(
+    request: GetPartnerAuditLogsRequest,
+  ): Promise<GetPartnerAuditLogsResponse> | Observable<GetPartnerAuditLogsResponse> | GetPartnerAuditLogsResponse;
 }
 
 export function PartnerServiceControllerMethods() {
@@ -1164,9 +2886,15 @@ export function PartnerServiceControllerMethods() {
       "listPartners",
       "updatePartner",
       "deletePartner",
-      "issueApiKey",
-      "listApiKeys",
-      "revokeApiKey",
+      "validateApiKey",
+      "regenerateApiKey",
+      "setPartnerSetting",
+      "getPartnerSettings",
+      "setPartnerPermission",
+      "getPartnerPermissions",
+      "incrementPartnerUsage",
+      "getPartnerUsage",
+      "getPartnerAuditLogs",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
@@ -1183,34 +2911,34 @@ export function PartnerServiceControllerMethods() {
 export const PARTNER_SERVICE_NAME = "PartnerService";
 
 /**
- * 파트너 관리를 위한 gRPC 서비스 정의입니다. 각 RPC는 파트너 도메인의
- * 비즈니스 작업에 매핑됩니다.
+ * =====================================================================
+ * Partner Service gRPC 서비스 정의
+ * =====================================================================
  */
 export type PartnerServiceService = typeof PartnerServiceService;
 export const PartnerServiceService = {
-  /** 새 파트너를 생성하고 영구 엔터티를 반환합니다. 서비스는 API 키와 같은 생략된 필드에 대해 기본값을 생성해야 합니다. */
+  /** 파트너 기본 관리 */
   createPartner: {
-    path: "/partner.PartnerService/CreatePartner",
+    path: "/partner.v1.PartnerService/CreatePartner",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: CreatePartnerRequest): Buffer => Buffer.from(CreatePartnerRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): CreatePartnerRequest => CreatePartnerRequest.decode(value),
-    responseSerialize: (value: PartnerEntity): Buffer => Buffer.from(PartnerEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): PartnerEntity => PartnerEntity.decode(value),
+    responseSerialize: (value: CreatePartnerResponse): Buffer =>
+      Buffer.from(CreatePartnerResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CreatePartnerResponse => CreatePartnerResponse.decode(value),
   },
-  /** ID로 파트너를 검색합니다. */
   getPartner: {
-    path: "/partner.PartnerService/GetPartner",
+    path: "/partner.v1.PartnerService/GetPartner",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: GetPartnerRequest): Buffer => Buffer.from(GetPartnerRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): GetPartnerRequest => GetPartnerRequest.decode(value),
-    responseSerialize: (value: PartnerEntity): Buffer => Buffer.from(PartnerEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): PartnerEntity => PartnerEntity.decode(value),
+    responseSerialize: (value: GetPartnerResponse): Buffer => Buffer.from(GetPartnerResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetPartnerResponse => GetPartnerResponse.decode(value),
   },
-  /** 파트너를 나열하며, 선택적으로 페이지 매김을 지원합니다. */
   listPartners: {
-    path: "/partner.PartnerService/ListPartners",
+    path: "/partner.v1.PartnerService/ListPartners",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: ListPartnersRequest): Buffer => Buffer.from(ListPartnersRequest.encode(value).finish()),
@@ -1220,83 +2948,152 @@ export const PartnerServiceService = {
     responseDeserialize: (value: Buffer): ListPartnersResponse => ListPartnersResponse.decode(value),
   },
   updatePartner: {
-    path: "/partner.PartnerService/UpdatePartner",
+    path: "/partner.v1.PartnerService/UpdatePartner",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: UpdatePartnerRequest): Buffer => Buffer.from(UpdatePartnerRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): UpdatePartnerRequest => UpdatePartnerRequest.decode(value),
-    responseSerialize: (value: PartnerEntity): Buffer => Buffer.from(PartnerEntity.encode(value).finish()),
-    responseDeserialize: (value: Buffer): PartnerEntity => PartnerEntity.decode(value),
+    responseSerialize: (value: UpdatePartnerResponse): Buffer =>
+      Buffer.from(UpdatePartnerResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): UpdatePartnerResponse => UpdatePartnerResponse.decode(value),
   },
-  /** 파트너를 소프트 삭제합니다. 삭제된 파트너는 대부분의 목록에서 숨겨집니다. */
   deletePartner: {
-    path: "/partner.PartnerService/DeletePartner",
+    path: "/partner.v1.PartnerService/DeletePartner",
     requestStream: false,
     responseStream: false,
     requestSerialize: (value: DeletePartnerRequest): Buffer => Buffer.from(DeletePartnerRequest.encode(value).finish()),
     requestDeserialize: (value: Buffer): DeletePartnerRequest => DeletePartnerRequest.decode(value),
-    responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
-    responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
+    responseSerialize: (value: DeletePartnerResponse): Buffer =>
+      Buffer.from(DeletePartnerResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): DeletePartnerResponse => DeletePartnerResponse.decode(value),
   },
-  /** 파트너를 위한 새 API 키를 발급합니다. */
-  issueApiKey: {
-    path: "/partner.PartnerService/IssueApiKey",
+  /** API Key 관리 */
+  validateApiKey: {
+    path: "/partner.v1.PartnerService/ValidateApiKey",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: IssueApiKeyRequest): Buffer => Buffer.from(IssueApiKeyRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): IssueApiKeyRequest => IssueApiKeyRequest.decode(value),
-    responseSerialize: (value: ApiKey): Buffer => Buffer.from(ApiKey.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ApiKey => ApiKey.decode(value),
+    requestSerialize: (value: ValidateApiKeyRequest): Buffer =>
+      Buffer.from(ValidateApiKeyRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ValidateApiKeyRequest => ValidateApiKeyRequest.decode(value),
+    responseSerialize: (value: ValidateApiKeyResponse): Buffer =>
+      Buffer.from(ValidateApiKeyResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ValidateApiKeyResponse => ValidateApiKeyResponse.decode(value),
   },
-  /** 파트너의 모든 API 키를 나열합니다. */
-  listApiKeys: {
-    path: "/partner.PartnerService/ListApiKeys",
+  regenerateApiKey: {
+    path: "/partner.v1.PartnerService/RegenerateApiKey",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: ListApiKeysRequest): Buffer => Buffer.from(ListApiKeysRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): ListApiKeysRequest => ListApiKeysRequest.decode(value),
-    responseSerialize: (value: ListApiKeysResponse): Buffer => Buffer.from(ListApiKeysResponse.encode(value).finish()),
-    responseDeserialize: (value: Buffer): ListApiKeysResponse => ListApiKeysResponse.decode(value),
+    requestSerialize: (value: RegenerateApiKeyRequest): Buffer =>
+      Buffer.from(RegenerateApiKeyRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): RegenerateApiKeyRequest => RegenerateApiKeyRequest.decode(value),
+    responseSerialize: (value: RegenerateApiKeyResponse): Buffer =>
+      Buffer.from(RegenerateApiKeyResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): RegenerateApiKeyResponse => RegenerateApiKeyResponse.decode(value),
   },
-  /** 기존 API 키를 해지합니다. */
-  revokeApiKey: {
-    path: "/partner.PartnerService/RevokeApiKey",
+  /** 설정 관리 */
+  setPartnerSetting: {
+    path: "/partner.v1.PartnerService/SetPartnerSetting",
     requestStream: false,
     responseStream: false,
-    requestSerialize: (value: RevokeApiKeyRequest): Buffer => Buffer.from(RevokeApiKeyRequest.encode(value).finish()),
-    requestDeserialize: (value: Buffer): RevokeApiKeyRequest => RevokeApiKeyRequest.decode(value),
-    responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
-    responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
+    requestSerialize: (value: SetPartnerSettingRequest): Buffer =>
+      Buffer.from(SetPartnerSettingRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): SetPartnerSettingRequest => SetPartnerSettingRequest.decode(value),
+    responseSerialize: (value: SetPartnerSettingResponse): Buffer =>
+      Buffer.from(SetPartnerSettingResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): SetPartnerSettingResponse => SetPartnerSettingResponse.decode(value),
+  },
+  getPartnerSettings: {
+    path: "/partner.v1.PartnerService/GetPartnerSettings",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: GetPartnerSettingsRequest): Buffer =>
+      Buffer.from(GetPartnerSettingsRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetPartnerSettingsRequest => GetPartnerSettingsRequest.decode(value),
+    responseSerialize: (value: GetPartnerSettingsResponse): Buffer =>
+      Buffer.from(GetPartnerSettingsResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetPartnerSettingsResponse => GetPartnerSettingsResponse.decode(value),
+  },
+  /** 권한 관리 */
+  setPartnerPermission: {
+    path: "/partner.v1.PartnerService/SetPartnerPermission",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: SetPartnerPermissionRequest): Buffer =>
+      Buffer.from(SetPartnerPermissionRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): SetPartnerPermissionRequest => SetPartnerPermissionRequest.decode(value),
+    responseSerialize: (value: SetPartnerPermissionResponse): Buffer =>
+      Buffer.from(SetPartnerPermissionResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): SetPartnerPermissionResponse => SetPartnerPermissionResponse.decode(value),
+  },
+  getPartnerPermissions: {
+    path: "/partner.v1.PartnerService/GetPartnerPermissions",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: GetPartnerPermissionsRequest): Buffer =>
+      Buffer.from(GetPartnerPermissionsRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetPartnerPermissionsRequest => GetPartnerPermissionsRequest.decode(value),
+    responseSerialize: (value: GetPartnerPermissionsResponse): Buffer =>
+      Buffer.from(GetPartnerPermissionsResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetPartnerPermissionsResponse => GetPartnerPermissionsResponse.decode(value),
+  },
+  /** 사용량 관리 */
+  incrementPartnerUsage: {
+    path: "/partner.v1.PartnerService/IncrementPartnerUsage",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: IncrementPartnerUsageRequest): Buffer =>
+      Buffer.from(IncrementPartnerUsageRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): IncrementPartnerUsageRequest => IncrementPartnerUsageRequest.decode(value),
+    responseSerialize: (value: IncrementPartnerUsageResponse): Buffer =>
+      Buffer.from(IncrementPartnerUsageResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): IncrementPartnerUsageResponse => IncrementPartnerUsageResponse.decode(value),
+  },
+  getPartnerUsage: {
+    path: "/partner.v1.PartnerService/GetPartnerUsage",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: GetPartnerUsageRequest): Buffer =>
+      Buffer.from(GetPartnerUsageRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetPartnerUsageRequest => GetPartnerUsageRequest.decode(value),
+    responseSerialize: (value: GetPartnerUsageResponse): Buffer =>
+      Buffer.from(GetPartnerUsageResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetPartnerUsageResponse => GetPartnerUsageResponse.decode(value),
+  },
+  /** 감사 로그 */
+  getPartnerAuditLogs: {
+    path: "/partner.v1.PartnerService/GetPartnerAuditLogs",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: GetPartnerAuditLogsRequest): Buffer =>
+      Buffer.from(GetPartnerAuditLogsRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetPartnerAuditLogsRequest => GetPartnerAuditLogsRequest.decode(value),
+    responseSerialize: (value: GetPartnerAuditLogsResponse): Buffer =>
+      Buffer.from(GetPartnerAuditLogsResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetPartnerAuditLogsResponse => GetPartnerAuditLogsResponse.decode(value),
   },
 } as const;
 
 export interface PartnerServiceServer extends UntypedServiceImplementation {
-  /** 새 파트너를 생성하고 영구 엔터티를 반환합니다. 서비스는 API 키와 같은 생략된 필드에 대해 기본값을 생성해야 합니다. */
-  createPartner: handleUnaryCall<CreatePartnerRequest, PartnerEntity>;
-  /** ID로 파트너를 검색합니다. */
-  getPartner: handleUnaryCall<GetPartnerRequest, PartnerEntity>;
-  /** 파트너를 나열하며, 선택적으로 페이지 매김을 지원합니다. */
+  /** 파트너 기본 관리 */
+  createPartner: handleUnaryCall<CreatePartnerRequest, CreatePartnerResponse>;
+  getPartner: handleUnaryCall<GetPartnerRequest, GetPartnerResponse>;
   listPartners: handleUnaryCall<ListPartnersRequest, ListPartnersResponse>;
-  updatePartner: handleUnaryCall<UpdatePartnerRequest, PartnerEntity>;
-  /** 파트너를 소프트 삭제합니다. 삭제된 파트너는 대부분의 목록에서 숨겨집니다. */
-  deletePartner: handleUnaryCall<DeletePartnerRequest, Empty>;
-  /** 파트너를 위한 새 API 키를 발급합니다. */
-  issueApiKey: handleUnaryCall<IssueApiKeyRequest, ApiKey>;
-  /** 파트너의 모든 API 키를 나열합니다. */
-  listApiKeys: handleUnaryCall<ListApiKeysRequest, ListApiKeysResponse>;
-  /** 기존 API 키를 해지합니다. */
-  revokeApiKey: handleUnaryCall<RevokeApiKeyRequest, Empty>;
-}
-
-function longToNumber(int64: { toString(): string }): number {
-  const num = globalThis.Number(int64.toString());
-  if (num > globalThis.Number.MAX_SAFE_INTEGER) {
-    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
-  }
-  if (num < globalThis.Number.MIN_SAFE_INTEGER) {
-    throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
-  }
-  return num;
+  updatePartner: handleUnaryCall<UpdatePartnerRequest, UpdatePartnerResponse>;
+  deletePartner: handleUnaryCall<DeletePartnerRequest, DeletePartnerResponse>;
+  /** API Key 관리 */
+  validateApiKey: handleUnaryCall<ValidateApiKeyRequest, ValidateApiKeyResponse>;
+  regenerateApiKey: handleUnaryCall<RegenerateApiKeyRequest, RegenerateApiKeyResponse>;
+  /** 설정 관리 */
+  setPartnerSetting: handleUnaryCall<SetPartnerSettingRequest, SetPartnerSettingResponse>;
+  getPartnerSettings: handleUnaryCall<GetPartnerSettingsRequest, GetPartnerSettingsResponse>;
+  /** 권한 관리 */
+  setPartnerPermission: handleUnaryCall<SetPartnerPermissionRequest, SetPartnerPermissionResponse>;
+  getPartnerPermissions: handleUnaryCall<GetPartnerPermissionsRequest, GetPartnerPermissionsResponse>;
+  /** 사용량 관리 */
+  incrementPartnerUsage: handleUnaryCall<IncrementPartnerUsageRequest, IncrementPartnerUsageResponse>;
+  getPartnerUsage: handleUnaryCall<GetPartnerUsageRequest, GetPartnerUsageResponse>;
+  /** 감사 로그 */
+  getPartnerAuditLogs: handleUnaryCall<GetPartnerAuditLogsRequest, GetPartnerAuditLogsResponse>;
 }
 
 export interface MessageFns<T> {

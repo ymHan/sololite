@@ -1,126 +1,323 @@
 syntax = "proto3";
 
-package partner;
+package partner.v1;
 
-// timestamp 및 빈 응답 메시지를 위한 기본 제공 Well Known Types를 가져옵니다.
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 
-// 시스템에서 파트너를 나타내는 메시지입니다. 이는 partner_service.sql 스키마를 반영하며
-// 감사 및 라이프사이클 필드를 포함합니다.
-message PartnerEntity {
-  string id = 1;                                    // 파트너의 고유 식별자(UUID 문자열로 인코딩됨).
-  string name = 2;                                  // 사람이 읽을 수 있는 파트너 이름.
-  string api_key = 3;                               // 파트너를 대신하여 요청을 인증하기 위한 64자리 API 키.
-  google.protobuf.Timestamp api_key_expires_at = 4; // API 키의 만료 타임스탬프. 키가 만료되지 않을 경우 null일 수 있습니다.
-  bool is_active = 5;                               // 파트너 계정이 활성 상태인지 여부를 나타냅니다.
-  string created_by = 6;                            // 파트너를 생성한 사용자 또는 서비스 식별자.
-  string updated_by = 7;                            // 파트너를 마지막으로 수정한 사용자 또는 서비스 식별자.
-  google.protobuf.Timestamp created_at = 8;         // 생성 타임스탬프.
-  google.protobuf.Timestamp updated_at = 9;         // 마지막 업데이트 타임스탬프.
-  google.protobuf.Timestamp deleted_at = 10;        // 소프트 삭제 타임스탬프. 설정되면 해당 레코드는 삭제된 것으로 간주됩니다.
+// =====================================================================
+// Partner Service gRPC 정의
+// Solo Lite - 파트너/기관 관리 서비스
+// =====================================================================
+
+// 파트너 기본 정보
+message Partner {
+  string id = 1;                                    // 파트너 고유 식별자 (UUID)
+  string name = 2;                                  // 파트너명 (기관/회사명)
+  string api_key = 3;                               // 파트너 API Key (인증용)
+  google.protobuf.Timestamp api_key_expires_at = 4; // API Key 만료 시각 (NULL=만료 없음)
+  bool is_active = 5;                               // 활성 여부 (TRUE=사용 가능, FALSE=비활성화)
+  string created_by = 6;                            // 생성자 ID (user/admin UUID)
+  string updated_by = 7;                            // 마지막 수정자 ID
+  google.protobuf.Timestamp created_at = 8;         // 생성 시각
+  google.protobuf.Timestamp updated_at = 9;         // 수정 시각
+  google.protobuf.Timestamp deleted_at = 10;       // soft delete 시각 (NULL=유효)
 }
 
-// 새 파트너를 생성하기 위한 요청 메시지입니다. API 키와 만료는 선택 사항이며,
-// 생략된 경우 서비스가 키를 생성하고 만료 없이 남겨둬야 합니다.
+// 파트너 설정 정보
+message PartnerSetting {
+  string id = 1;                                    // 설정 고유 식별자
+  string partner_id = 2;                            // 파트너 ID (FK)
+  string setting_key = 3;                           // 설정 키 (예: max_video_duration, allowed_formats)
+  string setting_value = 4;                         // 설정 값 (JSON 문자열)
+  google.protobuf.Timestamp created_at = 5;         // 생성 시각
+  google.protobuf.Timestamp updated_at = 6;         // 수정 시각
+  google.protobuf.Timestamp deleted_at = 7;         // soft delete 시각
+}
+
+// 파트너 권한 정보
+message PartnerPermission {
+  string id = 1;                                    // 권한 고유 식별자
+  string partner_id = 2;                            // 파트너 ID (FK)
+  string permission_key = 3;                        // 권한 키 (예: video.upload, clip.create)
+  bool is_granted = 4;                              // 권한 부여 여부 (TRUE=허용, FALSE=차단)
+  google.protobuf.Timestamp created_at = 5;         // 생성 시각
+  google.protobuf.Timestamp updated_at = 6;         // 수정 시각
+  google.protobuf.Timestamp deleted_at = 7;         // soft delete 시각
+}
+
+// 파트너 사용량 정보
+message PartnerUsage {
+  string id = 1;                                    // 사용량 고유 식별자
+  string partner_id = 2;                            // 파트너 ID (FK)
+  google.protobuf.Timestamp month = 3;              // 추적 월 (YYYY-MM-01 형식)
+  int32 video_count = 4;                           // 비디오 업로드 수
+  double storage_gb = 5;                            // 사용 스토리지 (GB)
+  int32 api_calls_count = 6;                        // API 호출 수
+  google.protobuf.Timestamp created_at = 7;         // 생성 시각
+  google.protobuf.Timestamp updated_at = 8;         // 수정 시각
+}
+
+// 파트너 감사 로그 정보
+message PartnerAuditLog {
+  string id = 1;                                    // 감사 로그 고유 식별자
+  string partner_id = 2;                            // 파트너 ID (FK)
+  string action = 3;                                // 수행된 작업 (예: created, updated, deleted, api_key_rotated)
+  string actor_id = 4;                              // 작업 수행자 ID (user/admin UUID)
+  string old_values = 5;                            // 변경 전 값들 (JSON 문자열)
+  string new_values = 6;                            // 변경 후 값들 (JSON 문자열)
+  string ip_address = 7;                            // 작업 수행 IP 주소
+  string user_agent = 8;                            // 사용자 에이전트 정보
+  google.protobuf.Timestamp created_at = 9;         // 작업 수행 시각
+}
+
+// =====================================================================
+// 요청/응답 메시지 정의
+// =====================================================================
+
+// 파트너 생성 요청
 message CreatePartnerRequest {
-  string name = 1;
-  string api_key = 2;
-  google.protobuf.Timestamp api_key_expires_at = 3;
-  bool is_active = 4;
-  string created_by = 5;
+  string name = 1;                                  // 파트너명
+  google.protobuf.Timestamp api_key_expires_at = 2; // API Key 만료 시각 (선택사항)
+  bool is_active = 3;                               // 활성 여부 (기본값: true)
+  string created_by = 4;                            // 생성자 ID
 }
 
-// 기존 파트너를 업데이트하기 위한 요청 메시지입니다. 설정되지 않은 필드(0 값)는
-// 서비스에서 무시해야 합니다.
-message UpdatePartnerRequest {
-  string id = 1;
-  string name = 2;
-  string api_key = 3;
-  google.protobuf.Timestamp api_key_expires_at = 4;
-  bool is_active = 5;
-  string updated_by = 6;
+// 파트너 생성 응답
+message CreatePartnerResponse {
+  bool success = 1;                                 // 성공 여부
+  string message = 2;                              // 응답 메시지
+  Partner data = 3;                                // 생성된 파트너 정보
 }
 
-// ID로 단일 파트너를 검색하기 위한 요청 메시지입니다.
+// 파트너 조회 요청
 message GetPartnerRequest {
-  string id = 1;
+  string id = 1;                                   // 파트너 ID
 }
 
-// ID로 파트너를 삭제(소프트 삭제)하기 위한 요청 메시지입니다. 서비스는
-// deleted_at을 설정하여 논리적 삭제를 구현할 수 있습니다.
-message DeletePartnerRequest {
-  string id = 1;
-  string deleted_by = 2;
+// 파트너 조회 응답
+message GetPartnerResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  Partner data = 3;                               // 파트너 정보
 }
 
-// 파트너 목록을 나열하기 위한 페이지 매개변수입니다. 페이지 번호는 1부터 시작합니다.
+// 파트너 목록 조회 요청
 message ListPartnersRequest {
-  uint32 page = 1;
-  uint32 page_size = 2;
+  int32 page = 1;                                  // 페이지 번호 (기본값: 1)
+  int32 limit = 2;                                 // 페이지당 항목 수 (기본값: 20)
+  string search = 3;                               // 검색어 (파트너명)
+  bool is_active = 4;                              // 활성 상태 필터
+  string sort_by = 5;                              // 정렬 기준 (기본값: created_at)
+  string sort_order = 6;                            // 정렬 순서 (asc, desc)
 }
 
-// 파트너 목록을 포함하는 응답 메시지입니다. 향후 더 고급 페이지 매김을 위해
-// 총 개수와 같은 추가 필드를 추가할 수 있습니다.
+// 파트너 목록 조회 응답
 message ListPartnersResponse {
-  repeated PartnerEntity partners = 1;
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  repeated Partner data = 3;                       // 파트너 목록
+  int32 total = 4;                                 // 전체 항목 수
+  int32 page = 5;                                  // 현재 페이지
+  int32 limit = 6;                                 // 페이지당 항목 수
 }
 
-// 파트너에게 발급된 API 키를 나타내는 메시지입니다. 비밀 해시와 같은 민감한
-// 정보가 여기에 포함되지만, 소비자는 이를 로깅하거나 노출하지 않아야 합니다.
-message ApiKey {
-  string id = 1;
-  string partner_id = 2;
-  string api_key = 3;                           // 외부에서 볼 수 있는 API 키 문자열.
-  string api_secret_hash = 4;                   // 키의 비밀 부분의 해시(해당되는 경우).
-  string hash_algo = 5;                         // 비밀 해시를 계산하는 데 사용된 해시 알고리즘(예: "bcrypt").
-  string status = 6;                            // 키 상태(예: "active", "revoked").
-  repeated string allowed_ips = 7;              // 이 키를 사용할 수 있는 IP 주소.
-  repeated string allowed_domains = 8;          // 이 키를 사용할 수 있는 도메인 이름.
-  uint64 usage_count = 9;                       // 키가 사용된 횟수.
-  google.protobuf.Timestamp last_used_at = 10;  // 마지막 사용 타임스탬프.
-  string description = 11;                      // 키에 대한 사람이 읽을 수 있는 설명.
-  string issued_from = 12;                      // 키가 발급된 소스 또는 애플리케이션.
-  string created_by = 13;                       // 키를 생성한 사용자 또는 서비스의 식별자.
-  google.protobuf.Timestamp created_at = 14;    // 생성 타임스탬프.
-  google.protobuf.Timestamp expired_at = 15;    // 만료 타임스탬프. 이 시간 이후 키는 유효하지 않습니다.
+// 파트너 수정 요청
+message UpdatePartnerRequest {
+  string id = 1;                                   // 파트너 ID
+  string name = 2;                                 // 파트너명 (선택사항)
+  google.protobuf.Timestamp api_key_expires_at = 3; // API Key 만료 시각 (선택사항)
+  bool is_active = 4;                              // 활성 여부 (선택사항)
+  string updated_by = 5;                           // 수정자 ID
 }
 
-// 파트너를 위한 새 API 키를 발급하기 위한 요청 메시지입니다.
-message IssueApiKeyRequest {
-  string partner_id = 1;
-  string description = 2;
-  string issued_from = 3;
-  string created_by = 4;
+// 파트너 수정 응답
+message UpdatePartnerResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  Partner data = 3;                               // 수정된 파트너 정보
 }
 
-// 기존 API 키를 해지하기 위한 요청 메시지입니다.
-message RevokeApiKeyRequest {
-  string id = 1;
-  string revoked_by = 2;
+// 파트너 삭제 요청
+message DeletePartnerRequest {
+  string id = 1;                                   // 파트너 ID
+  string deleted_by = 2;                           // 삭제자 ID
 }
 
-// 파트너의 API 키를 나열하기 위한 요청 메시지입니다. 페이지 매개변수는 선택 사항입니다.
-message ListApiKeysRequest {
-  string partner_id = 1;
-  uint32 page = 2;
-  uint32 page_size = 3;
+// 파트너 삭제 응답
+message DeletePartnerResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
 }
 
-// API 키 목록을 포함하는 응답 메시지입니다.
-message ListApiKeysResponse {
-  repeated ApiKey api_keys = 1;
+// API Key 검증 요청
+message ValidateApiKeyRequest {
+  string api_key = 1;                              // 검증할 API Key
 }
 
-// 파트너 관리를 위한 gRPC 서비스 정의입니다. 각 RPC는 파트너 도메인의
-// 비즈니스 작업에 매핑됩니다.
+// API Key 검증 응답
+message ValidateApiKeyResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  Partner data = 3;                               // 파트너 정보 (검증 성공 시)
+}
+
+// API Key 재생성 요청
+message RegenerateApiKeyRequest {
+  string partner_id = 1;                           // 파트너 ID
+  google.protobuf.Timestamp expires_at = 2;        // 새로운 만료 시각 (선택사항)
+  string updated_by = 3;                           // 수정자 ID
+}
+
+// API Key 재생성 응답
+message RegenerateApiKeyResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  string new_api_key = 3;                          // 새로운 API Key
+}
+
+// =====================================================================
+// 설정 관리 메시지
+// =====================================================================
+
+// 파트너 설정 생성/수정 요청
+message SetPartnerSettingRequest {
+  string partner_id = 1;                           // 파트너 ID
+  string setting_key = 2;                          // 설정 키
+  string setting_value = 3;                        // 설정 값 (JSON 문자열)
+}
+
+// 파트너 설정 생성/수정 응답
+message SetPartnerSettingResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  PartnerSetting data = 3;                        // 설정 정보
+}
+
+// 파트너 설정 조회 요청
+message GetPartnerSettingsRequest {
+  string partner_id = 1;                           // 파트너 ID
+}
+
+// 파트너 설정 조회 응답
+message GetPartnerSettingsResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  repeated PartnerSetting data = 3;               // 설정 목록
+}
+
+// =====================================================================
+// 권한 관리 메시지
+// =====================================================================
+
+// 파트너 권한 설정 요청
+message SetPartnerPermissionRequest {
+  string partner_id = 1;                           // 파트너 ID
+  string permission_key = 2;                       // 권한 키
+  bool is_granted = 3;                             // 권한 부여 여부
+}
+
+// 파트너 권한 설정 응답
+message SetPartnerPermissionResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  PartnerPermission data = 3;                     // 권한 정보
+}
+
+// 파트너 권한 조회 요청
+message GetPartnerPermissionsRequest {
+  string partner_id = 1;                           // 파트너 ID
+}
+
+// 파트너 권한 조회 응답
+message GetPartnerPermissionsResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  repeated PartnerPermission data = 3;             // 권한 목록
+}
+
+// =====================================================================
+// 사용량 관리 메시지
+// =====================================================================
+
+// 파트너 사용량 증가 요청
+message IncrementPartnerUsageRequest {
+  string partner_id = 1;                           // 파트너 ID
+  int32 video_count = 2;                           // 비디오 수 증가량
+  double storage_gb = 3;                           // 스토리지 증가량 (GB)
+  int32 api_calls_count = 4;                       // API 호출 수 증가량
+}
+
+// 파트너 사용량 증가 응답
+message IncrementPartnerUsageResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+}
+
+// 파트너 사용량 조회 요청
+message GetPartnerUsageRequest {
+  string partner_id = 1;                           // 파트너 ID
+  google.protobuf.Timestamp month = 2;             // 조회 월 (선택사항, 기본값: 현재 월)
+}
+
+// 파트너 사용량 조회 응답
+message GetPartnerUsageResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  PartnerUsage data = 3;                           // 사용량 정보
+}
+
+// =====================================================================
+// 감사 로그 메시지
+// =====================================================================
+
+// 파트너 감사 로그 조회 요청
+message GetPartnerAuditLogsRequest {
+  string partner_id = 1;                           // 파트너 ID
+  int32 page = 2;                                  // 페이지 번호
+  int32 limit = 3;                                 // 페이지당 항목 수
+  string action = 4;                               // 작업 유형 필터
+  google.protobuf.Timestamp from_date = 5;          // 시작 날짜
+  google.protobuf.Timestamp to_date = 6;            // 종료 날짜
+}
+
+// 파트너 감사 로그 조회 응답
+message GetPartnerAuditLogsResponse {
+  bool success = 1;                                // 성공 여부
+  string message = 2;                              // 응답 메시지
+  repeated PartnerAuditLog data = 3;              // 감사 로그 목록
+  int32 total = 4;                                 // 전체 항목 수
+  int32 page = 5;                                  // 현재 페이지
+  int32 limit = 6;                                 // 페이지당 항목 수
+}
+
+// =====================================================================
+// Partner Service gRPC 서비스 정의
+// =====================================================================
 service PartnerService {
-  rpc CreatePartner (CreatePartnerRequest) returns (PartnerEntity);         // 새 파트너를 생성하고 영구 엔터티를 반환합니다. 서비스는 API 키와 같은 생략된 필드에 대해 기본값을 생성해야 합니다.
-  rpc GetPartner (GetPartnerRequest) returns (PartnerEntity);               // ID로 파트너를 검색합니다.
-  rpc ListPartners (ListPartnersRequest) returns (ListPartnersResponse);    // 파트너를 나열하며, 선택적으로 페이지 매김을 지원합니다.
-  rpc UpdatePartner (UpdatePartnerRequest) returns (PartnerEntity);
-  rpc DeletePartner (DeletePartnerRequest) returns (google.protobuf.Empty); // 파트너를 소프트 삭제합니다. 삭제된 파트너는 대부분의 목록에서 숨겨집니다.
-  rpc IssueApiKey (IssueApiKeyRequest) returns (ApiKey);                    // 파트너를 위한 새 API 키를 발급합니다.
-  rpc ListApiKeys (ListApiKeysRequest) returns (ListApiKeysResponse);       // 파트너의 모든 API 키를 나열합니다.
-  rpc RevokeApiKey (RevokeApiKeyRequest) returns (google.protobuf.Empty);   // 기존 API 키를 해지합니다.
+  // 파트너 기본 관리
+  rpc CreatePartner(CreatePartnerRequest) returns (CreatePartnerResponse);
+  rpc GetPartner(GetPartnerRequest) returns (GetPartnerResponse);
+  rpc ListPartners(ListPartnersRequest) returns (ListPartnersResponse);
+  rpc UpdatePartner(UpdatePartnerRequest) returns (UpdatePartnerResponse);
+  rpc DeletePartner(DeletePartnerRequest) returns (DeletePartnerResponse);
+  
+  // API Key 관리
+  rpc ValidateApiKey(ValidateApiKeyRequest) returns (ValidateApiKeyResponse);
+  rpc RegenerateApiKey(RegenerateApiKeyRequest) returns (RegenerateApiKeyResponse);
+  
+  // 설정 관리
+  rpc SetPartnerSetting(SetPartnerSettingRequest) returns (SetPartnerSettingResponse);
+  rpc GetPartnerSettings(GetPartnerSettingsRequest) returns (GetPartnerSettingsResponse);
+  
+  // 권한 관리
+  rpc SetPartnerPermission(SetPartnerPermissionRequest) returns (SetPartnerPermissionResponse);
+  rpc GetPartnerPermissions(GetPartnerPermissionsRequest) returns (GetPartnerPermissionsResponse);
+  
+  // 사용량 관리
+  rpc IncrementPartnerUsage(IncrementPartnerUsageRequest) returns (IncrementPartnerUsageResponse);
+  rpc GetPartnerUsage(GetPartnerUsageRequest) returns (GetPartnerUsageResponse);
+  
+  // 감사 로그
+  rpc GetPartnerAuditLogs(GetPartnerAuditLogsRequest) returns (GetPartnerAuditLogsResponse);
 }
