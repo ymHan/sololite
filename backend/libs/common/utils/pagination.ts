@@ -29,6 +29,26 @@ export const normOffset = ({ page = 1, pageSize = 20 }: OffsetInput) => {
 };
 
 /**
+ * 페이지네이션 입력 파라미터 정규화 (문자열 버전)
+ * @param offset 문자열 형태의 오프셋 파라미터
+ * @returns 정규화된 오프셋 객체
+ */
+export const normOffsetFromString = (offset?: string) => {
+  const page = offset ? parseInt(offset, 10) : 1;
+  return { page: Math.max(1, page), pageSize: 20, skip: (Math.max(1, page) - 1) * 20, take: 20 };
+};
+
+/**
+ * 페이지네이션 리미트 파라미터 정규화
+ * @param limit 문자열 형태의 리미트 파라미터
+ * @returns 정규화된 리미트 객체
+ */
+export const normLimit = (limit?: string) => {
+  const pageSize = limit ? parseInt(limit, 10) : 20;
+  return { page: 1, pageSize: Math.min(100, Math.max(1, pageSize)), skip: 0, take: Math.min(100, Math.max(1, pageSize)) };
+};
+
+/**
  * 커서 페이지네이션 입력 타입
  * - cursor: 마지막으로 읽은 레코드의 키 값(보통 ID나 정렬 기준 값)
  * - limit: 한 번에 가져올 최대 레코드 수

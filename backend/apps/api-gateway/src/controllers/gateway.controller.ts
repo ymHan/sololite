@@ -6,11 +6,10 @@ import {
   ResponseUtil,
   RateLimit,
   RateLimitOptions,
-  CurrentUser,
-  UserPayload,
-  normOffset,
-  normLimit
+  CurrentUser
 } from '@libs/common';
+import { UserPayload } from '@libs/common/types';
+import { normOffsetFromString, normLimit } from '@libs/common/utils';
 import { GatewayService } from '../services/gateway.service';
 
 /**
@@ -53,11 +52,11 @@ export class GatewayController {
     @Query('limit') limit?: string,
     @CurrentUser() user?: UserPayload,
   ) {
-    const normalizedOffset = normOffset(offset);
+    const normalizedOffset = normOffsetFromString(offset);
     const normalizedLimit = normLimit(limit);
     
     const services = await this.gatewayService.getRegisteredServices();
-    return ResponseUtil.list(services, normalizedOffset, normalizedLimit, services.length);
+    return ResponseUtil.list(services, normalizedOffset.page, normalizedLimit.pageSize, services.length);
   }
 
   /**

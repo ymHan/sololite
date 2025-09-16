@@ -21,7 +21,14 @@ export class ResponseUtil {
       data,
       correlationId: getCorrelationId() || '',
       timestamp: new Date().toISOString(),
-      ...(pagination && { pagination }),
+      ...(pagination && { 
+        pagination: {
+          ...pagination,
+          currentPageItems: pagination.pageSize,
+          hasNext: pagination.page < pagination.totalPages,
+          hasPrevious: pagination.page > 1,
+        }
+      }),
     };
   }
 

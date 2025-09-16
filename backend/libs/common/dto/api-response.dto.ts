@@ -4,7 +4,7 @@ import { SuccessResponseDto } from './success-response.dto';
 import { ErrorResponseDto } from './error-response.dto';
 import { ValidationErrorResponseDto } from './validation-error.dto';
 
-export interface ApiResponseOptionsExtended extends ApiResponseOptions {
+export interface ApiResponseOptionsExtended {
   successType?: Type<any>;
   successDescription?: string;
   errorDescription?: string;
@@ -32,7 +32,7 @@ export function ApiStandardResponse(options: ApiResponseOptionsExtended = {}) {
       ApiResponse({
         status: 200,
         description: successDescription,
-        type: SuccessResponseDto<successType>,
+        type: SuccessResponseDto,
         ...apiResponseOptions,
       }),
     );

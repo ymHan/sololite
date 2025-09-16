@@ -26,7 +26,7 @@ export class HealthController {
   @Get()
   @ApiOperation({ summary: '기본 헬스체크' })
   @ApiResponse({ status: 200, description: '서비스 정상 상태' })
-  @RateLimit(RateLimitOptions.LENIENT)
+  @RateLimit(RateLimitOptions.LOOSE)
   async check() {
     const healthStatus = await this.healthService.getHealthStatus();
     return ResponseUtil.success(healthStatus, '헬스체크 성공');

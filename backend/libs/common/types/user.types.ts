@@ -13,3 +13,5 @@ export interface User {
   iat?: number;
   exp?: number;
 }
+
+export type UserPayload = User;

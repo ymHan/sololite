@@ -1,7 +1,14 @@
 import { SetMetadata } from '@nestjs/common';
-import { RateLimitOptions } from '../guards/rate-limit.guard';
 
 export const RATE_LIMIT_KEY = 'rateLimit';
+
+// Rate Limiting 옵션 타입 정의
+export interface RateLimitOptions {
+  ttl: number;
+  limit: number;
+  keyGenerator?: (request: any) => string;
+}
+
 export const RateLimit = (options: RateLimitOptions) => SetMetadata(RATE_LIMIT_KEY, options);
 
 // 미리 정의된 Rate Limiting 옵션들
