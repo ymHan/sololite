@@ -28,6 +28,61 @@ message BestNode {
 
 message BestNodeResponse { BestNode node = 1; }
 
+message NodeListRequest {
+  string partner_id = 1;
+  string app = 2;
+  string protocol = 3;
+  uint32 max_age_sec = 4;
+  uint32 limit = 5;              // 반환할 노드 수 (기본: 10)
+}
+
+message NodeListResponse {
+  repeated BestNode nodes = 1;
+}
+
+message NodeHealthRequest {
+  string node_id = 1;
+}
+
+message NodeHealthResponse {
+  string node_id = 1;
+  string node_name = 2;
+  string health = 3;             // "ok" | "degraded" | "down"
+  double cpu_pct = 4;
+  double mem_pct = 5;
+  double router_score = 6;
+  uint64 live_streams = 7;
+  string collected_at_iso = 8;
+}
+
+message MetricRequest {
+  string node_id = 1;
+  uint32 hours = 2;              // 조회할 시간 범위 (기본: 24)
+}
+
+message MetricResponse {
+  string node_id = 1;
+  string node_name = 2;
+  repeated MetricData metrics = 3;
+}
+
+message MetricData {
+  string collected_at_iso = 1;
+  double cpu_pct = 2;
+  double mem_pct = 3;
+  double nic_out_mbps = 4;
+  double nic_in_mbps = 5;
+  double disk_iowait_pct = 6;
+  uint64 live_streams = 7;
+  uint64 vod_sessions = 8;
+  uint64 http_sessions = 9;
+  uint64 rtmp_sessions = 10;
+  string health = 11;
+}
+
 service WzaMonitor {
   rpc GetBestNode(BestNodeRequest) returns (BestNodeResponse);
+  rpc GetNodeList(NodeListRequest) returns (NodeListResponse);
+  rpc GetNodeHealth(NodeHealthRequest) returns (NodeHealthResponse);
+  rpc GetNodeMetrics(MetricRequest) returns (MetricResponse);
 }

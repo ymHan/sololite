@@ -54,8 +54,51 @@ message PlaybackUrlResponse {
   string expires_at = 6;
 }
 
+message HealthCheckRequest {
+  string partner_id = 1;
+}
+
+message HealthCheckResponse {
+  string status = 1;           // "ok" | "degraded" | "down"
+  uint32 available_nodes = 2;
+  uint32 total_nodes = 3;
+  string message = 4;
+}
+
+message NodeStatusRequest {
+  string node_id = 1;
+}
+
+message NodeStatusResponse {
+  string node_id = 1;
+  string node_name = 2;
+  string status = 3;           // "healthy" | "degraded" | "down" | "maintenance"
+  double cpu_pct = 4;
+  double mem_pct = 5;
+  uint64 live_streams = 6;
+  double router_score = 7;
+  string last_seen = 8;
+  bool drain_mode = 9;
+  string maintenance_until = 10;
+}
+
+message CacheStatsRequest {
+  string partner_id = 1;
+}
+
+message CacheStatsResponse {
+  uint32 total_requests = 1;
+  uint32 cache_hits = 2;
+  uint32 cache_misses = 3;
+  double hit_rate = 4;
+  uint32 active_entries = 5;
+}
+
 service MediaRouter {
   rpc GetStreamUrl(StreamUrlRequest) returns (StreamUrlResponse);
   rpc GetIngestUrl(IngestUrlRequest) returns (IngestUrlResponse);
   rpc GetPlaybackUrl(PlaybackUrlRequest) returns (PlaybackUrlResponse);
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+  rpc GetNodeStatus(NodeStatusRequest) returns (NodeStatusResponse);
+  rpc GetCacheStats(CacheStatsRequest) returns (CacheStatsResponse);
 }
