@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ClientGrpc, InjectGrpcClient } from '@nestjs/microservices';
+import { ClientGrpc } from '@nestjs/microservices';
 import { Observable } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
 
@@ -28,12 +28,12 @@ export class NodeSelectionService {
   private wzaMonitorClient: WzaMonitorClient;
 
   constructor(
-    private readonly configService: ConfigService,
-    @InjectGrpcClient('wza-monitor') private readonly client: ClientGrpc,
+    private readonly _configService: ConfigService,
+    private readonly _client: ClientGrpc,
   ) {}
 
   onModuleInit() {
-    this.wzaMonitorClient = this.client.getService<WzaMonitorClient>('WzaMonitor');
+    this.wzaMonitorClient = this._client.getService<WzaMonitorClient>('WzaMonitor');
   }
 
   /**
@@ -54,20 +54,26 @@ export class NodeSelectionService {
     collected_at_iso: string;
   }> {
     try {
-      this.logger.debug(`Selecting best node for partner ${params.partnerId}, app ${params.app}, protocol ${params.protocol}`);
+      this.logger.debug(
+        `Selecting best node for partner ${params.partnerId}, app ${params.app}, protocol ${params.protocol}`,
+      );
 
-      const response = await this.wzaMonitorClient.getBestNode({
-        partner_id: params.partnerId,
-        app: params.app,
-        protocol: params.protocol,
-        max_age_sec: params.maxAgeSec || 30,
-      }).toPromise();
+      const response = await this.wzaMonitorClient
+        .getBestNode({
+          partner_id: params.partnerId,
+          app: params.app,
+          protocol: params.protocol,
+          max_age_sec: params.maxAgeSec || 30,
+        })
+        .toPromise();
 
       if (!response?.node) {
         throw new Error('No suitable node found');
       }
 
-      this.logger.debug(`Selected node ${response.node.node_id} with score ${response.node.router_score}`);
+      this.logger.debug(
+        `Selected node ${response.node.node_id} with score ${response.node.router_score}`,
+      );
       return response.node;
     } catch (error) {
       this.logger.error(`Failed to select best node:`, error);
@@ -84,15 +90,17 @@ export class NodeSelectionService {
     protocol: string;
     maxAgeSec?: number;
     limit?: number;
-  }): Promise<Array<{
-    node_id: string;
-    ingest_domain: string;
-    playback_domain: string;
-    router_score: number;
-    live_streams: number;
-    egress_mbps: number;
-    collected_at_iso: string;
-  }>> {
+  }): Promise<
+    Array<{
+      node_id: string;
+      ingest_domain: string;
+      playback_domain: string;
+      router_score: number;
+      live_streams: number;
+      egress_mbps: number;
+      collected_at_iso: string;
+    }>
+  > {
     try {
       // 현재는 단일 노드만 반환하지만, 향후 여러 노드 지원 가능
       const node = await this.selectBestNode(params);

@@ -1,18 +1,18 @@
-import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { NodeSelectionService } from './node-selection.service';
 import { UrlGenerationService } from './url-generation.service';
 import { CacheService } from './cache.service';
 import { RateLimitService } from './rate-limit.service';
 import { SignatureService } from './signature.service';
-import { 
-  GetStreamUrlDto, 
+import {
+  GetStreamUrlDto,
   StreamUrlResponseDto,
   GetIngestUrlDto,
   IngestUrlResponseDto,
   GetPlaybackUrlDto,
   PlaybackUrlResponseDto,
   Protocol,
-  StreamType
+  StreamType,
 } from '../dto/media-router.dto';
 
 @Injectable()
@@ -20,11 +20,11 @@ export class MediaRouterService {
   private readonly logger = new Logger(MediaRouterService.name);
 
   constructor(
-    private readonly nodeSelectionService: NodeSelectionService,
-    private readonly urlGenerationService: UrlGenerationService,
-    private readonly cacheService: CacheService,
-    private readonly rateLimitService: RateLimitService,
-    private readonly signatureService: SignatureService,
+    private readonly _nodeSelectionService: NodeSelectionService,
+    private readonly _urlGenerationService: UrlGenerationService,
+    private readonly _cacheService: CacheService,
+    private readonly _rateLimitService: RateLimitService,
+    private readonly _signatureService: SignatureService,
   ) {}
 
   /**
@@ -33,18 +33,18 @@ export class MediaRouterService {
   async getStreamUrl(dto: GetStreamUrlDto): Promise<StreamUrlResponseDto> {
     try {
       // 레이트 리밋 확인
-      await this.rateLimitService.checkRateLimit(dto.partner_id, 'stream_url');
+      await this._rateLimitService.checkRateLimit(dto.partner_id, 'stream_url');
 
       // 캐시 확인
       const cacheKey = this.generateCacheKey('stream_url', dto);
-      const cached = await this.cacheService.get(cacheKey);
+      const cached = await this._cacheService.get<StreamUrlResponseDto>(cacheKey);
       if (cached && dto.use_cache !== false) {
         this.logger.debug(`Returning cached stream URL for partner ${dto.partner_id}`);
         return cached;
       }
 
       // 최적 노드 선택
-      const node = await this.nodeSelectionService.selectBestNode({
+      const node = await this._nodeSelectionService.selectBestNode({
         partnerId: dto.partner_id,
         app: dto.app,
         protocol: dto.protocol,
@@ -52,7 +52,7 @@ export class MediaRouterService {
       });
 
       // URL 생성
-      const url = this.urlGenerationService.generateUrl({
+      const url = this._urlGenerationService.generateUrl({
         nodeDomain: dto.stream_type === StreamType.LIVE ? node.ingest_domain : node.playback_domain,
         app: dto.app,
         streamKey: dto.stream_key || 'default',
@@ -63,15 +63,15 @@ export class MediaRouterService {
 
       // 서명 생성
       const expiresAt = new Date(Date.now() + 3600000); // 1시간 후 만료
-      const signature = await this.signatureService.generateSignature({
+      const signature = await this._signatureService.generateSignature({
         url,
         partnerId: dto.partner_id,
         expiresAt,
       });
 
       // 서명된 URL 생성
-      let signedUrl = this.urlGenerationService.addSignatureToUrl(url, signature);
-      signedUrl = this.urlGenerationService.addExpirationToUrl(signedUrl, expiresAt);
+      let signedUrl = this._urlGenerationService.addSignatureToUrl(url, signature);
+      signedUrl = this._urlGenerationService.addExpirationToUrl(signedUrl, expiresAt);
 
       const response: StreamUrlResponseDto = {
         url: signedUrl,
@@ -85,12 +85,11 @@ export class MediaRouterService {
 
       // 캐시 저장
       if (dto.use_cache !== false) {
-        await this.cacheService.set(cacheKey, response, 300);
+        await this._cacheService.set(cacheKey, response, 300);
       }
 
       this.logger.debug(`Generated stream URL for partner ${dto.partner_id}: ${url}`);
       return response;
-
     } catch (error) {
       this.logger.error(`Failed to generate stream URL for partner ${dto.partner_id}:`, error);
       throw error;
@@ -103,18 +102,18 @@ export class MediaRouterService {
   async getIngestUrl(dto: GetIngestUrlDto): Promise<IngestUrlResponseDto> {
     try {
       // 레이트 리밋 확인
-      await this.rateLimitService.checkRateLimit(dto.partner_id, 'ingest_url');
+      await this._rateLimitService.checkRateLimit(dto.partner_id, 'ingest_url');
 
       // 캐시 확인
       const cacheKey = this.generateCacheKey('ingest_url', dto);
-      const cached = await this.cacheService.get(cacheKey);
+      const cached = await this._cacheService.get<IngestUrlResponseDto>(cacheKey);
       if (cached) {
         this.logger.debug(`Returning cached ingest URL for partner ${dto.partner_id}`);
         return cached;
       }
 
       // 최적 노드 선택
-      const node = await this.nodeSelectionService.selectBestNode({
+      const node = await this._nodeSelectionService.selectBestNode({
         partnerId: dto.partner_id,
         app: dto.app,
         protocol: dto.protocol || Protocol.RTMP,
@@ -122,7 +121,7 @@ export class MediaRouterService {
       });
 
       // 인제스트 URL 생성
-      const url = this.urlGenerationService.generateIngestUrl({
+      const url = this._urlGenerationService.generateIngestUrl({
         nodeDomain: node.ingest_domain,
         app: dto.app,
         streamKey: dto.stream_key,
@@ -140,11 +139,10 @@ export class MediaRouterService {
       };
 
       // 캐시 저장
-      await this.cacheService.set(cacheKey, response, 600);
+      await this._cacheService.set(cacheKey, response, 600);
 
       this.logger.debug(`Generated ingest URL for partner ${dto.partner_id}: ${url}`);
       return response;
-
     } catch (error) {
       this.logger.error(`Failed to generate ingest URL for partner ${dto.partner_id}:`, error);
       throw error;
@@ -157,18 +155,18 @@ export class MediaRouterService {
   async getPlaybackUrl(dto: GetPlaybackUrlDto): Promise<PlaybackUrlResponseDto> {
     try {
       // 레이트 리밋 확인
-      await this.rateLimitService.checkRateLimit(dto.partner_id, 'playback_url');
+      await this._rateLimitService.checkRateLimit(dto.partner_id, 'playback_url');
 
       // 캐시 확인
       const cacheKey = this.generateCacheKey('playback_url', dto);
-      const cached = await this.cacheService.get(cacheKey);
+      const cached = await this._cacheService.get<PlaybackUrlResponseDto>(cacheKey);
       if (cached) {
         this.logger.debug(`Returning cached playback URL for partner ${dto.partner_id}`);
         return cached;
       }
 
       // 최적 노드 선택
-      const node = await this.nodeSelectionService.selectBestNode({
+      const node = await this._nodeSelectionService.selectBestNode({
         partnerId: dto.partner_id,
         app: dto.app,
         protocol: dto.protocol || Protocol.HLS,
@@ -176,7 +174,7 @@ export class MediaRouterService {
       });
 
       // 재생 URL 생성
-      const url = this.urlGenerationService.generatePlaybackUrl({
+      const url = this._urlGenerationService.generatePlaybackUrl({
         nodeDomain: node.playback_domain,
         app: dto.app,
         streamKey: dto.stream_key,
@@ -195,11 +193,10 @@ export class MediaRouterService {
       };
 
       // 캐시 저장
-      await this.cacheService.set(cacheKey, response, 60);
+      await this._cacheService.set(cacheKey, response, 60);
 
       this.logger.debug(`Generated playback URL for partner ${dto.partner_id}: ${url}`);
       return response;
-
     } catch (error) {
       this.logger.error(`Failed to generate playback URL for partner ${dto.partner_id}:`, error);
       throw error;

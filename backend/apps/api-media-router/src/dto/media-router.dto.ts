@@ -12,6 +12,9 @@ export enum StreamType {
   VOD = 'vod',
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const _unusedEnums = { Protocol, StreamType };
+
 export class GetStreamUrlDto {
   @ApiProperty({ description: '파트너 ID', example: '550e8400-e29b-41d4-a716-446655440000' })
   @IsUUID()
@@ -34,7 +37,12 @@ export class GetStreamUrlDto {
   @IsString()
   stream_key?: string;
 
-  @ApiPropertyOptional({ description: '최대 노드 나이 (초)', example: 30, minimum: 10, maximum: 300 })
+  @ApiPropertyOptional({
+    description: '최대 노드 나이 (초)',
+    example: 30,
+    minimum: 10,
+    maximum: 300,
+  })
   @IsOptional()
   @IsNumber()
   @Min(10)

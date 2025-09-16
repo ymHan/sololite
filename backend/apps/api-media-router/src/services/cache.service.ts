@@ -7,14 +7,14 @@ import { Cache } from 'cache-manager';
 export class CacheService {
   private readonly logger = new Logger(CacheService.name);
 
-  constructor(@Inject(CACHE_MANAGER) private cacheManager: Cache) {}
+  constructor(@Inject(CACHE_MANAGER) private _cacheManager: Cache) {}
 
   /**
    * 캐시에서 값 조회
    */
   async get<T>(key: string): Promise<T | undefined> {
     try {
-      const value = await this.cacheManager.get<T>(key);
+      const value = await this._cacheManager.get<T>(key);
       if (value) {
         this.logger.debug(`Cache hit for key: ${key}`);
       }
@@ -30,7 +30,7 @@ export class CacheService {
    */
   async set<T>(key: string, value: T, ttl?: number): Promise<void> {
     try {
-      await this.cacheManager.set(key, value, ttl);
+      await this._cacheManager.set(key, value, ttl);
       this.logger.debug(`Cache set for key: ${key}, TTL: ${ttl}s`);
     } catch (error) {
       this.logger.error(`Failed to set cache for key ${key}:`, error);
@@ -42,7 +42,7 @@ export class CacheService {
    */
   async del(key: string): Promise<void> {
     try {
-      await this.cacheManager.del(key);
+      await this._cacheManager.del(key);
       this.logger.debug(`Cache deleted for key: ${key}`);
     } catch (error) {
       this.logger.error(`Failed to delete cache for key ${key}:`, error);

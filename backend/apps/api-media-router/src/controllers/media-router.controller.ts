@@ -9,7 +9,14 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiQuery,
+  ApiSecurity,
+} from '@nestjs/swagger';
 import { MediaRouterService } from '../services/media-router.service';
 import { PartnerAclGuard } from '../guards/partner-acl.guard';
 import { RateLimitInterceptor } from '../interceptors/rate-limit.interceptor';
@@ -20,23 +27,26 @@ import {
   IngestUrlResponseDto,
   GetPlaybackUrlDto,
   PlaybackUrlResponseDto,
+  Protocol,
 } from '../dto/media-router.dto';
 
 /**
  * Media Router Controller
- * 
+ *
  * @description
  * - 미디어 라우팅 HTTP API 컨트롤러
  * - 파트너 요청을 받아 최적 노드 선택 및 URL 생성
  * - 캐시, 레이트 리밋, 서명 처리 포함
  */
-@ApiTags('Media Router')
+@ApiTags('media-router')
 @Controller('api/v1/media-router')
 @UseGuards(PartnerAclGuard)
 @UseInterceptors(RateLimitInterceptor)
 @ApiBearerAuth()
+@ApiSecurity('JWT-auth')
+@ApiSecurity('api-key')
 export class MediaRouterController {
-  constructor(private readonly mediaRouterService: MediaRouterService) {}
+  constructor(private readonly _mediaRouterService: MediaRouterService) {}
 
   /**
    * 스트림 URL 생성 (통합)
@@ -44,12 +54,16 @@ export class MediaRouterController {
   @Post('stream-url')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '스트림 URL 생성' })
-  @ApiResponse({ status: 200, description: '스트림 URL이 성공적으로 생성됨', type: StreamUrlResponseDto })
+  @ApiResponse({
+    status: 200,
+    description: '스트림 URL이 성공적으로 생성됨',
+    type: StreamUrlResponseDto,
+  })
   @ApiResponse({ status: 400, description: '잘못된 요청' })
   @ApiResponse({ status: 403, description: '권한 없음' })
   @ApiResponse({ status: 429, description: '레이트 리밋 초과' })
   async getStreamUrl(@Body() dto: GetStreamUrlDto): Promise<StreamUrlResponseDto> {
-    return await this.mediaRouterService.getStreamUrl(dto);
+    return await this._mediaRouterService.getStreamUrl(dto);
   }
 
   /**
@@ -58,12 +72,16 @@ export class MediaRouterController {
   @Post('ingest-url')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '인제스트 URL 생성' })
-  @ApiResponse({ status: 200, description: '인제스트 URL이 성공적으로 생성됨', type: IngestUrlResponseDto })
+  @ApiResponse({
+    status: 200,
+    description: '인제스트 URL이 성공적으로 생성됨',
+    type: IngestUrlResponseDto,
+  })
   @ApiResponse({ status: 400, description: '잘못된 요청' })
   @ApiResponse({ status: 403, description: '권한 없음' })
   @ApiResponse({ status: 429, description: '레이트 리밋 초과' })
   async getIngestUrl(@Body() dto: GetIngestUrlDto): Promise<IngestUrlResponseDto> {
-    return await this.mediaRouterService.getIngestUrl(dto);
+    return await this._mediaRouterService.getIngestUrl(dto);
   }
 
   /**
@@ -72,12 +90,16 @@ export class MediaRouterController {
   @Post('playback-url')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '재생 URL 생성' })
-  @ApiResponse({ status: 200, description: '재생 URL이 성공적으로 생성됨', type: PlaybackUrlResponseDto })
+  @ApiResponse({
+    status: 200,
+    description: '재생 URL이 성공적으로 생성됨',
+    type: PlaybackUrlResponseDto,
+  })
   @ApiResponse({ status: 400, description: '잘못된 요청' })
   @ApiResponse({ status: 403, description: '권한 없음' })
   @ApiResponse({ status: 429, description: '레이트 리밋 초과' })
   async getPlaybackUrl(@Body() dto: GetPlaybackUrlDto): Promise<PlaybackUrlResponseDto> {
-    return await this.mediaRouterService.getPlaybackUrl(dto);
+    return await this._mediaRouterService.getPlaybackUrl(dto);
   }
 
   /**
@@ -88,8 +110,17 @@ export class MediaRouterController {
   @ApiQuery({ name: 'partner_id', description: '파트너 ID' })
   @ApiQuery({ name: 'app', description: '앱 이름', example: 'live' })
   @ApiQuery({ name: 'stream_key', description: '스트림 키', example: 'stream123' })
-  @ApiQuery({ name: 'max_age_sec', required: false, description: '최대 노드 나이 (초)', example: 30 })
-  @ApiResponse({ status: 200, description: 'RTMP 인제스트 URL이 성공적으로 생성됨', type: IngestUrlResponseDto })
+  @ApiQuery({
+    name: 'max_age_sec',
+    required: false,
+    description: '최대 노드 나이 (초)',
+    example: 30,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'RTMP 인제스트 URL이 성공적으로 생성됨',
+    type: IngestUrlResponseDto,
+  })
   async getRtmpIngest(
     @Query('partner_id') partnerId: string,
     @Query('app') app: string,
@@ -100,10 +131,10 @@ export class MediaRouterController {
       partner_id: partnerId,
       app,
       stream_key: streamKey,
-      protocol: 'rtmp',
+      protocol: Protocol.RTMP,
       max_age_sec: maxAgeSec,
     };
-    return await this.mediaRouterService.getIngestUrl(dto);
+    return await this._mediaRouterService.getIngestUrl(dto);
   }
 
   /**
@@ -114,8 +145,17 @@ export class MediaRouterController {
   @ApiQuery({ name: 'partner_id', description: '파트너 ID' })
   @ApiQuery({ name: 'app', description: '앱 이름', example: 'live' })
   @ApiQuery({ name: 'stream_key', description: '스트림 키', example: 'stream123' })
-  @ApiQuery({ name: 'max_age_sec', required: false, description: '최대 노드 나이 (초)', example: 30 })
-  @ApiResponse({ status: 200, description: 'HLS 재생 URL이 성공적으로 생성됨', type: PlaybackUrlResponseDto })
+  @ApiQuery({
+    name: 'max_age_sec',
+    required: false,
+    description: '최대 노드 나이 (초)',
+    example: 30,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'HLS 재생 URL이 성공적으로 생성됨',
+    type: PlaybackUrlResponseDto,
+  })
   async getHlsPlayback(
     @Query('partner_id') partnerId: string,
     @Query('app') app: string,
@@ -126,10 +166,10 @@ export class MediaRouterController {
       partner_id: partnerId,
       app,
       stream_key: streamKey,
-      protocol: 'hls',
+      protocol: Protocol.HLS,
       max_age_sec: maxAgeSec,
     };
-    return await this.mediaRouterService.getPlaybackUrl(dto);
+    return await this._mediaRouterService.getPlaybackUrl(dto);
   }
 
   /**

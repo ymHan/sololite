@@ -7,8 +7,8 @@ export class SignatureService {
   private readonly logger = new Logger(SignatureService.name);
   private readonly secretKey: string;
 
-  constructor(private readonly configService: ConfigService) {
-    this.secretKey = this.configService.get('SIGNATURE_SECRET_KEY', 'default-secret-key');
+  constructor(private readonly _configService: ConfigService) {
+    this.secretKey = this._configService.get('SIGNATURE_SECRET_KEY', 'default-secret-key');
   }
 
   /**
@@ -22,7 +22,7 @@ export class SignatureService {
   }): Promise<string> {
     try {
       const { url, partnerId, expiresAt, additionalData } = params;
-      
+
       // 서명할 데이터 구성
       const dataToSign = {
         url,
@@ -33,11 +33,9 @@ export class SignatureService {
 
       // JSON 문자열로 변환
       const dataString = JSON.stringify(dataToSign, Object.keys(dataToSign).sort());
-      
+
       // HMAC-SHA256으로 서명 생성
-      const signature = createHmac('sha256', this.secretKey)
-        .update(dataString)
-        .digest('hex');
+      const signature = createHmac('sha256', this.secretKey).update(dataString).digest('hex');
 
       this.logger.debug(`Generated signature for partner ${partnerId}`);
       return signature;
@@ -59,7 +57,7 @@ export class SignatureService {
   }): Promise<boolean> {
     try {
       const { url, partnerId, expiresAt, signature, additionalData } = params;
-      
+
       // 만료 시간 확인
       if (expiresAt.getTime() < Date.now()) {
         this.logger.warn(`Signature expired for partner ${partnerId}`);
@@ -77,14 +75,14 @@ export class SignatureService {
       // 서명 비교 (타이밍 공격 방지)
       const signatureBuffer = Buffer.from(signature, 'hex');
       const expectedBuffer = Buffer.from(expectedSignature, 'hex');
-      
+
       if (signatureBuffer.length !== expectedBuffer.length) {
         this.logger.warn(`Signature length mismatch for partner ${partnerId}`);
         return false;
       }
 
       const isValid = timingSafeEqual(signatureBuffer, expectedBuffer);
-      
+
       if (isValid) {
         this.logger.debug(`Signature verified for partner ${partnerId}`);
       } else {
@@ -118,11 +116,11 @@ export class SignatureService {
     try {
       const urlObj = new URL(url);
       const expires = urlObj.searchParams.get('expires');
-      
+
       if (expires) {
         return new Date(parseInt(expires) * 1000);
       }
-      
+
       return null;
     } catch (error) {
       this.logger.error(`Failed to extract expiration from URL:`, error);
@@ -164,10 +162,11 @@ export class SignatureService {
   async rotateSignatureKey(): Promise<void> {
     try {
       // 새로운 키 생성 및 저장
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const newKey = this.generateRandomKey();
-      
+
       // 실제 구현에서는 안전한 키 저장소 사용
-      this.logger.info('Signature key rotated successfully');
+      this.logger.log('Signature key rotated successfully');
     } catch (error) {
       this.logger.error('Failed to rotate signature key:', error);
       throw error;

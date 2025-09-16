@@ -1,4 +1,10 @@
-import { Injectable, CanActivate, ExecutionContext, ForbiddenException, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Logger } from '@nestjs/common';
 
@@ -6,15 +12,15 @@ import { Logger } from '@nestjs/common';
 export class PartnerAclGuard implements CanActivate {
   private readonly logger = new Logger(PartnerAclGuard.name);
 
-  constructor(private reflector: Reflector) {}
+  constructor(private _reflector: Reflector) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     try {
       const request = context.switchToHttp().getRequest();
-      
+
       // API 키 또는 JWT 토큰에서 파트너 ID 추출
       const partnerId = this.extractPartnerId(request);
-      
+
       if (!partnerId) {
         this.logger.warn('No partner ID found in request');
         throw new UnauthorizedException('Partner ID is required');
@@ -22,7 +28,7 @@ export class PartnerAclGuard implements CanActivate {
 
       // 파트너 권한 확인
       const hasPermission = await this.checkPartnerPermission(partnerId, request);
-      
+
       if (!hasPermission) {
         this.logger.warn(`Partner ${partnerId} does not have permission for this action`);
         throw new ForbiddenException('Insufficient permissions');
@@ -30,14 +36,14 @@ export class PartnerAclGuard implements CanActivate {
 
       // 요청에 파트너 ID 추가
       request.partnerId = partnerId;
-      
+
       this.logger.debug(`Partner ${partnerId} authorized for request`);
       return true;
     } catch (error) {
       if (error instanceof UnauthorizedException || error instanceof ForbiddenException) {
         throw error;
       }
-      
+
       this.logger.error('Error in PartnerAclGuard:', error);
       throw new ForbiddenException('Authorization failed');
     }
@@ -159,8 +165,9 @@ export class PartnerAclGuard implements CanActivate {
     try {
       // 실제 구현에서는 파트너별 접근 제어 목록 확인
       // 예: 특정 앱, 프로토콜, 노드에 대한 접근 권한
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { app, protocol, stream_type } = request.body || request.query;
-      
+
       // 기본적으로 모든 파트너가 모든 기능에 접근 가능
       // 필요시 파트너별 세부 권한 설정
       return true;
@@ -173,7 +180,7 @@ export class PartnerAclGuard implements CanActivate {
   /**
    * 요청 제한 확인
    */
-  private async checkRequestLimits(partnerId: string, request: any): Promise<boolean> {
+  private async checkRequestLimits(partnerId: string, _request: any): Promise<boolean> {
     try {
       // 실제 구현에서는 파트너별 요청 제한 확인
       // 예: 일일 요청 수, 동시 연결 수 등

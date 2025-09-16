@@ -6,7 +6,7 @@ import { Protocol, StreamType } from '../dto/media-router.dto';
 export class UrlGenerationService {
   private readonly logger = new Logger(UrlGenerationService.name);
 
-  constructor(private readonly configService: ConfigService) {}
+  constructor(private readonly _configService: ConfigService) {}
 
   /**
    * RTMP 인제스트 URL 생성
@@ -19,7 +19,7 @@ export class UrlGenerationService {
   }): string {
     const port = params.port || 1935;
     const url = `rtmp://${params.nodeDomain}:${port}/${params.app}/${params.streamKey}`;
-    
+
     this.logger.debug(`Generated RTMP ingest URL: ${url}`);
     return url;
   }
@@ -37,7 +37,7 @@ export class UrlGenerationService {
     const protocol = params.useHttps ? 'https' : 'http';
     const port = params.port || (params.useHttps ? 443 : 80);
     const url = `${protocol}://${params.nodeDomain}:${port}/${params.app}/${params.streamKey}/playlist.m3u8`;
-    
+
     this.logger.debug(`Generated HLS playback URL: ${url}`);
     return url;
   }
@@ -55,7 +55,7 @@ export class UrlGenerationService {
     const protocol = params.useHttps ? 'https' : 'http';
     const port = params.port || (params.useHttps ? 443 : 80);
     const url = `${protocol}://${params.nodeDomain}:${port}/${params.app}/${params.streamKey}/manifest.mpd`;
-    
+
     this.logger.debug(`Generated DASH playback URL: ${url}`);
     return url;
   }
@@ -112,7 +112,7 @@ export class UrlGenerationService {
     port?: number;
   }): string {
     const protocol = params.protocol || Protocol.RTMP;
-    
+
     if (protocol === Protocol.RTMP) {
       return this.generateRtmpIngestUrl({
         nodeDomain: params.nodeDomain,
@@ -137,7 +137,7 @@ export class UrlGenerationService {
     useHttps?: boolean;
   }): string {
     const protocol = params.protocol || Protocol.HLS;
-    
+
     switch (protocol) {
       case Protocol.HLS:
         return this.generateHlsPlaybackUrl({
