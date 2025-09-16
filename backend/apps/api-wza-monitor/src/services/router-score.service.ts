@@ -68,7 +68,10 @@ export class RouterScoreService {
         await queryRunner.release();
       }
     } catch (error) {
-      this.logger.error('Failed to recalculate router scores:', error);
+      this.logger.error('Failed to recalculate router scores:', {
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+      });
       throw error;
     }
   }

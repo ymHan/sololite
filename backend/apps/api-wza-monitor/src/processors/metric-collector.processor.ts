@@ -1,7 +1,7 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
 import { Injectable, Logger } from '@nestjs/common';
-import { MetricCollectorService } from '../services/metric-collector.service';
+import { MetricCollectorService, WowzaMetric } from '../services/metric-collector.service';
 import { RouterScoreService } from '../services/router-score.service';
 
 @Injectable()
@@ -19,7 +19,13 @@ export class MetricCollectorProcessor extends WorkerHost {
 
   async process(
     job: Job<{ nodeId: number; nodeName: string; host: string; apiPort: number }>,
-  ): Promise<any> {
+  ): Promise<{
+    success: boolean;
+    node_id: number;
+    node_name: string;
+    metrics?: WowzaMetric;
+    error?: string;
+  }> {
     const { nodeId, nodeName, host, apiPort } = job.data;
 
     this.logger.debug(`Processing metric collection for node ${nodeName} (${host}:${apiPort})`);
@@ -42,7 +48,15 @@ export class MetricCollectorProcessor extends WorkerHost {
         return { success: false, node_id: nodeId, node_name: nodeName, error: 'Collection failed' };
       }
     } catch (error) {
-      this.logger.error(`Error processing metrics for node ${nodeName}:`, error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Error processing metrics for node ${nodeName}:`, {
+        error: errorMessage,
+        stack: error instanceof Error ? error.stack : undefined,
+        nodeId,
+        nodeName,
+        host,
+        apiPort,
+      });
       throw error;
     }
   }

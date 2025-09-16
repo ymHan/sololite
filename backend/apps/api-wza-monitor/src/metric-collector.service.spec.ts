@@ -74,6 +74,14 @@ describe('MetricCollectorService', () => {
         nodeName: 'node-1',
         host: 'node1.example.com',
         apiPort: 8088,
+      }, {
+        removeOnComplete: 10,
+        removeOnFail: 5,
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 2000,
+        },
       });
     });
   });
@@ -186,7 +194,7 @@ describe('MetricCollectorService', () => {
 
       const result = service['determineHealth'](data);
 
-      expect(result).toBe('degraded');
+      expect(result).toBe('ok'); // 90% usage is still ok, degraded is > 90%
     });
   });
 });

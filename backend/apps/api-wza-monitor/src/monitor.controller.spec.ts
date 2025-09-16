@@ -42,12 +42,12 @@ describe('WzaMonitorController', () => {
         node_id: 1,
         node_name: 'test-node',
         ingest_domain: 'test.example.com',
-        ingest_port: 1935,
-        hls_port: 8080,
+        playback_domain: 'playback.example.com',
+        rtmp_port: 1935,
+        hls_port_http: 8080,
         hls_port_https: 8443,
         router_score: 10.5,
         live_streams: 5,
-        egress_mbps: 100,
         collected_at: new Date(),
         drain_mode: false,
         maintenance_until: null,
@@ -71,18 +71,18 @@ describe('WzaMonitorController', () => {
           node_id: 1,
           node_name: 'test-node',
           ingest_domain: 'test.example.com',
-          ingest_port: 1935,
-          hls_port: 8080,
+          playback_domain: 'playback.example.com',
+          rtmp_port: 1935,
+          hls_port_http: 8080,
           hls_port_https: 8443,
           router_score: 10.5,
           live_streams: 5,
-          egress_mbps: 100,
-          collected_at: mockNode.collected_at.toISOString(),
+          collected_at_iso: mockNode.collected_at.toISOString(),
           drain_mode: false,
           maintenance_until: null,
           max_sessions: 100,
           max_egress_mbps: 1000,
-          health: 'ok',
+          egress_mbps: 0,
         },
       });
     });
@@ -97,27 +97,7 @@ describe('WzaMonitorController', () => {
         max_age: 300,
       };
 
-      const result = await controller.getBestNode(request);
-
-      expect(result).toEqual({
-        node: {
-          node_id: 0,
-          node_name: '',
-          ingest_domain: '',
-          ingest_port: 0,
-          hls_port: 0,
-          hls_port_https: 0,
-          router_score: 0,
-          live_streams: 0,
-          egress_mbps: 0,
-          collected_at: '',
-          drain_mode: false,
-          maintenance_until: null,
-          max_sessions: 0,
-          max_egress_mbps: 0,
-          health: 'unknown',
-        },
-      });
+      await expect(controller.getBestNode(request)).rejects.toThrow('ROUTE01: no eligible node');
     });
   });
 
@@ -126,9 +106,14 @@ describe('WzaMonitorController', () => {
   describe('getNodeHealth', () => {
     it('should return node health', async () => {
       const mockHealth = {
-        node_id: 1,
+        node_id: '1',
+        node_name: 'test-node',
         health: 'ok',
-        last_check: new Date(),
+        cpu_pct: 25.5,
+        mem_pct: 60.2,
+        router_score: 85.5,
+        live_streams: 5,
+        collected_at: new Date(),
       };
 
       mockBestNodeService.getNodeHealth.mockResolvedValue(mockHealth);
@@ -138,9 +123,14 @@ describe('WzaMonitorController', () => {
       const result = await controller.getNodeHealth(request);
 
       expect(result).toEqual({
-        node_id: 1,
+        node_id: '1',
+        node_name: 'test-node',
         health: 'ok',
-        last_check: mockHealth.last_check.toISOString(),
+        cpu_pct: 25.5,
+        mem_pct: 60.2,
+        router_score: 85.5,
+        live_streams: 5,
+        collected_at_iso: mockHealth.collected_at.toISOString(),
       });
     });
   });
@@ -153,7 +143,13 @@ describe('WzaMonitorController', () => {
           cpu_pct: 25.5,
           mem_pct: 60.2,
           nic_out_mbps: 150.8,
+          nic_in_mbps: 75.4,
+          disk_iowait_pct: 5.2,
           live_streams: 10,
+          vod_sessions: 2,
+          http_sessions: 15,
+          rtmp_sessions: 8,
+          health: 'ok',
         },
       ];
 
@@ -168,12 +164,20 @@ describe('WzaMonitorController', () => {
       const result = await controller.getNodeMetrics(request);
 
       expect(result).toEqual({
+        node_id: '1',
+        node_name: 'test-node',
         metrics: mockMetrics.map((metric) => ({
-          collected_at: metric.collected_at.toISOString(),
+          collected_at_iso: metric.collected_at.toISOString(),
           cpu_pct: metric.cpu_pct,
           mem_pct: metric.mem_pct,
           nic_out_mbps: metric.nic_out_mbps,
+          nic_in_mbps: metric.nic_in_mbps,
+          disk_iowait_pct: metric.disk_iowait_pct,
           live_streams: metric.live_streams,
+          vod_sessions: metric.vod_sessions,
+          http_sessions: metric.http_sessions,
+          rtmp_sessions: metric.rtmp_sessions,
+          health: metric.health,
         })),
       });
     });

@@ -8,6 +8,14 @@ import { BestNodeService } from './services/best-node.services';
 import { MetricCollectorService } from './services/metric-collector.service';
 import { RouterScoreService } from './services/router-score.service';
 import { MetricCollectorProcessor } from './processors/metric-collector.processor';
+import { HealthController } from './controllers/health.controller';
+import { MetricsController } from './controllers/metrics.controller';
+import { MonitorController } from './controllers/monitor.controller';
+import { CacheInterceptor } from './interceptors/cache.interceptor';
+import { PerformanceInterceptor } from './interceptors/performance.interceptor';
+import { MetricCacheService } from './services/metric-cache.service';
+import { ConnectionPoolService } from './services/connection-pool.service';
+import { CleanupTask } from './tasks/cleanup.task';
 
 @Module({
   imports: [
@@ -33,12 +41,17 @@ import { MetricCollectorProcessor } from './processors/metric-collector.processo
       }),
     }),
   ],
-  controllers: [WzaMonitorController],
+  controllers: [WzaMonitorController, HealthController, MetricsController, MonitorController],
   providers: [
     BestNodeService,
     MetricCollectorService,
     RouterScoreService,
     MetricCollectorProcessor,
+    MetricCacheService,
+    ConnectionPoolService,
+    CacheInterceptor,
+    PerformanceInterceptor,
+    CleanupTask,
   ],
 })
 export class AppModule {}

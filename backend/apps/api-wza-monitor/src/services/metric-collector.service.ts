@@ -18,7 +18,7 @@ export interface WowzaMetric {
   http_sessions: number;
   rtmp_sessions: number;
   health: string;
-  raw_json: any;
+  raw_json: Record<string, unknown>;
   // 확장된 메트릭 필드들
   disk_used_pct?: number;
   fs_free_gb?: number;
@@ -71,7 +71,10 @@ export class MetricCollectorService {
 
       this.logger.debug(`Scheduled metric collection for ${nodes.length} nodes`);
     } catch (error) {
-      this.logger.error('Failed to schedule metric collection:', error);
+      this.logger.error('Failed to schedule metric collection:', {
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+      });
     }
   }
 
@@ -137,7 +140,29 @@ export class MetricCollectorService {
       );
       return metric;
     } catch (error) {
-      this.logger.error(`Failed to collect metrics for node ${nodeName}:`, error.message);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorStack = error instanceof Error ? error.stack : undefined;
+
+      if (axios.isAxiosError(error)) {
+        if (error.code === 'ECONNREFUSED') {
+          this.logger.warn(`Connection refused for node ${nodeName} (${host}:${apiPort})`);
+        } else if (error.code === 'ETIMEDOUT') {
+          this.logger.warn(`Timeout connecting to node ${nodeName} (${host}:${apiPort})`);
+        } else if (error.response?.status === 401) {
+          this.logger.error(`Authentication failed for node ${nodeName} (${host}:${apiPort})`);
+        } else if (error.response?.status === 404) {
+          this.logger.warn(`API endpoint not found for node ${nodeName} (${host}:${apiPort})`);
+        } else {
+          this.logger.error(
+            `HTTP error ${error.response?.status} for node ${nodeName}: ${errorMessage}`,
+          );
+        }
+      } else {
+        this.logger.error(`Unexpected error collecting metrics for node ${nodeName}:`, {
+          error: errorMessage,
+          stack: errorStack,
+        });
+      }
 
       // 실패 시에도 기본 메트릭 저장 (health = 'down')
       const failedMetric: WowzaMetric = {
@@ -153,10 +178,15 @@ export class MetricCollectorService {
         http_sessions: 0,
         rtmp_sessions: 0,
         health: 'down',
-        raw_json: { error: error.message },
+        raw_json: { error: errorMessage, timestamp: new Date().toISOString() },
       };
 
-      await this.saveMetric(failedMetric);
+      try {
+        await this.saveMetric(failedMetric);
+      } catch (saveError) {
+        this.logger.error(`Failed to save failed metric for node ${nodeName}:`, saveError);
+      }
+
       return null;
     }
   }
@@ -233,63 +263,63 @@ export class MetricCollectorService {
   }
 
   // Wowza API 응답에서 메트릭 추출 메서드들
-  private extractCpuUsage(_data: any): number {
+  private extractCpuUsage(_data: Record<string, unknown>): number {
     // Wowza API 응답에는 CPU 사용률이 없으므로 시스템 명령어로 수집 필요
     // 임시로 0 반환 (실제 구현 시 별도 시스템 메트릭 수집 필요)
 
     return 0;
   }
 
-  private extractMemoryUsage(_data: any): number {
+  private extractMemoryUsage(_data: Record<string, unknown>): number {
     // 메모리 사용률 계산: (totalMemory - availableMemory) / totalMemory * 100
-    const totalMemory = _data?.totalMemory || 0;
-    const availableMemory = _data?.availableMemory || 0;
+    const totalMemory = Number(_data?.totalMemory) || 0;
+    const availableMemory = Number(_data?.availableMemory) || 0;
     if (totalMemory === 0) return 0;
     // 소수점 둘째자리까지 반올림한 number 타입 반환
     return Math.round(((totalMemory - availableMemory) / totalMemory) * 100 * 100) / 100;
   }
 
-  private extractNetworkOut(_data: any): number {
+  private extractNetworkOut(_data: Record<string, unknown>): number {
     // 네트워크 송신 대역폭 - Wowza API에서 직접 제공하지 않음
     // 시스템 명령어로 수집 필요
     return 0;
   }
 
-  private extractNetworkIn(_data: any): number {
+  private extractNetworkIn(_data: Record<string, unknown>): number {
     // 네트워크 수신 대역폭 - Wowza API에서 직접 제공하지 않음
     // 시스템 명령어로 수집 필요
     return 0;
   }
 
-  private extractDiskIoWait(_data: any): number {
+  private extractDiskIoWait(_data: Record<string, unknown>): number {
     // 디스크 I/O 대기 시간 - Wowza API에서 직접 제공하지 않음
     // 시스템 명령어로 수집 필요
     return 0;
   }
 
-  private extractLiveStreams(_data: any): number {
+  private extractLiveStreams(_data: Record<string, unknown>): number {
     // 현재 연결 수를 라이브 스트림으로 간주 (실제 구현 시 더 정확한 로직 필요)
-    return _data?.currentConnections || 0;
+    return Number(_data?.currentConnections) || 0;
   }
 
-  private extractVodSessions(_data: any): number {
+  private extractVodSessions(_data: Record<string, unknown>): number {
     // VOD 세션 수 - 현재 API 응답에서 직접 제공하지 않음
     return 0;
   }
 
-  private extractHttpSessions(_data: any): number {
+  private extractHttpSessions(_data: Record<string, unknown>): number {
     // HTTP 세션 수 - 현재 API 응답에서 직접 제공하지 않음
     // 실제 구현 시 별도 API 호출 필요
     return 0;
   }
 
-  private extractRtmpSessions(_data: any): number {
+  private extractRtmpSessions(_data: Record<string, unknown>): number {
     // RTMP 세션 수 - 현재 API 응답에서 직접 제공하지 않음
     // 실제 구현 시 별도 API 호출 필요
     return 0;
   }
 
-  private determineHealth(_data: any): string {
+  private determineHealth(_data: Record<string, unknown>): string {
     // 현재 사용 가능한 메트릭으로 헬스 상태 판단
     const mem = this.extractMemoryUsage(_data);
     const heapUsed = this.extractHeapUsedPct(_data);
@@ -307,39 +337,39 @@ export class MetricCollectorService {
   }
 
   // 확장된 메트릭 추출 메서드들
-  private extractDiskUsedPct(_data: any): number {
+  private extractDiskUsedPct(_data: Record<string, unknown>): number {
     // 디스크 사용률 - Wowza API에서 직접 제공하지 않음
     // 시스템 명령어로 수집 필요
     return 0;
   }
 
-  private extractFsFreeGb(_data: any): number {
+  private extractFsFreeGb(_data: Record<string, unknown>): number {
     // 파일시스템 여유 공간 - Wowza API에서 직접 제공하지 않음
     // 시스템 명령어로 수집 필요
     return 0;
   }
 
-  private extractHeapUsedPct(_data: any): number {
+  private extractHeapUsedPct(_data: Record<string, unknown>): number {
     // JVM 힙 사용률 계산: (totalMemory - availableMemory) / totalMemory * 100
-    const totalMemory = _data?.totalMemory || 0;
-    const availableMemory = _data?.availableMemory || 0;
+    const totalMemory = Number(_data?.totalMemory) || 0;
+    const availableMemory = Number(_data?.availableMemory) || 0;
     if (totalMemory === 0) return 0;
     // 소수점 둘째자리까지 반올림한 number 타입 반환
     return Math.round(((totalMemory - availableMemory) / totalMemory) * 100 * 100) / 100;
   }
 
-  private extractGcPauseMs(_data: any): number {
+  private extractGcPauseMs(_data: Record<string, unknown>): number {
     // GC 일시정지 시간 - Wowza API에서 직접 제공하지 않음
     // JVM 메트릭 수집 필요
     return 0;
   }
 
-  private extractJvmUptimeSec(_data: any): number {
+  private extractJvmUptimeSec(_data: Record<string, unknown>): number {
     // JVM 가동 시간 (초)
-    return _data?.timeRunning || 0;
+    return Number(_data?.timeRunning) || 0;
   }
 
-  private extractHlsSegmentLatencyMs(_data: any): number {
+  private extractHlsSegmentLatencyMs(_data: Record<string, unknown>): number {
     // HLS 세그먼트 지연 시간 - Wowza API에서 직접 제공하지 않음
     // 애플리케이션별 메트릭 수집 필요
     return 0;

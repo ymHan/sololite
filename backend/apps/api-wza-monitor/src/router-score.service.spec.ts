@@ -20,6 +20,7 @@ describe('RouterScoreService', () => {
 
     mockDataSource = {
       createQueryRunner: mockCreateQueryRunner.mockReturnValue(mockQueryRunner),
+      query: jest.fn(),
     } as any;
 
     const module: TestingModule = await Test.createTestingModule({
@@ -42,6 +43,7 @@ describe('RouterScoreService', () => {
   describe('recalculateRouterScores', () => {
     it('should recalculate router scores successfully', async () => {
       mockQueryRunner.query.mockResolvedValue({ affected: 5 });
+      mockDataSource.query.mockResolvedValue([{ count: 5 }]);
 
       await service.recalculateRouterScores();
 
@@ -52,6 +54,9 @@ describe('RouterScoreService', () => {
         expect.stringContaining('UPDATE wowza_metric_latest ml'),
       );
       expect(mockQueryRunner.commitTransaction).toHaveBeenCalled();
+      expect(mockDataSource.query).toHaveBeenCalledWith(
+        expect.stringContaining('SELECT COUNT(*) as count'),
+      );
       expect(mockQueryRunner.release).toHaveBeenCalled();
     });
 

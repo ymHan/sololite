@@ -155,7 +155,7 @@ describe('BestNodeService', () => {
         metrics: mockMetrics,
       });
       expect(mockDataSource.query).toHaveBeenCalledWith(
-        expect.stringContaining('SELECT collected_at, cpu_pct'),
+        expect.stringContaining('SELECT n.id AS node_id'),
         ['1', 24],
       );
     });
