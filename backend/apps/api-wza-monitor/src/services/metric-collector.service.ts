@@ -85,40 +85,43 @@ export class MetricCollectorService {
     const { nodeId, nodeName, host, apiPort } = nodeData;
     
     try {
-      // Wowza REST API 호출
-      const response = await axios.get(`http://${host}:${apiPort}/v2/servers/_defaultServer_/status`, {
+      const auth = {
+        username: process.env.WOWZA_API_USER || 'solo',
+        password: process.env.WOWZA_API_PASS || 'solo@.12',
+      };
+
+      // 기본 서버 상태만 수집 (안정적인 엔드포인트)
+      const statusResponse = await axios.get(`http://${host}:${apiPort}/v2/servers/_defaultServer_/status`, {
         timeout: 5000,
-        auth: {
-          username: process.env.WOWZA_API_USER || 'admin',
-          password: process.env.WOWZA_API_PASS || 'admin',
-        },
+        auth,
       });
 
-      const data = response.data;
+      const statusData = statusResponse.data;
+
       const collectedAt = new Date();
 
       // 메트릭 데이터 파싱
       const metric: WowzaMetric = {
         node_id: nodeId,
         collected_at: collectedAt,
-        cpu_pct: this.extractCpuUsage(data),
-        mem_pct: this.extractMemoryUsage(data),
-        nic_out_mbps: this.extractNetworkOut(data),
-        nic_in_mbps: this.extractNetworkIn(data),
-        disk_iowait_pct: this.extractDiskIoWait(data),
-        live_streams: this.extractLiveStreams(data),
-        vod_sessions: this.extractVodSessions(data),
-        http_sessions: this.extractHttpSessions(data),
-        rtmp_sessions: this.extractRtmpSessions(data),
-        health: this.determineHealth(data),
-        raw_json: data,
+        cpu_pct: this.extractCpuUsage(statusData),
+        mem_pct: this.extractMemoryUsage(statusData),
+        nic_out_mbps: this.extractNetworkOut(statusData),
+        nic_in_mbps: this.extractNetworkIn(statusData),
+        disk_iowait_pct: this.extractDiskIoWait(statusData),
+        live_streams: this.extractLiveStreams(statusData),
+        vod_sessions: this.extractVodSessions(statusData),
+        http_sessions: this.extractHttpSessions(statusData),
+        rtmp_sessions: this.extractRtmpSessions(statusData),
+        health: this.determineHealth(statusData),
+        raw_json: statusData,
         // 확장된 메트릭 필드들
-        disk_used_pct: this.extractDiskUsedPct(data),
-        fs_free_gb: this.extractFsFreeGb(data),
-        heap_used_pct: this.extractHeapUsedPct(data),
-        gc_pause_ms: this.extractGcPauseMs(data),
-        jvm_uptime_sec: this.extractJvmUptimeSec(data),
-        hls_segment_latency_ms: this.extractHlsSegmentLatencyMs(data),
+        disk_used_pct: this.extractDiskUsedPct(statusData),
+        fs_free_gb: this.extractFsFreeGb(statusData),
+        heap_used_pct: this.extractHeapUsedPct(statusData),
+        gc_pause_ms: this.extractGcPauseMs(statusData),
+        jvm_uptime_sec: this.extractJvmUptimeSec(statusData),
+        hls_segment_latency_ms: this.extractHlsSegmentLatencyMs(statusData),
       };
 
       // DB에 저장
@@ -209,74 +212,113 @@ export class MetricCollectorService {
 
   // Wowza API 응답에서 메트릭 추출 메서드들
   private extractCpuUsage(data: any): number {
-    return data?.systemInfo?.cpuUsage || 0;
+    // Wowza API 응답에는 CPU 사용률이 없으므로 시스템 명령어로 수집 필요
+    // 임시로 0 반환 (실제 구현 시 별도 시스템 메트릭 수집 필요)
+    return 0;
   }
 
   private extractMemoryUsage(data: any): number {
-    return data?.systemInfo?.memoryUsage || 0;
+    // 메모리 사용률 계산: (totalMemory - availableMemory) / totalMemory * 100
+    const totalMemory = data?.totalMemory || 0;
+    const availableMemory = data?.availableMemory || 0;
+    if (totalMemory === 0) return 0;
+    // 소수점 둘째자리까지 반올림한 number 타입 반환
+    return Math.round(((totalMemory - availableMemory) / totalMemory) * 100 * 100) / 100;
   }
 
   private extractNetworkOut(data: any): number {
-    return data?.systemInfo?.networkOutMbps || 0;
+    // 네트워크 송신 대역폭 - Wowza API에서 직접 제공하지 않음
+    // 시스템 명령어로 수집 필요
+    return 0;
   }
 
   private extractNetworkIn(data: any): number {
-    return data?.systemInfo?.networkInMbps || 0;
+    // 네트워크 수신 대역폭 - Wowza API에서 직접 제공하지 않음
+    // 시스템 명령어로 수집 필요
+    return 0;
   }
 
   private extractDiskIoWait(data: any): number {
-    return data?.systemInfo?.diskIoWait || 0;
+    // 디스크 I/O 대기 시간 - Wowza API에서 직접 제공하지 않음
+    // 시스템 명령어로 수집 필요
+    return 0;
   }
 
   private extractLiveStreams(data: any): number {
-    return data?.applications?.live?.instances?.length || 0;
+    // 현재 연결 수를 라이브 스트림으로 간주 (실제 구현 시 더 정확한 로직 필요)
+    return data?.currentConnections || 0;
   }
 
   private extractVodSessions(data: any): number {
-    return data?.applications?.vod?.instances?.length || 0;
+    // VOD 세션 수 - 현재 API 응답에서 직접 제공하지 않음
+    return 0;
   }
 
   private extractHttpSessions(data: any): number {
-    return data?.applications?.http?.instances?.length || 0;
+    // HTTP 세션 수 - 현재 API 응답에서 직접 제공하지 않음
+    // 실제 구현 시 별도 API 호출 필요
+    return 0;
   }
 
   private extractRtmpSessions(data: any): number {
-    return data?.applications?.rtmp?.instances?.length || 0;
+    // RTMP 세션 수 - 현재 API 응답에서 직접 제공하지 않음
+    // 실제 구현 시 별도 API 호출 필요
+    return 0;
   }
 
   private determineHealth(data: any): string {
-    const cpu = this.extractCpuUsage(data);
+    // 현재 사용 가능한 메트릭으로 헬스 상태 판단
     const mem = this.extractMemoryUsage(data);
-    const diskUsed = this.extractDiskUsedPct(data);
     const heapUsed = this.extractHeapUsedPct(data);
     
-    if (cpu > 95 || mem > 95 || diskUsed > 95 || heapUsed > 95) return 'down';
-    if (cpu > 90 || mem > 90 || diskUsed > 90 || heapUsed > 90) return 'degraded';
-    return 'ok';
+    // 메모리 사용률이 95% 이상이면 down
+    if (mem > 95 || heapUsed > 95) return 'down';
+    
+    // 메모리 사용률이 90% 이상이면 degraded
+    if (mem > 90 || heapUsed > 90) return 'degraded';
+    
+    // 서버가 응답하고 있으면 ok
+    if (data?.serverName && data?.serverVersion) return 'ok';
+    
+    return 'unknown';
   }
 
   // 확장된 메트릭 추출 메서드들
   private extractDiskUsedPct(data: any): number {
-    return data?.systemInfo?.diskUsage?.usedPercent || 0;
+    // 디스크 사용률 - Wowza API에서 직접 제공하지 않음
+    // 시스템 명령어로 수집 필요
+    return 0;
   }
 
   private extractFsFreeGb(data: any): number {
-    return data?.systemInfo?.diskUsage?.freeGb || 0;
+    // 파일시스템 여유 공간 - Wowza API에서 직접 제공하지 않음
+    // 시스템 명령어로 수집 필요
+    return 0;
   }
 
   private extractHeapUsedPct(data: any): number {
-    return data?.jvmInfo?.heapUsage?.usedPercent || 0;
+    // JVM 힙 사용률 계산: (totalMemory - availableMemory) / totalMemory * 100
+    const totalMemory = data?.totalMemory || 0;
+    const availableMemory = data?.availableMemory || 0;
+    if (totalMemory === 0) return 0;
+    // 소수점 둘째자리까지 반올림한 number 타입 반환
+    return Math.round(((totalMemory - availableMemory) / totalMemory) * 100 * 100) / 100;
   }
 
   private extractGcPauseMs(data: any): number {
-    return data?.jvmInfo?.gcInfo?.pauseTimeMs || 0;
+    // GC 일시정지 시간 - Wowza API에서 직접 제공하지 않음
+    // JVM 메트릭 수집 필요
+    return 0;
   }
 
   private extractJvmUptimeSec(data: any): number {
-    return data?.jvmInfo?.uptimeSeconds || 0;
+    // JVM 가동 시간 (초)
+    return data?.timeRunning || 0;
   }
 
   private extractHlsSegmentLatencyMs(data: any): number {
-    return data?.applications?.live?.hlsSegmentLatencyMs || 0;
+    // HLS 세그먼트 지연 시간 - Wowza API에서 직접 제공하지 않음
+    // 애플리케이션별 메트릭 수집 필요
+    return 0;
   }
 }
