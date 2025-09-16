@@ -1,0 +1,61 @@
+syntax = "proto3";
+package media.router.v1;
+
+message StreamUrlRequest {
+  string partner_id = 1;
+  string stream_type = 2;  // "live" | "vod"
+  string protocol = 3;     // "rtmp" | "hls" | "dash"
+  string app = 4;
+  string stream_key = 5;
+  uint32 max_age_sec = 6;
+}
+
+message StreamUrlResponse {
+  string url = 1;
+  string node_id = 2;
+  string node_name = 3;
+  double router_score = 4;
+  uint32 cache_ttl = 5;
+  string signature = 6;
+  string expires_at = 7;
+}
+
+message IngestUrlRequest {
+  string partner_id = 1;
+  string app = 2;
+  string stream_key = 3;
+  string protocol = 4;
+  uint32 max_age_sec = 5;
+}
+
+message IngestUrlResponse {
+  string ingest_url = 1;
+  string node_id = 2;
+  string node_name = 3;
+  double router_score = 4;
+  uint32 cache_ttl = 5;
+  string expires_at = 6;
+}
+
+message PlaybackUrlRequest {
+  string partner_id = 1;
+  string app = 2;
+  string stream_key = 3;
+  string protocol = 4;
+  uint32 max_age_sec = 5;
+}
+
+message PlaybackUrlResponse {
+  string playback_url = 1;
+  string node_id = 2;
+  string node_name = 3;
+  double router_score = 4;
+  uint32 cache_ttl = 5;
+  string expires_at = 6;
+}
+
+service MediaRouter {
+  rpc GetStreamUrl(StreamUrlRequest) returns (StreamUrlResponse);
+  rpc GetIngestUrl(IngestUrlRequest) returns (IngestUrlResponse);
+  rpc GetPlaybackUrl(PlaybackUrlRequest) returns (PlaybackUrlResponse);
+}

@@ -1,0 +1,33 @@
+syntax = "proto3";
+package wza.monitor.v1;
+
+message BestNodeRequest {
+  string partner_id = 1;
+  string app = 2;              // 예: "live"
+  string protocol = 3;         // "rtmp" | "hls"
+  uint32 max_age_sec = 4;      // 허용 최신성, 기본 30
+}
+
+message BestNode {
+  string node_id = 1;
+  string node_name = 2;        // 노드 이름
+  string ingest_domain = 3;    // 예: sl-v30-wowza-prd-01.media...
+  string playback_domain = 4;  // HLS용
+  uint32 rtmp_port = 5;        // RTMP 포트
+  uint32 hls_port_http = 6;    // HLS HTTP 포트
+  uint32 hls_port_https = 7;   // HLS HTTPS 포트
+  double router_score = 8;
+  uint64 live_streams = 9;
+  double egress_mbps = 10;
+  string collected_at_iso = 11;
+  bool drain_mode = 12;        // 드레인 모드 여부
+  string maintenance_until = 13; // 유지보수 종료 시간 (ISO 문자열)
+  uint32 max_sessions = 14;     // 최대 세션 수
+  uint32 max_egress_mbps = 15; // 최대 송신 대역폭
+}
+
+message BestNodeResponse { BestNode node = 1; }
+
+service WzaMonitor {
+  rpc GetBestNode(BestNodeRequest) returns (BestNodeResponse);
+}
