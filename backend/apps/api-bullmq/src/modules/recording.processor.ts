@@ -22,8 +22,13 @@ export class RecordingProcessor extends WorkerHost {
     super();
   }
 
-  async process(job: Job<RecordingJobData>): Promise<any> {
-    const { reservationId, channelKey, startTime, endTime, overlayRequired } = job.data;
+  async process(job: Job<RecordingJobData>): Promise<{
+    success: boolean;
+    reservationId: string;
+    completedAt: string;
+    duration?: number;
+  }> {
+    const { reservationId } = job.data;
 
     this.logger.log(`Processing recording job: ${job.id} for reservation: ${reservationId}`);
 
@@ -74,8 +79,11 @@ export class RecordingProcessor extends WorkerHost {
 
     // 녹화 진행률 업데이트
     for (let progress = 0; progress <= 100; progress += 10) {
-      await new Promise(resolve => setTimeout(resolve, simulatedDuration / 10));
-      
+      await new Promise((resolve) => {
+        // eslint-disable-next-line no-undef
+        setTimeout(resolve, simulatedDuration / 10);
+      });
+
       // BullMQ 작업 진행률 업데이트
       await this.updateProgress(progress);
     }

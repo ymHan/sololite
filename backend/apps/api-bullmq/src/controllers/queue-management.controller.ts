@@ -7,21 +7,21 @@ import {
   Param,
   Body,
   Query,
-  HttpStatus,
-  HttpCode,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
-import { 
-  JwtAuthGuard,
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiQuery,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
+import {
   ApiKeyGuard,
   ResponseUtil,
   RateLimit,
   RateLimitOptions,
-  CurrentUser,
-  UserPayload,
-  normOffset,
-  normLimit
 } from '@libs/common';
 import { QueueSettingsService } from '../services/queue-settings.service';
 import { JobMetadataService } from '../services/job-metadata.service';
@@ -66,10 +66,7 @@ export class QueueManagementController {
   @ApiResponse({ status: 200, description: '큐 설정 업데이트 성공' })
   @ApiParam({ name: 'queueName', description: '큐 이름' })
   @RateLimit(RateLimitOptions.STRICT)
-  async updateQueueSettings(
-    @Param('queueName') queueName: string,
-    @Body() settingsData: any,
-  ) {
+  async updateQueueSettings(@Param('queueName') queueName: string, @Body() settingsData: any) {
     const settings = await this.queueSettingsService.upsert(queueName, settingsData);
     return ResponseUtil.success(settings, '큐 설정을 성공적으로 업데이트했습니다.');
   }
@@ -114,10 +111,7 @@ export class QueueManagementController {
   @ApiParam({ name: 'queueName', description: '큐 이름' })
   @ApiQuery({ name: 'limit', required: false, description: '조회 개수 제한' })
   @RateLimit(RateLimitOptions.STANDARD)
-  async getJobsByQueue(
-    @Param('queueName') queueName: string,
-    @Query('limit') limit?: number,
-  ) {
+  async getJobsByQueue(@Param('queueName') queueName: string, @Query('limit') limit?: number) {
     const jobs = await this.jobMetadataService.findByQueueName(queueName, limit || 100);
     return ResponseUtil.success(jobs, '큐별 작업 목록을 성공적으로 조회했습니다.');
   }
@@ -127,10 +121,7 @@ export class QueueManagementController {
   @ApiResponse({ status: 200, description: '작업 진행률 업데이트 성공' })
   @ApiParam({ name: 'jobId', description: '작업 ID' })
   @RateLimit(RateLimitOptions.STANDARD)
-  async updateJobProgress(
-    @Param('jobId') jobId: string,
-    @Body() body: { progress: number },
-  ) {
+  async updateJobProgress(@Param('jobId') jobId: string, @Body() body: { progress: number }) {
     const metadata = await this.jobMetadataService.updateProgress(jobId, body.progress);
     return ResponseUtil.success(metadata, '작업 진행률을 성공적으로 업데이트했습니다.');
   }
@@ -155,10 +146,7 @@ export class QueueManagementController {
   @ApiParam({ name: 'queueName', description: '큐 이름' })
   @ApiQuery({ name: 'days', required: false, description: '조회 기간 (일)' })
   @RateLimit(RateLimitOptions.STANDARD)
-  async getQueueStatistics(
-    @Param('queueName') queueName: string,
-    @Query('days') days?: number,
-  ) {
+  async getQueueStatistics(@Param('queueName') queueName: string, @Query('days') days?: number) {
     const statistics = await this.queueStatisticsService.getQueueStats(queueName, days || 7);
     return ResponseUtil.success(statistics, '큐 통계를 성공적으로 조회했습니다.');
   }
@@ -183,7 +171,10 @@ export class QueueManagementController {
     @Param('queueName') queueName: string,
     @Query('days') days?: number,
   ) {
-    const performance = await this.queueStatisticsService.getQueuePerformanceSummary(queueName, days || 7);
+    const performance = await this.queueStatisticsService.getQueuePerformanceSummary(
+      queueName,
+      days || 7,
+    );
     return ResponseUtil.success(performance, '큐 성능 요약을 성공적으로 조회했습니다.');
   }
 
@@ -196,7 +187,7 @@ export class QueueManagementController {
     const deletedCount = await this.queueStatisticsService.cleanupOldStats(daysToKeep || 90);
     return ResponseUtil.success(
       { deletedCount },
-      `${deletedCount}개의 오래된 통계 데이터를 정리했습니다.`
+      `${deletedCount}개의 오래된 통계 데이터를 정리했습니다.`,
     );
   }
 }

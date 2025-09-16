@@ -2,13 +2,12 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { join } from 'path';
 import { AppModule } from './app.module';
-import { 
+import {
   bootstrapApp,
   CommonLoggerModule,
   AllExceptionsFilter,
-  RequestIdMiddleware 
+  RequestIdMiddleware,
 } from '@libs/common';
 
 async function bootstrap() {
@@ -18,8 +17,8 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   // 공통 로거 모듈 적용
-  const loggerModule = app.get(CommonLoggerModule);
-  
+  app.get(CommonLoggerModule);
+
   // 글로벌 파이프 설정
   app.useGlobalPipes(
     new ValidationPipe({
@@ -87,11 +86,14 @@ async function bootstrap() {
   await app.startAllMicroservices();
 
   console.log(`🚀 BullMQ Service started:`);
+
   console.log(`   HTTP API: http://localhost:${configService.get('PORT', 3002)}`);
+
   console.log(`   gRPC API: ${configService.get('GRPC_URL', '0.0.0.0:50051')}`);
 }
 
 bootstrap().catch((error) => {
   console.error('❌ Failed to start BullMQ Service:', error);
+  // eslint-disable-next-line no-undef
   process.exit(1);
 });

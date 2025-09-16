@@ -5,23 +5,24 @@ import { BullModule } from '@nestjs/bullmq';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 
 // Common Libraries
-import { 
+import {
   DatabaseModule,
   CommonLoggerModule,
   AuthModule as CommonAuthModule,
-  AppConfigModule
+  AppConfigModule,
 } from '@libs/common';
 import { BullmqExceptionFilter } from './filters/bullmq-exception.filter';
+import { LoggingInterceptor } from './interceptors/logging.interceptor';
 import bullmqConfig, { bullmqValidationSchema } from './config/bullmq.config';
 
 // Entities
-import { 
-  Channel, 
-  RecordingReservation, 
+import {
+  Channel,
+  RecordingReservation,
   ReservationLog,
   QueueSettings,
   JobMetadata,
-  QueueStatistics
+  QueueStatistics,
 } from '@libs/entities/bullmq-service';
 
 // Controllers
@@ -84,10 +85,10 @@ import { QueueModule } from './modules/queue.module';
     QueueModule,
   ],
   controllers: [
-    QueueController,           // HTTP API (API Gateway용)
-    QueueGrpcController,       // gRPC API (내부 서비스용)
+    QueueController, // HTTP API (API Gateway용)
+    QueueGrpcController, // gRPC API (내부 서비스용)
     QueueManagementController, // 큐 관리 API
-    HealthController,          // 헬스체크 API
+    HealthController, // 헬스체크 API
   ],
   providers: [
     // Service Providers
@@ -97,16 +98,16 @@ import { QueueModule } from './modules/queue.module';
     QueueSettingsService,
     JobMetadataService,
     QueueStatisticsService,
-    
+
     // Common Providers
     {
       provide: APP_FILTER,
       useClass: BullmqExceptionFilter,
     },
-    // {
-    //   provide: APP_INTERCEPTOR,
-    //   useClass: LoggingInterceptor,
-    // },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LoggingInterceptor,
+    },
   ],
 })
 export class AppModule {}

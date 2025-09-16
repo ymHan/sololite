@@ -1,7 +1,11 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { RecordingReservation, ReservationLog, ReservationStatus } from '@libs/entities/bullmq-service';
+import {
+  RecordingReservation,
+  ReservationLog,
+  ReservationStatus,
+} from '@libs/entities/bullmq-service';
 import { QueueService } from './queue.service';
 
 @Injectable()
@@ -14,13 +18,21 @@ export class ReservationService {
     private readonly queueService: QueueService,
   ) {}
 
-  async create(createReservationDto: any) {
+  async create(createReservationDto: {
+    partnerId: string;
+    channelKey: string;
+    startTime: string;
+    endTime: string;
+    overlayRequired?: boolean;
+    createdBy?: string;
+    createdByType?: string;
+  }) {
     const { startTime, endTime, ...rest } = createReservationDto;
 
     // 시간 검증
     const start = new Date(startTime);
     const end = new Date(endTime);
-    
+
     if (start >= end) {
       throw new BadRequestException('시작 시간은 종료 시간보다 빨라야 합니다.');
     }
@@ -37,19 +49,26 @@ export class ReservationService {
       status: ReservationStatus.WAITING,
     });
 
-    const savedReservation = await this.reservationRepository.save(reservation) as unknown as RecordingReservation;
+    const savedReservation = (await this.reservationRepository.save(
+      reservation,
+    )) as unknown as RecordingReservation;
 
     // 큐에 작업 추가
     await this.queueService.addRecordingJob(savedReservation);
 
     // 상태 로그 기록
-    await this.logStatusChange(savedReservation.id, ReservationStatus.WAITING, '예약이 생성되었습니다.');
+    await this.logStatusChange(
+      savedReservation.id,
+      ReservationStatus.WAITING,
+      '예약이 생성되었습니다.',
+    );
 
     return savedReservation;
   }
 
   async findAll(filters: { partnerId?: string; status?: ReservationStatus; channelKey?: string }) {
-    const query = this.reservationRepository.createQueryBuilder('reservation')
+    const query = this.reservationRepository
+      .createQueryBuilder('reservation')
       .leftJoinAndSelect('reservation.channel', 'channel')
       .leftJoinAndSelect('reservation.logs', 'logs')
       .where('reservation.deletedAt IS NULL');
@@ -66,9 +85,7 @@ export class ReservationService {
       query.andWhere('reservation.channelKey = :channelKey', { channelKey: filters.channelKey });
     }
 
-    return query
-      .orderBy('reservation.startTime', 'ASC')
-      .getMany();
+    return query.orderBy('reservation.startTime', 'ASC').getMany();
   }
 
   async findById(id: string) {
@@ -84,7 +101,15 @@ export class ReservationService {
     return reservation;
   }
 
-  async update(id: string, updateData: any) {
+  async update(
+    id: string,
+    updateData: {
+      status?: ReservationStatus;
+      jobId?: string;
+      cancelReason?: string;
+      updatedBy?: string;
+    },
+  ) {
     const reservation = await this.findById(id);
 
     // 상태 변경 시 큐 작업 업데이트

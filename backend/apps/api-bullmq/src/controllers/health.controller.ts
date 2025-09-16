@@ -1,14 +1,10 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { 
-  ResponseUtil,
-  RateLimit,
-  RateLimitOptions 
-} from '@libs/common';
+import { ResponseUtil, RateLimit, RateLimitOptions } from '@libs/common';
 
 /**
  * Health Controller
- * 
+ *
  * @description
  * - BullMQ 서비스 헬스체크 엔드포인트
  * - 서비스 상태 모니터링
@@ -32,9 +28,9 @@ export class HealthController {
       version: '1.0.0',
       uptime: process.uptime(),
       memory: process.memoryUsage(),
-      environment: process.env.NODE_ENV || 'development',
+      environment: (process as any).env.NODE_ENV || 'development',
     };
-    
+
     return ResponseUtil.success(healthStatus, '헬스체크 성공');
   }
 
@@ -53,14 +49,14 @@ export class HealthController {
       version: '1.0.0',
       uptime: process.uptime(),
       memory: process.memoryUsage(),
-      environment: process.env.NODE_ENV || 'development',
+      environment: (process as any).env.NODE_ENV || 'development',
       checks: {
         redis: 'healthy', // 실제 구현에서는 Redis 연결 확인
         database: 'healthy', // 실제 구현에서는 DB 연결 확인
         queue: 'healthy', // 실제 구현에서는 큐 상태 확인
       },
     };
-    
+
     return ResponseUtil.success(detailedHealth, '상세 헬스체크 성공');
   }
 
@@ -90,7 +86,7 @@ export class HealthController {
       },
       timestamp: new Date().toISOString(),
     };
-    
+
     return ResponseUtil.success(metrics, '메트릭 조회 성공');
   }
 }

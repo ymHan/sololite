@@ -7,9 +7,7 @@ import { RecordingReservation, ReservationStatus } from '@libs/entities/bullmq-s
 export class QueueService {
   private readonly logger = new Logger(QueueService.name);
 
-  constructor(
-    @InjectQueue('recording') private readonly recordingQueue: Queue,
-  ) {}
+  constructor(@InjectQueue('recording') private readonly recordingQueue: Queue) {}
 
   async addRecordingJob(reservation: RecordingReservation) {
     try {
@@ -50,7 +48,7 @@ export class QueueService {
   async updateJobStatus(jobId: string, status: ReservationStatus) {
     try {
       const job = await this.recordingQueue.getJob(jobId);
-      
+
       if (!job) {
         this.logger.warn(`Job not found: ${jobId}`);
         return null;
@@ -80,7 +78,7 @@ export class QueueService {
   async removeJob(jobId: string) {
     try {
       const job = await this.recordingQueue.getJob(jobId);
-      
+
       if (job) {
         await job.remove();
         this.logger.log(`Job removed: ${jobId}`);

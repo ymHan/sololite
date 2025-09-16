@@ -11,8 +11,15 @@ import {
   HttpCode,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
-import { 
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiQuery,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
+import {
   JwtAuthGuard,
   ApiKeyGuard,
   ResponseUtil,
@@ -21,11 +28,15 @@ import {
   CurrentUser,
   UserPayload,
   normOffset,
-  normLimit
+  normLimit,
 } from '@libs/common';
 import { ReservationService } from '../services/reservation.service';
 import { ChannelService } from '../services/channel.service';
-import { CreateReservationDto, UpdateReservationDto, CreateChannelDto } from '../dto/create-reservation.dto';
+import {
+  CreateReservationDto,
+  UpdateReservationDto,
+  CreateChannelDto,
+} from '../dto/create-reservation.dto';
 import { ReservationStatus } from '@libs/entities/bullmq-service';
 
 @ApiTags('Queue Management')
@@ -50,7 +61,7 @@ export class QueueController {
   @UseGuards(JwtAuthGuard)
   async createChannel(
     @Body() createChannelDto: CreateChannelDto,
-    @CurrentUser() user?: UserPayload,
+    @CurrentUser() _user?: UserPayload,
   ) {
     const channel = await this.channelService.create(createChannelDto);
     return ResponseUtil.created(channel, '채널이 성공적으로 생성되었습니다.');

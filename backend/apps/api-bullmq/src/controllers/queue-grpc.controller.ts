@@ -2,7 +2,7 @@ import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
 import { ReservationService } from '../services/reservation.service';
 import { ChannelService } from '../services/channel.service';
-import { CreateReservationDto, UpdateReservationDto, CreateChannelDto } from '../dto/create-reservation.dto';
+// DTOs are imported but not used in gRPC controller
 
 // gRPC 인터페이스 정의 (실제 proto 파일과 일치해야 함)
 interface CreateReservationRequest {
@@ -199,7 +199,11 @@ export class QueueGrpcController {
   @GrpcMethod('BullMQService', 'CancelReservation')
   async cancelReservation(data: { id: string; reason?: string; updatedBy?: string }) {
     try {
-      const reservation = await this.reservationService.cancel(data.id, data.reason, data.updatedBy);
+      const reservation = await this.reservationService.cancel(
+        data.id,
+        data.reason,
+        data.updatedBy,
+      );
       return {
         success: true,
         data: reservation,

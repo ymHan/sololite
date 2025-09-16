@@ -25,7 +25,8 @@ export class ChannelService {
   }
 
   async findAll(partnerId?: string) {
-    const query = this.channelRepository.createQueryBuilder('channel')
+    const query = this.channelRepository
+      .createQueryBuilder('channel')
       .leftJoinAndSelect('channel.reservations', 'reservations')
       .where('channel.deletedAt IS NULL');
 
@@ -33,9 +34,7 @@ export class ChannelService {
       query.andWhere('channel.partnerId = :partnerId', { partnerId });
     }
 
-    return query
-      .orderBy('channel.name', 'ASC')
-      .getMany();
+    return query.orderBy('channel.name', 'ASC').getMany();
   }
 
   async findByKey(channelKey: string) {
@@ -59,15 +58,15 @@ export class ChannelService {
 
   async delete(channelKey: string) {
     const channel = await this.findByKey(channelKey);
-    
+
     // 활성 예약이 있는지 확인
     const activeReservations = await this.channelRepository
       .createQueryBuilder('channel')
       .leftJoin('channel.reservations', 'reservation')
       .where('channel.channelKey = :channelKey', { channelKey })
       .andWhere('reservation.deletedAt IS NULL')
-      .andWhere('reservation.status IN (:...statuses)', { 
-        statuses: ['waiting', 'queued', 'processing'] 
+      .andWhere('reservation.status IN (:...statuses)', {
+        statuses: ['waiting', 'queued', 'processing'],
       })
       .getCount();
 
@@ -87,9 +86,15 @@ export class ChannelService {
       .createQueryBuilder('channel')
       .leftJoin('channel.reservations', 'reservation')
       .select('COUNT(reservation.id)', 'totalReservations')
-      .addSelect('COUNT(CASE WHEN reservation.status = \'completed\' THEN 1 END)', 'completedReservations')
-      .addSelect('COUNT(CASE WHEN reservation.status = \'failed\' THEN 1 END)', 'failedReservations')
-      .addSelect('COUNT(CASE WHEN reservation.status = \'processing\' THEN 1 END)', 'activeReservations')
+      .addSelect(
+        "COUNT(CASE WHEN reservation.status = 'completed' THEN 1 END)",
+        'completedReservations',
+      )
+      .addSelect("COUNT(CASE WHEN reservation.status = 'failed' THEN 1 END)", 'failedReservations')
+      .addSelect(
+        "COUNT(CASE WHEN reservation.status = 'processing' THEN 1 END)",
+        'activeReservations',
+      )
       .where('channel.channelKey = :channelKey', { channelKey })
       .andWhere('reservation.deletedAt IS NULL')
       .getRawOne();

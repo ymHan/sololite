@@ -1,4 +1,3 @@
-/* eslint-disable */
 export default {
   displayName: 'api-bullmq',
   preset: '../../jest.preset.js',
@@ -8,4 +7,10 @@ export default {
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: '../../coverage/apps/api-bullmq',
+  setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
+  globals: {
+    'ts-jest': {
+      tsconfig: '<rootDir>/tsconfig.spec.json',
+    },
+  },
 };

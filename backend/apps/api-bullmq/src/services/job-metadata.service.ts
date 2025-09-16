@@ -142,17 +142,18 @@ export class JobMetadataService {
 
     const jobs = await query.getMany();
 
-    const completed = jobs.filter(job => job.completedAt && !job.errorData).length;
-    const failed = jobs.filter(job => job.errorData).length;
-    const inProgress = jobs.filter(job => !job.completedAt && job.startedAt).length;
+    const completed = jobs.filter((job) => job.completedAt && !job.errorData).length;
+    const failed = jobs.filter((job) => job.errorData).length;
+    const inProgress = jobs.filter((job) => !job.completedAt && job.startedAt).length;
 
     const processingTimes = jobs
-      .filter(job => job.startedAt && job.completedAt)
-      .map(job => job.completedAt.getTime() - job.startedAt.getTime());
+      .filter((job) => job.startedAt && job.completedAt)
+      .map((job) => job.completedAt.getTime() - job.startedAt.getTime());
 
-    const avgProcessingTime = processingTimes.length > 0 
-      ? processingTimes.reduce((sum, time) => sum + time, 0) / processingTimes.length
-      : 0;
+    const avgProcessingTime =
+      processingTimes.length > 0
+        ? processingTimes.reduce((sum, time) => sum + time, 0) / processingTimes.length
+        : 0;
 
     return {
       total: jobs.length,

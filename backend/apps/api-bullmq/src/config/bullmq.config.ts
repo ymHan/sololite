@@ -3,11 +3,11 @@ import Joi from 'joi';
 
 export default registerAs('bullmq', () => ({
   redis: {
-    host: process.env.REDIS_HOST || 'localhost',
-    port: parseInt(process.env.REDIS_PORT || '6379'),
-    db: parseInt(process.env.REDIS_DB || '0'),
-    password: process.env.REDIS_PASSWORD,
-    prefix: process.env.REDIS_PREFIX || 'api-bullmq',
+    host: (process as any).env.REDIS_HOST || 'localhost',
+    port: parseInt((process as any).env.REDIS_PORT || '6379'),
+    db: parseInt((process as any).env.REDIS_DB || '0'),
+    password: (process as any).env.REDIS_PASSWORD,
+    prefix: (process as any).env.REDIS_PREFIX || 'api-bullmq',
   },
   queue: {
     defaultJobOptions: {
@@ -21,8 +21,8 @@ export default registerAs('bullmq', () => ({
     },
   },
   grpc: {
-    url: process.env.GRPC_URL || '0.0.0.0:50051',
-    protoPath: process.env.GRPC_PROTO_PATH || 'libs/proto/bullmq-service/bullmq.proto',
+    url: (process as any).env.GRPC_URL || '0.0.0.0:50051',
+    protoPath: (process as any).env.GRPC_PROTO_PATH || 'libs/proto/bullmq-service/bullmq.proto',
   },
 }));
 

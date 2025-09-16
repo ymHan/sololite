@@ -17,7 +17,7 @@ export class QueueStatisticsService {
    */
   async upsertDailyStats(queueName: string, date: Date = new Date()): Promise<QueueStatistics> {
     const dateStr = date.toISOString().split('T')[0];
-    
+
     const existingStats = await this.queueStatisticsRepository.findOne({
       where: { queueName, date: new Date(dateStr) },
     });
@@ -44,12 +44,16 @@ export class QueueStatisticsService {
   /**
    * 작업 완료 통계 업데이트
    */
-  async updateJobCompletion(queueName: string, processingTimeMs: number, status: 'completed' | 'failed' | 'cancelled'): Promise<void> {
+  async updateJobCompletion(
+    queueName: string,
+    processingTimeMs: number,
+    status: 'completed' | 'failed' | 'cancelled',
+  ): Promise<void> {
     const today = new Date();
     const stats = await this.upsertDailyStats(queueName, today);
 
     stats.totalJobs += 1;
-    
+
     switch (status) {
       case 'completed':
         stats.completedJobs += 1;
@@ -75,7 +79,8 @@ export class QueueStatisticsService {
       const totalCompletedJobs = stats.completedJobs + stats.failedJobs + stats.cancelledJobs;
       if (totalCompletedJobs > 0) {
         stats.avgProcessingTimeMs = Math.round(
-          (stats.avgProcessingTimeMs * (totalCompletedJobs - 1) + processingTimeMs) / totalCompletedJobs
+          (stats.avgProcessingTimeMs * (totalCompletedJobs - 1) + processingTimeMs) /
+            totalCompletedJobs,
         );
       }
     }
@@ -119,7 +124,10 @@ export class QueueStatisticsService {
   /**
    * 큐 성능 요약 조회
    */
-  async getQueuePerformanceSummary(queueName: string, days: number = 7): Promise<{
+  async getQueuePerformanceSummary(
+    queueName: string,
+    days: number = 7,
+  ): Promise<{
     queueName: string;
     totalJobs: number;
     completedJobs: number;
@@ -131,30 +139,35 @@ export class QueueStatisticsService {
     minProcessingTimeMs: number;
   }> {
     const stats = await this.getQueueStats(queueName, days);
-    
-    const summary = stats.reduce((acc, stat) => ({
-      queueName: stat.queueName,
-      totalJobs: acc.totalJobs + stat.totalJobs,
-      completedJobs: acc.completedJobs + stat.completedJobs,
-      failedJobs: acc.failedJobs + stat.failedJobs,
-      cancelledJobs: acc.cancelledJobs + stat.cancelledJobs,
-      avgProcessingTimeMs: Math.max(acc.avgProcessingTimeMs, stat.avgProcessingTimeMs),
-      maxProcessingTimeMs: Math.max(acc.maxProcessingTimeMs, stat.maxProcessingTimeMs),
-      minProcessingTimeMs: acc.minProcessingTimeMs === 0 ? stat.minProcessingTimeMs : Math.min(acc.minProcessingTimeMs, stat.minProcessingTimeMs),
-    }), {
-      queueName,
-      totalJobs: 0,
-      completedJobs: 0,
-      failedJobs: 0,
-      cancelledJobs: 0,
-      avgProcessingTimeMs: 0,
-      maxProcessingTimeMs: 0,
-      minProcessingTimeMs: 0,
-    });
 
-    const successRate = summary.totalJobs > 0 
-      ? (summary.completedJobs / summary.totalJobs) * 100 
-      : 0;
+    const summary = stats.reduce(
+      (acc, stat) => ({
+        queueName: stat.queueName,
+        totalJobs: acc.totalJobs + stat.totalJobs,
+        completedJobs: acc.completedJobs + stat.completedJobs,
+        failedJobs: acc.failedJobs + stat.failedJobs,
+        cancelledJobs: acc.cancelledJobs + stat.cancelledJobs,
+        avgProcessingTimeMs: Math.max(acc.avgProcessingTimeMs, stat.avgProcessingTimeMs),
+        maxProcessingTimeMs: Math.max(acc.maxProcessingTimeMs, stat.maxProcessingTimeMs),
+        minProcessingTimeMs:
+          acc.minProcessingTimeMs === 0
+            ? stat.minProcessingTimeMs
+            : Math.min(acc.minProcessingTimeMs, stat.minProcessingTimeMs),
+      }),
+      {
+        queueName,
+        totalJobs: 0,
+        completedJobs: 0,
+        failedJobs: 0,
+        cancelledJobs: 0,
+        avgProcessingTimeMs: 0,
+        maxProcessingTimeMs: 0,
+        minProcessingTimeMs: 0,
+      },
+    );
+
+    const successRate =
+      summary.totalJobs > 0 ? (summary.completedJobs / summary.totalJobs) * 100 : 0;
 
     return {
       ...summary,
