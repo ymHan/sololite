@@ -34,8 +34,16 @@ export const normOffset = ({ page = 1, pageSize = 20 }: OffsetInput) => {
  * @returns 정규화된 오프셋 객체
  */
 export const normOffsetFromString = (offset?: string) => {
-  const page = offset ? parseInt(offset, 10) : 1;
-  return { page: Math.max(1, page), pageSize: 20, skip: (Math.max(1, page) - 1) * 20, take: 20 };
+  const parsedPage = offset ? Number.parseInt(offset, 10) : NaN;
+  const page = Number.isNaN(parsedPage) ? 1 : parsedPage;
+  const normalizedPage = Math.max(1, page);
+  const pageSize = 20;
+  return {
+    page: normalizedPage,
+    pageSize,
+    skip: (normalizedPage - 1) * pageSize,
+    take: pageSize,
+  };
 };
 
 /**
@@ -44,8 +52,15 @@ export const normOffsetFromString = (offset?: string) => {
  * @returns 정규화된 리미트 객체
  */
 export const normLimit = (limit?: string) => {
-  const pageSize = limit ? parseInt(limit, 10) : 20;
-  return { page: 1, pageSize: Math.min(100, Math.max(1, pageSize)), skip: 0, take: Math.min(100, Math.max(1, pageSize)) };
+  const parsedPageSize = limit ? Number.parseInt(limit, 10) : NaN;
+  const pageSize = Number.isNaN(parsedPageSize) ? 20 : parsedPageSize;
+  const normalizedPageSize = Math.min(100, Math.max(1, pageSize));
+  return {
+    page: 1,
+    pageSize: normalizedPageSize,
+    skip: 0,
+    take: normalizedPageSize,
+  };
 };
 
 /**
