@@ -4,7 +4,7 @@ import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { join } from 'path';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { logger: ['log','error','warn'] });
+  const app = await NestFactory.create(AppModule, { logger: ['log', 'error', 'warn'] });
 
   // gRPC 마이크로서비스 설정
   app.connectMicroservice<MicroserviceOptions>({
@@ -20,7 +20,7 @@ async function bootstrap() {
   const port = process.env.PORT || 3005;
   await app.startAllMicroservices();
   await app.listen(port);
-  
+
   console.log(`🚀 Wza Monitor Service started:`);
   console.log(`   HTTP API: http://localhost:${port}`);
   console.log(`   gRPC API: ${process.env.GRPC_BIND || '0.0.0.0:50058'}`);

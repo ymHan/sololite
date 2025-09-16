@@ -1,23 +1,29 @@
 import { Controller } from '@nestjs/common';
-import { GrpcMethod } from '@nestjs/microservices';
+import { GrpcMethod, RpcException } from '@nestjs/microservices';
 import { BestNodeService } from '../services/best-node.services';
 
 type Req = { partner_id?: string; app?: string; protocol?: string; max_age_sec?: number };
-type NodeListReq = { partner_id?: string; app?: string; protocol?: string; max_age_sec?: number; limit?: number };
+type NodeListReq = {
+  partner_id?: string;
+  app?: string;
+  protocol?: string;
+  max_age_sec?: number;
+  limit?: number;
+};
 type NodeHealthReq = { node_id: string };
 type MetricReq = { node_id: string; hours?: number };
 
 type BestNode = {
-  node_id: string; 
+  node_id: string;
   node_name: string;
-  ingest_domain: string; 
+  ingest_domain: string;
   playback_domain: string;
   rtmp_port: number;
   hls_port_http: number;
   hls_port_https: number;
-  router_score: number; 
-  live_streams: string | number; 
-  egress_mbps: number; 
+  router_score: number;
+  live_streams: string | number;
+  egress_mbps: number;
   collected_at_iso: string;
   drain_mode: boolean;
   maintenance_until: string | null;
@@ -52,7 +58,9 @@ type MetricData = {
 
 @Controller()
 export class WzaMonitorController {
-  constructor(private readonly svc: BestNodeService) {}
+  constructor(private readonly _svc: BestNodeService) {
+    // TODO: 실제 구현에서 _svc 사용
+  }
 
   @GrpcMethod('WzaMonitor', 'GetBestNode')
   async getBestNode(req: Req): Promise<{ node: BestNode }> {
@@ -61,7 +69,10 @@ export class WzaMonitorController {
     const protocol = req.protocol || 'rtmp';
     const maxAge = req.max_age_sec && req.max_age_sec > 0 ? req.max_age_sec : 30;
 
-    const row = await this.svc.pickBestNode({ partnerId, app, protocol, maxAge });
+    const row = await this._svc.pickBestNode({ partnerId, _app: app, _protocol: protocol, maxAge });
+    if (!row) {
+      throw new RpcException({ code: 9, message: 'ROUTE01: no eligible node' });
+    }
     return {
       node: {
         node_id: row.node_id,
@@ -76,7 +87,9 @@ export class WzaMonitorController {
         egress_mbps: Number(row.egress_mbps) || 0,
         collected_at_iso: new Date(row.collected_at).toISOString(),
         drain_mode: Boolean(row.drain_mode),
-        maintenance_until: row.maintenance_until ? new Date(row.maintenance_until).toISOString() : null,
+        maintenance_until: row.maintenance_until
+          ? new Date(row.maintenance_until).toISOString()
+          : null,
         max_sessions: row.max_sessions ? Number(row.max_sessions) : null,
         max_egress_mbps: row.max_egress_mbps ? Number(row.max_egress_mbps) : null,
       },
@@ -91,9 +104,15 @@ export class WzaMonitorController {
     const maxAge = req.max_age_sec && req.max_age_sec > 0 ? req.max_age_sec : 30;
     const limit = req.limit && req.limit > 0 ? req.limit : 10;
 
-    const rows = await this.svc.getCandidateNodes({ partnerId, app, protocol, maxAge, limit });
-    
-    const nodes = rows.map(row => ({
+    const rows = await this._svc.getCandidateNodes({
+      partnerId,
+      _app: app,
+      _protocol: protocol,
+      maxAge,
+      limit,
+    });
+
+    const nodes = rows.map((row) => ({
       node_id: row.node_id,
       node_name: row.node_name,
       ingest_domain: row.ingest_domain,
@@ -106,7 +125,9 @@ export class WzaMonitorController {
       egress_mbps: Number(row.egress_mbps) || 0,
       collected_at_iso: new Date(row.collected_at).toISOString(),
       drain_mode: Boolean(row.drain_mode),
-      maintenance_until: row.maintenance_until ? new Date(row.maintenance_until).toISOString() : null,
+      maintenance_until: row.maintenance_until
+        ? new Date(row.maintenance_until).toISOString()
+        : null,
       max_sessions: row.max_sessions ? Number(row.max_sessions) : null,
       max_egress_mbps: row.max_egress_mbps ? Number(row.max_egress_mbps) : null,
     }));
@@ -117,8 +138,8 @@ export class WzaMonitorController {
   @GrpcMethod('WzaMonitor', 'GetNodeHealth')
   async getNodeHealth(req: NodeHealthReq): Promise<NodeHealth> {
     const nodeId = req.node_id;
-    const health = await this.svc.getNodeHealth(nodeId);
-    
+    const health = await this._svc.getNodeHealth(nodeId);
+
     return {
       node_id: health.node_id,
       node_name: health.node_name,
@@ -127,18 +148,22 @@ export class WzaMonitorController {
       mem_pct: Number(health.mem_pct),
       router_score: Number(health.router_score),
       live_streams: Number(health.live_streams),
-      collected_at_iso: new Date(health.collected_at).toISOString(),
+      collected_at_iso: health.collected_at
+        ? new Date(health.collected_at).toISOString()
+        : new Date().toISOString(),
     };
   }
 
   @GrpcMethod('WzaMonitor', 'GetNodeMetrics')
-  async getNodeMetrics(req: MetricReq): Promise<{ node_id: string; node_name: string; metrics: MetricData[] }> {
+  async getNodeMetrics(
+    req: MetricReq,
+  ): Promise<{ node_id: string; node_name: string; metrics: MetricData[] }> {
     const nodeId = req.node_id;
     const hours = req.hours && req.hours > 0 ? req.hours : 24;
-    
-    const result = await this.svc.getNodeMetrics(nodeId, hours);
-    
-    const metrics = result.metrics.map(metric => ({
+
+    const result = await this._svc.getNodeMetrics(nodeId, hours);
+
+    const metrics = result.metrics.map((metric) => ({
       collected_at_iso: new Date(metric.collected_at).toISOString(),
       cpu_pct: Number(metric.cpu_pct),
       mem_pct: Number(metric.mem_pct),

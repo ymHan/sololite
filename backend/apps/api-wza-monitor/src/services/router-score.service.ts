@@ -6,7 +6,9 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 export class RouterScoreService {
   private readonly logger = new Logger(RouterScoreService.name);
 
-  constructor(private readonly db: DataSource) {}
+  constructor(private readonly _db: DataSource) {
+    // TODO: 실제 구현에서 _db 사용
+  }
 
   /**
    * 메트릭 수집 후 라우터 점수 재계산
@@ -16,7 +18,7 @@ export class RouterScoreService {
     try {
       this.logger.debug('Starting router score recalculation...');
 
-      const queryRunner = this.db.createQueryRunner();
+      const queryRunner = this._db.createQueryRunner();
       await queryRunner.connect();
       await queryRunner.startTransaction();
 
@@ -50,8 +52,8 @@ export class RouterScoreService {
         `);
 
         await queryRunner.commitTransaction();
-        
-        const updatedCount = await this.db.query(`
+
+        const updatedCount = await this._db.query(`
           SELECT COUNT(*) as count 
           FROM wowza_metric_latest ml
           JOIN wowza_node n ON ml.node_id = n.id
@@ -76,7 +78,8 @@ export class RouterScoreService {
    */
   async recalculateNodeScore(nodeId: number): Promise<number> {
     try {
-      const result = await this.db.query(`
+      const result = await this._db.query(
+        `
         UPDATE wowza_metric_latest ml
         SET router_score = (
           CASE
@@ -95,7 +98,9 @@ export class RouterScoreService {
         WHERE n.id = ml.node_id
           AND ml.node_id = $1
         RETURNING router_score
-      `, [nodeId]);
+      `,
+        [nodeId],
+      );
 
       const score = result[0]?.router_score || 0;
       this.logger.debug(`Recalculated router score for node ${nodeId}: ${score}`);
@@ -125,7 +130,7 @@ export class RouterScoreService {
   @Cron(CronExpression.EVERY_5_MINUTES)
   async validateRouterScores(): Promise<void> {
     try {
-      const invalidScores = await this.db.query(`
+      const invalidScores = await this._db.query(`
         SELECT ml.node_id, ml.router_score, n.name
         FROM wowza_metric_latest ml
         JOIN wowza_node n ON ml.node_id = n.id
@@ -134,7 +139,10 @@ export class RouterScoreService {
       `);
 
       if (invalidScores.length > 0) {
-        this.logger.warn(`Found ${invalidScores.length} nodes with invalid router scores:`, invalidScores);
+        this.logger.warn(
+          `Found ${invalidScores.length} nodes with invalid router scores:`,
+          invalidScores,
+        );
         await this.recalculateRouterScores();
       }
     } catch (error) {

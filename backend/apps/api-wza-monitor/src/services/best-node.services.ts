@@ -2,14 +2,18 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { RpcException } from '@nestjs/microservices';
 
-type PickArgs = { partnerId: string | null; app: string; protocol: string; maxAge: number };
+type PickArgs = { partnerId: string | null; _app: string; _protocol: string; maxAge: number };
 
 @Injectable()
 export class BestNodeService {
-  constructor(private readonly db: DataSource) {}
+  constructor(private readonly _db: DataSource) {
+    // TODO: 실제 구현에서 _db 사용
+  }
 
-  async pickBestNode({ partnerId, app, protocol, maxAge }: PickArgs) {
+  async pickBestNode({ partnerId, _app, _protocol, maxAge }: PickArgs) {
     // app, protocol은 확장 포인트. 현재는 점수 기반으로만 선택.
+    // TODO: app과 protocol에 따른 필터링 로직 추가
+
     const sql = `
       SELECT n.id AS node_id,
              n.name AS node_name,
@@ -40,7 +44,7 @@ export class BestNodeService {
       ORDER BY ml.router_score ASC, ml.collected_at DESC
       LIMIT 1;
     `;
-    const rows = await this.db.query(sql, [partnerId, maxAge]);
+    const rows = await this._db.query(sql, [partnerId, maxAge]);
     if (!rows?.length) {
       throw new RpcException({ code: 9, message: 'ROUTE01: no eligible node' }); // FAILED_PRECONDITION
     }
@@ -49,11 +53,18 @@ export class BestNodeService {
 
   /**
    * 여러 노드 후보 조회 (로드밸런싱용)
+   * TODO: app과 protocol에 따른 필터링 로직 추가
    */
-  async getCandidateNodes({ partnerId, app, protocol, maxAge, limit }: {
+  async getCandidateNodes({
+    partnerId,
+    _app,
+    _protocol,
+    maxAge,
+    limit,
+  }: {
     partnerId: string | null;
-    app: string;
-    protocol: string;
+    _app: string;
+    _protocol: string;
     maxAge: number;
     limit: number;
   }) {
@@ -87,7 +98,7 @@ export class BestNodeService {
       ORDER BY ml.router_score ASC, ml.collected_at DESC
       LIMIT $3;
     `;
-    return await this.db.query(sql, [partnerId, maxAge, limit]);
+    return await this._db.query(sql, [partnerId, maxAge, limit]);
   }
 
   /**
@@ -107,7 +118,7 @@ export class BestNodeService {
       JOIN   public.wowza_metric_latest ml ON ml.node_id = n.id
       WHERE  n.id = $1;
     `;
-    const rows = await this.db.query(sql, [nodeId]);
+    const rows = await this._db.query(sql, [nodeId]);
     if (!rows?.length) {
       throw new Error(`Node ${nodeId} not found`);
     }
@@ -138,8 +149,8 @@ export class BestNodeService {
         AND  m.collected_at >= now() - ($2 || ' hours')::interval
       ORDER BY m.collected_at DESC;
     `;
-    const rows = await this.db.query(sql, [nodeId, hours]);
-    
+    const rows = await this._db.query(sql, [nodeId, hours]);
+
     return {
       node_id: nodeId,
       node_name: rows[0]?.node_name || 'Unknown',
