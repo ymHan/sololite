@@ -40,7 +40,7 @@ import {
 
 /**
  * Partner gRPC Controller
- * 
+ *
  * @description
  * - 파트너 서비스 gRPC API 컨트롤러
  * - 내부 서비스 간 통신을 위한 gRPC 메서드 제공
@@ -49,11 +49,11 @@ import {
 @Controller()
 export class PartnerGrpcController {
   constructor(
-    private readonly partnerService: PartnerService,
-    private readonly partnerSettingService: PartnerSettingService,
-    private readonly partnerPermissionService: PartnerPermissionService,
-    private readonly partnerUsageService: PartnerUsageService,
-    private readonly partnerAuditLogService: PartnerAuditLogService,
+    private readonly _partnerService: PartnerService,
+    private readonly _partnerSettingService: PartnerSettingService,
+    private readonly _partnerPermissionService: PartnerPermissionService,
+    private readonly _partnerUsageService: PartnerUsageService,
+    private readonly _partnerAuditLogService: PartnerAuditLogService,
   ) {}
 
   // =====================================================================
@@ -63,9 +63,11 @@ export class PartnerGrpcController {
   @GrpcMethod('PartnerService', 'CreatePartner')
   async createPartner(data: CreatePartnerRequest): Promise<CreatePartnerResponse> {
     try {
-      const partner = await this.partnerService.create({
+      const partner = await this._partnerService.create({
         name: data.name,
-        api_key_expires_at: data.apiKeyExpiresAt ? new Date(data.apiKeyExpiresAt.seconds * 1000).toISOString() : undefined,
+        api_key_expires_at: data.apiKeyExpiresAt
+          ? new Date(data.apiKeyExpiresAt.seconds * 1000).toISOString()
+          : undefined,
         is_active: data.isActive,
         created_by: data.createdBy,
       });
@@ -77,10 +79,12 @@ export class PartnerGrpcController {
           id: partner.id,
           name: partner.name,
           apiKey: partner.api_key,
-          apiKeyExpiresAt: partner.api_key_expires_at ? {
-            seconds: Math.floor(partner.api_key_expires_at.getTime() / 1000),
-            nanos: 0,
-          } : undefined,
+          apiKeyExpiresAt: partner.api_key_expires_at
+            ? {
+                seconds: Math.floor(partner.api_key_expires_at.getTime() / 1000),
+                nanos: 0,
+              }
+            : undefined,
           isActive: partner.is_active,
           createdBy: partner.created_by || '',
           updatedBy: partner.updated_by || '',
@@ -92,10 +96,12 @@ export class PartnerGrpcController {
             seconds: Math.floor(partner.updated_at.getTime() / 1000),
             nanos: 0,
           },
-          deletedAt: partner.deleted_at ? {
-            seconds: Math.floor(partner.deleted_at.getTime() / 1000),
-            nanos: 0,
-          } : undefined,
+          deletedAt: partner.deleted_at
+            ? {
+                seconds: Math.floor(partner.deleted_at.getTime() / 1000),
+                nanos: 0,
+              }
+            : undefined,
         },
       };
     } catch (error) {
@@ -110,7 +116,7 @@ export class PartnerGrpcController {
   @GrpcMethod('PartnerService', 'GetPartner')
   async getPartner(data: GetPartnerRequest): Promise<GetPartnerResponse> {
     try {
-      const partner = await this.partnerService.findById(data.id);
+      const partner = await this._partnerService.findById(data.id);
 
       return {
         success: true,
@@ -119,10 +125,12 @@ export class PartnerGrpcController {
           id: partner.id,
           name: partner.name,
           apiKey: partner.api_key,
-          apiKeyExpiresAt: partner.api_key_expires_at ? {
-            seconds: Math.floor(partner.api_key_expires_at.getTime() / 1000),
-            nanos: 0,
-          } : undefined,
+          apiKeyExpiresAt: partner.api_key_expires_at
+            ? {
+                seconds: Math.floor(partner.api_key_expires_at.getTime() / 1000),
+                nanos: 0,
+              }
+            : undefined,
           isActive: partner.is_active,
           createdBy: partner.created_by || '',
           updatedBy: partner.updated_by || '',
@@ -134,10 +142,12 @@ export class PartnerGrpcController {
             seconds: Math.floor(partner.updated_at.getTime() / 1000),
             nanos: 0,
           },
-          deletedAt: partner.deleted_at ? {
-            seconds: Math.floor(partner.deleted_at.getTime() / 1000),
-            nanos: 0,
-          } : undefined,
+          deletedAt: partner.deleted_at
+            ? {
+                seconds: Math.floor(partner.deleted_at.getTime() / 1000),
+                nanos: 0,
+              }
+            : undefined,
         },
       };
     } catch (error) {
@@ -152,7 +162,7 @@ export class PartnerGrpcController {
   @GrpcMethod('PartnerService', 'ListPartners')
   async listPartners(data: ListPartnersRequest): Promise<ListPartnersResponse> {
     try {
-      const result = await this.partnerService.findAll({
+      const result = await this._partnerService.findAll({
         page: data.page || 1,
         limit: data.limit || 20,
         search: data.search,
@@ -161,14 +171,16 @@ export class PartnerGrpcController {
         sort_order: (data.sortOrder as 'asc' | 'desc') || 'desc',
       });
 
-      const partners = result.data.map(partner => ({
+      const partners = result.data.map((partner: any) => ({
         id: partner.id,
         name: partner.name,
         apiKey: partner.api_key,
-        apiKeyExpiresAt: partner.api_key_expires_at ? {
-          seconds: Math.floor(partner.api_key_expires_at.getTime() / 1000),
-          nanos: 0,
-        } : undefined,
+        apiKeyExpiresAt: partner.api_key_expires_at
+          ? {
+              seconds: Math.floor(partner.api_key_expires_at.getTime() / 1000),
+              nanos: 0,
+            }
+          : undefined,
         isActive: partner.is_active,
         createdBy: partner.created_by || '',
         updatedBy: partner.updated_by || '',
@@ -180,10 +192,12 @@ export class PartnerGrpcController {
           seconds: Math.floor(partner.updated_at.getTime() / 1000),
           nanos: 0,
         },
-        deletedAt: partner.deleted_at ? {
-          seconds: Math.floor(partner.deleted_at.getTime() / 1000),
-          nanos: 0,
-        } : undefined,
+        deletedAt: partner.deleted_at
+          ? {
+              seconds: Math.floor(partner.deleted_at.getTime() / 1000),
+              nanos: 0,
+            }
+          : undefined,
       }));
 
       return {
@@ -209,9 +223,11 @@ export class PartnerGrpcController {
   @GrpcMethod('PartnerService', 'UpdatePartner')
   async updatePartner(data: UpdatePartnerRequest): Promise<UpdatePartnerResponse> {
     try {
-      const partner = await this.partnerService.update(data.id, {
+      const partner = await this._partnerService.update(data.id, {
         name: data.name,
-        api_key_expires_at: data.apiKeyExpiresAt ? new Date(data.apiKeyExpiresAt.seconds * 1000).toISOString() : undefined,
+        api_key_expires_at: data.apiKeyExpiresAt
+          ? new Date(data.apiKeyExpiresAt.seconds * 1000).toISOString()
+          : undefined,
         is_active: data.isActive,
         updated_by: data.updatedBy,
       });
@@ -223,10 +239,12 @@ export class PartnerGrpcController {
           id: partner.id,
           name: partner.name,
           apiKey: partner.api_key,
-          apiKeyExpiresAt: partner.api_key_expires_at ? {
-            seconds: Math.floor(partner.api_key_expires_at.getTime() / 1000),
-            nanos: 0,
-          } : undefined,
+          apiKeyExpiresAt: partner.api_key_expires_at
+            ? {
+                seconds: Math.floor(partner.api_key_expires_at.getTime() / 1000),
+                nanos: 0,
+              }
+            : undefined,
           isActive: partner.is_active,
           createdBy: partner.created_by || '',
           updatedBy: partner.updated_by || '',
@@ -238,10 +256,12 @@ export class PartnerGrpcController {
             seconds: Math.floor(partner.updated_at.getTime() / 1000),
             nanos: 0,
           },
-          deletedAt: partner.deleted_at ? {
-            seconds: Math.floor(partner.deleted_at.getTime() / 1000),
-            nanos: 0,
-          } : undefined,
+          deletedAt: partner.deleted_at
+            ? {
+                seconds: Math.floor(partner.deleted_at.getTime() / 1000),
+                nanos: 0,
+              }
+            : undefined,
         },
       };
     } catch (error) {
@@ -256,7 +276,7 @@ export class PartnerGrpcController {
   @GrpcMethod('PartnerService', 'DeletePartner')
   async deletePartner(data: DeletePartnerRequest): Promise<DeletePartnerResponse> {
     try {
-      await this.partnerService.remove(data.id, {
+      await this._partnerService.remove(data.id, {
         deleted_by: data.deletedBy,
       });
 
@@ -279,7 +299,7 @@ export class PartnerGrpcController {
   @GrpcMethod('PartnerService', 'ValidateApiKey')
   async validateApiKey(data: ValidateApiKeyRequest): Promise<ValidateApiKeyResponse> {
     try {
-      const partner = await this.partnerService.validateApiKey(data.apiKey);
+      const partner = await this._partnerService.validateApiKey(data.apiKey);
 
       return {
         success: true,
@@ -288,10 +308,12 @@ export class PartnerGrpcController {
           id: partner.id,
           name: partner.name,
           apiKey: partner.api_key,
-          apiKeyExpiresAt: partner.api_key_expires_at ? {
-            seconds: Math.floor(partner.api_key_expires_at.getTime() / 1000),
-            nanos: 0,
-          } : undefined,
+          apiKeyExpiresAt: partner.api_key_expires_at
+            ? {
+                seconds: Math.floor(partner.api_key_expires_at.getTime() / 1000),
+                nanos: 0,
+              }
+            : undefined,
           isActive: partner.is_active,
           createdBy: partner.created_by || '',
           updatedBy: partner.updated_by || '',
@@ -303,10 +325,12 @@ export class PartnerGrpcController {
             seconds: Math.floor(partner.updated_at.getTime() / 1000),
             nanos: 0,
           },
-          deletedAt: partner.deleted_at ? {
-            seconds: Math.floor(partner.deleted_at.getTime() / 1000),
-            nanos: 0,
-          } : undefined,
+          deletedAt: partner.deleted_at
+            ? {
+                seconds: Math.floor(partner.deleted_at.getTime() / 1000),
+                nanos: 0,
+              }
+            : undefined,
         },
       };
     } catch (error) {
@@ -322,10 +346,10 @@ export class PartnerGrpcController {
   async regenerateApiKey(data: RegenerateApiKeyRequest): Promise<RegenerateApiKeyResponse> {
     try {
       const expiresAt = data.expiresAt ? new Date(data.expiresAt.seconds * 1000) : undefined;
-      const newApiKey = await this.partnerService.regenerateApiKey(
+      const newApiKey = await this._partnerService.regenerateApiKey(
         data.partnerId,
         expiresAt,
-        data.updatedBy
+        data.updatedBy,
       );
 
       return {
@@ -349,7 +373,7 @@ export class PartnerGrpcController {
   @GrpcMethod('PartnerService', 'SetPartnerSetting')
   async setPartnerSetting(data: SetPartnerSettingRequest): Promise<SetPartnerSettingResponse> {
     try {
-      const setting = await this.partnerSettingService.setSetting({
+      const setting = await this._partnerSettingService.setSetting({
         partner_id: data.partnerId,
         setting_key: data.settingKey,
         setting_value: data.settingValue,
@@ -371,10 +395,12 @@ export class PartnerGrpcController {
             seconds: Math.floor(setting.updated_at.getTime() / 1000),
             nanos: 0,
           },
-          deletedAt: setting.deleted_at ? {
-            seconds: Math.floor(setting.deleted_at.getTime() / 1000),
-            nanos: 0,
-          } : undefined,
+          deletedAt: setting.deleted_at
+            ? {
+                seconds: Math.floor(setting.deleted_at.getTime() / 1000),
+                nanos: 0,
+              }
+            : undefined,
         },
       };
     } catch (error) {
@@ -389,11 +415,11 @@ export class PartnerGrpcController {
   @GrpcMethod('PartnerService', 'GetPartnerSettings')
   async getPartnerSettings(data: GetPartnerSettingsRequest): Promise<GetPartnerSettingsResponse> {
     try {
-      const settings = await this.partnerSettingService.getSettings({
+      const settings = await this._partnerSettingService.getSettings({
         partner_id: data.partnerId,
       });
 
-      const settingsData = settings.map(setting => ({
+      const settingsData = settings.map((setting: any) => ({
         id: setting.id,
         partnerId: setting.partner_id,
         settingKey: setting.setting_key,
@@ -406,10 +432,12 @@ export class PartnerGrpcController {
           seconds: Math.floor(setting.updated_at.getTime() / 1000),
           nanos: 0,
         },
-        deletedAt: setting.deleted_at ? {
-          seconds: Math.floor(setting.deleted_at.getTime() / 1000),
-          nanos: 0,
-        } : undefined,
+        deletedAt: setting.deleted_at
+          ? {
+              seconds: Math.floor(setting.deleted_at.getTime() / 1000),
+              nanos: 0,
+            }
+          : undefined,
       }));
 
       return {
@@ -431,9 +459,11 @@ export class PartnerGrpcController {
   // =====================================================================
 
   @GrpcMethod('PartnerService', 'SetPartnerPermission')
-  async setPartnerPermission(data: SetPartnerPermissionRequest): Promise<SetPartnerPermissionResponse> {
+  async setPartnerPermission(
+    data: SetPartnerPermissionRequest,
+  ): Promise<SetPartnerPermissionResponse> {
     try {
-      const permission = await this.partnerPermissionService.setPermission({
+      const permission = await this._partnerPermissionService.setPermission({
         partner_id: data.partnerId,
         permission_key: data.permissionKey,
         is_granted: data.isGranted,
@@ -455,10 +485,12 @@ export class PartnerGrpcController {
             seconds: Math.floor(permission.updated_at.getTime() / 1000),
             nanos: 0,
           },
-          deletedAt: permission.deleted_at ? {
-            seconds: Math.floor(permission.deleted_at.getTime() / 1000),
-            nanos: 0,
-          } : undefined,
+          deletedAt: permission.deleted_at
+            ? {
+                seconds: Math.floor(permission.deleted_at.getTime() / 1000),
+                nanos: 0,
+              }
+            : undefined,
         },
       };
     } catch (error) {
@@ -471,13 +503,15 @@ export class PartnerGrpcController {
   }
 
   @GrpcMethod('PartnerService', 'GetPartnerPermissions')
-  async getPartnerPermissions(data: GetPartnerPermissionsRequest): Promise<GetPartnerPermissionsResponse> {
+  async getPartnerPermissions(
+    data: GetPartnerPermissionsRequest,
+  ): Promise<GetPartnerPermissionsResponse> {
     try {
-      const permissions = await this.partnerPermissionService.getPermissions({
+      const permissions = await this._partnerPermissionService.getPermissions({
         partner_id: data.partnerId,
       });
 
-      const permissionsData = permissions.map(permission => ({
+      const permissionsData = permissions.map((permission: any) => ({
         id: permission.id,
         partnerId: permission.partner_id,
         permissionKey: permission.permission_key,
@@ -490,10 +524,12 @@ export class PartnerGrpcController {
           seconds: Math.floor(permission.updated_at.getTime() / 1000),
           nanos: 0,
         },
-        deletedAt: permission.deleted_at ? {
-          seconds: Math.floor(permission.deleted_at.getTime() / 1000),
-          nanos: 0,
-        } : undefined,
+        deletedAt: permission.deleted_at
+          ? {
+              seconds: Math.floor(permission.deleted_at.getTime() / 1000),
+              nanos: 0,
+            }
+          : undefined,
       }));
 
       return {
@@ -515,9 +551,11 @@ export class PartnerGrpcController {
   // =====================================================================
 
   @GrpcMethod('PartnerService', 'IncrementPartnerUsage')
-  async incrementPartnerUsage(data: IncrementPartnerUsageRequest): Promise<IncrementPartnerUsageResponse> {
+  async incrementPartnerUsage(
+    data: IncrementPartnerUsageRequest,
+  ): Promise<IncrementPartnerUsageResponse> {
     try {
-      await this.partnerUsageService.incrementUsage({
+      await this._partnerUsageService.incrementUsage({
         partner_id: data.partnerId,
         video_count: data.videoCount || 0,
         storage_gb: data.storageGb || 0,
@@ -539,7 +577,7 @@ export class PartnerGrpcController {
   @GrpcMethod('PartnerService', 'GetPartnerUsage')
   async getPartnerUsage(data: GetPartnerUsageRequest): Promise<GetPartnerUsageResponse> {
     try {
-      const usage = await this.partnerUsageService.getUsage({
+      const usage = await this._partnerUsageService.getUsage({
         partner_id: data.partnerId,
         month: data.month ? new Date(data.month.seconds * 1000).toISOString() : undefined,
       });
@@ -581,9 +619,11 @@ export class PartnerGrpcController {
   // =====================================================================
 
   @GrpcMethod('PartnerService', 'GetPartnerAuditLogs')
-  async getPartnerAuditLogs(data: GetPartnerAuditLogsRequest): Promise<GetPartnerAuditLogsResponse> {
+  async getPartnerAuditLogs(
+    data: GetPartnerAuditLogsRequest,
+  ): Promise<GetPartnerAuditLogsResponse> {
     try {
-      const result = await this.partnerAuditLogService.getAuditLogs({
+      const result = await this._partnerAuditLogService.getAuditLogs({
         partner_id: data.partnerId,
         page: data.page || 1,
         limit: data.limit || 20,
@@ -592,7 +632,7 @@ export class PartnerGrpcController {
         to_date: data.toDate ? new Date(data.toDate.seconds * 1000).toISOString() : undefined,
       });
 
-      const auditLogsData = result.data.map(log => ({
+      const auditLogsData = result.data.map((log: any) => ({
         id: log.id,
         partnerId: log.partner_id,
         action: log.action,

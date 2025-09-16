@@ -2,16 +2,16 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 import { PartnerSetting } from '@libs/entities/partner-service';
-import { 
-  SetPartnerSettingDto, 
-  GetPartnerSettingsDto, 
-  DeletePartnerSettingDto 
+import {
+  SetPartnerSettingDto,
+  GetPartnerSettingsDto,
+  DeletePartnerSettingDto,
 } from '../dto/partner-setting.dto';
 import { PartnerAuditLogService } from './partner-audit-log.service';
 
 /**
  * Partner Setting Service
- * 
+ *
  * @description
  * - 파트너 설정 관리 서비스
  * - 파트너별 개별 설정값 관리
@@ -42,7 +42,7 @@ export class PartnerSettingService {
       // 기존 설정 업데이트
       const oldValue = existingSetting.setting_value;
       existingSetting.setting_value = setting_value;
-      
+
       const updatedSetting = await this.partnerSettingRepository.save(existingSetting);
 
       // 감사 로그 기록
@@ -139,7 +139,10 @@ export class PartnerSettingService {
    * @param settings - 설정 객체
    * @returns 설정된 설정 목록
    */
-  async setMultipleSettings(partnerId: string, settings: Record<string, any>): Promise<PartnerSetting[]> {
+  async setMultipleSettings(
+    partnerId: string,
+    settings: Record<string, any>,
+  ): Promise<PartnerSetting[]> {
     const results: PartnerSetting[] = [];
 
     for (const [key, value] of Object.entries(settings)) {
@@ -256,9 +259,9 @@ export class PartnerSettingService {
     categories: Record<string, number>;
   }> {
     const settings = await this.getSettings({ partner_id: partnerId });
-    
+
     const categories: Record<string, number> = {};
-    settings.forEach(setting => {
+    settings.forEach((setting) => {
       const category = setting.setting_key.split('.')[0];
       categories[category] = (categories[category] || 0) + 1;
     });
@@ -276,9 +279,9 @@ export class PartnerSettingService {
    */
   async backupSettings(partnerId: string): Promise<Record<string, any>> {
     const settings = await this.getSettings({ partner_id: partnerId });
-    
+
     const backup: Record<string, any> = {};
-    settings.forEach(setting => {
+    settings.forEach((setting) => {
       backup[setting.setting_key] = setting.setting_value;
     });
 

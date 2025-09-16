@@ -1,10 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsUUID, IsNotEmpty, IsBoolean, MinLength, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsUUID,
+  IsNotEmpty,
+  IsBoolean,
+  MinLength,
+  MaxLength,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
 
 /**
  * 파트너 권한 설정 DTO
- * 
+ *
  * @description
  * - 파트너별 권한을 설정할 때 사용하는 DTO
  * - 권한 키 기반으로 허용/차단 여부를 설정
@@ -62,7 +70,7 @@ export class SetPartnerPermissionDto {
 
 /**
  * 파트너 권한 조회 DTO
- * 
+ *
  * @description
  * - 파트너의 권한 목록을 조회할 때 사용하는 DTO
  * - 특정 파트너의 모든 권한을 조회
@@ -85,7 +93,7 @@ export class GetPartnerPermissionsDto {
 
 /**
  * 파트너 권한 삭제 DTO
- * 
+ *
  * @description
  * - 파트너의 특정 권한을 삭제할 때 사용하는 DTO
  * - Soft Delete 방식으로 실제 삭제는 하지 않음
@@ -121,7 +129,7 @@ export class DeletePartnerPermissionDto {
 
 /**
  * 파트너 권한 응답 DTO
- * 
+ *
  * @description
  * - 파트너 권한 조회 응답에 사용하는 DTO
  * - 권한 정보와 메타데이터 포함
@@ -190,7 +198,7 @@ export class PartnerPermissionResponseDto {
 
 /**
  * 권한 키 검증 DTO
- * 
+ *
  * @description
  * - 특정 권한 키가 유효한지 검증할 때 사용하는 DTO
  * - 권한 키 패턴 검증 지원
@@ -212,7 +220,7 @@ export class ValidatePermissionKeyDto {
 
 /**
  * 권한 키 목록 DTO
- * 
+ *
  * @description
  * - 여러 권한 키를 한 번에 처리할 때 사용하는 DTO
  * - 권한 키 배열과 기본 부여 여부 포함

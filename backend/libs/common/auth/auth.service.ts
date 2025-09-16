@@ -74,7 +74,7 @@ export class AuthService {
 
     return this.jwtService.sign(jwtPayload, {
       privateKey: readFileSync(
-        join(process.cwd(), this.configService.get('JWT_PRIVATE_KEY_PATH')),
+        join(process.cwd(), this.configService.get('JWT_PRIVATE_KEY_PATH') || ''),
         'utf8',
       ),
       algorithm: this.configService.get('JWT_ALG', 'RS256'),
@@ -99,7 +99,7 @@ export class AuthService {
 
     return this.jwtService.sign(jwtPayload, {
       privateKey: readFileSync(
-        join(process.cwd(), this.configService.get('JWT_PRIVATE_KEY_PATH')),
+        join(process.cwd(), this.configService.get('JWT_PRIVATE_KEY_PATH') || ''),
         'utf8',
       ),
       algorithm: this.configService.get('JWT_ALG', 'RS256'),
@@ -113,7 +113,7 @@ export class AuthService {
     try {
       const payload = this.jwtService.verify(refreshToken, {
         publicKey: readFileSync(
-          join(process.cwd(), this.configService.get('JWT_PUBLIC_KEY_PATH')),
+          join(process.cwd(), this.configService.get('JWT_PUBLIC_KEY_PATH') || ''),
           'utf8',
         ),
         algorithms: [this.configService.get('JWT_ALG', 'RS256')],
@@ -131,7 +131,7 @@ export class AuthService {
       return this.generateTokenPair({
         sub: payload.sub,
         email: payload.email,
-        roles: payload.roles,
+        roles: payload.roles || [],
         partnerId: payload.partnerId,
       });
     } catch (error) {

@@ -13,7 +13,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
       secretOrKey: readFileSync(
-        join(process.cwd(), configService.get('JWT_PUBLIC_KEY_PATH')),
+        join(process.cwd(), configService.get('JWT_PUBLIC_KEY_PATH') || ''),
         'utf8',
       ),
       algorithms: [configService.get('JWT_ALG', 'RS256')],

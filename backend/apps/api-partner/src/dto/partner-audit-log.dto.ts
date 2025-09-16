@@ -1,10 +1,19 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsUUID, IsNotEmpty, IsInt, Min, Max, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsUUID,
+  IsNotEmpty,
+  IsInt,
+  Min,
+  Max,
+  IsDateString,
+} from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 
 /**
  * 파트너 감사 로그 조회 DTO
- * 
+ *
  * @description
  * - 파트너의 감사 로그를 조회할 때 사용하는 DTO
  * - 페이지네이션, 작업 유형 필터링, 기간 필터링 지원
@@ -66,7 +75,14 @@ export class GetPartnerAuditLogsDto {
   @ApiPropertyOptional({
     description: '작업 유형 필터',
     example: 'created',
-    enum: ['created', 'updated', 'deleted', 'api_key_rotated', 'permission_changed', 'setting_changed'],
+    enum: [
+      'created',
+      'updated',
+      'deleted',
+      'api_key_rotated',
+      'permission_changed',
+      'setting_changed',
+    ],
   })
   @IsOptional()
   @IsString({ message: '작업 유형은 문자열이어야 합니다.' })
@@ -104,7 +120,7 @@ export class GetPartnerAuditLogsDto {
 
 /**
  * 파트너 감사 로그 응답 DTO
- * 
+ *
  * @description
  * - 파트너 감사 로그 조회 응답에 사용하는 DTO
  * - 감사 로그 정보와 메타데이터 포함
@@ -203,7 +219,7 @@ export class PartnerAuditLogResponseDto {
 
 /**
  * 감사 로그 생성 DTO
- * 
+ *
  * @description
  * - 새로운 감사 로그를 생성할 때 사용하는 DTO
  * - 내부적으로 사용되며 외부 API에서는 직접 사용하지 않음
@@ -299,7 +315,7 @@ export class CreateAuditLogDto {
 
 /**
  * 감사 로그 요약 DTO
- * 
+ *
  * @description
  * - 감사 로그의 요약 정보를 반환할 때 사용하는 DTO
  * - 통계 및 분석용 데이터 포함

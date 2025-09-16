@@ -6,16 +6,14 @@ import { PartnerAuditLogController } from '../controllers/partner-audit-log.cont
 
 /**
  * Partner Audit Log Module
- * 
+ *
  * @description
  * - 파트너 감사 로그 관리 모듈
  * - 파트너 관련 모든 작업의 감사 로그 관리
  * - 완전한 MSA 아키텍처를 위한 독립적인 모듈 구조
  */
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([PartnerAuditLog]),
-  ],
+  imports: [TypeOrmModule.forFeature([PartnerAuditLog])],
   controllers: [PartnerAuditLogController],
   providers: [PartnerAuditLogService],
   exports: [PartnerAuditLogService],

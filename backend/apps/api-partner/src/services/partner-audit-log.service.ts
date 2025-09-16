@@ -3,14 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { PartnerAuditLog } from '@libs/entities/partner-service';
 import { normOffset } from '@libs/common/utils/pagination';
-import { 
-  GetPartnerAuditLogsDto, 
-  CreateAuditLogDto 
-} from '../dto/partner-audit-log.dto';
+import { GetPartnerAuditLogsDto, CreateAuditLogDto } from '../dto/partner-audit-log.dto';
 
 /**
  * Partner Audit Log Service
- * 
+ *
  * @description
  * - 파트너 감사 로그 관리 서비스
  * - 파트너 관련 모든 작업의 감사 로그 관리
@@ -58,9 +55,14 @@ export class PartnerAuditLogService {
     }
 
     // 페이지네이션 계산 (libs 공통 유틸 사용)
-    const { page: normalizedPage, pageSize, skip, take } = normOffset({ 
-      page, 
-      pageSize: limit 
+    const {
+      page: normalizedPage,
+      pageSize,
+      skip,
+      take,
+    } = normOffset({
+      page,
+      pageSize: limit,
     });
 
     // 데이터 조회
@@ -102,7 +104,10 @@ export class PartnerAuditLogService {
    * @param days - 조회할 일 수 (기본값: 30)
    * @returns 감사 로그 통계
    */
-  async getAuditLogStatistics(partnerId: string, days: number = 30): Promise<{
+  async getAuditLogStatistics(
+    partnerId: string,
+    days: number = 30,
+  ): Promise<{
     total: number;
     byAction: Record<string, number>;
     byActor: Record<string, number>;
@@ -126,14 +131,14 @@ export class PartnerAuditLogService {
     let mostActiveUser: string | null = null;
     let maxActivity = 0;
 
-    auditLogs.forEach(log => {
+    auditLogs.forEach((log) => {
       // 액션별 통계
       byAction[log.action] = (byAction[log.action] || 0) + 1;
 
       // 사용자별 통계
       if (log.actor_id) {
         byActor[log.actor_id] = (byActor[log.actor_id] || 0) + 1;
-        
+
         if (byActor[log.actor_id] > maxActivity) {
           maxActivity = byActor[log.actor_id];
           mostActiveUser = log.actor_id;
@@ -156,7 +161,10 @@ export class PartnerAuditLogService {
    * @param days - 조회할 일 수 (기본값: 7)
    * @returns 감사 로그 요약
    */
-  async getAuditLogSummary(partnerId: string, days: number = 7): Promise<{
+  async getAuditLogSummary(
+    partnerId: string,
+    days: number = 7,
+  ): Promise<{
     total_count: number;
     action_stats: Record<string, number>;
     last_activity: Date | null;
@@ -181,13 +189,13 @@ export class PartnerAuditLogService {
    * @returns 감사 로그 목록
    */
   async getAuditLogsByAction(
-    partnerId: string, 
-    action: string, 
+    partnerId: string,
+    action: string,
     page: number = 1,
-    pageSize: number = 10
+    pageSize: number = 10,
   ): Promise<PartnerAuditLog[]> {
     const { skip, take } = normOffset({ page, pageSize });
-    
+
     return this.partnerAuditLogRepository.find({
       where: { partner_id: partnerId, action },
       order: { created_at: 'DESC' },
@@ -205,13 +213,13 @@ export class PartnerAuditLogService {
    * @returns 감사 로그 목록
    */
   async getAuditLogsByActor(
-    partnerId: string, 
-    actorId: string, 
+    partnerId: string,
+    actorId: string,
     page: number = 1,
-    pageSize: number = 10
+    pageSize: number = 10,
   ): Promise<PartnerAuditLog[]> {
     const { skip, take } = normOffset({ page, pageSize });
-    
+
     return this.partnerAuditLogRepository.find({
       where: { partner_id: partnerId, actor_id: actorId },
       order: { created_at: 'DESC' },
@@ -228,9 +236,9 @@ export class PartnerAuditLogService {
    * @returns 감사 로그 목록
    */
   async getAuditLogsByDateRange(
-    partnerId: string, 
-    startDate: Date, 
-    endDate: Date
+    partnerId: string,
+    startDate: Date,
+    endDate: Date,
   ): Promise<PartnerAuditLog[]> {
     return this.partnerAuditLogRepository.find({
       where: {
@@ -250,19 +258,19 @@ export class PartnerAuditLogService {
    * @returns 감사 로그 목록
    */
   async searchAuditLogs(
-    partnerId: string, 
-    searchTerm: string, 
+    partnerId: string,
+    searchTerm: string,
     page: number = 1,
-    pageSize: number = 20
+    pageSize: number = 20,
   ): Promise<PartnerAuditLog[]> {
     const { skip, take } = normOffset({ page, pageSize });
-    
+
     return this.partnerAuditLogRepository
       .createQueryBuilder('auditLog')
       .where('auditLog.partner_id = :partnerId', { partnerId })
       .andWhere(
         '(auditLog.action ILIKE :searchTerm OR auditLog.old_values::text ILIKE :searchTerm OR auditLog.new_values::text ILIKE :searchTerm)',
-        { searchTerm: `%${searchTerm}%` }
+        { searchTerm: `%${searchTerm}%` },
       )
       .orderBy('auditLog.created_at', 'DESC')
       .skip(skip)
@@ -318,9 +326,9 @@ export class PartnerAuditLogService {
    * @returns 내보내기 데이터
    */
   async exportAuditLogs(
-    partnerId: string, 
-    format: 'json' | 'csv' = 'json', 
-    days: number = 30
+    partnerId: string,
+    format: 'json' | 'csv' = 'json',
+    days: number = 30,
   ): Promise<any> {
     const auditLogs = await this.backupAuditLogs(partnerId, days);
 
@@ -328,7 +336,7 @@ export class PartnerAuditLogService {
       return auditLogs;
     } else if (format === 'csv') {
       // CSV 형식으로 변환
-      const csvData = auditLogs.map(log => ({
+      const csvData = auditLogs.map((log) => ({
         id: log.id,
         partner_id: log.partner_id,
         action: log.action,
@@ -353,13 +361,13 @@ export class PartnerAuditLogService {
    * @returns 구독 해제 함수
    */
   async monitorAuditLogs(
-    partnerId: string, 
-    callback: (auditLog: PartnerAuditLog) => void
+    partnerId: string,
+    callback: (auditLog: PartnerAuditLog) => void,
   ): Promise<() => void> {
     // 실제 구현에서는 WebSocket이나 Server-Sent Events를 사용할 수 있음
     // 여기서는 간단한 폴링 방식으로 구현
     let lastCheck = new Date();
-    
+
     const interval = setInterval(async () => {
       try {
         const newLogs = await this.partnerAuditLogRepository.find({

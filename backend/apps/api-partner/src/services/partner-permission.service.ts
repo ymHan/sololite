@@ -2,17 +2,17 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import { PartnerPermission } from '@libs/entities/partner-service';
-import { 
-  SetPartnerPermissionDto, 
-  GetPartnerPermissionsDto, 
+import {
+  SetPartnerPermissionDto,
+  GetPartnerPermissionsDto,
   DeletePartnerPermissionDto,
-  SetMultiplePermissionsDto 
+  SetMultiplePermissionsDto,
 } from '../dto/partner-permission.dto';
 import { PartnerAuditLogService } from './partner-audit-log.service';
 
 /**
  * Partner Permission Service
- * 
+ *
  * @description
  * - 파트너 권한 관리 서비스
  * - 파트너별 세부 권한 관리
@@ -31,7 +31,9 @@ export class PartnerPermissionService {
    * @param setPartnerPermissionDto - 파트너 권한 DTO
    * @returns 권한 정보
    */
-  async setPermission(setPartnerPermissionDto: SetPartnerPermissionDto): Promise<PartnerPermission> {
+  async setPermission(
+    setPartnerPermissionDto: SetPartnerPermissionDto,
+  ): Promise<PartnerPermission> {
     const { partner_id, permission_key, is_granted } = setPartnerPermissionDto;
 
     // 기존 권한 조회
@@ -43,7 +45,7 @@ export class PartnerPermissionService {
       // 기존 권한 업데이트
       const oldValue = existingPermission.is_granted;
       existingPermission.is_granted = is_granted;
-      
+
       const updatedPermission = await this.partnerPermissionRepository.save(existingPermission);
 
       // 감사 로그 기록
@@ -81,7 +83,9 @@ export class PartnerPermissionService {
    * @param getPartnerPermissionsDto - 파트너 권한 조회 DTO
    * @returns 권한 목록
    */
-  async getPermissions(getPartnerPermissionsDto: GetPartnerPermissionsDto): Promise<PartnerPermission[]> {
+  async getPermissions(
+    getPartnerPermissionsDto: GetPartnerPermissionsDto,
+  ): Promise<PartnerPermission[]> {
     const { partner_id } = getPartnerPermissionsDto;
 
     const permissions = await this.partnerPermissionRepository.find({
@@ -139,7 +143,9 @@ export class PartnerPermissionService {
    * @param setMultiplePermissionsDto - 여러 권한 설정 DTO
    * @returns 설정된 권한 목록
    */
-  async setMultiplePermissions(setMultiplePermissionsDto: SetMultiplePermissionsDto): Promise<PartnerPermission[]> {
+  async setMultiplePermissions(
+    setMultiplePermissionsDto: SetMultiplePermissionsDto,
+  ): Promise<PartnerPermission[]> {
     const { partner_id, permission_keys, default_granted } = setMultiplePermissionsDto;
 
     const results: PartnerPermission[] = [];
@@ -179,9 +185,9 @@ export class PartnerPermissionService {
    */
   async checkAllPermissions(partnerId: string, permissionKeys: string[]): Promise<boolean> {
     const results = await Promise.all(
-      permissionKeys.map(key => this.checkPermission(partnerId, key))
+      permissionKeys.map((key) => this.checkPermission(partnerId, key)),
     );
-    return results.every(result => result);
+    return results.every((result) => result);
   }
 
   /**
@@ -192,9 +198,9 @@ export class PartnerPermissionService {
    */
   async checkAnyPermission(partnerId: string, permissionKeys: string[]): Promise<boolean> {
     const results = await Promise.all(
-      permissionKeys.map(key => this.checkPermission(partnerId, key))
+      permissionKeys.map((key) => this.checkPermission(partnerId, key)),
     );
-    return results.some(result => result);
+    return results.some((result) => result);
   }
 
   /**
@@ -203,12 +209,13 @@ export class PartnerPermissionService {
    * @param pattern - 권한 패턴 (와일드카드 지원)
    * @returns 매칭되는 권한 목록
    */
-  async checkPermissionsByPattern(partnerId: string, pattern: string): Promise<PartnerPermission[]> {
+  async checkPermissionsByPattern(
+    partnerId: string,
+    pattern: string,
+  ): Promise<PartnerPermission[]> {
     const permissions = await this.getPermissions({ partner_id: partnerId });
-    
-    return permissions.filter(permission => 
-      permission.matchesPattern(pattern)
-    );
+
+    return permissions.filter((permission) => permission.matchesPattern(pattern));
   }
 
   /**
@@ -219,10 +226,8 @@ export class PartnerPermissionService {
    */
   async getPermissionsByService(partnerId: string, service: string): Promise<PartnerPermission[]> {
     const permissions = await this.getPermissions({ partner_id: partnerId });
-    
-    return permissions.filter(permission => 
-      permission.isRelatedToService(service)
-    );
+
+    return permissions.filter((permission) => permission.isRelatedToService(service));
   }
 
   /**
@@ -233,10 +238,8 @@ export class PartnerPermissionService {
    */
   async getPermissionsByAction(partnerId: string, action: string): Promise<PartnerPermission[]> {
     const permissions = await this.getPermissions({ partner_id: partnerId });
-    
-    return permissions.filter(permission => 
-      permission.isRelatedToAction(action)
-    );
+
+    return permissions.filter((permission) => permission.isRelatedToAction(action));
   }
 
   /**
@@ -274,10 +277,10 @@ export class PartnerPermissionService {
    * @returns 설정된 권한 목록
    */
   async setPermissionGroup(
-    partnerId: string, 
-    groupName: string, 
-    permissions: string[], 
-    granted: boolean
+    partnerId: string,
+    groupName: string,
+    permissions: string[],
+    granted: boolean,
   ): Promise<PartnerPermission[]> {
     const results: PartnerPermission[] = [];
 
@@ -294,10 +297,10 @@ export class PartnerPermissionService {
     await this.auditLogService.create({
       partner_id: partnerId,
       action: 'permission_group_set',
-      new_values: { 
-        group: groupName, 
-        permissions: permissions, 
-        granted 
+      new_values: {
+        group: groupName,
+        permissions: permissions,
+        granted,
       },
     });
 
@@ -317,13 +320,13 @@ export class PartnerPermissionService {
     byAction: Record<string, number>;
   }> {
     const permissions = await this.getPermissions({ partner_id: partnerId });
-    
+
     const byService: Record<string, number> = {};
     const byAction: Record<string, number> = {};
     let granted = 0;
     let denied = 0;
 
-    permissions.forEach(permission => {
+    permissions.forEach((permission) => {
       if (permission.is_granted) {
         granted++;
       } else {
@@ -353,9 +356,9 @@ export class PartnerPermissionService {
    */
   async backupPermissions(partnerId: string): Promise<Record<string, boolean>> {
     const permissions = await this.getPermissions({ partner_id: partnerId });
-    
+
     const backup: Record<string, boolean> = {};
-    permissions.forEach(permission => {
+    permissions.forEach((permission) => {
       backup[permission.permission_key] = permission.is_granted;
     });
 
@@ -368,7 +371,10 @@ export class PartnerPermissionService {
    * @param backup - 복원할 권한 데이터
    * @returns 복원된 권한 목록
    */
-  async restorePermissions(partnerId: string, backup: Record<string, boolean>): Promise<PartnerPermission[]> {
+  async restorePermissions(
+    partnerId: string,
+    backup: Record<string, boolean>,
+  ): Promise<PartnerPermission[]> {
     const results: PartnerPermission[] = [];
 
     for (const [key, granted] of Object.entries(backup)) {

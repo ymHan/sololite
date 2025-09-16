@@ -1,22 +1,26 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOptionsWhere, Like, IsNull } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes } from 'crypto';
 import { Partner } from '@libs/entities/partner-service';
 import { normOffset } from '@libs/common/utils/pagination';
-import { 
-  CreatePartnerDto, 
-  UpdatePartnerDto, 
-  DeletePartnerDto, 
-  ListPartnersDto 
+import {
+  CreatePartnerDto,
+  UpdatePartnerDto,
+  DeletePartnerDto,
+  ListPartnersDto,
 } from '../dto/create-partner.dto';
 import { PartnerAuditLogService } from './partner-audit-log.service';
-import { isNull } from 'util';
 
 /**
  * Partner Service
- * 
+ *
  * @description
  * - 파트너 기본 관리 서비스
  * - 파트너 CRUD 작업 및 API Key 관리
@@ -127,9 +131,14 @@ export class PartnerService {
     }
 
     // 페이지네이션 계산 (libs 공통 유틸 사용)
-    const { page: normalizedPage, pageSize, skip, take } = normOffset({ 
-      page, 
-      pageSize: limit 
+    const {
+      page: normalizedPage,
+      pageSize,
+      skip,
+      take,
+    } = normOffset({
+      page,
+      pageSize: limit,
     });
 
     // 데이터 조회
@@ -259,11 +268,7 @@ export class PartnerService {
    * @param updatedBy - 수정자 ID
    * @returns 새로운 API Key
    */
-  async regenerateApiKey(
-    id: string, 
-    expiresAt?: Date, 
-    updatedBy?: string
-  ): Promise<string> {
+  async regenerateApiKey(id: string, expiresAt?: Date, updatedBy?: string): Promise<string> {
     const partner = await this.findById(id);
 
     // 변경 전 값 저장
@@ -364,11 +369,11 @@ export class PartnerService {
   private generateApiKey(): string {
     const length = this.configService.get('partner.apiKey.length', 64);
     const algorithm = this.configService.get('partner.apiKey.algorithm', 'sha256');
-    
+
     const randomData = randomBytes(length);
     const hash = createHash(algorithm);
     hash.update(randomData);
-    
+
     return hash.digest('hex').substring(0, length);
   }
 
@@ -385,7 +390,7 @@ export class PartnerService {
     const [total, active, inactive, expired] = await Promise.all([
       this.partnerRepository.count({ where: { deleted_at: IsNull() } }),
       this.partnerRepository.count({ where: { deleted_at: IsNull(), is_active: true } }),
-      this.partnerRepository.count({ where: { deleted_at: IsNull(), is_active: false } }),  
+      this.partnerRepository.count({ where: { deleted_at: IsNull(), is_active: false } }),
       this.partnerRepository
         .createQueryBuilder('partner')
         .where('partner.deleted_at IS NULL')

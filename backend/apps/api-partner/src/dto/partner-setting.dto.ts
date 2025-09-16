@@ -1,10 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsUUID, IsNotEmpty, MinLength, MaxLength, IsObject } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsUUID,
+  IsNotEmpty,
+  MinLength,
+  MaxLength,
+  IsObject,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
 
 /**
  * 파트너 설정 생성/수정 DTO
- * 
+ *
  * @description
  * - 파트너별 설정값을 생성하거나 수정할 때 사용하는 DTO
  * - JSON 형태로 유연한 데이터 저장 지원
@@ -67,7 +75,7 @@ export class SetPartnerSettingDto {
 
 /**
  * 파트너 설정 조회 DTO
- * 
+ *
  * @description
  * - 파트너의 설정 목록을 조회할 때 사용하는 DTO
  * - 특정 파트너의 모든 설정을 조회
@@ -90,7 +98,7 @@ export class GetPartnerSettingsDto {
 
 /**
  * 파트너 설정 삭제 DTO
- * 
+ *
  * @description
  * - 파트너의 특정 설정을 삭제할 때 사용하는 DTO
  * - Soft Delete 방식으로 실제 삭제는 하지 않음
@@ -126,7 +134,7 @@ export class DeletePartnerSettingDto {
 
 /**
  * 파트너 설정 응답 DTO
- * 
+ *
  * @description
  * - 파트너 설정 조회 응답에 사용하는 DTO
  * - 설정 정보와 메타데이터 포함

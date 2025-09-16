@@ -11,7 +11,7 @@ import { QueryFailedError } from 'typeorm';
 
 /**
  * Partner Service 예외 필터
- * 
+ *
  * @description
  * - 파트너 서비스의 모든 예외를 처리하는 필터
  * - 표준화된 에러 응답 형식 제공
@@ -35,7 +35,7 @@ export class PartnerExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const exceptionResponse = exception.getResponse();
-      
+
       if (typeof exceptionResponse === 'string') {
         message = exceptionResponse;
         error = exception.constructor.name;
@@ -49,7 +49,7 @@ export class PartnerExceptionFilter implements ExceptionFilter {
     else if (exception instanceof QueryFailedError) {
       status = HttpStatus.BAD_REQUEST;
       error = 'DatabaseError';
-      
+
       // PostgreSQL 특정 에러 처리
       if (exception.message.includes('duplicate key value')) {
         message = '중복된 데이터가 존재합니다.';
@@ -70,25 +70,25 @@ export class PartnerExceptionFilter implements ExceptionFilter {
       status = HttpStatus.INTERNAL_SERVER_ERROR;
       message = '서버 내부 오류가 발생했습니다.';
       error = 'InternalServerError';
-      details = process.env.NODE_ENV === 'development' ? {
-        stack: (exception as Error).stack,
-        message: (exception as Error).message,
-      } : null;
+      details =
+        process.env.NODE_ENV === 'development'
+          ? {
+              stack: (exception as Error).stack,
+              message: (exception as Error).message,
+            }
+          : null;
     }
 
     // 에러 로깅
-    this.logger.error(
-      `Partner Service Error: ${error} - ${message}`,
-      {
-        status,
-        path: request.url,
-        method: request.method,
-        userAgent: request.get('User-Agent'),
-        ip: request.ip,
-        details,
-        stack: (exception as Error).stack,
-      },
-    );
+    this.logger.error(`Partner Service Error: ${error} - ${message}`, {
+      status,
+      path: request.url,
+      method: request.method,
+      userAgent: request.get('User-Agent'),
+      ip: request.ip,
+      details,
+      stack: (exception as Error).stack,
+    });
 
     // 표준화된 에러 응답
     const errorResponse = {

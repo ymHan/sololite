@@ -6,16 +6,14 @@ import { PartnerPermissionController } from '../controllers/partner-permission.c
 
 /**
  * Partner Permission Module
- * 
+ *
  * @description
  * - 파트너 권한 관리 모듈
  * - 파트너별 세부 권한 관리
  * - 완전한 MSA 아키텍처를 위한 독립적인 모듈 구조
  */
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([PartnerPermission]),
-  ],
+  imports: [TypeOrmModule.forFeature([PartnerPermission])],
   controllers: [PartnerPermissionController],
   providers: [PartnerPermissionService],
   exports: [PartnerPermissionService],

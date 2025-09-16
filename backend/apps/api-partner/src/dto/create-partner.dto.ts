@@ -1,10 +1,19 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsBoolean, IsDateString, IsUUID, MinLength, MaxLength, IsNotEmpty } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsBoolean,
+  IsDateString,
+  IsUUID,
+  MinLength,
+  MaxLength,
+  IsNotEmpty,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
 
 /**
  * 파트너 생성 DTO
- * 
+ *
  * @description
  * - 새로운 파트너를 생성할 때 사용하는 DTO
  * - 필수 필드와 선택적 필드를 포함
@@ -78,7 +87,7 @@ export class CreatePartnerDto {
 
 /**
  * 파트너 수정 DTO
- * 
+ *
  * @description
  * - 기존 파트너 정보를 수정할 때 사용하는 DTO
  * - 모든 필드가 선택적 (Partial Update)
@@ -151,7 +160,7 @@ export class UpdatePartnerDto {
 
 /**
  * 파트너 삭제 DTO
- * 
+ *
  * @description
  * - 파트너를 삭제할 때 사용하는 DTO
  * - Soft Delete 방식으로 실제 삭제는 하지 않음
@@ -175,7 +184,7 @@ export class DeletePartnerDto {
 
 /**
  * 파트너 조회 DTO
- * 
+ *
  * @description
  * - 파트너 목록을 조회할 때 사용하는 DTO
  * - 페이지네이션, 검색, 필터링 지원

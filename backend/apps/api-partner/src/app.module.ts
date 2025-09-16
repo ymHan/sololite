@@ -1,23 +1,23 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 
 // Common Libraries
 import { DatabaseModule } from '@libs/common/database/database.module';
-import { CommonLoggerModule, AllExceptionsFilter, LoggingInterceptor } from '@libs/common/logger';
+import { CommonLoggerModule, LoggingInterceptor } from '@libs/common/logger';
 import { AuthModule } from '@libs/common/auth';
 
 // Partner Service Configuration
 import partnerConfig, { partnerValidationSchema } from './config/partner.config';
 
 // Partner Service Entities
-import { 
-  Partner, 
-  PartnerSetting, 
-  PartnerPermission, 
-  PartnerUsage, 
-  PartnerAuditLog 
+import {
+  Partner,
+  PartnerSetting,
+  PartnerPermission,
+  PartnerUsage,
+  PartnerAuditLog,
 } from '@libs/entities/partner-service';
 
 // Partner Service Modules
@@ -36,7 +36,7 @@ import { PartnerExceptionFilter } from './filters/partner-exception.filter';
 
 /**
  * Partner Service App Module
- * 
+ *
  * @description
  * - 파트너 서비스의 메인 모듈
  * - 모든 하위 모듈과 설정을 통합
@@ -65,8 +65,8 @@ import { PartnerExceptionFilter } from './filters/partner-exception.filter';
     ]),
 
     // 공통 모듈
-    AuthModule,                    // JWT 인증
-    CommonLoggerModule,            // 로깅
+    AuthModule, // JWT 인증
+    CommonLoggerModule, // 로깅
 
     // 파트너 서비스 모듈
     PartnerModule,
@@ -76,8 +76,8 @@ import { PartnerExceptionFilter } from './filters/partner-exception.filter';
     PartnerAuditLogModule,
   ],
   controllers: [
-    PartnerController,           // HTTP API 컨트롤러
-    PartnerGrpcController,      // gRPC 컨트롤러
+    PartnerController, // HTTP API 컨트롤러
+    PartnerGrpcController, // gRPC 컨트롤러
   ],
   providers: [
     // 전역 예외 필터

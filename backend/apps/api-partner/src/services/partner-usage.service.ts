@@ -3,17 +3,17 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, IsNull } from 'typeorm';
 import { PartnerUsage } from '@libs/entities/partner-service';
 import { normOffset } from '@libs/common/utils/pagination';
-import { 
-  IncrementPartnerUsageDto, 
-  GetPartnerUsageDto, 
+import {
+  IncrementPartnerUsageDto,
+  GetPartnerUsageDto,
   DecrementPartnerUsageDto,
-  ListPartnerUsageDto 
+  ListPartnerUsageDto,
 } from '../dto/partner-usage.dto';
 import { PartnerAuditLogService } from './partner-audit-log.service';
 
 /**
  * Partner Usage Service
- * 
+ *
  * @description
  * - 파트너 사용량 관리 서비스
  * - 파트너별 사용량 추적 및 관리
@@ -194,9 +194,14 @@ export class PartnerUsageService {
     }
 
     // 페이지네이션 계산 (libs 공통 유틸 사용)
-    const { page: normalizedPage, pageSize, skip, take } = normOffset({ 
-      page, 
-      pageSize: limit 
+    const {
+      page: normalizedPage,
+      pageSize,
+      skip,
+      take,
+    } = normOffset({
+      page,
+      pageSize: limit,
     });
 
     // 데이터 조회
@@ -221,7 +226,10 @@ export class PartnerUsageService {
    * @param months - 조회할 월 수 (기본값: 12)
    * @returns 사용량 통계
    */
-  async getUsageStatistics(partnerId: string, months: number = 12): Promise<{
+  async getUsageStatistics(
+    partnerId: string,
+    months: number = 12,
+  ): Promise<{
     total: {
       video_count: number;
       storage_gb: number;
@@ -255,28 +263,29 @@ export class PartnerUsageService {
         storage_gb: acc.storage_gb + usage.storage_gb,
         api_calls_count: acc.api_calls_count + usage.api_calls_count,
       }),
-      { video_count: 0, storage_gb: 0, api_calls_count: 0 }
+      { video_count: 0, storage_gb: 0, api_calls_count: 0 },
     );
 
     // 트렌드 계산 (최근 3개월 평균)
     const recentUsages = usages.slice(-3);
-    const trends = recentUsages.length > 0 
-      ? recentUsages.reduce(
-          (acc, usage) => ({
-            video_count: acc.video_count + usage.video_count,
-            storage_gb: acc.storage_gb + usage.storage_gb,
-            api_calls_count: acc.api_calls_count + usage.api_calls_count,
-          }),
-          { video_count: 0, storage_gb: 0, api_calls_count: 0 }
-        )
-      : { video_count: 0, storage_gb: 0, api_calls_count: 0 };
+    const trends =
+      recentUsages.length > 0
+        ? recentUsages.reduce(
+            (acc, usage) => ({
+              video_count: acc.video_count + usage.video_count,
+              storage_gb: acc.storage_gb + usage.storage_gb,
+              api_calls_count: acc.api_calls_count + usage.api_calls_count,
+            }),
+            { video_count: 0, storage_gb: 0, api_calls_count: 0 },
+          )
+        : { video_count: 0, storage_gb: 0, api_calls_count: 0 };
 
     return {
       total,
       monthly: usages,
       trends: {
         video_count: Math.round(trends.video_count / recentUsages.length),
-        storage_gb: Math.round(trends.storage_gb / recentUsages.length * 100) / 100,
+        storage_gb: Math.round((trends.storage_gb / recentUsages.length) * 100) / 100,
         api_calls_count: Math.round(trends.api_calls_count / recentUsages.length),
       },
     };
@@ -289,8 +298,8 @@ export class PartnerUsageService {
    * @returns 한도 초과 여부
    */
   async checkUsageLimits(
-    partnerId: string, 
-    limits: { video_count: number; storage_gb: number; api_calls_count: number }
+    partnerId: string,
+    limits: { video_count: number; storage_gb: number; api_calls_count: number },
   ): Promise<{
     exceeded: boolean;
     details: {
@@ -319,7 +328,7 @@ export class PartnerUsageService {
       },
     };
 
-    const exceeded = Object.values(details).some(detail => detail.exceeded);
+    const exceeded = Object.values(details).some((detail) => detail.exceeded);
 
     return { exceeded, details };
   }
@@ -337,7 +346,7 @@ export class PartnerUsageService {
 
     const usage = await this.partnerUsageRepository.findOne({
       where: { partner_id: partnerId, month: targetMonth },
-    }); 
+    });
 
     if (usage) {
       const oldValues = {
@@ -423,7 +432,10 @@ export class PartnerUsageService {
    * @param months - 예측할 월 수
    * @returns 예측된 사용량
    */
-  async predictUsage(partnerId: string, months: number = 3): Promise<{
+  async predictUsage(
+    partnerId: string,
+    months: number = 3,
+  ): Promise<{
     predicted: {
       video_count: number;
       storage_gb: number;
@@ -432,10 +444,10 @@ export class PartnerUsageService {
     confidence: number;
   }> {
     const statistics = await this.getUsageStatistics(partnerId, 6);
-    
+
     // 최근 3개월 평균을 기반으로 예측
     const recentUsages = statistics.monthly.slice(-3);
-    
+
     if (recentUsages.length === 0) {
       return {
         predicted: { video_count: 0, storage_gb: 0, api_calls_count: 0 },
@@ -449,13 +461,13 @@ export class PartnerUsageService {
         storage_gb: acc.storage_gb + usage.storage_gb,
         api_calls_count: acc.api_calls_count + usage.api_calls_count,
       }),
-      { video_count: 0, storage_gb: 0, api_calls_count: 0 }
+      { video_count: 0, storage_gb: 0, api_calls_count: 0 },
     );
 
     const predicted = {
-      video_count: Math.round(avgUsage.video_count / recentUsages.length * months),
-      storage_gb: Math.round(avgUsage.storage_gb / recentUsages.length * months * 100) / 100,
-      api_calls_count: Math.round(avgUsage.api_calls_count / recentUsages.length * months),
+      video_count: Math.round((avgUsage.video_count / recentUsages.length) * months),
+      storage_gb: Math.round((avgUsage.storage_gb / recentUsages.length) * months * 100) / 100,
+      api_calls_count: Math.round((avgUsage.api_calls_count / recentUsages.length) * months),
     };
 
     // 신뢰도 계산 (데이터가 많을수록 높음)

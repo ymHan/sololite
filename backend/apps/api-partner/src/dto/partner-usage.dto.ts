@@ -1,10 +1,20 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsUUID, IsNotEmpty, IsInt, IsNumber, Min, Max, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsUUID,
+  IsNotEmpty,
+  IsInt,
+  IsNumber,
+  Min,
+  Max,
+  IsDateString,
+} from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 
 /**
  * 파트너 사용량 증가 DTO
- * 
+ *
  * @description
  * - 파트너의 사용량을 증가시킬 때 사용하는 DTO
  * - 비디오 수, 스토리지, API 호출 수 등을 증가
@@ -47,7 +57,7 @@ export class IncrementPartnerUsageDto {
    */
   @ApiPropertyOptional({
     description: '스토리지 증가량 (GB)',
-    example: 1024.50,
+    example: 1024.5,
     minimum: 0,
     default: 0,
   })
@@ -76,7 +86,7 @@ export class IncrementPartnerUsageDto {
 
 /**
  * 파트너 사용량 조회 DTO
- * 
+ *
  * @description
  * - 파트너의 사용량을 조회할 때 사용하는 DTO
  * - 특정 월의 사용량 조회 지원
@@ -113,7 +123,7 @@ export class GetPartnerUsageDto {
 
 /**
  * 파트너 사용량 감소 DTO
- * 
+ *
  * @description
  * - 파트너의 사용량을 감소시킬 때 사용하는 DTO
  * - 비디오 수, 스토리지, API 호출 수 등을 감소
@@ -185,7 +195,7 @@ export class DecrementPartnerUsageDto {
 
 /**
  * 파트너 사용량 응답 DTO
- * 
+ *
  * @description
  * - 파트너 사용량 조회 응답에 사용하는 DTO
  * - 사용량 정보와 메타데이터 포함
@@ -237,7 +247,7 @@ export class PartnerUsageResponseDto {
    */
   @ApiProperty({
     description: '사용 스토리지 (GB)',
-    example: 1024.50,
+    example: 1024.5,
   })
   storage_gb: number;
 
@@ -274,7 +284,7 @@ export class PartnerUsageResponseDto {
 
 /**
  * 파트너 사용량 목록 조회 DTO
- * 
+ *
  * @description
  * - 파트너의 사용량 목록을 조회할 때 사용하는 DTO
  * - 페이지네이션 및 기간 필터링 지원
