@@ -41,15 +41,22 @@ export class GatewayExceptionFilter implements ExceptionFilter {
     this.logError(exception, request, errorResponse);
 
     // Send error response
-    response.status(errorResponse.error.code === 'UNAUTHORIZED' ? 401 : 
-                   errorResponse.error.code === 'FORBIDDEN' ? 403 : 
-                   errorResponse.error.code === 'NOT_FOUND' ? 404 : 500)
-            .json(errorResponse);
+    response
+      .status(
+        errorResponse.error.code === 'UNAUTHORIZED'
+          ? 401
+          : errorResponse.error.code === 'FORBIDDEN'
+            ? 403
+            : errorResponse.error.code === 'NOT_FOUND'
+              ? 404
+              : 500,
+      )
+      .json(errorResponse);
   }
 
   private buildErrorResponse(exception: unknown, request: Request): ErrorResponse {
     const timestamp = new Date().toISOString();
-    const requestId = request.headers['x-request-id'] as string || 'unknown';
+    const requestId = (request.headers['x-request-id'] as string) || 'unknown';
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
@@ -151,7 +158,7 @@ export class GatewayExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
-      
+
       if (status >= 500) {
         this.logger.error('Server error occurred', exception.stack, logContext);
       } else if (status >= 400) {

@@ -19,8 +19,7 @@ import { CircuitBreakerService } from '../services/circuit-breaker.service';
 import { AuthService } from '../services/auth.service';
 
 // Guards
-import { AuthGuard } from '../guards/auth.guard';
-import { RolesGuard } from '../guards/roles.guard';
+// Guards are imported but not used in module providers
 
 // Filters
 import { GatewayExceptionFilter } from '../filters/gateway-exception.filter';

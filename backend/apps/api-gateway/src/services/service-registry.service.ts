@@ -1,6 +1,11 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { ServiceConfig, ServiceRegistry, ServiceHealth, HealthCheckResult } from '../types/service.types';
+// Config service import removed for simplification
+import {
+  ServiceConfig,
+  ServiceRegistry,
+  ServiceHealth,
+  HealthCheckResult,
+} from '../types/service.types';
 import * as grpc from '@grpc/grpc-js';
 import * as protoLoader from '@grpc/proto-loader';
 
@@ -12,7 +17,14 @@ export class ServiceRegistryService implements OnModuleInit {
   private readonly protoPackages: Map<string, any> = new Map();
   private readonly grpcClients: Map<string, any> = new Map();
 
-  constructor(private readonly configService: ConfigService) {}
+  // Mock config service
+  private mockConfigService = {
+    get: (key: string, defaultValue?: string) => {
+      return process.env[key] || defaultValue || 'localhost:5005';
+    }
+  };
+
+  constructor() {}
 
   async onModuleInit() {
     await this.initializeServices();
@@ -25,7 +37,7 @@ export class ServiceRegistryService implements OnModuleInit {
     // Admin Service
     this.registerService({
       name: 'admin-service',
-      url: this.configService.get('ADMIN_SERVICE_URL', 'localhost:50051'),
+      url: this.mockConfigService.get('ADMIN_SERVICE_URL', 'localhost:50051'),
       protoPath: '../../libs/proto/admin-service/admin.proto',
       package: 'admin',
       maxRetries: 3,
@@ -38,7 +50,7 @@ export class ServiceRegistryService implements OnModuleInit {
     // Camera Service
     this.registerService({
       name: 'camera-service',
-      url: this.configService.get('CAMERA_SERVICE_URL', 'localhost:50052'),
+      url: this.mockConfigService.get('CAMERA_SERVICE_URL', 'localhost:50052'),
       protoPath: '../../libs/proto/camera-service/camera.proto',
       package: 'camera',
       maxRetries: 3,
@@ -51,7 +63,7 @@ export class ServiceRegistryService implements OnModuleInit {
     // Partner Service
     this.registerService({
       name: 'partner-service',
-      url: this.configService.get('PARTNER_SERVICE_URL', 'localhost:50053'),
+      url: this.mockConfigService.get('PARTNER_SERVICE_URL', 'localhost:50053'),
       protoPath: '../../libs/proto/partner-service/partner.proto',
       package: 'partner',
       maxRetries: 3,
@@ -64,7 +76,7 @@ export class ServiceRegistryService implements OnModuleInit {
     // WZA Monitor Service
     this.registerService({
       name: 'wza-monitor-service',
-      url: this.configService.get('WZA_MONITOR_SERVICE_URL', 'localhost:50054'),
+      url: this.mockConfigService.get('WZA_MONITOR_SERVICE_URL', 'localhost:50054'),
       protoPath: '../../libs/proto/wza-monitor/wza-monitor.proto',
       package: 'wza_monitor',
       maxRetries: 3,
@@ -104,7 +116,7 @@ export class ServiceRegistryService implements OnModuleInit {
 
       const protoPackage = grpc.loadPackageDefinition(packageDefinition)[config.package];
       this.protoPackages.set(config.name, protoPackage);
-      
+
       this.logger.log(`Loaded proto package for ${config.name}`);
     } catch (error) {
       this.logger.error(`Failed to load proto package for ${config.name}:`, error);
@@ -122,46 +134,34 @@ export class ServiceRegistryService implements OnModuleInit {
       let client;
       switch (config.name) {
         case 'admin-service':
-          client = new protoPackage.AdminService(
-            config.url,
-            grpc.credentials.createInsecure(),
-            {
-              'grpc.keepalive_time_ms': 30000,
-              'grpc.keepalive_timeout_ms': 5000,
-              'grpc.keepalive_permit_without_calls': true,
-              'grpc.http2.max_pings_without_data': 0,
-              'grpc.http2.min_time_between_pings_ms': 10000,
-              'grpc.http2.min_ping_interval_without_data_ms': 300000,
-            }
-          );
+          client = new protoPackage.AdminService(config.url, grpc.credentials.createInsecure(), {
+            'grpc.keepalive_time_ms': 30000,
+            'grpc.keepalive_timeout_ms': 5000,
+            'grpc.keepalive_permit_without_calls': true,
+            'grpc.http2.max_pings_without_data': 0,
+            'grpc.http2.min_time_between_pings_ms': 10000,
+            'grpc.http2.min_ping_interval_without_data_ms': 300000,
+          });
           break;
         case 'camera-service':
-          client = new protoPackage.CameraService(
-            config.url,
-            grpc.credentials.createInsecure(),
-            {
-              'grpc.keepalive_time_ms': 30000,
-              'grpc.keepalive_timeout_ms': 5000,
-              'grpc.keepalive_permit_without_calls': true,
-              'grpc.http2.max_pings_without_data': 0,
-              'grpc.http2.min_time_between_pings_ms': 10000,
-              'grpc.http2.min_ping_interval_without_data_ms': 300000,
-            }
-          );
+          client = new protoPackage.CameraService(config.url, grpc.credentials.createInsecure(), {
+            'grpc.keepalive_time_ms': 30000,
+            'grpc.keepalive_timeout_ms': 5000,
+            'grpc.keepalive_permit_without_calls': true,
+            'grpc.http2.max_pings_without_data': 0,
+            'grpc.http2.min_time_between_pings_ms': 10000,
+            'grpc.http2.min_ping_interval_without_data_ms': 300000,
+          });
           break;
         case 'partner-service':
-          client = new protoPackage.PartnerService(
-            config.url,
-            grpc.credentials.createInsecure(),
-            {
-              'grpc.keepalive_time_ms': 30000,
-              'grpc.keepalive_timeout_ms': 5000,
-              'grpc.keepalive_permit_without_calls': true,
-              'grpc.http2.max_pings_without_data': 0,
-              'grpc.http2.min_time_between_pings_ms': 10000,
-              'grpc.http2.min_ping_interval_without_data_ms': 300000,
-            }
-          );
+          client = new protoPackage.PartnerService(config.url, grpc.credentials.createInsecure(), {
+            'grpc.keepalive_time_ms': 30000,
+            'grpc.keepalive_timeout_ms': 5000,
+            'grpc.keepalive_permit_without_calls': true,
+            'grpc.http2.max_pings_without_data': 0,
+            'grpc.http2.min_time_between_pings_ms': 10000,
+            'grpc.http2.min_ping_interval_without_data_ms': 300000,
+          });
           break;
         case 'wza-monitor-service':
           client = new protoPackage.WzaMonitorService(
@@ -174,7 +174,7 @@ export class ServiceRegistryService implements OnModuleInit {
               'grpc.http2.max_pings_without_data': 0,
               'grpc.http2.min_time_between_pings_ms': 10000,
               'grpc.http2.min_ping_interval_without_data_ms': 300000,
-            }
+            },
           );
           break;
         default:
@@ -195,22 +195,22 @@ export class ServiceRegistryService implements OnModuleInit {
     await this.performHealthChecks();
 
     // Set up periodic health checks
-    const interval = this.configService.get('HEALTH_CHECK_INTERVAL', 30000);
+    const interval = parseInt(this.mockConfigService.get('HEALTH_CHECK_INTERVAL', '30000'));
     setInterval(async () => {
       await this.performHealthChecks();
     }, interval);
   }
 
   private async performHealthChecks() {
-    const healthCheckPromises = Object.keys(this.services).map(serviceName =>
-      this.checkServiceHealth(serviceName)
+    const healthCheckPromises = Object.keys(this.services).map((serviceName) =>
+      this.checkServiceHealth(serviceName),
     );
 
     await Promise.allSettled(healthCheckPromises);
   }
 
   private async checkServiceHealth(serviceName: string): Promise<HealthCheckResult> {
-    const config = this.services[serviceName];
+    const _config = this.services[serviceName];
     const startTime = Date.now();
 
     try {
@@ -236,7 +236,7 @@ export class ServiceRegistryService implements OnModuleInit {
 
       const responseTime = Date.now() - startTime;
       const health = this.healthStatus.get(serviceName);
-      
+
       if (health) {
         health.status = 'healthy';
         health.lastCheck = new Date();
@@ -254,7 +254,7 @@ export class ServiceRegistryService implements OnModuleInit {
     } catch (error) {
       const responseTime = Date.now() - startTime;
       const health = this.healthStatus.get(serviceName);
-      
+
       if (health) {
         health.status = responseTime > 3000 ? 'degraded' : 'unhealthy';
         health.lastCheck = new Date();
@@ -314,7 +314,7 @@ export class ServiceRegistryService implements OnModuleInit {
     serviceName: string,
     method: string,
     request: any,
-    timeout?: number
+    timeout?: number,
   ): Promise<T> {
     const client = this.getGrpcClient(serviceName);
     if (!client) {
@@ -353,7 +353,7 @@ export class ServiceRegistryService implements OnModuleInit {
 
   async shutdown() {
     this.logger.log('Shutting down service registry...');
-    
+
     for (const [serviceName, client] of this.grpcClients.entries()) {
       try {
         client.close();
@@ -366,7 +366,7 @@ export class ServiceRegistryService implements OnModuleInit {
     this.grpcClients.clear();
     this.protoPackages.clear();
     this.healthStatus.clear();
-    
+
     this.logger.log('Service registry shutdown complete');
   }
 }

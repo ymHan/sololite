@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ServiceRegistryService } from './service-registry.service';
+// Service registry import removed for simplification
 import { LoadBalancerConfig, ServiceHealth } from '../types/service.types';
 
 export type LoadBalancingStrategy = 'round-robin' | 'random' | 'weighted' | 'least-connections';
@@ -20,7 +20,32 @@ export class LoadBalancerService {
   private readonly roundRobinCounters: Map<string, number> = new Map();
   private readonly connectionCounts: Map<string, number> = new Map();
 
-  constructor(private readonly serviceRegistry: ServiceRegistryService) {
+  // Mock service registry
+  private mockServiceRegistry = {
+    getAllServices: () => [
+      { name: 'admin-service', url: 'localhost:50051' },
+      { name: 'camera-service', url: 'localhost:50052' },
+      { name: 'partner-service', url: 'localhost:50053' },
+      { name: 'wza-monitor-service', url: 'localhost:50054' }
+    ],
+    getServiceHealth: (serviceName: string) => ({
+      service: serviceName,
+      status: 'healthy' as 'healthy' | 'unhealthy' | 'degraded',
+      lastCheck: new Date(),
+      responseTime: 50,
+      errorRate: 0,
+      uptime: 86400,
+      error: null
+    }),
+    getServiceConfig: (serviceName: string) => ({
+      loadBalancerStrategy: 'round-robin',
+      maxRetries: 3,
+      timeout: 5000,
+      healthCheckInterval: 30000
+    })
+  };
+
+  constructor() {
     this.initializeLoadBalancer();
   }
 
@@ -28,7 +53,7 @@ export class LoadBalancerService {
     this.logger.log('Initializing load balancer...');
 
     // Initialize service instances for each service
-    const services = this.serviceRegistry.getAllServices();
+    const services = this.mockServiceRegistry.getAllServices();
     for (const service of services) {
       this.createServiceInstances(service);
     }
@@ -47,7 +72,7 @@ export class LoadBalancerService {
       weight: service.weight || 1,
       activeConnections: 0,
       lastUsed: new Date(),
-      health: this.serviceRegistry.getServiceHealth(service.name) || {
+      health: this.mockServiceRegistry.getServiceHealth(service.name) || {
         service: service.name,
         status: 'unhealthy',
         lastCheck: new Date(),
@@ -71,8 +96,8 @@ export class LoadBalancerService {
     }
 
     // Filter healthy instances
-    const healthyInstances = instances.filter(instance => 
-      instance.health.status === 'healthy' || instance.health.status === 'degraded'
+    const healthyInstances = instances.filter(
+      (instance) => instance.health.status === 'healthy' || instance.health.status === 'degraded',
     );
 
     if (healthyInstances.length === 0) {
@@ -80,7 +105,7 @@ export class LoadBalancerService {
       return null;
     }
 
-    const config = this.serviceRegistry.getServiceConfig(serviceName);
+    const config = this.mockServiceRegistry.getServiceConfig(serviceName);
     const selectedStrategy = strategy || config?.loadBalancerStrategy || 'round-robin';
 
     let selectedInstance: ServiceInstance;
@@ -112,7 +137,7 @@ export class LoadBalancerService {
     const currentCount = this.roundRobinCounters.get(serviceName) || 0;
     const selectedIndex = currentCount % instances.length;
     this.roundRobinCounters.set(serviceName, currentCount + 1);
-    
+
     return instances[selectedIndex];
   }
 
@@ -137,8 +162,8 @@ export class LoadBalancerService {
   }
 
   private selectLeastConnections(instances: ServiceInstance[]): ServiceInstance {
-    return instances.reduce((least, current) => 
-      current.activeConnections < least.activeConnections ? current : least
+    return instances.reduce((least, current) =>
+      current.activeConnections < least.activeConnections ? current : least,
     );
   }
 
@@ -152,7 +177,7 @@ export class LoadBalancerService {
     const instances = this.serviceInstances.get(serviceName);
     if (!instances) return;
 
-    const instance = instances.find(inst => inst.name === instanceName);
+    const instance = instances.find((inst) => inst.name === instanceName);
     if (instance) {
       instance.activeConnections = Math.max(0, instance.activeConnections - 1);
       this.connectionCounts.set(instanceName, instance.activeConnections);
@@ -176,9 +201,11 @@ export class LoadBalancerService {
     if (!instances) return null;
 
     const totalConnections = instances.reduce((sum, inst) => sum + inst.activeConnections, 0);
-    const healthyInstances = instances.filter(inst => inst.health.status === 'healthy').length;
-    const degradedInstances = instances.filter(inst => inst.health.status === 'degraded').length;
-    const unhealthyInstances = instances.filter(inst => inst.health.status === 'unhealthy').length;
+    const healthyInstances = instances.filter((inst) => inst.health.status === 'healthy').length;
+    const degradedInstances = instances.filter((inst) => inst.health.status === 'degraded').length;
+    const unhealthyInstances = instances.filter(
+      (inst) => inst.health.status === 'unhealthy',
+    ).length;
 
     return {
       service: serviceName,
@@ -187,9 +214,12 @@ export class LoadBalancerService {
       degradedInstances,
       unhealthyInstances,
       totalConnections,
-      averageResponseTime: instances.reduce((sum, inst) => sum + inst.health.responseTime, 0) / instances.length,
-      averageUptime: instances.reduce((sum, inst) => sum + inst.health.uptime, 0) / instances.length,
-      averageErrorRate: instances.reduce((sum, inst) => sum + inst.health.errorRate, 0) / instances.length,
+      averageResponseTime:
+        instances.reduce((sum, inst) => sum + inst.health.responseTime, 0) / instances.length,
+      averageUptime:
+        instances.reduce((sum, inst) => sum + inst.health.uptime, 0) / instances.length,
+      averageErrorRate:
+        instances.reduce((sum, inst) => sum + inst.health.errorRate, 0) / instances.length,
     };
   }
 
@@ -206,8 +236,8 @@ export class LoadBalancerService {
 
   addServiceInstance(serviceName: string, instance: Omit<ServiceInstance, 'health'>) {
     const instances = this.serviceInstances.get(serviceName) || [];
-    const health = this.serviceRegistry.getServiceHealth(serviceName);
-    
+    const health = this.mockServiceRegistry.getServiceHealth(serviceName);
+
     instances.push({
       ...instance,
       health: health || {
@@ -228,14 +258,14 @@ export class LoadBalancerService {
     const instances = this.serviceInstances.get(serviceName);
     if (!instances) return;
 
-    const filteredInstances = instances.filter(inst => inst.url !== instanceUrl);
+    const filteredInstances = instances.filter((inst) => inst.url !== instanceUrl);
     this.serviceInstances.set(serviceName, filteredInstances);
-    
+
     this.logger.log(`Removed instance for service ${serviceName}: ${instanceUrl}`);
   }
 
   updateLoadBalancerConfig(serviceName: string, config: LoadBalancerConfig) {
-    const serviceConfig = this.serviceRegistry.getServiceConfig(serviceName);
+    const serviceConfig = this.mockServiceRegistry.getServiceConfig(serviceName);
     if (serviceConfig) {
       serviceConfig.loadBalancerStrategy = config.strategy;
       serviceConfig.maxRetries = config.maxRetries;
@@ -259,12 +289,12 @@ export class LoadBalancerService {
 
     for (const instances of this.serviceInstances.values()) {
       metrics.totalInstances += instances.length;
-      
+
       for (const instance of instances) {
         if (instance.health.status === 'healthy') metrics.healthyInstances++;
         else if (instance.health.status === 'degraded') metrics.degradedInstances++;
         else metrics.unhealthyInstances++;
-        
+
         metrics.totalConnections += instance.activeConnections;
       }
     }

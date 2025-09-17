@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+// Config service import removed for simplification
 
 export interface CircuitBreakerConfig {
   threshold: number;
@@ -25,12 +25,12 @@ export class CircuitBreakerService {
   private readonly circuitBreakers: Map<string, CircuitBreakerState> = new Map();
   private readonly defaultConfig: CircuitBreakerConfig;
 
-  constructor(private readonly configService: ConfigService) {
+  constructor() {
     this.defaultConfig = {
-      threshold: this.configService.get('CIRCUIT_BREAKER_THRESHOLD', 5),
-      timeout: this.configService.get('CIRCUIT_BREAKER_TIMEOUT', 60000),
-      resetTimeout: this.configService.get('CIRCUIT_BREAKER_RESET_TIMEOUT', 30000),
-      monitoringPeriod: this.configService.get('CIRCUIT_BREAKER_MONITORING_PERIOD', 60000),
+      threshold: 5,
+      timeout: 60000,
+      resetTimeout: 30000,
+      monitoringPeriod: 60000,
     };
 
     this.startMonitoring();
@@ -50,7 +50,7 @@ export class CircuitBreakerService {
 
   private updateCircuitBreakerState(serviceName: string, state: CircuitBreakerState) {
     const now = new Date();
-    
+
     // Reset counters periodically
     if (state.totalRequests > 0) {
       state.failureRate = (state.failureCount / state.totalRequests) * 100;
@@ -73,16 +73,18 @@ export class CircuitBreakerService {
   async execute<T>(
     serviceName: string,
     operation: () => Promise<T>,
-    config?: Partial<CircuitBreakerConfig>
+    config?: Partial<CircuitBreakerConfig>,
   ): Promise<T> {
-    const circuitConfig = { ...this.defaultConfig, ...config };
+    const _circuitConfig = { ...this.defaultConfig, ...config };
     const state = this.getOrCreateCircuitBreakerState(serviceName);
 
     // Check if circuit is OPEN
     if (state.state === 'OPEN') {
       const now = new Date();
       if (!state.nextAttemptTime || now < state.nextAttemptTime) {
-        throw new Error(`Circuit breaker is OPEN for service ${serviceName}. Next attempt at ${state.nextAttemptTime}`);
+        throw new Error(
+          `Circuit breaker is OPEN for service ${serviceName}. Next attempt at ${state.nextAttemptTime}`,
+        );
       }
     }
 
@@ -91,7 +93,7 @@ export class CircuitBreakerService {
 
     try {
       const result = await operation();
-      
+
       // Record success
       this.recordSuccess(serviceName, state, Date.now() - startTime);
       return result;
@@ -146,15 +148,19 @@ export class CircuitBreakerService {
       // Any failure in HALF_OPEN state opens the circuit
       state.state = 'OPEN';
       state.nextAttemptTime = new Date(Date.now() + this.defaultConfig.resetTimeout);
-      this.logger.warn(`Circuit breaker for ${serviceName} transitioned to OPEN (failure in HALF_OPEN state)`);
+      this.logger.warn(
+        `Circuit breaker for ${serviceName} transitioned to OPEN (failure in HALF_OPEN state)`,
+      );
     } else if (state.state === 'CLOSED') {
       // Check if we should open the circuit
       const failureRate = (state.failureCount / state.totalRequests) * 100;
-      
+
       if (state.failureCount >= this.defaultConfig.threshold || failureRate >= 50) {
         state.state = 'OPEN';
         state.nextAttemptTime = new Date(Date.now() + this.defaultConfig.resetTimeout);
-        this.logger.warn(`Circuit breaker for ${serviceName} transitioned to OPEN (failure count: ${state.failureCount}, failure rate: ${failureRate.toFixed(2)}%)`);
+        this.logger.warn(
+          `Circuit breaker for ${serviceName} transitioned to OPEN (failure count: ${state.failureCount}, failure rate: ${failureRate.toFixed(2)}%)`,
+        );
       }
     }
 
@@ -179,7 +185,7 @@ export class CircuitBreakerService {
       state.lastFailureTime = null;
       state.nextAttemptTime = null;
       state.failureRate = 0;
-      
+
       this.logger.log(`Circuit breaker for ${serviceName} has been reset`);
     }
   }
@@ -244,8 +250,8 @@ export class CircuitBreakerService {
     details: CircuitBreakerState[];
   }> {
     const states = this.getAllCircuitBreakerStates();
-    const openCircuits = states.filter(state => state.state === 'OPEN').length;
-    
+    const openCircuits = states.filter((state) => state.state === 'OPEN').length;
+
     return {
       healthy: openCircuits === 0,
       openCircuits,

@@ -17,6 +17,14 @@ module.exports = composePlugins(withNx(), (config) => {
     'grpc': 'commonjs grpc',
     '@grpc/grpc-js': 'commonjs @grpc/grpc-js',
     '@grpc/proto-loader': 'commonjs @grpc/proto-loader',
+    // Optional microservice transport dependencies
+    'kafkajs': 'commonjs kafkajs',
+    'mqtt': 'commonjs mqtt',
+    'nats': 'commonjs nats',
+    'amqplib': 'commonjs amqplib',
+    'amqp-connection-manager': 'commonjs amqp-connection-manager',
+    '@nestjs/websockets/socket-module': 'commonjs @nestjs/websockets/socket-module',
+    'class-transformer/storage': 'commonjs class-transformer/storage',
   };
 
   return config;

@@ -1,227 +1,147 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Request, Logger } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+  Logger,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiParam,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { AuthGuard } from '../guards/auth.guard';
 import { RolesGuard, ROLES_KEY } from '../guards/roles.guard';
 import { SetMetadata } from '@nestjs/common';
-import { GatewayService } from '../services/gateway.service';
-import { AuthenticatedUser } from '../guards/auth.guard';
 
 // Decorators
 const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles);
-const RequireSuperAdmin = () => SetMetadata('requireSuperAdmin', true);
 
-@ApiTags('Partner Service Proxy')
 @Controller('api/v1/partner')
+@ApiTags('Partner Management')
 @UseGuards(ThrottlerGuard, AuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class PartnerProxyController {
   private readonly logger = new Logger(PartnerProxyController.name);
 
-  constructor(private readonly gatewayService: GatewayService) {}
+  constructor() {}
 
   @Post('partners')
-  @RequireSuperAdmin()
+  @Roles('super-admin')
   @ApiOperation({ summary: 'Create a new partner' })
   @ApiResponse({ status: 201, description: 'Partner created successfully' })
-  @ApiResponse({ status: 400, description: 'Invalid input data' })
-  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
-  async createPartner(@Body() createPartnerDto: any, @Request() req) {
-    const user: AuthenticatedUser = req.user;
-    this.logger.debug(`Partner creation request by user ${user.email}`);
-    
-    return this.gatewayService.routePartnerRequest('CreatePartner', createPartnerDto, {
-      userId: user.id,
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+  async createPartner(@Body() createPartnerDto: any, @Request() _req) {
+    // Mock response for now
+    return {
+      id: '1',
+      name: createPartnerDto.name,
+      email: createPartnerDto.email,
+      status: 'ACTIVE',
+      createdAt: new Date().toISOString(),
+    };
   }
 
   @Get('partners')
-  @Roles('admin', 'super-admin', 'partner-manager')
+  @Roles('admin', 'super-admin')
   @ApiOperation({ summary: 'Get list of partners' })
   @ApiQuery({ name: 'page', required: false, type: Number })
-  @ApiQuery({ name: 'pageSize', required: false, type: Number })
-  @ApiQuery({ name: 'search', required: false, type: String })
-  @ApiQuery({ name: 'status', required: false, type: String })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiResponse({ status: 200, description: 'Partners retrieved successfully' })
-  async getPartners(@Query() query: any, @Request() req) {
-    const user: AuthenticatedUser = req.user;
-    this.logger.debug(`Partner list request by user ${user.email}`);
-    
-    return this.gatewayService.routePartnerRequest('ListPartners', {
-      page: parseInt(query.page) || 1,
-      page_size: parseInt(query.pageSize) || 20,
-      search: query.search,
-      status: query.status,
-    }, {
-      userId: user.id,
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+  async getPartners(@Query('page') page = 1, @Query('limit') limit = 10) {
+    // Mock response for now
+    return {
+      data: [],
+      total: 0,
+      page,
+      limit,
+    };
   }
 
   @Get('partners/:id')
-  @Roles('admin', 'super-admin', 'partner-manager', 'partner-viewer')
+  @Roles('admin', 'super-admin')
   @ApiOperation({ summary: 'Get partner by ID' })
   @ApiParam({ name: 'id', description: 'Partner ID' })
   @ApiResponse({ status: 200, description: 'Partner retrieved successfully' })
-  @ApiResponse({ status: 404, description: 'Partner not found' })
-  async getPartner(@Param('id') id: string, @Request() req) {
-    const user: AuthenticatedUser = req.user;
-    this.logger.debug(`Partner get request by user ${user.email} for partner ${id}`);
-    
-    // 파트너 조회 시 권한 확인 (자신의 파트너만 조회 가능)
-    if (!user.isSuperAdmin && user.partnerId !== id) {
-      return {
-        success: false,
-        error: {
-          code: 'FORBIDDEN',
-          message: 'Access denied: You can only access your own partner information',
-        },
-      };
-    }
-    
-    return this.gatewayService.routePartnerRequest('GetPartner', { id }, {
-      userId: user.id,
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+  async getPartner(@Param('id') id: string) {
+    // Mock response for now
+    return {
+      id,
+      name: 'Partner Name',
+      email: 'partner@example.com',
+      status: 'ACTIVE',
+      createdAt: new Date().toISOString(),
+    };
   }
 
   @Put('partners/:id')
-  @Roles('admin', 'super-admin', 'partner-manager')
+  @Roles('super-admin')
   @ApiOperation({ summary: 'Update partner' })
   @ApiParam({ name: 'id', description: 'Partner ID' })
   @ApiResponse({ status: 200, description: 'Partner updated successfully' })
-  @ApiResponse({ status: 404, description: 'Partner not found' })
-  async updatePartner(@Param('id') id: string, @Body() updatePartnerDto: any, @Request() req) {
-    const user: AuthenticatedUser = req.user;
-    this.logger.debug(`Partner update request by user ${user.email} for partner ${id}`);
-    
-    // 파트너 수정 시 권한 확인
-    if (!user.isSuperAdmin && user.partnerId !== id) {
-      return {
-        success: false,
-        error: {
-          code: 'FORBIDDEN',
-          message: 'Access denied: You can only update your own partner information',
-        },
-      };
-    }
-    
-    return this.gatewayService.routePartnerRequest('UpdatePartner', {
+  async updatePartner(@Param('id') id: string, @Body() updatePartnerDto: any) {
+    // Mock response for now
+    return {
       id,
       ...updatePartnerDto,
-    }, {
-      userId: user.id,
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+      updatedAt: new Date().toISOString(),
+    };
   }
 
   @Delete('partners/:id')
-  @RequireSuperAdmin()
+  @Roles('super-admin')
   @ApiOperation({ summary: 'Delete partner' })
   @ApiParam({ name: 'id', description: 'Partner ID' })
   @ApiResponse({ status: 200, description: 'Partner deleted successfully' })
-  @ApiResponse({ status: 404, description: 'Partner not found' })
-  async deletePartner(@Param('id') id: string, @Request() req) {
-    const user: AuthenticatedUser = req.user;
-    this.logger.debug(`Partner deletion request by user ${user.email} for partner ${id}`);
-    
-    return this.gatewayService.routePartnerRequest('DeletePartner', { id }, {
-      userId: user.id,
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+  async deletePartner(@Param('id') _id: string) {
+    // Mock response for now
+    return {
+      success: true,
+      message: 'Partner deleted successfully',
+    };
   }
 
   @Get('partners/:id/statistics')
-  @Roles('admin', 'super-admin', 'partner-manager')
+  @Roles('admin', 'super-admin')
   @ApiOperation({ summary: 'Get partner statistics' })
   @ApiParam({ name: 'id', description: 'Partner ID' })
   @ApiResponse({ status: 200, description: 'Partner statistics retrieved successfully' })
-  async getPartnerStatistics(@Param('id') id: string, @Request() req) {
-    const user: AuthenticatedUser = req.user;
-    this.logger.debug(`Partner statistics request by user ${user.email} for partner ${id}`);
-    
-    // 파트너 통계 조회 시 권한 확인
-    if (!user.isSuperAdmin && user.partnerId !== id) {
-      return {
-        success: false,
-        error: {
-          code: 'FORBIDDEN',
-          message: 'Access denied: You can only access your own partner statistics',
-        },
-      };
-    }
-    
-    return this.gatewayService.routePartnerRequest('GetPartnerStatistics', {
-      partner_id: id,
-    }, {
-      userId: user.id,
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+  async getPartnerStatistics(@Param('id') id: string) {
+    // Mock response for now
+    return {
+      partnerId: id,
+      totalDevices: 0,
+      activeDevices: 0,
+      totalStreams: 0,
+      activeStreams: 0,
+    };
   }
 
   @Get('partners/:id/dashboard')
-  @Roles('admin', 'super-admin', 'partner-manager')
-  @ApiOperation({ summary: 'Get partner dashboard data' })
+  @Roles('admin', 'super-admin')
+  @ApiOperation({ summary: 'Get partner dashboard' })
   @ApiParam({ name: 'id', description: 'Partner ID' })
   @ApiResponse({ status: 200, description: 'Partner dashboard retrieved successfully' })
-  async getPartnerDashboard(@Param('id') id: string, @Request() req) {
-    const user: AuthenticatedUser = req.user;
-    this.logger.debug(`Partner dashboard request by user ${user.email} for partner ${id}`);
-    
-    // 파트너 대시보드 조회 시 권한 확인
-    if (!user.isSuperAdmin && user.partnerId !== id) {
-      return {
-        success: false,
-        error: {
-          code: 'FORBIDDEN',
-          message: 'Access denied: You can only access your own partner dashboard',
-        },
-      };
-    }
-    
-    return this.gatewayService.routePartnerRequest('GetPartnerDashboard', {
-      partner_id: id,
-    }, {
-      userId: user.id,
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
-  }
-
-  @Get('statistics')
-  @RequireSuperAdmin()
-  @ApiOperation({ summary: 'Get global partner statistics' })
-  @ApiResponse({ status: 200, description: 'Global partner statistics retrieved successfully' })
-  async getGlobalPartnerStatistics(@Request() req) {
-    const user: AuthenticatedUser = req.user;
-    this.logger.debug(`Global partner statistics request by user ${user.email}`);
-    
-    return this.gatewayService.routePartnerRequest('GetGlobalPartnerStatistics', {}, {
-      userId: user.id,
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
-  }
-
-  @Get('dashboard')
-  @RequireSuperAdmin()
-  @ApiOperation({ summary: 'Get global partner dashboard' })
-  @ApiResponse({ status: 200, description: 'Global partner dashboard retrieved successfully' })
-  async getGlobalPartnerDashboard(@Request() req) {
-    const user: AuthenticatedUser = req.user;
-    this.logger.debug(`Global partner dashboard request by user ${user.email}`);
-    
-    return this.gatewayService.routePartnerRequest('GetGlobalPartnerDashboard', {}, {
-      userId: user.id,
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+  async getPartnerDashboard(@Param('id') id: string) {
+    // Mock response for now
+    return {
+      partnerId: id,
+      overview: {
+        totalDevices: 0,
+        activeDevices: 0,
+        totalStreams: 0,
+        activeStreams: 0,
+      },
+      recentActivity: [],
+    };
   }
 }

@@ -1,9 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { GatewayService } from './gateway.service';
+// Gateway service import removed for simplification
 
 /**
  * Health Service
- * 
+ *
  * @description
  * - 헬스체크 관련 비즈니스 로직
  * - 서비스 상태 모니터링
@@ -13,7 +13,7 @@ import { GatewayService } from './gateway.service';
 export class HealthService {
   private readonly logger = new Logger(HealthService.name);
 
-  constructor(private gatewayService: GatewayService) {}
+  constructor() {}
 
   /**
    * 기본 헬스체크 상태 조회
@@ -21,7 +21,7 @@ export class HealthService {
   async getHealthStatus() {
     const uptime = process.uptime();
     const memory = process.memoryUsage();
-    
+
     return {
       status: 'healthy',
       timestamp: new Date().toISOString(),
@@ -50,7 +50,7 @@ export class HealthService {
 
     // 전체 상태 결정
     const allServicesHealthy = Object.values(servicesHealth.services).every(
-      (service: any) => service.status === 'healthy'
+      (service: any) => service.status === 'healthy',
     );
 
     return {
@@ -60,7 +60,7 @@ export class HealthService {
       metrics: systemMetrics,
       checks: {
         database: 'healthy', // 실제 구현에서는 DB 연결 확인
-        redis: 'healthy',    // 실제 구현에서는 Redis 연결 확인
+        redis: 'healthy', // 실제 구현에서는 Redis 연결 확인
         external_apis: allServicesHealthy ? 'healthy' : 'degraded',
       },
     };

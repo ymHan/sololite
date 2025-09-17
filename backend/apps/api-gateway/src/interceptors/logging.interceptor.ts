@@ -1,10 +1,4 @@
-import {
-  Injectable,
-  NestInterceptor,
-  ExecutionContext,
-  CallHandler,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, NestInterceptor, ExecutionContext, CallHandler, Logger } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { Request, Response } from 'express';
@@ -38,7 +32,7 @@ export class LoggingInterceptor implements NestInterceptor {
     const response = ctx.getResponse<Response>();
 
     // Generate or get request ID
-    const requestId = request.headers['x-request-id'] as string || uuidv4();
+    const requestId = (request.headers['x-request-id'] as string) || uuidv4();
     request.headers['x-request-id'] = requestId;
 
     const startTime = Date.now();
@@ -99,7 +93,7 @@ export class LoggingInterceptor implements NestInterceptor {
   private getClientIp(request: Request): string {
     return (
       (request.headers['x-forwarded-for'] as string)?.split(',')[0] ||
-      request.headers['x-real-ip'] as string ||
+      (request.headers['x-real-ip'] as string) ||
       request.connection?.remoteAddress ||
       request.socket?.remoteAddress ||
       'unknown'
@@ -108,7 +102,7 @@ export class LoggingInterceptor implements NestInterceptor {
 
   private logRequest(requestInfo: any): void {
     const logLevel = this.getLogLevel(requestInfo.url);
-    
+
     if (logLevel === 'debug') {
       this.logger.debug('Incoming request', requestInfo);
     } else if (logLevel === 'log') {
@@ -118,7 +112,7 @@ export class LoggingInterceptor implements NestInterceptor {
 
   private logResponse(requestLog: RequestLog, data: any): void {
     const logLevel = this.getLogLevel(requestLog.url);
-    
+
     if (requestLog.success) {
       if (logLevel === 'debug') {
         this.logger.debug('Request completed successfully', {
