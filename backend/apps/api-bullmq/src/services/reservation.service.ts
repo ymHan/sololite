@@ -2,7 +2,6 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
-  RecordingReservation,
   ReservationLog,
   ReservationStatus,
 } from '@libs/entities/bullmq-service';
@@ -11,8 +10,8 @@ import { QueueService } from './queue.service';
 @Injectable()
 export class ReservationService {
   constructor(
-    @InjectRepository(RecordingReservation)
-    private readonly reservationRepository: Repository<RecordingReservation>,
+    @InjectRepository('RecordingReservation')
+    private readonly reservationRepository: Repository<any>,
     @InjectRepository(ReservationLog)
     private readonly logRepository: Repository<ReservationLog>,
     private readonly queueService: QueueService,
@@ -26,7 +25,7 @@ export class ReservationService {
     overlayRequired?: boolean;
     createdBy?: string;
     createdByType?: string;
-  }): Promise<RecordingReservation> {
+  }): Promise<any> {
     const { startTime, endTime, ...rest } = createReservationDto;
 
     // 시간 검증
@@ -51,7 +50,7 @@ export class ReservationService {
 
     const savedReservation = (await this.reservationRepository.save(
       reservation,
-    )) as unknown as RecordingReservation;
+    )) as any;
 
     // 큐에 작업 추가
     await this.queueService.addRecordingJob(savedReservation);
