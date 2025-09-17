@@ -27,8 +27,8 @@ import { SetMetadata } from '@nestjs/common';
 // Decorators
 const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles);
 
-@Controller('api/v1/partner')
-@ApiTags('Partner Management')
+@Controller('v1/partner')
+@ApiTags('Partner Service Proxy')
 @UseGuards(ThrottlerGuard, AuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class PartnerProxyController {

@@ -24,9 +24,6 @@
   "author": "Solo Lite Team",
   "license": "MIT",
   "dependencies": {
-    "@libs/common": "*",
-    "@libs/entities": "*",
-    "@libs/grpc": "*",
     "@nestjs/common": "^10.0.0",
     "@nestjs/core": "^10.0.0",
     "@nestjs/microservices": "^10.0.0",

@@ -27,8 +27,8 @@ import { SetMetadata } from '@nestjs/common';
 // Decorators
 const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles);
 
-@Controller('api/v1/camera')
-@ApiTags('Camera Management')
+@Controller('v1/camera')
+@ApiTags('Camera Service Proxy')
 @UseGuards(ThrottlerGuard, AuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class CameraProxyController {

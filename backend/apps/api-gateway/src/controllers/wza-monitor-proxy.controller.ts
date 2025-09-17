@@ -15,8 +15,8 @@ import { SetMetadata } from '@nestjs/common';
 // Decorators
 const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles);
 
-@Controller('api/v1/wza-monitor')
-@ApiTags('Wowza Monitor')
+@Controller('v1/wza-monitor')
+@ApiTags('WZA Monitor Service Proxy')
 @UseGuards(ThrottlerGuard, AuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class WzaMonitorProxyController {

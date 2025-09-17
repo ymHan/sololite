@@ -29,7 +29,7 @@ const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles);
 const Public = () => SetMetadata('isPublic', true);
 
 @ApiTags('Gateway')
-@Controller('api/v1/gateway')
+@Controller('v1/gateway')
 @UseGuards(ThrottlerGuard)
 export class GatewayController {
   private readonly logger = new Logger(GatewayController.name);

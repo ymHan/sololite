@@ -74,6 +74,7 @@ import { QueueModule } from './modules/queue.module';
 
     // BullMQ
     BullModule.forRootAsync({
+      imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         connection: configService.get('bullmq.redis'),
         defaultJobOptions: configService.get('bullmq.queue.defaultJobOptions'),

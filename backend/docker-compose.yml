@@ -1,0 +1,137 @@
+version: '3.8'
+
+services:
+  # Database
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: auth_service
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - GATEWAY_PORT=3000
+    depends_on:
+      - postgres
+      - redis
+    command: ["npx", "nx", "serve", "api-gateway"]
+
+  # Auth Service
+  api-auth:
+    build:
+      context: .
+      dockerfile: Dockerfile.auth
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - AUTH_PORT=3001
+    depends_on:
+      - postgres
+    command: ["npx", "nx", "serve", "api-auth"]
+
+  # Admin Service
+  api-admin:
+    build:
+      context: .
+      dockerfile: Dockerfile.admin
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=development
+      - ADMIN_PORT=3002
+    depends_on:
+      - postgres
+    command: ["npx", "nx", "serve", "api-admin"]
+
+  # Camera Service
+  api-camera:
+    build:
+      context: .
+      dockerfile: Dockerfile.camera
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=development
+      - CAMERA_PORT=3003
+    depends_on:
+      - postgres
+    command: ["npx", "nx", "serve", "api-camera"]
+
+  # Partner Service
+  api-partner:
+    build:
+      context: .
+      dockerfile: Dockerfile.partner
+    ports:
+      - "3004:3004"
+    environment:
+      - NODE_ENV=development
+      - PARTNER_PORT=3004
+    depends_on:
+      - postgres
+    command: ["npx", "nx", "serve", "api-partner"]
+
+  # WZA Monitor Service
+  api-wza-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile.wza-monitor
+    ports:
+      - "3005:3005"
+    environment:
+      - NODE_ENV=development
+      - WZA_MONITOR_PORT=3005
+    depends_on:
+      - postgres
+    command: ["npx", "nx", "serve", "api-wza-monitor"]
+
+  # BullMQ Service
+  api-bullmq:
+    build:
+      context: .
+      dockerfile: Dockerfile.bullmq
+    ports:
+      - "3006:3006"
+    environment:
+      - NODE_ENV=development
+      - BULLMQ_PORT=3006
+    depends_on:
+      - redis
+      - postgres
+    command: ["npx", "nx", "serve", "api-bullmq"]
+
+  # Media Router Service
+  api-media-router:
+    build:
+      context: .
+      dockerfile: Dockerfile.media-router
+    ports:
+      - "3007:3007"
+    environment:
+      - NODE_ENV=development
+      - MEDIA_ROUTER_PORT=3007
+    depends_on:
+      - postgres
+    command: ["npx", "nx", "serve", "api-media-router"]
+
+volumes:
+  postgres_data:

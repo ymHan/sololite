@@ -3,7 +3,7 @@
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
     "module": "commonjs",
-    "types": ["jest", "node"],
+    "types": ["jest"],
     "target": "es2020",
     "lib": ["es2020"],
     "experimentalDecorators": true,

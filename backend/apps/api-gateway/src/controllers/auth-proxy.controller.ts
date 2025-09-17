@@ -24,9 +24,10 @@ import {
 import { AuthGuard } from '../guards/auth.guard';
 import { Public } from '../decorators/auth.decorators';
 
-@ApiTags('Authentication')
-@Controller('auth')
+@ApiTags('Auth Service Proxy')
+@Controller('v1/auth')
 @UseGuards(AuthGuard)
+@ApiBearerAuth()
 export class AuthProxyController {
   private readonly logger = new Logger(AuthProxyController.name);
 

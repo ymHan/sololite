@@ -14,7 +14,7 @@
     "target": "ES2020",
     "module": "esnext",
     "lib": ["ES2020", "dom"],
-    "types": ["jest", "node"],
+    "types": ["node"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "baseUrl": ".",

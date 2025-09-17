@@ -1,3 +1,4 @@
+/// <reference types="jest" />
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -6,7 +7,14 @@ import { AppModule } from './app.module';
 import { ReservationService } from './services/reservation.service';
 import { ChannelService } from './services/channel.service';
 import { QueueService } from './services/queue.service';
-import { ReservationStatus } from '@libs/entities/bullmq-service';
+// Mock enum for testing
+enum ReservationStatus {
+  WAITING = 'waiting',
+  PROCESSING = 'processing',
+  COMPLETED = 'completed',
+  FAILED = 'failed',
+  CANCELLED = 'cancelled',
+}
 
 
 describe('BullMQ Service (e2e)', () => {
@@ -239,7 +247,7 @@ describe('BullMQ Service (e2e)', () => {
 
   describe('Performance Tests', () => {
     it('should handle multiple concurrent reservations', async () => {
-      const promises = [];
+      const promises: Promise<any>[] = [];
       const channelKey = 'channel-3';
 
       // Create a channel for concurrent tests
@@ -265,7 +273,7 @@ describe('BullMQ Service (e2e)', () => {
 
       const results = await Promise.all(promises);
       expect(results).toHaveLength(5);
-      results.forEach((reservation) => {
+      results.forEach((reservation: any) => {
         expect(reservation).toBeDefined();
         expect(reservation.status).toBe(ReservationStatus.WAITING);
       });
