@@ -29,7 +29,7 @@ export class NodeSelectionService {
 
   constructor(
     private readonly configService: ConfigService,
-    @InjectGrpcClient('wza-monitor') private readonly client: ClientGrpc,
+    @Inject('WZA_MONITOR_CLIENT') private readonly client: ClientGrpc,
   ) {}
 
   onModuleInit() {

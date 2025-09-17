@@ -167,7 +167,7 @@ export class SignatureService {
       const newKey = this.generateRandomKey();
       
       // 실제 구현에서는 안전한 키 저장소 사용
-      this.logger.info('Signature key rotated successfully');
+      this.logger.log('Signature key rotated successfully');
     } catch (error) {
       this.logger.error('Failed to rotate signature key:', error);
       throw error;

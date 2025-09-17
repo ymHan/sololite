@@ -128,7 +128,7 @@ export class RateLimitService {
       if (action) {
         const key = `rate_limit:${partnerId}:${action}`;
         await this.clearRateLimit(key);
-        this.logger.info(`Rate limit reset for partner ${partnerId}, action ${action}`);
+        this.logger.log(`Rate limit reset for partner ${partnerId}, action ${action}`);
       } else {
         // 모든 액션의 레이트 리밋 리셋
         const actions = ['stream_url', 'ingest_url', 'playback_url'];
@@ -136,7 +136,7 @@ export class RateLimitService {
           const key = `rate_limit:${partnerId}:${act}`;
           await this.clearRateLimit(key);
         }
-        this.logger.info(`All rate limits reset for partner ${partnerId}`);
+        this.logger.log(`All rate limits reset for partner ${partnerId}`);
       }
     } catch (error) {
       this.logger.error(`Failed to reset rate limit for partner ${partnerId}:`, error);
