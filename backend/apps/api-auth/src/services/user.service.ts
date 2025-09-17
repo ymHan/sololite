@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindManyOptions, Like, ILike } from 'typeorm';
 import { User, UserStatus } from '../entities/user.entity';
@@ -35,7 +40,7 @@ export class UserService {
     });
 
     const savedUser = await this.userRepository.save(user);
-    
+
     // Remove password hash from response
     delete savedUser.passwordHash;
     return savedUser;
@@ -44,7 +49,12 @@ export class UserService {
   async findOne(id: string): Promise<User> {
     const user = await this.userRepository.findOne({
       where: { id, deletedAt: null },
-      relations: ['userRoles', 'userRoles.role', 'userRoles.role.rolePermissions', 'userRoles.role.rolePermissions.permission'],
+      relations: [
+        'userRoles',
+        'userRoles.role',
+        'userRoles.role.rolePermissions',
+        'userRoles.role.rolePermissions.permission',
+      ],
     });
 
     if (!user) {
@@ -60,7 +70,8 @@ export class UserService {
     const { page = 1, limit = 10, search, partnerId, status, isSystem } = userListDto;
     const skip = (page - 1) * limit;
 
-    const queryBuilder = this.userRepository.createQueryBuilder('user')
+    const queryBuilder = this.userRepository
+      .createQueryBuilder('user')
       .leftJoinAndSelect('user.userRoles', 'userRoles')
       .leftJoinAndSelect('userRoles.role', 'role')
       .where('user.deletedAt IS NULL');
@@ -69,7 +80,7 @@ export class UserService {
     if (search) {
       queryBuilder.andWhere(
         '(user.email ILIKE :search OR user.displayName ILIKE :search OR user.phone ILIKE :search)',
-        { search: `%${search}%` }
+        { search: `%${search}%` },
       );
     }
 
@@ -96,7 +107,7 @@ export class UserService {
       .getMany();
 
     // Remove password hashes from response
-    users.forEach(user => delete user.passwordHash);
+    users.forEach((user) => delete user.passwordHash);
 
     return { users, total };
   }
@@ -132,7 +143,7 @@ export class UserService {
 
   async remove(id: string): Promise<void> {
     const user = await this.findOne(id);
-    
+
     // Soft delete
     await this.userRepository.update(id, {
       deletedAt: new Date(),
@@ -147,7 +158,7 @@ export class UserService {
 
   async validateCredentials(email: string, password: string): Promise<User | null> {
     const user = await this.findByEmail(email);
-    
+
     if (!user || !user.passwordHash) {
       return null;
     }
@@ -158,7 +169,7 @@ export class UserService {
 
   async lockUser(userId: string, durationMinutes: number = 60, reason?: string): Promise<void> {
     const user = await this.findOne(userId);
-    
+
     const lockedUntil = new Date();
     lockedUntil.setMinutes(lockedUntil.getMinutes() + durationMinutes);
 
@@ -170,7 +181,7 @@ export class UserService {
 
   async unlockUser(userId: string, reason?: string): Promise<void> {
     const user = await this.findOne(userId);
-    
+
     await this.userRepository.update(userId, {
       lockedUntil: null,
       failedLoginAttempts: 0,
@@ -198,7 +209,7 @@ export class UserService {
 
   async checkAccountLock(userId: string): Promise<{ isLocked: boolean; reason?: string }> {
     const user = await this.findOne(userId);
-    
+
     if (user.status === UserStatus.LOCKED) {
       return { isLocked: true, reason: 'Account is locked by admin' };
     }
@@ -220,7 +231,7 @@ export class UserService {
       order: { createdAt: 'DESC' },
     });
 
-    users.forEach(user => delete user.passwordHash);
+    users.forEach((user) => delete user.passwordHash);
     return users;
   }
 
@@ -232,7 +243,7 @@ export class UserService {
       .orderBy('user.createdAt', 'DESC')
       .getMany();
 
-    users.forEach(user => delete user.passwordHash);
+    users.forEach((user) => delete user.passwordHash);
     return users;
   }
 
@@ -240,14 +251,14 @@ export class UserService {
     const users = await this.userRepository
       .createQueryBuilder('user')
       .where('user.deletedAt IS NULL')
-      .andWhere('user.status = :status OR user.lockedUntil > :now', { 
-        status: UserStatus.LOCKED, 
-        now: new Date() 
+      .andWhere('user.status = :status OR user.lockedUntil > :now', {
+        status: UserStatus.LOCKED,
+        now: new Date(),
       })
       .orderBy('user.createdAt', 'DESC')
       .getMany();
 
-    users.forEach(user => delete user.passwordHash);
+    users.forEach((user) => delete user.passwordHash);
     return users;
   }
 }

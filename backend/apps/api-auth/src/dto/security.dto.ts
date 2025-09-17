@@ -1,4 +1,13 @@
-import { IsString, IsOptional, IsBoolean, IsUUID, MaxLength, IsInt, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsBoolean,
+  IsUUID,
+  MaxLength,
+  IsInt,
+  Min,
+  Max,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateSecurityPolicyDto {
@@ -12,7 +21,10 @@ export class CreateSecurityPolicyDto {
   @MaxLength(50, { message: 'Policy type must not exceed 50 characters' })
   type: string;
 
-  @ApiProperty({ description: 'Policy configuration', example: { min_length: 8, require_uppercase: true } })
+  @ApiProperty({
+    description: 'Policy configuration',
+    example: { min_length: 8, require_uppercase: true },
+  })
   config: Record<string, any>;
 }
 
@@ -27,7 +39,10 @@ export class UpdateSecurityPolicyDto {
   @MaxLength(100, { message: 'Policy name must not exceed 100 characters' })
   name?: string;
 
-  @ApiPropertyOptional({ description: 'Policy configuration', example: { min_length: 8, require_uppercase: true } })
+  @ApiPropertyOptional({
+    description: 'Policy configuration',
+    example: { min_length: 8, require_uppercase: true },
+  })
   @IsOptional()
   config?: Record<string, any>;
 

@@ -2,7 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SecurityPolicy } from '../entities/mock-entities';
-import { CreateSecurityPolicyDto, UpdateSecurityPolicyDto, ValidatePasswordDto } from '../dto/security.dto';
+import {
+  CreateSecurityPolicyDto,
+  UpdateSecurityPolicyDto,
+  ValidatePasswordDto,
+} from '../dto/security.dto';
 
 @Injectable()
 export class SecurityPolicyService {
@@ -34,10 +38,16 @@ export class SecurityPolicyService {
     });
   }
 
-  async findAll(page: number = 1, limit: number = 10, type?: string, isActive?: boolean): Promise<{ policies: SecurityPolicy[]; total: number }> {
+  async findAll(
+    page: number = 1,
+    limit: number = 10,
+    type?: string,
+    isActive?: boolean,
+  ): Promise<{ policies: SecurityPolicy[]; total: number }> {
     const skip = (page - 1) * limit;
 
-    const queryBuilder = this.securityPolicyRepository.createQueryBuilder('policy')
+    const queryBuilder = this.securityPolicyRepository
+      .createQueryBuilder('policy')
       .where('policy.deletedAt IS NULL');
 
     if (type) {
@@ -69,9 +79,12 @@ export class SecurityPolicyService {
     });
   }
 
-  async validatePassword(password: string, policyName: string = 'Default Password Policy'): Promise<{ valid: boolean; errors: string[] }> {
+  async validatePassword(
+    password: string,
+    policyName: string = 'Default Password Policy',
+  ): Promise<{ valid: boolean; errors: string[] }> {
     const policy = await this.findByName(policyName);
-    
+
     if (!policy || !policy.isActive) {
       return { valid: true, errors: [] }; // No policy means no validation
     }
@@ -139,9 +152,21 @@ export class SecurityPolicyService {
 
   private isCommonPassword(password: string): boolean {
     const commonPasswords = [
-      'password', '123456', '123456789', 'qwerty', 'abc123',
-      'password123', 'admin', 'letmein', 'welcome', 'monkey',
-      '1234567890', 'password1', 'qwerty123', 'dragon', 'master'
+      'password',
+      '123456',
+      '123456789',
+      'qwerty',
+      'abc123',
+      'password123',
+      'admin',
+      'letmein',
+      'welcome',
+      'monkey',
+      '1234567890',
+      'password1',
+      'qwerty123',
+      'dragon',
+      'master',
     ];
 
     return commonPasswords.includes(password.toLowerCase());

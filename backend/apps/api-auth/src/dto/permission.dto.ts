@@ -1,4 +1,13 @@
-import { IsString, IsOptional, IsBoolean, IsUUID, MaxLength, IsInt, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsBoolean,
+  IsUUID,
+  MaxLength,
+  IsInt,
+  Min,
+  Max,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreatePermissionDto {
@@ -12,7 +21,10 @@ export class CreatePermissionDto {
   @MaxLength(100, { message: 'Permission name must not exceed 100 characters' })
   name: string;
 
-  @ApiPropertyOptional({ description: 'Permission description', example: 'Create new user accounts' })
+  @ApiPropertyOptional({
+    description: 'Permission description',
+    example: 'Create new user accounts',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(500, { message: 'Description must not exceed 500 characters' })
@@ -40,7 +52,10 @@ export class UpdatePermissionDto {
   @MaxLength(100, { message: 'Permission name must not exceed 100 characters' })
   name?: string;
 
-  @ApiPropertyOptional({ description: 'Permission description', example: 'Create new user accounts' })
+  @ApiPropertyOptional({
+    description: 'Permission description',
+    example: 'Create new user accounts',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(500, { message: 'Description must not exceed 500 characters' })

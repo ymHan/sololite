@@ -48,7 +48,10 @@ export class UserSessionService {
     });
 
     for (const session of sessions) {
-      if (session.refreshTokenHash && await bcrypt.compare(refreshToken, session.refreshTokenHash)) {
+      if (
+        session.refreshTokenHash &&
+        (await bcrypt.compare(refreshToken, session.refreshTokenHash))
+      ) {
         return session;
       }
     }
@@ -75,10 +78,7 @@ export class UserSessionService {
   }
 
   async revokeAllUserSessions(userId: string, reason?: string): Promise<void> {
-    await this.sessionRepository.update(
-      { userId, deletedAt: null },
-      { deletedAt: new Date() }
-    );
+    await this.sessionRepository.update({ userId, deletedAt: null }, { deletedAt: new Date() });
   }
 
   async cleanupExpiredSessions(): Promise<number> {

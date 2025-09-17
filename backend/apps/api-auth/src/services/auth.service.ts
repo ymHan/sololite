@@ -33,7 +33,14 @@ export class AuthService {
     if (ipAddress) {
       const ipAccess = await this.ipAccessControlService.checkIpAccess(ipAddress);
       if (!ipAccess.allowed) {
-        await this.loginAttemptService.recordAttempt(null, email, ipAddress, userAgent, false, ipAccess.reason);
+        await this.loginAttemptService.recordAttempt(
+          null,
+          email,
+          ipAddress,
+          userAgent,
+          false,
+          ipAccess.reason,
+        );
         throw new UnauthorizedException(`Access denied: ${ipAccess.reason}`);
       }
     }
@@ -41,14 +48,28 @@ export class AuthService {
     // Find user
     const user = await this.userService.findByEmail(email);
     if (!user) {
-      await this.loginAttemptService.recordAttempt(null, email, ipAddress, userAgent, false, 'User not found');
+      await this.loginAttemptService.recordAttempt(
+        null,
+        email,
+        ipAddress,
+        userAgent,
+        false,
+        'User not found',
+      );
       throw new UnauthorizedException('Invalid credentials');
     }
 
     // Check account lock status
     const lockStatus = await this.userService.checkAccountLock(user.id);
     if (lockStatus.isLocked) {
-      await this.loginAttemptService.recordAttempt(user.id, email, ipAddress, userAgent, false, lockStatus.reason);
+      await this.loginAttemptService.recordAttempt(
+        user.id,
+        email,
+        ipAddress,
+        userAgent,
+        false,
+        lockStatus.reason,
+      );
       throw new UnauthorizedException(lockStatus.reason);
     }
 
@@ -56,14 +77,28 @@ export class AuthService {
     const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
     if (!isPasswordValid) {
       await this.userService.incrementFailedAttempts(user.id);
-      await this.loginAttemptService.recordAttempt(user.id, email, ipAddress, userAgent, false, 'Invalid password');
+      await this.loginAttemptService.recordAttempt(
+        user.id,
+        email,
+        ipAddress,
+        userAgent,
+        false,
+        'Invalid password',
+      );
       throw new UnauthorizedException('Invalid credentials');
     }
 
     // Check MFA if enabled
     if (user.mfaEnabled) {
       if (!mfaCode) {
-        await this.loginAttemptService.recordAttempt(user.id, email, ipAddress, userAgent, false, 'MFA code required');
+        await this.loginAttemptService.recordAttempt(
+          user.id,
+          email,
+          ipAddress,
+          userAgent,
+          false,
+          'MFA code required',
+        );
         throw new UnauthorizedException('MFA code is required');
       }
 
@@ -76,7 +111,12 @@ export class AuthService {
     }
 
     // Calculate risk score
-    const riskScore = await this.calculateRiskScore(user.id, ipAddress, userAgent, deviceFingerprint);
+    const riskScore = await this.calculateRiskScore(
+      user.id,
+      ipAddress,
+      userAgent,
+      deviceFingerprint,
+    );
 
     // Reset failed attempts on successful login
     await this.userService.resetFailedAttempts(user.id);
@@ -114,7 +154,7 @@ export class AuthService {
       null,
       user.mfaEnabled,
       user.mfaEnabled,
-      riskScore
+      riskScore,
     );
 
     // Remove password hash from user object
@@ -139,7 +179,7 @@ export class AuthService {
     try {
       // Verify refresh token
       const payload = this.jwtService.verify(refreshToken);
-      
+
       // Find session
       const session = await this.userSessionService.findByRefreshToken(refreshToken);
       if (!session || session.expiresAt < new Date()) {
@@ -148,7 +188,7 @@ export class AuthService {
 
       // Get user
       const user = await this.userService.findOne(payload.sub);
-      
+
       // Generate new tokens
       const newPayload = {
         sub: user.id,
@@ -183,7 +223,7 @@ export class AuthService {
     try {
       // Verify access token
       const payload = this.jwtService.verify(accessToken);
-      
+
       // Find and revoke session
       const session = await this.userSessionService.findByAccessToken(accessToken);
       if (session) {
@@ -198,9 +238,13 @@ export class AuthService {
     }
   }
 
-  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void> {
     const user = await this.userService.findOne(userId);
-    
+
     if (!user.passwordHash) {
       throw new BadRequestException('User has no password set');
     }
@@ -212,9 +256,14 @@ export class AuthService {
     }
 
     // Validate new password against policy
-    const passwordValidation = await this.securityPolicyService.validatePassword(newPassword, 'Default Password Policy');
+    const passwordValidation = await this.securityPolicyService.validatePassword(
+      newPassword,
+      'Default Password Policy',
+    );
     if (!passwordValidation.valid) {
-      throw new BadRequestException(`Password validation failed: ${passwordValidation.errors.join(', ')}`);
+      throw new BadRequestException(
+        `Password validation failed: ${passwordValidation.errors.join(', ')}`,
+      );
     }
 
     // Hash new password
@@ -246,8 +295,8 @@ export class AuthService {
 
     // Get recent login attempts
     const recentAttempts = await this.loginAttemptService.getRecentAttempts(userId, 24); // Last 24 hours
-    const failedAttempts = recentAttempts.filter(attempt => !attempt.success);
-    
+    const failedAttempts = recentAttempts.filter((attempt) => !attempt.success);
+
     if (failedAttempts.length > 0) {
       riskScore += failedAttempts.length * 10;
     }
@@ -261,10 +310,10 @@ export class AuthService {
     // Check for new device fingerprint
     if (deviceFingerprint) {
       const existingSessions = await this.userSessionService.findByUser(userId);
-      const hasExistingDevice = existingSessions.some(session => 
-        session.deviceFingerprint === deviceFingerprint
+      const hasExistingDevice = existingSessions.some(
+        (session) => session.deviceFingerprint === deviceFingerprint,
       );
-      
+
       if (!hasExistingDevice) {
         riskScore += 30;
       }

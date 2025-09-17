@@ -4,13 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 
 // Entities
-import {
-  User,
-  UserSession,
-  LoginAttempt,
-  SecurityPolicy,
-  IpAccessControl,
-} from '../entities';
+import { User, UserSession, LoginAttempt, SecurityPolicy, IpAccessControl } from '../entities';
 
 // Services
 import {
@@ -27,13 +21,7 @@ import { AuthController } from '../controllers/auth.controller';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      User,
-      UserSession,
-      LoginAttempt,
-      SecurityPolicy,
-      IpAccessControl,
-    ]),
+    TypeOrmModule.forFeature([User, UserSession, LoginAttempt, SecurityPolicy, IpAccessControl]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({

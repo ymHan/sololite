@@ -29,10 +29,16 @@ export class IpAccessControlService {
     return rule;
   }
 
-  async findAll(page: number = 1, limit: number = 10, type?: string, isActive?: boolean): Promise<{ rules: IpAccessControl[]; total: number }> {
+  async findAll(
+    page: number = 1,
+    limit: number = 10,
+    type?: string,
+    isActive?: boolean,
+  ): Promise<{ rules: IpAccessControl[]; total: number }> {
     const skip = (page - 1) * limit;
 
-    const queryBuilder = this.ipAccessControlRepository.createQueryBuilder('rule')
+    const queryBuilder = this.ipAccessControlRepository
+      .createQueryBuilder('rule')
       .where('rule.deletedAt IS NULL');
 
     if (type) {
@@ -64,7 +70,9 @@ export class IpAccessControlService {
     });
   }
 
-  async checkIpAccess(ipAddress: string): Promise<{ allowed: boolean; reason?: string; ruleName?: string }> {
+  async checkIpAccess(
+    ipAddress: string,
+  ): Promise<{ allowed: boolean; reason?: string; ruleName?: string }> {
     const activeRules = await this.ipAccessControlRepository.find({
       where: { isActive: true, deletedAt: null },
     });
@@ -86,7 +94,11 @@ export class IpAccessControlService {
         if (rule.type === 'whitelist') {
           return { allowed: true, ruleName: rule.name };
         } else if (rule.type === 'blacklist') {
-          return { allowed: false, reason: `IP blocked by rule: ${rule.name}`, ruleName: rule.name };
+          return {
+            allowed: false,
+            reason: `IP blocked by rule: ${rule.name}`,
+            ruleName: rule.name,
+          };
         }
       }
     }

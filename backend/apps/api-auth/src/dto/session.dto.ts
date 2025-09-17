@@ -1,4 +1,13 @@
-import { IsString, IsOptional, IsBoolean, IsUUID, IsInt, Min, Max, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsBoolean,
+  IsUUID,
+  IsInt,
+  Min,
+  Max,
+  MaxLength,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UserSessionListDto {
@@ -15,7 +24,10 @@ export class UserSessionListDto {
   @Max(100)
   limit?: number = 10;
 
-  @ApiPropertyOptional({ description: 'User ID filter', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiPropertyOptional({
+    description: 'User ID filter',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsUUID()
   userId?: string;
@@ -64,7 +76,10 @@ export class LoginAttemptListDto {
   @Max(100)
   limit?: number = 10;
 
-  @ApiPropertyOptional({ description: 'User ID filter', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiPropertyOptional({
+    description: 'User ID filter',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsUUID()
   userId?: string;
@@ -110,7 +125,10 @@ export class AuditLogListDto {
   @IsString()
   actorType?: string;
 
-  @ApiPropertyOptional({ description: 'Actor ID filter', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiPropertyOptional({
+    description: 'Actor ID filter',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsString()
   actorId?: string;
@@ -125,7 +143,10 @@ export class AuditLogListDto {
   @IsString()
   targetType?: string;
 
-  @ApiPropertyOptional({ description: 'Target ID filter', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiPropertyOptional({
+    description: 'Target ID filter',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsString()
   targetId?: string;

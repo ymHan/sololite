@@ -1,4 +1,17 @@
-import { IsEmail, IsString, IsOptional, IsEnum, IsBoolean, IsUUID, IsArray, MinLength, MaxLength, IsInt, Min, Max } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsBoolean,
+  IsUUID,
+  IsArray,
+  MinLength,
+  MaxLength,
+  IsInt,
+  Min,
+  Max,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { UserStatus } from '../entities/user.entity';
 
@@ -102,7 +115,10 @@ export class UserListDto {
   @IsString()
   search?: string;
 
-  @ApiPropertyOptional({ description: 'Partner ID filter', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiPropertyOptional({
+    description: 'Partner ID filter',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsUUID()
   partnerId?: string;

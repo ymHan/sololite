@@ -1,4 +1,15 @@
-import { IsString, IsOptional, IsBoolean, IsUUID, IsArray, IsInt, Min, Max, MaxLength, IsEnum } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsBoolean,
+  IsUUID,
+  IsArray,
+  IsInt,
+  Min,
+  Max,
+  MaxLength,
+  IsEnum,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export enum OwnerType {
@@ -94,7 +105,10 @@ export class ApiKeyListDto {
   @IsEnum(OwnerType)
   ownerType?: OwnerType;
 
-  @ApiPropertyOptional({ description: 'Owner ID filter', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiPropertyOptional({
+    description: 'Owner ID filter',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsUUID()
   ownerId?: string;

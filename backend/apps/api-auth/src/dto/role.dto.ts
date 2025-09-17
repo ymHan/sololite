@@ -1,4 +1,14 @@
-import { IsString, IsOptional, IsBoolean, IsUUID, IsArray, IsInt, Min, Max, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsBoolean,
+  IsUUID,
+  IsArray,
+  IsInt,
+  Min,
+  Max,
+  MaxLength,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateRoleDto {
@@ -12,7 +22,10 @@ export class CreateRoleDto {
   @MaxLength(100, { message: 'Role name must not exceed 100 characters' })
   name: string;
 
-  @ApiPropertyOptional({ description: 'Role description', example: 'System administrator with full access' })
+  @ApiPropertyOptional({
+    description: 'Role description',
+    example: 'System administrator with full access',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(500, { message: 'Description must not exceed 500 characters' })
@@ -29,7 +42,10 @@ export class CreateRoleDto {
   @Min(0)
   priority?: number;
 
-  @ApiPropertyOptional({ description: 'Permission IDs', example: ['123e4567-e89b-12d3-a456-426614174000'] })
+  @ApiPropertyOptional({
+    description: 'Permission IDs',
+    example: ['123e4567-e89b-12d3-a456-426614174000'],
+  })
   @IsOptional()
   @IsArray()
   @IsUUID(4, { each: true })
@@ -47,7 +63,10 @@ export class UpdateRoleDto {
   @MaxLength(100, { message: 'Role name must not exceed 100 characters' })
   name?: string;
 
-  @ApiPropertyOptional({ description: 'Role description', example: 'System administrator with full access' })
+  @ApiPropertyOptional({
+    description: 'Role description',
+    example: 'System administrator with full access',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(500, { message: 'Description must not exceed 500 characters' })
@@ -59,7 +78,10 @@ export class UpdateRoleDto {
   @Min(0)
   priority?: number;
 
-  @ApiPropertyOptional({ description: 'Permission IDs', example: ['123e4567-e89b-12d3-a456-426614174000'] })
+  @ApiPropertyOptional({
+    description: 'Permission IDs',
+    example: ['123e4567-e89b-12d3-a456-426614174000'],
+  })
   @IsOptional()
   @IsArray()
   @IsUUID(4, { each: true })

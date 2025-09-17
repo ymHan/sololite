@@ -42,7 +42,10 @@ export class CreateCameraDto {
   @MaxLength(500, { message: 'Note must not exceed 500 characters' })
   note?: string;
 
-  @ApiPropertyOptional({ description: 'Metadata', example: { location: 'entrance', resolution: '1080p' } })
+  @ApiPropertyOptional({
+    description: 'Metadata',
+    example: { location: 'entrance', resolution: '1080p' },
+  })
   @IsOptional()
   metadata?: Record<string, any>;
 }
@@ -81,7 +84,10 @@ export class UpdateCameraDto {
   @MaxLength(500, { message: 'Note must not exceed 500 characters' })
   note?: string;
 
-  @ApiPropertyOptional({ description: 'Metadata', example: { location: 'entrance', resolution: '1080p' } })
+  @ApiPropertyOptional({
+    description: 'Metadata',
+    example: { location: 'entrance', resolution: '1080p' },
+  })
   @IsOptional()
   metadata?: Record<string, any>;
 }
@@ -105,7 +111,10 @@ export class CameraListDto {
   @IsString()
   search?: string;
 
-  @ApiPropertyOptional({ description: 'Partner ID filter', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiPropertyOptional({
+    description: 'Partner ID filter',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsUUID()
   partnerId?: string;
@@ -184,7 +193,10 @@ export class CameraCredentialListDto {
   @Max(100)
   limit?: number = 10;
 
-  @ApiPropertyOptional({ description: 'Camera ID filter', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiPropertyOptional({
+    description: 'Camera ID filter',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsUUID()
   cameraId?: string;

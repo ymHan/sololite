@@ -29,7 +29,18 @@ import {
 } from '../proto/auth.proto';
 import { UserService } from '../services/user.service';
 import { AuthService as AuthBusinessService } from '../services/auth.service';
-import { CreateUserDto, UpdateUserDto, UserListDto, LoginDto, RefreshTokenDto, LogoutDto, ChangePasswordDto, ResetPasswordDto, LockUserDto, UnlockUserDto } from '../dto/user.dto';
+import {
+  CreateUserDto,
+  UpdateUserDto,
+  UserListDto,
+  LoginDto,
+  RefreshTokenDto,
+  LogoutDto,
+  ChangePasswordDto,
+  ResetPasswordDto,
+  LockUserDto,
+  UnlockUserDto,
+} from '../dto/user.dto';
 
 @Controller()
 export class AuthController {
@@ -60,7 +71,7 @@ export class AuthController {
       };
 
       const user = await this.userService.create(createUserDto);
-      
+
       return {
         id: user.id,
         partnerId: user.partnerId,
@@ -93,7 +104,7 @@ export class AuthController {
 
     try {
       const user = await this.userService.findOne(request.id);
-      
+
       return {
         id: user.id,
         partnerId: user.partnerId,
@@ -135,8 +146,8 @@ export class AuthController {
       };
 
       const { users, total } = await this.userService.findAll(userListDto);
-      
-      const userResponses = users.map(user => ({
+
+      const userResponses = users.map((user) => ({
         id: user.id,
         partnerId: user.partnerId,
         email: user.email,
@@ -186,7 +197,7 @@ export class AuthController {
       };
 
       const user = await this.userService.update(request.id, updateUserDto);
-      
+
       return {
         id: user.id,
         partnerId: user.partnerId,
@@ -219,7 +230,7 @@ export class AuthController {
 
     try {
       await this.userService.remove(request.id);
-      
+
       return {
         success: true,
         message: 'User deleted successfully',
@@ -236,7 +247,7 @@ export class AuthController {
 
     try {
       await this.userService.lockUser(request.userId, request.durationMinutes, request.reason);
-      
+
       return {
         success: true,
         message: 'User locked successfully',
@@ -253,7 +264,7 @@ export class AuthController {
 
     try {
       await this.userService.unlockUser(request.userId, request.reason);
-      
+
       return {
         success: true,
         message: 'User unlocked successfully',
@@ -283,7 +294,7 @@ export class AuthController {
       };
 
       const result = await this.authService.login(loginDto);
-      
+
       return {
         accessToken: result.accessToken,
         refreshToken: result.refreshToken,
@@ -327,7 +338,7 @@ export class AuthController {
       };
 
       await this.authService.logout(logoutDto);
-      
+
       return {
         success: true,
         message: 'Logged out successfully',
@@ -348,7 +359,7 @@ export class AuthController {
       };
 
       const result = await this.authService.refreshToken(refreshTokenDto);
-      
+
       return {
         accessToken: result.accessToken,
         refreshToken: result.refreshToken,
@@ -374,9 +385,9 @@ export class AuthController {
       await this.authService.changePassword(
         changePasswordDto.userId,
         changePasswordDto.currentPassword,
-        changePasswordDto.newPassword
+        changePasswordDto.newPassword,
       );
-      
+
       return {
         success: true,
         message: 'Password changed successfully',
@@ -401,9 +412,9 @@ export class AuthController {
       await this.authService.resetPassword(
         resetPasswordDto.email,
         resetPasswordDto.resetToken,
-        resetPasswordDto.newPassword
+        resetPasswordDto.newPassword,
       );
-      
+
       return {
         success: true,
         message: 'Password reset successfully',
