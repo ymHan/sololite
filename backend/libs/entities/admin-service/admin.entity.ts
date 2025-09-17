@@ -8,6 +8,8 @@ import {
   ManyToMany,
   JoinTable,
   OneToMany,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 import { Role } from './role.entity';
 import { AdminApiKey } from './admin-api-key.entity';
@@ -18,6 +20,8 @@ export enum AdminStatus {
   ACTIVE = 'active',
   LOCKED = 'locked',
   SUSPENDED = 'suspended',
+  PENDING = 'pending',
+  EXPIRED = 'expired',
 }
 
 @Entity('admins')
@@ -31,7 +35,7 @@ export class Admin {
   @Column({ name: 'display_name', type: 'varchar', length: 100 })
   displayName: string;
 
-  @Column({ type: 'enum', enum: AdminStatus, default: AdminStatus.ACTIVE })
+  @Column({ type: 'enum', enum: AdminStatus, default: AdminStatus.PENDING })
   status: AdminStatus;
 
   @Column({ name: 'password_hash', type: 'text' })
@@ -46,11 +50,35 @@ export class Admin {
   @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
   lastLoginAt: Date | null;
 
+  @Column({ name: 'password_expires_at', type: 'timestamptz', nullable: true })
+  passwordExpiresAt?: Date;
+
+  @Column({ name: 'last_login_ip', type: 'inet', nullable: true })
+  lastLoginIp?: string;
+
   @Column({ name: 'mfa_secret', type: 'text', nullable: true })
   mfaSecret: string | null;
 
+  @Column({ name: 'mfa_enabled', type: 'boolean', default: false })
+  mfaEnabled: boolean;
+
+  @Column({ name: 'failed_login_attempts', type: 'int', default: 0 })
+  failedLoginAttempts: number;
+
+  @Column({ name: 'locked_until', type: 'timestamptz', nullable: true })
+  lockedUntil?: Date;
+
   @Column({ name: 'is_super_admin', type: 'boolean', default: false })
   isSuperAdmin: boolean;
+
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
+  createdById?: string;
+
+  @Column({ name: 'approved_by', type: 'uuid', nullable: true })
+  approvedById?: string;
+
+  @Column({ name: 'approved_at', type: 'timestamptz', nullable: true })
+  approvedAt?: Date;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
@@ -78,4 +106,12 @@ export class Admin {
 
   @OneToMany(() => AdminLoginAttempt, (attempt) => attempt.admin)
   loginAttempts: AdminLoginAttempt[];
+
+  @ManyToOne(() => Admin, { nullable: true })
+  @JoinColumn({ name: 'created_by' })
+  createdBy?: Admin;
+
+  @ManyToOne(() => Admin, { nullable: true })
+  @JoinColumn({ name: 'approved_by' })
+  approvedBy?: Admin;
 }

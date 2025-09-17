@@ -1,131 +1,129 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, Headers, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiSecurity, ApiHeader } from '@nestjs/swagger';
-import { 
-  JwtAuthGuard, 
-  ApiKeyGuard, 
-  ResponseUtil,
-  RateLimit,
-  RateLimitOptions,
-  CurrentUser
-} from '@libs/common';
-import { UserPayload } from '@libs/common/types';
-import { normOffsetFromString, normLimit } from '@libs/common/utils';
+import { Controller, Get, Post, Body, UseGuards, Request, Logger, HttpCode, HttpStatus } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import { AuthGuard } from '../guards/auth.guard';
+import { RolesGuard, ROLES_KEY } from '../guards/roles.guard';
+import { SetMetadata } from '@nestjs/common';
 import { GatewayService } from '../services/gateway.service';
+import { AuthService } from '../services/auth.service';
+import { LoginRequest, LoginResponse, RefreshTokenRequest, RefreshTokenResponse, LoginRequestDto, LoginResponseDto, RefreshTokenRequestDto, RefreshTokenResponseDto } from '../dto/auth.dto';
+import { AuthenticatedUser } from '../guards/auth.guard';
 
-/**
- * Gateway Controller
- * 
- * @description
- * - 게이트웨이의 메인 컨트롤러
- * - API 라우팅 및 서비스 관리
- * - 인증 및 인가 처리
- */
+// Decorators
+const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles);
+const Public = () => SetMetadata('isPublic', true);
+
 @ApiTags('Gateway')
-@Controller('gateway')
-@UseGuards(ApiKeyGuard) // API 키 인증 필수
+@Controller('api/v1/gateway')
+@UseGuards(ThrottlerGuard)
 export class GatewayController {
-  constructor(private readonly gatewayService: GatewayService) {}
+  private readonly logger = new Logger(GatewayController.name);
 
-  /**
-   * 게이트웨이 상태 조회
-   */
-  @Get('status')
-  @ApiOperation({ summary: '게이트웨이 상태 조회' })
-  @ApiResponse({ status: 200, description: '게이트웨이 상태 정보' })
-  @RateLimit(RateLimitOptions.DEFAULT)
-  async getStatus() {
-    const status = await this.gatewayService.getGatewayStatus();
-    return ResponseUtil.success(status, '게이트웨이 상태 조회 성공');
-  }
+  constructor(
+    private readonly gatewayService: GatewayService,
+    private readonly authService: AuthService,
+  ) {}
 
-  /**
-   * 등록된 서비스 목록 조회
-   */
-  @Get('services')
-  @ApiOperation({ summary: '등록된 서비스 목록 조회' })
-  @ApiResponse({ status: 200, description: '서비스 목록' })
-  @ApiBearerAuth('JWT-auth')
-  @UseGuards(JwtAuthGuard)
-  @RateLimit(RateLimitOptions.STRICT)
-  async getServices(
-    @Query('offset') offset?: string,
-    @Query('limit') limit?: string,
-    @CurrentUser() user?: UserPayload,
-  ) {
-    const normalizedOffset = normOffsetFromString(offset);
-    const normalizedLimit = normLimit(limit);
+  @Get('health')
+  @Public()
+  @ApiOperation({ summary: 'Gateway health check' })
+  @ApiResponse({ status: 200, description: 'Gateway is healthy' })
+  @ApiResponse({ status: 503, description: 'Gateway is unhealthy' })
+  async getHealth() {
+    const health = await this.gatewayService.getServiceHealth();
     
-    const services = await this.gatewayService.getRegisteredServices();
-    return ResponseUtil.list(services, normalizedOffset.page, normalizedLimit.pageSize, services.length);
+    return {
+      status: health.gateway.status,
+      timestamp: new Date().toISOString(),
+      uptime: health.gateway.uptime,
+      version: health.gateway.version,
+      services: health.services.map(service => ({
+        name: service.name,
+        status: service.status,
+        responseTime: service.responseTime,
+        circuitBreakerState: service.circuitBreakerState,
+      })),
+    };
   }
 
-  /**
-   * 특정 서비스 상태 조회
-   */
-  @Get('services/:serviceName/health')
-  @ApiOperation({ summary: '특정 서비스 헬스체크' })
-  @ApiResponse({ status: 200, description: '서비스 헬스 상태' })
-  @RateLimit(RateLimitOptions.DEFAULT)
-  async getServiceHealth(@Param('serviceName') serviceName: string) {
-    const healthStatus = await this.gatewayService.checkServiceHealth(serviceName);
-    return ResponseUtil.success(healthStatus, `${serviceName} 서비스 헬스 상태 조회 성공`);
-  }
-
-  /**
-   * 라우팅 규칙 조회
-   */
-  @Get('routes')
-  @ApiOperation({ summary: '라우팅 규칙 조회' })
-  @ApiResponse({ status: 200, description: '라우팅 규칙 목록' })
-  @RateLimit(RateLimitOptions.DEFAULT)
-  async getRoutes() {
-    const routes = await this.gatewayService.getRoutingRules();
-    return ResponseUtil.success(routes, '라우팅 규칙 조회 성공');
-  }
-
-  /**
-   * 서비스 등록
-   */
-  @Post('services')
-  @ApiOperation({ summary: '새 서비스 등록' })
-  @ApiResponse({ status: 201, description: '서비스 등록 완료' })
-  @ApiBearerAuth('JWT-auth')
-  @UseGuards(JwtAuthGuard)
-  @RateLimit(RateLimitOptions.STRICT)
-  async registerService(
-    @Body() serviceData: any,
-    @CurrentUser() user?: UserPayload,
-  ) {
-    const result = await this.gatewayService.registerService(serviceData);
-    return ResponseUtil.created(result, '서비스 등록 완료');
-  }
-
-  /**
-   * 서비스 등록 해제
-   */
-  @Delete('services/:serviceName')
-  @ApiOperation({ summary: '서비스 등록 해제' })
-  @ApiResponse({ status: 200, description: '서비스 등록 해제 완료' })
-  @ApiBearerAuth('JWT-auth')
-  @UseGuards(JwtAuthGuard)
-  @RateLimit(RateLimitOptions.STRICT)
-  async unregisterService(
-    @Param('serviceName') serviceName: string,
-    @CurrentUser() user?: UserPayload,
-  ) {
-    const result = await this.gatewayService.unregisterService(serviceName);
-    return ResponseUtil.success(result, '서비스 등록 해제 완료');
-  }
-
-  /**
-   * 게이트웨이 메트릭 조회
-   */
   @Get('metrics')
-  @ApiOperation({ summary: '게이트웨이 메트릭 조회' })
-  @ApiResponse({ status: 200, description: '게이트웨이 메트릭 정보' })
-  @RateLimit(RateLimitOptions.DEFAULT)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('admin', 'super-admin')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get gateway metrics' })
+  @ApiResponse({ status: 200, description: 'Gateway metrics retrieved successfully' })
   async getMetrics() {
-    const metrics = await this.gatewayService.getGatewayMetrics();
-    return ResponseUtil.success(metrics, '게이트웨이 메트릭 조회 성공');
+    const metrics = await this.gatewayService.getServiceMetrics();
+    
+    return {
+      timestamp: new Date().toISOString(),
+      ...metrics,
+    };
   }
+
+  @Get('routes')
+  @Public()
+  @ApiOperation({ summary: 'Get available API routes' })
+  @ApiResponse({ status: 200, description: 'API routes retrieved successfully' })
+  async getRoutes() {
+    return await this.gatewayService.getServiceRoutes();
+  }
+
+  @Post('auth/login')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'User login' })
+  @ApiBody({ type: LoginRequestDto })
+  @ApiResponse({ status: 200, description: 'Login successful' })
+  @ApiResponse({ status: 401, description: 'Login failed' })
+  async login(@Body() loginRequest: LoginRequest, @Request() req): Promise<LoginResponse> {
+    const ipAddress = req.ip || req.connection.remoteAddress;
+    const userAgent = req.headers['user-agent'];
+    
+    return this.authService.login({
+      ...loginRequest,
+      ipAddress,
+      userAgent,
+    });
+  }
+
+  @Post('auth/refresh')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Refresh access token' })
+  @ApiBody({ type: RefreshTokenRequestDto })
+  @ApiResponse({ status: 200, description: 'Token refreshed successfully' })
+  @ApiResponse({ status: 401, description: 'Invalid refresh token' })
+  async refreshToken(@Body() refreshRequest: RefreshTokenRequest): Promise<RefreshTokenResponse> {
+    return this.authService.refreshToken(refreshRequest);
+  }
+
+  @Post('auth/logout')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'User logout' })
+  @ApiResponse({ status: 200, description: 'Logout successful' })
+  async logout(@Request() req) {
+    const user: AuthenticatedUser = req.user;
+    return this.authService.logout(user.id);
+  }
+
+  @Get('auth/me')
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get current user information' })
+  @ApiResponse({ status: 200, description: 'User information retrieved successfully' })
+  async getCurrentUser(@Request() req) {
+    const user: AuthenticatedUser = req.user;
+    return {
+      id: user.id,
+      email: user.email,
+      partnerId: user.partnerId,
+      roles: user.roles,
+      permissions: user.permissions,
+      isSuperAdmin: user.isSuperAdmin,
+    };
+  }
+
 }

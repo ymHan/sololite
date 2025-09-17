@@ -5,3 +5,5 @@ export * from './admin-api-key.entity';
 export * from './admin-session.entity';
 export * from './admin-login-attempt.entity';
 export * from './audit-log.entity';
+export * from './security-policy.entity';
+export * from './ip-access-control.entity';
