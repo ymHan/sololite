@@ -1,5 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { ClientGrpc, InjectGrpcClient } from '@nestjs/microservices';
+import { Injectable, Logger, Inject } from '@nestjs/common';
+import { ClientGrpc } from '@nestjs/microservices';
 import { Observable } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
 
