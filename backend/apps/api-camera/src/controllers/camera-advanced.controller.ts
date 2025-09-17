@@ -8,7 +8,7 @@ import { PublishTargetService } from '../services/publish-target.service';
 import { FirmwareService } from '../services/firmware.service';
 import { HealthCheckService } from '../services/health-check.service';
 import { AuditLogService } from '../services/audit-log.service';
-import { CreateStreamProfileDto } from '../dto/stream-profile.dto';
+import { CreateStreamProfileDto, UpdateStreamProfileDto } from '../dto/stream-profile.dto';
 
 @Controller()
 export class CameraAdvancedController {
@@ -105,8 +105,9 @@ export class CameraAdvancedController {
 
       // 디바이스 펌웨어 업데이트
       const updatedDevice = await this.deviceService.update(device.id, {
-        firmwareId: firmware.id,
-        firmwareVersion: firmware.version,
+        id: device.id,
+        firmware_id: firmware.id,
+        firmware_version: firmware.version,
       });
 
       // 펌웨어 업데이트 이력 기록
@@ -144,10 +145,10 @@ export class CameraAdvancedController {
         device_id: data.device_id,
         role: data.role,
         resolution: data.resolution,
+        fps: data.frame_rate || 30,
         frameRate: data.frame_rate,
         bitrate: data.bitrate,
         codec: data.codec,
-        quality: data.quality,
       };
 
       let streamProfile;
@@ -157,9 +158,13 @@ export class CameraAdvancedController {
       );
 
       if (existingProfile) {
+        const updateData: UpdateStreamProfileDto = {
+          id: existingProfile.id,
+          ...streamProfileData
+        };
         streamProfile = await this.streamProfileService.update(
           existingProfile.id,
-          streamProfileData
+          updateData
         );
       } else {
         streamProfile = await this.streamProfileService.create(streamProfileData);
@@ -205,7 +210,7 @@ export class CameraAdvancedController {
       // 전체 통계 또는 특정 조건별 통계
       const devices = data.device_id
         ? [await this.deviceService.findOne(data.device_id)]
-        : await this.deviceService.findAll({ partner_id: data.partner_id });
+        : await this.deviceService.findAll({ partner_id: data.partner_id, page: 1, pageSize: 1000, sortDir: 'desc', includeTotal: false });
 
       stats.total_devices = devices.length;
 
@@ -349,7 +354,7 @@ export class CameraAdvancedController {
     this.logger.debug(`Getting device dashboard`);
     
     try {
-      const devices = await this.deviceService.findAll({ partner_id: data.partner_id });
+      const devices = await this.deviceService.findAll({ partner_id: data.partner_id, page: 1, pageSize: 1000, sortDir: 'desc', includeTotal: false });
       
       const dashboard = {
         overview: {

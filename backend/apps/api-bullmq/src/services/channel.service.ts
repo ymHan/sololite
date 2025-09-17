@@ -10,7 +10,7 @@ export class ChannelService {
     private readonly channelRepository: Repository<Channel>,
   ) {}
 
-  async create(createChannelDto: any) {
+  async create(createChannelDto: any): Promise<Channel> {
     // 채널 키 중복 확인
     const existingChannel = await this.channelRepository.findOne({
       where: { channelKey: createChannelDto.channelKey, deletedAt: null },
@@ -21,7 +21,8 @@ export class ChannelService {
     }
 
     const channel = this.channelRepository.create(createChannelDto);
-    return this.channelRepository.save(channel);
+    const savedChannel = await this.channelRepository.save(channel);
+    return Array.isArray(savedChannel) ? savedChannel[0] : savedChannel;
   }
 
   async findAll(partnerId?: string) {

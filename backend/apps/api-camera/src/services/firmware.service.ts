@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindManyOptions } from 'typeorm';
-import { FirmwareEntity } from '@libs/entities/camera-service';
+import { Firmware } from '@libs/entities/camera-service';
 import { CreateFirmwareDto, UpdateFirmwareDto, ListFirmwaresDto } from '../dto/firmware.dto';
 
 @Injectable()
@@ -9,11 +9,11 @@ export class FirmwareService {
   private readonly logger = new Logger(FirmwareService.name);
 
   constructor(
-    @InjectRepository(FirmwareEntity)
-    private readonly firmwareRepository: Repository<FirmwareEntity>,
+    @InjectRepository(Firmware)
+    private readonly firmwareRepository: Repository<Firmware>,
   ) {}
 
-  async create(createFirmwareDto: CreateFirmwareDto): Promise<FirmwareEntity> {
+  async create(createFirmwareDto: CreateFirmwareDto): Promise<Firmware> {
     this.logger.debug(`Creating firmware record for device: ${createFirmwareDto.device_id}`);
 
     const firmware = this.firmwareRepository.create(createFirmwareDto);
@@ -23,11 +23,11 @@ export class FirmwareService {
     return savedFirmware;
   }
 
-  async findOne(id: string): Promise<FirmwareEntity> {
+  async findOne(id: string): Promise<Firmware> {
     this.logger.debug(`Finding firmware record: ${id}`);
 
     const firmware = await this.firmwareRepository.findOne({
-      where: { id, deleted_at: null },
+      where: { id, deletedAt: null },
       relations: ['device'],
     });
 
@@ -38,47 +38,47 @@ export class FirmwareService {
     return firmware;
   }
 
-  async findAll(listFirmwaresDto: ListFirmwaresDto): Promise<FirmwareEntity[]> {
+  async findAll(listFirmwaresDto: ListFirmwaresDto): Promise<Firmware[]> {
     this.logger.debug(`Finding firmware records for device: ${listFirmwaresDto.device_id}`);
 
-    const options: FindManyOptions<FirmwareEntity> = {
+    const options: FindManyOptions<Firmware> = {
       where: {
-        device_id: listFirmwaresDto.device_id,
-        deleted_at: null,
+        deviceId: listFirmwaresDto.device_id,
+        deletedAt: null,
       },
       relations: ['device'],
       skip: (listFirmwaresDto.page - 1) * listFirmwaresDto.pageSize,
       take: listFirmwaresDto.pageSize,
-      order: { installed_at: 'DESC' },
+      order: { installedAt: 'DESC' },
     };
 
     return this.firmwareRepository.find(options);
   }
 
-  async findByDevice(deviceId: string): Promise<FirmwareEntity[]> {
+  async findByDevice(deviceId: string): Promise<Firmware[]> {
     this.logger.debug(`Finding firmware records for device: ${deviceId}`);
 
     return this.firmwareRepository.find({
-      where: { device_id: deviceId, deleted_at: null },
+      where: { deviceId: deviceId, deletedAt: null },
       relations: ['device'],
-      order: { installed_at: 'DESC' },
+      order: { installedAt: 'DESC' },
     });
   }
 
-  async getCurrentFirmware(deviceId: string): Promise<FirmwareEntity | null> {
+  async getCurrentFirmware(deviceId: string): Promise<Firmware | null> {
     this.logger.debug(`Finding current firmware for device: ${deviceId}`);
 
     return this.firmwareRepository.findOne({
       where: {
-        device_id: deviceId,
-        deleted_at: null,
+        deviceId: deviceId,
+        deletedAt: null,
       },
       relations: ['device'],
-      order: { installed_at: 'DESC' },
+      order: { installedAt: 'DESC' },
     });
   }
 
-  async update(id: string, updateFirmwareDto: UpdateFirmwareDto): Promise<FirmwareEntity> {
+  async update(id: string, updateFirmwareDto: UpdateFirmwareDto): Promise<Firmware> {
     this.logger.debug(`Updating firmware record: ${id}`);
 
     const firmware = await this.findOne(id);
@@ -94,7 +94,7 @@ export class FirmwareService {
     this.logger.debug(`Soft deleting firmware record: ${id}`);
 
     const firmware = await this.findOne(id);
-    firmware.deleted_at = new Date();
+    firmware.deletedAt = new Date();
     await this.firmwareRepository.save(firmware);
 
     this.logger.log(`Soft deleted firmware record: ${id}`);
@@ -104,13 +104,13 @@ export class FirmwareService {
     deviceId: string,
     version: string,
     notes?: string,
-  ): Promise<FirmwareEntity> {
+  ): Promise<Firmware> {
     this.logger.debug(`Installing firmware ${version} for device: ${deviceId}`);
 
     const firmware = this.firmwareRepository.create({
-      device_id: deviceId,
+      deviceId: deviceId,
       version,
-      installed_at: new Date(),
+      installedAt: new Date(),
       notes,
     });
 
@@ -120,13 +120,13 @@ export class FirmwareService {
     return savedFirmware;
   }
 
-  async getFirmwareHistory(deviceId: string, limit: number = 10): Promise<FirmwareEntity[]> {
+  async getFirmwareHistory(deviceId: string, limit: number = 10): Promise<Firmware[]> {
     this.logger.debug(`Getting firmware history for device: ${deviceId}`);
 
     return this.firmwareRepository.find({
-      where: { device_id: deviceId, deleted_at: null },
+      where: { deviceId: deviceId, deletedAt: null },
       relations: ['device'],
-      order: { installed_at: 'DESC' },
+      order: { installedAt: 'DESC' },
       take: limit,
     });
   }

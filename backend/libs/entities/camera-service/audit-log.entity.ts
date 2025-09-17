@@ -9,7 +9,7 @@ import {
 
 @Entity('audit_logs')
 export class AuditLog {
-  @PrimaryGeneratedColumn('bigint')
+  @PrimaryGeneratedColumn()
   id: number;
 
   @Column({ name: 'actor_type', type: 'text' })
@@ -29,6 +29,18 @@ export class AuditLog {
 
   @Column({ type: 'jsonb', nullable: true })
   meta: Record<string, any> | null;
+
+  @Column({ name: 'resource_type', type: 'text', nullable: true })
+  resourceType: string | null;
+
+  @Column({ name: 'resource_id', type: 'text', nullable: true })
+  resourceId: string | null;
+
+  @Column({ name: 'old_value', type: 'jsonb', nullable: true })
+  oldValue: Record<string, any> | null;
+
+  @Column({ name: 'new_value', type: 'jsonb', nullable: true })
+  newValue: Record<string, any> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

@@ -30,6 +30,9 @@ export class Firmware {
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 
+  @Column({ name: 'file_path', type: 'text', nullable: true })
+  filePath: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

@@ -27,7 +27,7 @@ export class DeviceService {
     this.logger.debug(`Finding device: ${id}`);
 
     const device = await this.deviceRepository.findOne({
-      where: { id, deleted_at: null },
+      where: { id, deletedAt: null },
       relations: ['model'],
     });
 
@@ -41,17 +41,17 @@ export class DeviceService {
   async findAll(listDevicesDto: ListDevicesDto): Promise<Device[]> {
     this.logger.debug(`Finding devices with filters:`, listDevicesDto);
 
-    const options: FindManyOptions<DeviceEntity> = {
-      where: { deleted_at: null },
+    const options: FindManyOptions<Device> = {
+      where: { deletedAt: null },
       relations: ['model'],
       skip: (listDevicesDto.page - 1) * listDevicesDto.pageSize,
       take: listDevicesDto.pageSize,
-      order: { created_at: 'DESC' },
+      order: { createdAt: 'DESC' },
     };
 
     // 필터 조건 추가
     if (listDevicesDto.partner_id) {
-      options.where = { ...options.where, partner_id: listDevicesDto.partner_id };
+      options.where = { ...options.where, partnerId: listDevicesDto.partner_id };
     }
     if (listDevicesDto.status) {
       options.where = { ...options.where, status: listDevicesDto.status };
@@ -64,9 +64,9 @@ export class DeviceService {
     this.logger.debug(`Finding devices for partner: ${partnerId}`);
 
     return this.deviceRepository.find({
-      where: { partner_id: partnerId, deleted_at: null },
+      where: { partnerId: partnerId, deletedAt: null },
       relations: ['model'],
-      order: { created_at: 'DESC' },
+      order: { createdAt: 'DESC' },
     });
   }
 
@@ -86,7 +86,7 @@ export class DeviceService {
     this.logger.debug(`Soft deleting device: ${id}`);
 
     const device = await this.findOne(id);
-    device.deleted_at = new Date();
+    device.deletedAt = new Date();
     await this.deviceRepository.save(device);
 
     this.logger.log(`Soft deleted device: ${id}`);
@@ -105,5 +105,38 @@ export class DeviceService {
     this.logger.log(`Updated device status: ${id} from ${previousStatus} to ${status}`);
 
     return updatedDevice;
+  }
+
+  async search(searchCriteria: any): Promise<Device[]> {
+    this.logger.debug(`Searching devices with criteria:`, searchCriteria);
+    
+    const options: FindManyOptions<Device> = {
+      where: { deletedAt: null },
+      relations: ['model'],
+    };
+
+    if (searchCriteria.partnerId) {
+      options.where = { ...options.where, partnerId: searchCriteria.partnerId };
+    }
+    if (searchCriteria.status) {
+      options.where = { ...options.where, status: searchCriteria.status };
+    }
+
+    return this.deviceRepository.find(options);
+  }
+
+  async count(searchCriteria: any): Promise<number> {
+    this.logger.debug(`Counting devices with criteria:`, searchCriteria);
+    
+    const where: any = { deletedAt: null };
+    
+    if (searchCriteria.partnerId) {
+      where.partnerId = searchCriteria.partnerId;
+    }
+    if (searchCriteria.status) {
+      where.status = searchCriteria.status;
+    }
+
+    return this.deviceRepository.count({ where });
   }
 }

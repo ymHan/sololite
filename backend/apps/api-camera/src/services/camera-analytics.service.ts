@@ -102,7 +102,7 @@ export class CameraAnalyticsService {
   async getSystemAnalytics(partnerId?: string): Promise<SystemAnalytics> {
     this.logger.debug(`Getting system analytics for partner: ${partnerId}`);
 
-    const devices = await this.deviceService.findAll({ partner_id: partnerId });
+    const devices = await this.deviceService.findAll({ partner_id: partnerId, page: 1, pageSize: 1000, sortDir: 'desc', includeTotal: false });
     
     let totalDevices = devices.length;
     let onlineDevices = 0;
@@ -173,7 +173,7 @@ export class CameraAnalyticsService {
   async getStreamAnalytics(partnerId?: string): Promise<StreamAnalytics> {
     this.logger.debug(`Getting stream analytics for partner: ${partnerId}`);
 
-    const devices = await this.deviceService.findAll({ partner_id: partnerId });
+    const devices = await this.deviceService.findAll({ partner_id: partnerId, page: 1, pageSize: 1000, sortDir: 'desc', includeTotal: false });
     
     let totalStreams = 0;
     let activeStreams = 0;

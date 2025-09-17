@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindManyOptions } from 'typeorm';
-import { AuditLogEntity } from '@libs/entities/camera-service';
+import { AuditLog } from '@libs/entities/camera-service';
 import { GetCameraAuditLogDto, ListCameraAuditLogsDto } from '../dto/audit-log.dto';
 
 @Injectable()
@@ -9,15 +9,15 @@ export class AuditLogService {
   private readonly logger = new Logger(AuditLogService.name);
 
   constructor(
-    @InjectRepository(AuditLogEntity)
-    private readonly auditLogRepository: Repository<AuditLogEntity>,
+    @InjectRepository(AuditLog)
+    private readonly auditLogRepository: Repository<AuditLog>,
   ) {}
 
-  async findOne(id: number): Promise<AuditLogEntity> {
+  async findOne(id: number): Promise<AuditLog> {
     this.logger.debug(`Finding audit log: ${id}`);
 
     const auditLog = await this.auditLogRepository.findOne({
-      where: { id, deleted_at: null },
+      where: { id, deletedAt: null },
     });
 
     if (!auditLog) {
@@ -27,31 +27,31 @@ export class AuditLogService {
     return auditLog;
   }
 
-  async findAll(listCameraAuditLogsDto: ListCameraAuditLogsDto): Promise<AuditLogEntity[]> {
+  async findAll(listCameraAuditLogsDto: ListCameraAuditLogsDto): Promise<AuditLog[]> {
     this.logger.debug(`Finding audit logs with filters:`, listCameraAuditLogsDto);
 
-    const options: FindManyOptions<AuditLogEntity> = {
-      where: { deleted_at: null },
+    const options: FindManyOptions<AuditLog> = {
+      where: { deletedAt: null },
       skip: (listCameraAuditLogsDto.page - 1) * listCameraAuditLogsDto.pageSize,
       take: listCameraAuditLogsDto.pageSize,
-      order: { created_at: 'DESC' },
+      order: { createdAt: 'DESC' },
     };
 
     // 필터 조건 추가
     if (listCameraAuditLogsDto.actor_type) {
-      options.where = { ...options.where, actor_type: listCameraAuditLogsDto.actor_type };
+      options.where = { ...options.where, actorType: listCameraAuditLogsDto.actor_type };
     }
     if (listCameraAuditLogsDto.actor_id) {
-      options.where = { ...options.where, actor_id: listCameraAuditLogsDto.actor_id };
+      options.where = { ...options.where, actorId: listCameraAuditLogsDto.actor_id };
     }
     if (listCameraAuditLogsDto.action) {
       options.where = { ...options.where, action: listCameraAuditLogsDto.action };
     }
     if (listCameraAuditLogsDto.target_type) {
-      options.where = { ...options.where, target_type: listCameraAuditLogsDto.target_type };
+      options.where = { ...options.where, targetType: listCameraAuditLogsDto.target_type };
     }
     if (listCameraAuditLogsDto.target_id) {
-      options.where = { ...options.where, target_id: listCameraAuditLogsDto.target_id };
+      options.where = { ...options.where, targetId: listCameraAuditLogsDto.target_id };
     }
 
     return this.auditLogRepository.find(options);
@@ -61,16 +61,16 @@ export class AuditLogService {
     targetType: string,
     targetId: string,
     limit: number = 100,
-  ): Promise<AuditLogEntity[]> {
+  ): Promise<AuditLog[]> {
     this.logger.debug(`Finding audit logs for target: ${targetType}:${targetId}`);
 
     return this.auditLogRepository.find({
       where: {
-        target_type: targetType,
-        target_id: targetId,
-        deleted_at: null,
+        targetType: targetType,
+        targetId: targetId,
+        deletedAt: null,
       },
-      order: { created_at: 'DESC' },
+      order: { createdAt: 'DESC' },
       take: limit,
     });
   }
@@ -79,16 +79,16 @@ export class AuditLogService {
     actorType: string,
     actorId: string,
     limit: number = 100,
-  ): Promise<AuditLogEntity[]> {
+  ): Promise<AuditLog[]> {
     this.logger.debug(`Finding audit logs for actor: ${actorType}:${actorId}`);
 
     return this.auditLogRepository.find({
       where: {
-        actor_type: actorType,
-        actor_id: actorId,
-        deleted_at: null,
+        actorType: actorType,
+        actorId: actorId,
+        deletedAt: null,
       },
-      order: { created_at: 'DESC' },
+      order: { createdAt: 'DESC' },
       take: limit,
     });
   }
@@ -100,15 +100,15 @@ export class AuditLogService {
     targetType?: string,
     targetId?: string,
     meta?: Record<string, any>,
-  ): Promise<AuditLogEntity> {
+  ): Promise<AuditLog> {
     this.logger.debug(`Recording audit log: ${action} by ${actorType}:${actorId}`);
 
     const auditLog = this.auditLogRepository.create({
-      actor_type: actorType,
-      actor_id: actorId,
+      actorType: actorType,
+      actorId: actorId,
       action,
-      target_type: targetType,
-      target_id: targetId,
+      targetType: targetType,
+      targetId: targetId,
       meta,
     });
 
@@ -118,38 +118,77 @@ export class AuditLogService {
     return savedAuditLog;
   }
 
-  async getAuditTrail(targetType: string, targetId: string): Promise<AuditLogEntity[]> {
+  async getAuditTrail(targetType: string, targetId: string): Promise<AuditLog[]> {
     this.logger.debug(`Getting audit trail for: ${targetType}:${targetId}`);
 
     return this.auditLogRepository.find({
       where: {
-        target_type: targetType,
-        target_id: targetId,
-        deleted_at: null,
+        targetType: targetType,
+        targetId: targetId,
+        deletedAt: null,
       },
-      order: { created_at: 'ASC' },
+      order: { createdAt: 'ASC' },
     });
   }
 
-  async getRecentActivity(limit: number = 50): Promise<AuditLogEntity[]> {
+  async getRecentActivity(limit: number = 50): Promise<AuditLog[]> {
     this.logger.debug(`Getting recent audit activity`);
 
     return this.auditLogRepository.find({
-      where: { deleted_at: null },
-      order: { created_at: 'DESC' },
+      where: { deletedAt: null },
+      order: { createdAt: 'DESC' },
       take: limit,
     });
   }
 
-  async getActivityByDateRange(startDate: Date, endDate: Date): Promise<AuditLogEntity[]> {
+  async getActivityByDateRange(startDate: Date, endDate: Date): Promise<AuditLog[]> {
     this.logger.debug(`Getting audit activity from ${startDate} to ${endDate}`);
 
     return this.auditLogRepository.find({
       where: {
-        created_at: { $gte: startDate, $lte: endDate } as any,
-        deleted_at: null,
+        createdAt: { $gte: startDate, $lte: endDate } as any,
+        deletedAt: null,
       },
-      order: { created_at: 'DESC' },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async create(auditLogData: any): Promise<AuditLog> {
+    this.logger.debug(`Creating audit log:`, auditLogData);
+
+    const auditLog = this.auditLogRepository.create(auditLogData);
+    const savedAuditLog = await this.auditLogRepository.save(auditLog);
+
+    this.logger.log(`Created audit log: ${Array.isArray(savedAuditLog) ? savedAuditLog[0]?.id : (savedAuditLog as AuditLog).id}`);
+    return Array.isArray(savedAuditLog) ? savedAuditLog[0] : (savedAuditLog as AuditLog);
+  }
+
+  async findByDevice(deviceId: string, action?: string): Promise<AuditLog[]> {
+    this.logger.debug(`Finding audit logs for device: ${deviceId}`);
+
+    const where: any = {
+      targetId: deviceId,
+      targetType: 'device',
+      deletedAt: null,
+    };
+
+    if (action) {
+      where.action = action;
+    }
+
+    return this.auditLogRepository.find({
+      where,
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async findRecent(limit: number = 10): Promise<AuditLog[]> {
+    this.logger.debug(`Finding recent audit logs (limit: ${limit})`);
+
+    return this.auditLogRepository.find({
+      where: { deletedAt: null },
+      order: { createdAt: 'DESC' },
+      take: limit,
     });
   }
 }

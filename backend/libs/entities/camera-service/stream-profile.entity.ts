@@ -41,6 +41,9 @@ export class StreamProfile {
   bitrateKbps: number | null;
 
   @Column({ type: 'integer', nullable: true })
+  bitrate: number | null;
+
+  @Column({ type: 'integer', nullable: true })
   gop: number | null;
 
   @Column({ name: 'profile_name', type: 'text', nullable: true })

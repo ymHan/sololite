@@ -153,3 +153,22 @@ export interface UnlockUserResponse {
   success: boolean;
   message: string;
 }
+
+// AuthService 인터페이스
+export interface AuthServiceController {
+  createUser(request: CreateUserRequest): Promise<CreateUserResponse>;
+  getUser(request: GetUserRequest): Promise<GetUserResponse>;
+  listUsers(request: ListUsersRequest): Promise<ListUsersResponse>;
+  updateUser(request: UpdateUserRequest): Promise<UpdateUserResponse>;
+  deleteUser(request: DeleteUserRequest): Promise<DeleteUserResponse>;
+  login(request: LoginRequest): Promise<LoginResponse>;
+  logout(request: LogoutRequest): Promise<LogoutResponse>;
+  refreshToken(request: RefreshTokenRequest): Promise<RefreshTokenResponse>;
+  changePassword(request: ChangePasswordRequest): Promise<ChangePasswordResponse>;
+  resetPassword(request: ResetPasswordRequest): Promise<ResetPasswordResponse>;
+  lockUser(request: LockUserRequest): Promise<LockUserResponse>;
+  unlockUser(request: UnlockUserRequest): Promise<UnlockUserResponse>;
+}
+
+// User 타입
+export interface User extends CreateUserResponse {}

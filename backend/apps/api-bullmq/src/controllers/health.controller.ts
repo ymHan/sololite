@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { ResponseUtil, RateLimit, RateLimitOptions } from '@libs/common';
+import { ResponseUtil, RateLimit, RateLimitOptions } from '../libs/mock-common';
 
 /**
  * Health Controller

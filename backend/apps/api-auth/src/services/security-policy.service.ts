@@ -93,37 +93,37 @@ export class SecurityPolicyService {
     const errors: string[] = [];
 
     // Check minimum length
-    if (config.min_length && password.length < config.min_length) {
-      errors.push(`Password must be at least ${config.min_length} characters long`);
+    if (config['min_length'] && password.length < config['min_length']) {
+      errors.push(`Password must be at least ${config['min_length']} characters long`);
     }
 
     // Check maximum length
-    if (config.max_length && password.length > config.max_length) {
-      errors.push(`Password must not exceed ${config.max_length} characters`);
+    if (config['max_length'] && password.length > config['max_length']) {
+      errors.push(`Password must not exceed ${config['max_length']} characters`);
     }
 
     // Check for uppercase letters
-    if (config.require_uppercase && !/[A-Z]/.test(password)) {
+    if (config['require_uppercase'] && !/[A-Z]/.test(password)) {
       errors.push('Password must contain at least one uppercase letter');
     }
 
     // Check for lowercase letters
-    if (config.require_lowercase && !/[a-z]/.test(password)) {
+    if (config['require_lowercase'] && !/[a-z]/.test(password)) {
       errors.push('Password must contain at least one lowercase letter');
     }
 
     // Check for numbers
-    if (config.require_numbers && !/\d/.test(password)) {
+    if (config['require_numbers'] && !/\d/.test(password)) {
       errors.push('Password must contain at least one number');
     }
 
     // Check for special characters
-    if (config.require_special_chars && !/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+    if (config['require_special_chars'] && !/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
       errors.push('Password must contain at least one special character');
     }
 
     // Check against common passwords
-    if (config.prevent_common_passwords && this.isCommonPassword(password)) {
+    if (config['prevent_common_passwords'] && this.isCommonPassword(password)) {
       errors.push('Password is too common and easily guessable');
     }
 
@@ -132,22 +132,22 @@ export class SecurityPolicyService {
 
   async getLoginAttemptLimit(): Promise<number> {
     const policy = await this.findByName('Default Login Policy');
-    return policy?.config?.max_attempts || 5;
+    return policy?.config?.['max_attempts'] || 5;
   }
 
   async getLockoutDuration(): Promise<number> {
     const policy = await this.findByName('Default Login Policy');
-    return policy?.config?.lockout_duration_minutes || 30;
+    return policy?.config?.['lockout_duration_minutes'] || 30;
   }
 
   async getSessionTimeout(): Promise<number> {
     const policy = await this.findByName('Default Session Policy');
-    return policy?.config?.timeout_minutes || 60;
+    return policy?.config?.['timeout_minutes'] || 60;
   }
 
   async getMaxSessions(): Promise<number> {
     const policy = await this.findByName('Default Session Policy');
-    return policy?.config?.max_sessions || 5;
+    return policy?.config?.['max_sessions'] || 5;
   }
 
   private isCommonPassword(password: string): boolean {

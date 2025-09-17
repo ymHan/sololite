@@ -271,6 +271,7 @@ export class AuthService {
 
     // Update password
     await this.userService.update(userId, {
+      id: userId,
       password: hashedPassword,
     });
   }

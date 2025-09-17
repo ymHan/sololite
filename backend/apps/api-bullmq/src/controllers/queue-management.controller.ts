@@ -22,7 +22,7 @@ import {
   ResponseUtil,
   RateLimit,
   RateLimitOptions,
-} from '@libs/common';
+} from '../libs/mock-common';
 import { QueueSettingsService } from '../services/queue-settings.service';
 import { JobMetadataService } from '../services/job-metadata.service';
 import { QueueStatisticsService } from '../services/queue-statistics.service';

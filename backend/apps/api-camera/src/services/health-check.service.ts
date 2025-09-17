@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindManyOptions } from 'typeorm';
-import { HealthCheckEntity } from '@libs/entities/camera-service';
+import { HealthCheck } from '@libs/entities/camera-service';
 import {
   CreateHealthCheckDto,
   UpdateHealthCheckDto,
@@ -13,11 +13,11 @@ export class HealthCheckService {
   private readonly logger = new Logger(HealthCheckService.name);
 
   constructor(
-    @InjectRepository(HealthCheckEntity)
-    private readonly healthCheckRepository: Repository<HealthCheckEntity>,
+    @InjectRepository(HealthCheck)
+    private readonly healthCheckRepository: Repository<HealthCheck>,
   ) {}
 
-  async create(createHealthCheckDto: CreateHealthCheckDto): Promise<HealthCheckEntity> {
+  async create(createHealthCheckDto: CreateHealthCheckDto): Promise<HealthCheck> {
     this.logger.debug(`Creating health check for device: ${createHealthCheckDto.device_id}`);
 
     const healthCheck = this.healthCheckRepository.create(createHealthCheckDto);
@@ -27,11 +27,11 @@ export class HealthCheckService {
     return savedHealthCheck;
   }
 
-  async findOne(id: string): Promise<HealthCheckEntity> {
+  async findOne(id: string): Promise<HealthCheck> {
     this.logger.debug(`Finding health check: ${id}`);
 
     const healthCheck = await this.healthCheckRepository.findOne({
-      where: { id, deleted_at: null },
+      where: { id, deletedAt: null },
       relations: ['device'],
     });
 
@@ -42,45 +42,55 @@ export class HealthCheckService {
     return healthCheck;
   }
 
-  async findAll(listHealthChecksDto: ListHealthChecksDto): Promise<HealthCheckEntity[]> {
+  async findAll(listHealthChecksDto: ListHealthChecksDto): Promise<HealthCheck[]> {
     this.logger.debug(`Finding health checks for device: ${listHealthChecksDto.device_id}`);
 
-    const options: FindManyOptions<HealthCheckEntity> = {
+    const options: FindManyOptions<HealthCheck> = {
       where: {
-        device_id: listHealthChecksDto.device_id,
-        deleted_at: null,
+        deviceId: listHealthChecksDto.device_id,
+        deletedAt: null,
       },
       relations: ['device'],
       skip: (listHealthChecksDto.page - 1) * listHealthChecksDto.pageSize,
       take: listHealthChecksDto.pageSize,
-      order: { checked_at: 'DESC' },
+      order: { checkedAt: 'DESC' },
     };
 
     return this.healthCheckRepository.find(options);
   }
 
-  async findByDevice(deviceId: string, limit: number = 100): Promise<HealthCheckEntity[]> {
+  async findByDevice(deviceId: string, limit: number = 100): Promise<HealthCheck[]> {
     this.logger.debug(`Finding health checks for device: ${deviceId}`);
 
     return this.healthCheckRepository.find({
-      where: { device_id: deviceId, deleted_at: null },
+      where: { deviceId: deviceId, deletedAt: null },
       relations: ['device'],
-      order: { checked_at: 'DESC' },
+      order: { checkedAt: 'DESC' },
       take: limit,
     });
   }
 
-  async getLatestHealthCheck(deviceId: string): Promise<HealthCheckEntity | null> {
+  async getLatestHealthCheck(deviceId: string): Promise<HealthCheck | null> {
     this.logger.debug(`Finding latest health check for device: ${deviceId}`);
 
     return this.healthCheckRepository.findOne({
-      where: { device_id: deviceId, deleted_at: null },
+      where: { deviceId: deviceId, deletedAt: null },
       relations: ['device'],
-      order: { checked_at: 'DESC' },
+      order: { checkedAt: 'DESC' },
     });
   }
 
-  async update(id: string, updateHealthCheckDto: UpdateHealthCheckDto): Promise<HealthCheckEntity> {
+  async getLatestByDevice(deviceId: string): Promise<HealthCheck | null> {
+    this.logger.debug(`Finding latest health check for device: ${deviceId}`);
+
+    return this.healthCheckRepository.findOne({
+      where: { deviceId: deviceId, deletedAt: null },
+      relations: ['device'],
+      order: { checkedAt: 'DESC' },
+    });
+  }
+
+  async update(id: string, updateHealthCheckDto: UpdateHealthCheckDto): Promise<HealthCheck> {
     this.logger.debug(`Updating health check: ${id}`);
 
     const healthCheck = await this.findOne(id);
@@ -96,7 +106,7 @@ export class HealthCheckService {
     this.logger.debug(`Soft deleting health check: ${id}`);
 
     const healthCheck = await this.findOne(id);
-    healthCheck.deleted_at = new Date();
+    healthCheck.deletedAt = new Date();
     await this.healthCheckRepository.save(healthCheck);
 
     this.logger.log(`Soft deleted health check: ${id}`);
@@ -110,17 +120,17 @@ export class HealthCheckService {
     sdHealth?: string,
     alarmCode?: string,
     extra?: Record<string, any>,
-  ): Promise<HealthCheckEntity> {
+  ): Promise<HealthCheck> {
     this.logger.debug(`Recording health check for device: ${deviceId}`);
 
     const healthCheck = this.healthCheckRepository.create({
-      device_id: deviceId,
-      checked_at: new Date(),
+      deviceId: deviceId,
+      checkedAt: new Date(),
       reachable,
-      rtt_ms: rtt,
-      temperature_c: temperature,
-      sd_health: sdHealth,
-      last_alarm_code: alarmCode,
+      rttMs: rtt,
+      temperatureC: temperature,
+      sdHealth: sdHealth,
+      lastAlarmCode: alarmCode,
       extra,
     });
 
@@ -147,28 +157,28 @@ export class HealthCheckService {
 
     const healthChecks = await this.healthCheckRepository.find({
       where: {
-        device_id: deviceId,
-        checked_at: { $gte: since } as any,
-        deleted_at: null,
+        deviceId: deviceId,
+        checkedAt: { $gte: since } as any,
+        deletedAt: null,
       },
-      order: { checked_at: 'DESC' },
+      order: { checkedAt: 'DESC' },
     });
 
     const total = healthChecks.length;
     const reachable = healthChecks.filter((hc) => hc.reachable).length;
     const unreachable = total - reachable;
 
-    const rttValues = healthChecks.filter((hc) => hc.rtt_ms !== null).map((hc) => hc.rtt_ms);
+    const rttValues = healthChecks.filter((hc) => hc.rttMs !== null).map((hc) => hc.rttMs);
     const avgRtt =
       rttValues.length > 0 ? rttValues.reduce((a, b) => a + b, 0) / rttValues.length : 0;
 
     const tempValues = healthChecks
-      .filter((hc) => hc.temperature_c !== null)
-      .map((hc) => hc.temperature_c);
+      .filter((hc) => hc.temperatureC !== null)
+      .map((hc) => hc.temperatureC);
     const avgTemperature =
       tempValues.length > 0 ? tempValues.reduce((a, b) => a + b, 0) / tempValues.length : 0;
 
-    const lastCheck = healthChecks.length > 0 ? healthChecks[0].checked_at : null;
+    const lastCheck = healthChecks.length > 0 ? healthChecks[0].checkedAt : null;
 
     return {
       total,

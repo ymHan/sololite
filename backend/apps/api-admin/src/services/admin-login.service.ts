@@ -10,7 +10,7 @@ import { LoginResult } from '@libs/entities/admin-service/admin-login-attempt.en
 
 export interface LoginResponse {
   success: boolean;
-  message: string;
+  message?: string;
   admin?: Admin;
   session?: any;
   errorCode?: string;
@@ -320,7 +320,6 @@ export class AdminLoginService {
         admin.email,
         loginDto.ipAddress,
         loginDto.userAgent,
-        session.id,
       );
 
       this.logger.log(`Successful login for admin: ${admin.email}`);
@@ -360,7 +359,6 @@ export class AdminLoginService {
         result,
         loginDto.ipAddress,
         loginDto.userAgent,
-        errorMessage,
       );
     } catch (error) {
       this.logger.error(`Error recording failed login: ${error.message}`);

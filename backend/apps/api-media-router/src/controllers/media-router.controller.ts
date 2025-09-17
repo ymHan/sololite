@@ -14,6 +14,7 @@ import { MediaRouterService } from '../services/media-router.service';
 import { PartnerAclGuard } from '../guards/partner-acl.guard';
 import { RateLimitInterceptor } from '../interceptors/rate-limit.interceptor';
 import {
+  Protocol,
   GetStreamUrlDto,
   StreamUrlResponseDto,
   GetIngestUrlDto,
@@ -100,7 +101,7 @@ export class MediaRouterController {
       partner_id: partnerId,
       app,
       stream_key: streamKey,
-      protocol: 'rtmp',
+      protocol: Protocol.RTMP,
       max_age_sec: maxAgeSec,
     };
     return await this.mediaRouterService.getIngestUrl(dto);
@@ -126,7 +127,7 @@ export class MediaRouterController {
       partner_id: partnerId,
       app,
       stream_key: streamKey,
-      protocol: 'hls',
+      protocol: Protocol.HLS,
       max_age_sec: maxAgeSec,
     };
     return await this.mediaRouterService.getPlaybackUrl(dto);

@@ -111,6 +111,14 @@ export class UpdateDeviceDto {
 
   @IsOptional()
   meta?: Record<string, any>;
+
+  @IsOptional()
+  @IsUUID()
+  firmware_id?: string;
+
+  @IsOptional()
+  @IsString()
+  firmware_version?: string;
 }
 
 export class GetDeviceDto {

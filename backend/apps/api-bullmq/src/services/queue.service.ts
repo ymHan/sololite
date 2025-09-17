@@ -185,4 +185,24 @@ export class QueueService {
       this.logger.log(`Job progress: ${job.id} - ${progress}%`);
     });
   }
+
+  async cleanQueue(status: string, count: number) {
+    try {
+      await this.recordingQueue.clean(1000, count, status as any);
+      this.logger.log(`Cleaned ${count} ${status} jobs`);
+    } catch (error) {
+      this.logger.error(`Failed to clean queue: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async getJobsByStatus(status: string, start: number, end: number) {
+    try {
+      const jobs = await this.recordingQueue.getJobs([status as any], start, end);
+      return jobs;
+    } catch (error) {
+      this.logger.error(`Failed to get jobs by status: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
 }

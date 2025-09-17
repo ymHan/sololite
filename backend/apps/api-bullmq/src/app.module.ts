@@ -10,7 +10,7 @@ import {
   CommonLoggerModule,
   AuthModule as CommonAuthModule,
   AppConfigModule,
-} from '@libs/common';
+} from './libs/mock-common';
 import { BullmqExceptionFilter } from './filters/bullmq-exception.filter';
 import { LoggingInterceptor } from './interceptors/logging.interceptor';
 import bullmqConfig, { bullmqValidationSchema } from './config/bullmq.config';

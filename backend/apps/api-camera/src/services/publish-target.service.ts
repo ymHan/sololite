@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindManyOptions } from 'typeorm';
-import { PublishTargetEntity } from '@libs/entities/camera-service';
+import { PublishTarget } from '@libs/entities/camera-service';
 import {
   CreatePublishTargetDto,
   UpdatePublishTargetDto,
@@ -13,11 +13,11 @@ export class PublishTargetService {
   private readonly logger = new Logger(PublishTargetService.name);
 
   constructor(
-    @InjectRepository(PublishTargetEntity)
-    private readonly publishTargetRepository: Repository<PublishTargetEntity>,
+    @InjectRepository(PublishTarget)
+    private readonly publishTargetRepository: Repository<PublishTarget>,
   ) {}
 
-  async create(createPublishTargetDto: CreatePublishTargetDto): Promise<PublishTargetEntity> {
+  async create(createPublishTargetDto: CreatePublishTargetDto): Promise<PublishTarget> {
     this.logger.debug(`Creating publish target for device: ${createPublishTargetDto.device_id}`);
 
     const publishTarget = this.publishTargetRepository.create(createPublishTargetDto);
@@ -27,11 +27,11 @@ export class PublishTargetService {
     return savedPublishTarget;
   }
 
-  async findOne(id: string): Promise<PublishTargetEntity> {
+  async findOne(id: string): Promise<PublishTarget> {
     this.logger.debug(`Finding publish target: ${id}`);
 
     const publishTarget = await this.publishTargetRepository.findOne({
-      where: { id, deleted_at: null },
+      where: { id, deletedAt: null },
       relations: ['device'],
     });
 
@@ -42,18 +42,18 @@ export class PublishTargetService {
     return publishTarget;
   }
 
-  async findAll(listPublishTargetsDto: ListPublishTargetsDto): Promise<PublishTargetEntity[]> {
+  async findAll(listPublishTargetsDto: ListPublishTargetsDto): Promise<PublishTarget[]> {
     this.logger.debug(`Finding publish targets for device: ${listPublishTargetsDto.device_id}`);
 
-    const options: FindManyOptions<PublishTargetEntity> = {
+    const options: FindManyOptions<PublishTarget> = {
       where: {
-        device_id: listPublishTargetsDto.device_id,
-        deleted_at: null,
+        deviceId: listPublishTargetsDto.device_id,
+        deletedAt: null,
       },
       relations: ['device'],
       skip: (listPublishTargetsDto.page - 1) * listPublishTargetsDto.pageSize,
       take: listPublishTargetsDto.pageSize,
-      order: { priority: 'ASC', created_at: 'DESC' },
+      order: { priority: 'ASC', createdAt: 'DESC' },
     };
 
     // 활성화 필터 추가
@@ -64,39 +64,39 @@ export class PublishTargetService {
     return this.publishTargetRepository.find(options);
   }
 
-  async findByDevice(deviceId: string): Promise<PublishTargetEntity[]> {
+  async findByDevice(deviceId: string): Promise<PublishTarget[]> {
     this.logger.debug(`Finding publish targets for device: ${deviceId}`);
 
     return this.publishTargetRepository.find({
-      where: { device_id: deviceId, deleted_at: null },
+      where: { deviceId: deviceId, deletedAt: null },
       relations: ['device'],
-      order: { priority: 'ASC', created_at: 'DESC' },
+      order: { priority: 'ASC', createdAt: 'DESC' },
     });
   }
 
-  async findActiveByDevice(deviceId: string): Promise<PublishTargetEntity[]> {
+  async findActiveByDevice(deviceId: string): Promise<PublishTarget[]> {
     this.logger.debug(`Finding active publish targets for device: ${deviceId}`);
 
     return this.publishTargetRepository.find({
       where: {
-        device_id: deviceId,
+        deviceId: deviceId,
         enabled: true,
-        deleted_at: null,
+        deletedAt: null,
       },
       relations: ['device'],
       order: { priority: 'ASC' },
     });
   }
 
-  async findPrimaryByDevice(deviceId: string): Promise<PublishTargetEntity | null> {
+  async findPrimaryByDevice(deviceId: string): Promise<PublishTarget | null> {
     this.logger.debug(`Finding primary publish target for device: ${deviceId}`);
 
     return this.publishTargetRepository.findOne({
       where: {
-        device_id: deviceId,
-        is_primary: true,
+        deviceId: deviceId,
+        isPrimary: true,
         enabled: true,
-        deleted_at: null,
+        deletedAt: null,
       },
       relations: ['device'],
     });
@@ -105,7 +105,7 @@ export class PublishTargetService {
   async update(
     id: string,
     updatePublishTargetDto: UpdatePublishTargetDto,
-  ): Promise<PublishTargetEntity> {
+  ): Promise<PublishTarget> {
     this.logger.debug(`Updating publish target: ${id}`);
 
     const publishTarget = await this.findOne(id);
@@ -121,32 +121,32 @@ export class PublishTargetService {
     this.logger.debug(`Soft deleting publish target: ${id}`);
 
     const publishTarget = await this.findOne(id);
-    publishTarget.deleted_at = new Date();
+    publishTarget.deletedAt = new Date();
     await this.publishTargetRepository.save(publishTarget);
 
     this.logger.log(`Soft deleted publish target: ${id}`);
   }
 
-  async setPrimary(id: string): Promise<PublishTargetEntity> {
+  async setPrimary(id: string): Promise<PublishTarget> {
     this.logger.debug(`Setting primary publish target: ${id}`);
 
     const publishTarget = await this.findOne(id);
 
     // 같은 장치의 다른 타깃들을 기본에서 해제
     await this.publishTargetRepository.update(
-      { device_id: publishTarget.device_id, is_primary: true },
-      { is_primary: false },
+      { deviceId: publishTarget.deviceId, isPrimary: true },
+      { isPrimary: false },
     );
 
     // 선택된 타깃을 기본으로 설정
-    publishTarget.is_primary = true;
+    publishTarget.isPrimary = true;
     const updatedPublishTarget = await this.publishTargetRepository.save(publishTarget);
 
     this.logger.log(`Set primary publish target: ${id}`);
     return updatedPublishTarget;
   }
 
-  async toggleEnabled(id: string): Promise<PublishTargetEntity> {
+  async toggleEnabled(id: string): Promise<PublishTarget> {
     this.logger.debug(`Toggling publish target enabled status: ${id}`);
 
     const publishTarget = await this.findOne(id);

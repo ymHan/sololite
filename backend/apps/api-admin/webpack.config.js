@@ -1,16 +1,30 @@
-const { composePlugins, withNx } = require('@nx/webpack');
+const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
+const { join } = require('path');
 
-// Nx plugins for webpack.
-module.exports = composePlugins(withNx(), (config, { options, context }) => {
-  // Update the webpack config as needed here.
-  // e.g. `config.plugins.push(new MyPlugin())`
-  
-  // Node.js 서비스로 설정
-  config.target = 'node';
-  config.node = {
-    __dirname: false,
-    __filename: false,
-  };
-  
-  return config;
-});
+module.exports = {
+  output: {
+    path: join(__dirname, '../../dist/apps/api-admin'),
+  },
+  plugins: [
+    new NxAppWebpackPlugin({
+      target: 'node',
+      compiler: 'tsc',
+      main: './src/main.ts',
+      tsConfig: './tsconfig.app.json',
+      assets: ['./src/assets'],
+      optimization: false,
+      outputHashing: 'none',
+      generatePackageJson: true,
+    }),
+  ],
+  externals: [
+    // Optional dependencies for microservices
+    'kafkajs',
+    'mqtt',
+    'nats',
+    'amqplib',
+    'amqp-connection-manager',
+    '@nestjs/websockets/socket-module',
+    'class-transformer/storage',
+  ],
+};

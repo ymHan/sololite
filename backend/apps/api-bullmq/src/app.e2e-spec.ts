@@ -8,6 +8,7 @@ import { ChannelService } from './services/channel.service';
 import { QueueService } from './services/queue.service';
 import { ReservationStatus } from '@libs/entities/bullmq-service';
 
+
 describe('BullMQ Service (e2e)', () => {
   let app: INestApplication;
   let reservationService: ReservationService;
@@ -78,7 +79,7 @@ describe('BullMQ Service (e2e)', () => {
       // Get channel statistics
       const stats = await channelService.getChannelStats('channel-1');
       expect(stats).toBeDefined();
-      expect(stats.channelKey).toBe('channel-1');
+      expect(stats.channel.channelKey).toBe('channel-1');
     });
   });
 

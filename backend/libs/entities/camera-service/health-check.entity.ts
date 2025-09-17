@@ -39,6 +39,15 @@ export class HealthCheck {
   @Column({ type: 'jsonb', nullable: true })
   extra: Record<string, any> | null;
 
+  @Column({ type: 'boolean', default: false })
+  isHealthy: boolean;
+
+  @Column({ type: 'text', nullable: true })
+  status: string | null;
+
+  @Column({ name: 'response_time', type: 'integer', nullable: true })
+  responseTime: number | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

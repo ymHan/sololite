@@ -7,7 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Response, Request } from 'express';
-import { BullMQError } from 'bullmq';
+// import { BullMQError } from 'bullmq'; // BullMQError doesn't exist in current version
 
 @Catch()
 export class BullmqExceptionFilter implements ExceptionFilter {
@@ -35,14 +35,14 @@ export class BullmqExceptionFilter implements ExceptionFilter {
         errorCode = responseObj.errorCode || errorCode;
         details = responseObj.details || {};
       }
-    } else if (exception instanceof BullMQError) {
+    } else if (exception instanceof Error && 'code' in exception) {
       // BullMQ specific error handling
       status = HttpStatus.SERVICE_UNAVAILABLE;
       message = 'Queue service temporarily unavailable';
       errorCode = 'QUEUE_SERVICE_ERROR';
       details = {
         queueError: exception.message,
-        code: exception.code,
+        code: (exception as any).code,
       };
     } else if (exception instanceof Error) {
       message = exception.message;

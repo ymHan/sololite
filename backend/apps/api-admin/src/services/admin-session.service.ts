@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, FindManyOptions } from 'typeorm';
+import { Repository, FindManyOptions, MoreThan } from 'typeorm';
 import { AdminSession } from '@libs/entities/admin-service';
 import {
   CreateAdminSessionDto,
@@ -186,5 +186,43 @@ export class AdminSessionService {
 
     this.logger.log(`Cleaned up ${cleanedCount} expired sessions`);
     return cleanedCount;
+  }
+
+  async findByAdmin(adminId: string): Promise<AdminSession[]> {
+    this.logger.debug(`Finding sessions for admin: ${adminId}`);
+
+    return await this.adminSessionRepository.find({
+      where: { adminId, deletedAt: null },
+      relations: ['admin'],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async findActiveByAdmin(adminId: string): Promise<AdminSession[]> {
+    this.logger.debug(`Finding active sessions for admin: ${adminId}`);
+
+    return await this.adminSessionRepository.find({
+      where: { 
+        adminId, 
+        deletedAt: null,
+        expiresAt: MoreThan(new Date()),
+      },
+      relations: ['admin'],
+      order: { lastSeenAt: 'DESC' },
+    });
+  }
+
+  async refresh(sessionId: string, refreshData?: any): Promise<AdminSession> {
+    this.logger.debug(`Refreshing session: ${sessionId}`);
+
+    const session = await this.findOne(sessionId);
+    session.lastSeenAt = new Date();
+    
+    if (refreshData) {
+      if (refreshData.userAgent) session.userAgent = refreshData.userAgent;
+      if (refreshData.ipAddress) session.ipAddress = refreshData.ipAddress;
+    }
+
+    return await this.adminSessionRepository.save(session);
   }
 }

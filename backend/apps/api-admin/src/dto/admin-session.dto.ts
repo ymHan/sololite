@@ -11,6 +11,10 @@ export class CreateAdminSessionDto {
   @IsOptional()
   @IsString()
   ipAddress?: string;
+
+  @IsOptional()
+  @IsString()
+  deviceFingerprint?: string;
 }
 
 export class UpdateAdminSessionDto {

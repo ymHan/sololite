@@ -27,6 +27,14 @@ export class CreateStreamProfileDto {
 
   @IsOptional()
   @IsNumber()
+  frameRate?: number;
+
+  @IsOptional()
+  @IsNumber()
+  bitrate?: number;
+
+  @IsOptional()
+  @IsNumber()
   bitrate_kbps?: number;
 
   @IsOptional()
@@ -87,6 +95,14 @@ export class UpdateStreamProfileDto {
   @IsOptional()
   @IsNumber()
   fps?: number;
+
+  @IsOptional()
+  @IsNumber()
+  frameRate?: number;
+
+  @IsOptional()
+  @IsNumber()
+  bitrate?: number;
 
   @IsOptional()
   @IsNumber()

@@ -29,7 +29,7 @@ import {
   UserPayload,
   normOffset,
   normLimit,
-} from '@libs/common';
+} from '../libs/mock-common';
 import { ReservationService } from '../services/reservation.service';
 import { ChannelService } from '../services/channel.service';
 import {

@@ -15,6 +15,7 @@ import {
   CreateAdminDto,
   UpdateAdminDto,
   ListAdminsDto,
+  LoginDto,
   CreateRoleDto,
   UpdateRoleDto,
   ListRolesDto,

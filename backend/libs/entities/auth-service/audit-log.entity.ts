@@ -9,7 +9,7 @@ import {
 
 @Entity('audit_logs')
 export class AuditLog {
-  @PrimaryGeneratedColumn('bigint')
+  @PrimaryGeneratedColumn()
   id: number;
 
   @Column({ name: 'actor_type', type: 'text' })

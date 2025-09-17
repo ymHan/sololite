@@ -7,41 +7,54 @@
     "build": {
       "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
         "target": "node",
         "compiler": "tsc",
         "outputPath": "dist/apps/api-admin",
         "main": "apps/api-admin/src/main.ts",
         "tsConfig": "apps/api-admin/tsconfig.app.json",
-        "assets": ["apps/api-admin/*.md"]
+        "assets": ["apps/api-admin/src/assets"],
+        "isolatedConfig": true,
+        "webpackConfig": "apps/api-admin/webpack.config.js"
       },
       "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "watch": true
+        },
         "production": {
-          "optimization": true,
           "extractLicenses": true,
-          "inspect": false,
-          "fileReplacements": [
-            {
-              "replace": "apps/api-admin/src/environments/environment.ts",
-              "with": "apps/api-admin/src/environments/environment.prod.ts"
-            }
-          ]
+          "optimization": true,
+          "sourceMap": false,
+          "namedChunks": false
         }
       }
     },
     "serve": {
       "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "api-admin:build"
       },
       "configurations": {
+        "development": {
+          "buildTarget": "api-admin:build:development",
+          "watch": true
+        },
         "production": {
           "buildTarget": "api-admin:build:production"
         }
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint"
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/api-admin/**/*.ts"]
+      }
     },
     "test": {
       "executor": "@nx/jest:jest",
@@ -58,5 +71,5 @@
       }
     }
   },
-  "tags": []
+  "tags": ["type:app", "scope:admin"]
 }

@@ -8,7 +8,7 @@ import {
   CommonLoggerModule,
   AllExceptionsFilter,
   RequestIdMiddleware,
-} from '@libs/common';
+} from './libs/mock-common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -67,8 +67,7 @@ async function bootstrap() {
   });
 
   // 공통 부트스트랩 유틸리티 사용
-  await bootstrapApp({
-    app,
+  await bootstrapApp(app, {
     serviceName: 'SoliLite BullMQ Service',
     defaultPort: 3002,
     swaggerTitle: 'SoliLite BullMQ Service',

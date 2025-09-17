@@ -67,6 +67,18 @@ export class Device {
   @Column({ type: 'jsonb', nullable: true })
   meta: Record<string, any> | null;
 
+  @Column({ name: 'model_code', type: 'text', nullable: true })
+  modelCode: string | null;
+
+  @Column({ name: 'firmware_version', type: 'text', nullable: true })
+  firmwareVersion: string | null;
+
+  @Column({ name: 'firmware_id', type: 'uuid', nullable: true })
+  firmwareId: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  location: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

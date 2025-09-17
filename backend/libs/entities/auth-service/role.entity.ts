@@ -9,7 +9,6 @@ import {
   JoinTable,
 } from 'typeorm';
 import { Permission } from './permission.entity';
-import { User } from './user.entity';
 
 @Entity('roles')
 export class Role {
@@ -40,6 +39,6 @@ export class Role {
   })
   permissions: Permission[];
 
-  @ManyToMany(() => User, (user) => user.roles)
-  users: User[];
+  @ManyToMany('User', 'roles')
+  users: any[];
 }

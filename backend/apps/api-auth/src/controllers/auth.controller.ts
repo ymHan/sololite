@@ -1,7 +1,7 @@
 import { Controller, Logger } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
 import {
-  AuthService,
+  AuthServiceController,
   CreateUserRequest,
   CreateUserResponse,
   GetUserRequest,

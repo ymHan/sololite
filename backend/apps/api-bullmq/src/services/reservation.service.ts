@@ -26,7 +26,7 @@ export class ReservationService {
     overlayRequired?: boolean;
     createdBy?: string;
     createdByType?: string;
-  }) {
+  }): Promise<RecordingReservation> {
     const { startTime, endTime, ...rest } = createReservationDto;
 
     // 시간 검증
