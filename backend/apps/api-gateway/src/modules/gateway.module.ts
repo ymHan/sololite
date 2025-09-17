@@ -10,6 +10,7 @@ import { AdminProxyController } from '../controllers/admin-proxy.controller';
 import { CameraProxyController } from '../controllers/camera-proxy.controller';
 import { PartnerProxyController } from '../controllers/partner-proxy.controller';
 import { WzaMonitorProxyController } from '../controllers/wza-monitor-proxy.controller';
+import { AuthProxyController } from '../controllers/auth-proxy.controller';
 
 // Services
 import { GatewayService } from '../services/gateway.service';
@@ -71,6 +72,7 @@ import { ThrottlerGuard } from '@nestjs/throttler';
     CameraProxyController,
     PartnerProxyController,
     WzaMonitorProxyController,
+    AuthProxyController,
   ],
   providers: [
     // Core Services

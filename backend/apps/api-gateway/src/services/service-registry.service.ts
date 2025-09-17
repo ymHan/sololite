@@ -86,6 +86,19 @@ export class ServiceRegistryService implements OnModuleInit {
       loadBalancerStrategy: 'round-robin',
     });
 
+    // Auth Service
+    this.registerService({
+      name: 'auth-service',
+      url: this.mockConfigService.get('AUTH_SERVICE_URL', 'localhost:50055'),
+      protoPath: '../../libs/proto/auth-service/auth.proto',
+      package: 'auth',
+      maxRetries: 3,
+      timeout: 5000,
+      healthCheckInterval: 30000,
+      circuitBreakerThreshold: 5,
+      loadBalancerStrategy: 'round-robin',
+    });
+
     this.logger.log(`Registered ${Object.keys(this.services).length} services`);
   }
 
