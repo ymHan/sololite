@@ -1,6 +1,27 @@
-# Sololite Backend
+# SoliLite Backend
 
 NestJS 기반의 마이크로서비스 아키텍처 백엔드 프로젝트입니다.
+
+## 📚 문서
+
+자세한 문서는 [docs/](./docs/) 디렉토리를 참조하세요:
+
+- [로컬 개발 가이드](./docs/README-LOCAL.md) - 로컬 개발 환경 설정
+- [배포 가이드](./docs/DEPLOYMENT.md) - 배포 및 운영 매뉴얼  
+- [스크립트 가이드](./docs/SCRIPTS.md) - 스크립트 사용법
+
+## 🚀 빠른 시작
+
+```bash
+# 개발 환경 시작
+./start.sh
+
+# 프로덕션 환경 시작
+./prod.sh
+
+# 서비스 중지
+./stop.sh
+```
 
 ## 🏗️ 아키텍처
 

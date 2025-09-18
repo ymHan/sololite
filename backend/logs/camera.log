@@ -1,16 +1,40 @@
-node:internal/modules/cjs/loader:1228
-  throw err;
-  ^
-
-Error: Cannot find module '/home/onyxsard/workspace/sololite/backend/dist/apps/api-camera/main.js'
-    at Function._resolveFilename (node:internal/modules/cjs/loader:1225:15)
-    at Function._load (node:internal/modules/cjs/loader:1055:27)
-    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
-    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:170:5)
-    at node:internal/main/run_main_module:36:49 {
-  code: 'MODULE_NOT_FOUND',
-  requireStack: []
+[Nest] 23325  - 09/18/2025, 8:13:11 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 23325  - 09/18/2025, 8:13:11 PM     LOG [InstanceLoader] AppModule dependencies initialized +22ms
+[Nest] 23325  - 09/18/2025, 8:13:11 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
+[Nest] 23325  - 09/18/2025, 8:13:11 PM     LOG [InstanceLoader] ConfigHostModule dependencies initialized +0ms
+[Nest] 23325  - 09/18/2025, 8:13:11 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +1ms
+[Nest] 23325  - 09/18/2025, 8:13:11 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (1)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23325  - 09/18/2025, 8:13:14 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (2)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23325  - 09/18/2025, 8:13:17 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (3)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23325  - 09/18/2025, 8:13:20 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (4)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23325  - 09/18/2025, 8:13:54 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (5)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23325  - 09/18/2025, 8:13:26 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (6)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23325  - 09/18/2025, 8:13:29 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (7)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23325  - 09/18/2025, 8:13:32 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (8)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23325  - 09/18/2025, 8:13:35 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (9)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23325  - 09/18/2025, 8:13:35 PM   ERROR [ExceptionHandler] Error: connect ECONNREFUSED 127.0.0.1:5432
+[90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)[39m {
+  errno: [33m-111[39m,
+  code: [32m'ECONNREFUSED'[39m,
+  syscall: [32m'connect'[39m,
+  address: [32m'127.0.0.1'[39m,
+  port: [33m5432[39m
 }
-
-Node.js v22.14.0

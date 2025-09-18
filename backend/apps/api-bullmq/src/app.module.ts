@@ -23,7 +23,7 @@ import {
   QueueSettings,
   JobMetadata,
   QueueStatistics,
-} from '@libs/entities/bullmq-service';
+} from './entities';
 
 // Controllers
 import { QueueController } from './controllers/queue.controller';

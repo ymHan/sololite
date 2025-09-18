@@ -1,16 +1,94 @@
-node:internal/modules/cjs/loader:1228
-  throw err;
-  ^
-
-Error: Cannot find module '/home/onyxsard/workspace/sololite/backend/dist/apps/api-wza-monitor/main.js'
-    at Function._resolveFilename (node:internal/modules/cjs/loader:1225:15)
-    at Function._load (node:internal/modules/cjs/loader:1055:27)
-    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
-    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:170:5)
-    at node:internal/main/run_main_module:36:49 {
-  code: 'MODULE_NOT_FOUND',
-  requireStack: []
+[Nest] 23375  - 09/18/2025, 8:13:15 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 23375  - 09/18/2025, 8:13:15 PM     LOG [InstanceLoader] BullModule dependencies initialized +17ms
+[Nest] 23375  - 09/18/2025, 8:13:15 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
+[Nest] 23375  - 09/18/2025, 8:13:15 PM     LOG [InstanceLoader] ConfigHostModule dependencies initialized +0ms
+[Nest] 23375  - 09/18/2025, 8:13:15 PM     LOG [InstanceLoader] DiscoveryModule dependencies initialized +0ms
+[Nest] 23375  - 09/18/2025, 8:13:15 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +1ms
+[Nest] 23375  - 09/18/2025, 8:13:15 PM     LOG [InstanceLoader] ScheduleModule dependencies initialized +0ms
+[Nest] 23375  - 09/18/2025, 8:13:15 PM     LOG [InstanceLoader] BullModule dependencies initialized +1ms
+[Nest] 23375  - 09/18/2025, 8:13:15 PM     LOG [InstanceLoader] BullModule dependencies initialized +0ms
+[Nest] 23375  - 09/18/2025, 8:13:15 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (1)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+ReplyError: NOAUTH Authentication required.
+    at parseError (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:179:12)
+    at parseType (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:302:14) {
+  command: { name: 'info', args: [] }
 }
-
-Node.js v22.14.0
+ReplyError: NOAUTH Authentication required.
+    at parseError (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:179:12)
+    at parseType (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:302:14) {
+  command: { name: 'info', args: [] }
+}
+ReplyError: NOAUTH Authentication required.
+    at parseError (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:179:12)
+    at parseType (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:302:14) {
+  command: { name: 'info', args: [] }
+}
+[Nest] 23375  - 09/18/2025, 8:13:18 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (2)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+ReplyError: NOAUTH Authentication required.
+    at parseError (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:179:12)
+    at parseType (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:302:14) {
+  command: { name: 'info', args: [] }
+}
+ReplyError: NOAUTH Authentication required.
+    at parseError (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:179:12)
+    at parseType (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:302:14) {
+  command: { name: 'info', args: [] }
+}
+ReplyError: NOAUTH Authentication required.
+    at parseError (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:179:12)
+    at parseType (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:302:14) {
+  command: { name: 'info', args: [] }
+}
+[Nest] 23375  - 09/18/2025, 8:13:21 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (3)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+ReplyError: NOAUTH Authentication required.
+    at parseError (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:179:12)
+    at parseType (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:302:14) {
+  command: { name: 'info', args: [] }
+}
+ReplyError: NOAUTH Authentication required.
+    at parseError (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:179:12)
+    at parseType (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:302:14) {
+  command: { name: 'info', args: [] }
+}
+[Nest] 23375  - 09/18/2025, 8:13:24 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (4)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+ReplyError: NOAUTH Authentication required.
+    at parseError (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:179:12)
+    at parseType (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:302:14) {
+  command: { name: 'info', args: [] }
+}
+[Nest] 23375  - 09/18/2025, 8:13:27 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (5)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23375  - 09/18/2025, 8:13:30 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (6)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23375  - 09/18/2025, 8:13:33 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (7)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+ReplyError: NOAUTH Authentication required.
+    at parseError (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:179:12)
+    at parseType (/home/onyxsard/workspace/sololite/backend/node_modules/.pnpm/redis-parser@3.0.0/node_modules/redis-parser/lib/parser.js:302:14) {
+  command: { name: 'info', args: [] }
+}
+[Nest] 23375  - 09/18/2025, 8:13:36 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (8)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23375  - 09/18/2025, 8:13:39 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (9)...
+Error: connect ECONNREFUSED 127.0.0.1:5432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[Nest] 23375  - 09/18/2025, 8:13:39 PM   ERROR [ExceptionHandler] Error: connect ECONNREFUSED 127.0.0.1:5432
+[90m    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)[39m {
+  errno: [33m-111[39m,
+  code: [32m'ECONNREFUSED'[39m,
+  syscall: [32m'connect'[39m,
+  address: [32m'127.0.0.1'[39m,
+  port: [33m5432[39m
+}

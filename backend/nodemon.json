@@ -1,0 +1,11 @@
+{
+  "watch": ["libs/proto"],
+  "ext": "proto",
+  "ignore": ["libs/generated/**/*"],
+  "exec": "./libs/proto/compile.sh",
+  "env": {
+    "NODE_ENV": "development"
+  },
+  "verbose": true,
+  "delay": 1000
+}

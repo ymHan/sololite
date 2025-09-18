@@ -26,15 +26,16 @@ nx test api-media-router
 
 ## 환경 변수
 
-- `DATABASE_URL`: PostgreSQL 연결 URL
 - `REDIS_HOST`: Redis 호스트
 - `REDIS_PORT`: Redis 포트
 - `REDIS_PASSWORD`: Redis 비밀번호
-- `WZA_MONITOR_GRPC_URL`: Wza Monitor gRPC 서비스 URL
+- `WZA_MONITOR_GRPC_URL`: Wza Monitor gRPC 서비스 URL (데이터베이스 작업용)
 - `PORT`: HTTP 서버 포트 (기본: 3004)
 - `GRPC_BIND`: gRPC 서버 바인딩 (기본: 0.0.0.0:50057)
 - `SIGNATURE_SECRET_KEY`: URL 서명용 비밀키
 - `CORS_ORIGIN`: CORS 허용 오리진
+
+**참고**: 이 서비스는 직접적인 데이터베이스 연결을 사용하지 않습니다. 모든 데이터 작업은 `wza_service`와의 gRPC 통신을 통해 수행됩니다.
 
 ## API
 
