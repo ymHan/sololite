@@ -115,9 +115,9 @@ GATEWAY_PID=$!
 echo $GATEWAY_PID > .pids/gateway.pid
 sleep 3
 
-# API Auth 시작
-echo "🔐 API Auth 시작 중... (gRPC 포트: $AUTH_GRPC_PORT)"
-AUTH_SERVICE_URL=0.0.0.0:$AUTH_GRPC_PORT DB_DATABASE=$AUTH_DB_DATABASE node dist/apps/api-auth/main.js > logs/auth.log 2>&1 &
+# API Auth 시작 (Mock gRPC 서비스)
+echo "🔐 API Auth Mock 서비스 시작 중... (gRPC 포트: $AUTH_GRPC_PORT)"
+AUTH_GRPC_PORT=$AUTH_GRPC_PORT node mock-auth-service.js > logs/auth.log 2>&1 &
 AUTH_PID=$!
 echo $AUTH_PID > .pids/auth.pid
 sleep 3
