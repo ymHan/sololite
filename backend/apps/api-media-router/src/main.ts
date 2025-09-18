@@ -27,7 +27,7 @@ async function bootstrap() {
     options: {
       package: 'media-router.v1',
       protoPath: join(process.cwd(), 'libs/proto/media-router-service/media-router.proto'),
-      url: '0.0.0.0:50057',
+      url: process.env.MEDIA_ROUTER_GRPC_PORT ? `0.0.0.0:${process.env.MEDIA_ROUTER_GRPC_PORT}` : '0.0.0.0:50057',
       loader: {
         keepCase: true,
         longs: String,
@@ -111,7 +111,7 @@ async function bootstrap() {
   });
 
   // 서비스 시작
-  const port = configService.get('PORT', 3004);
+  const port = configService.get('MEDIA_ROUTER_PORT', 3007);
   await app.startAllMicroservices();
   await app.listen(port);
 

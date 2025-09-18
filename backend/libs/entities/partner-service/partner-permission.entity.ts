@@ -9,6 +9,7 @@ import {
   JoinColumn,
   Index,
   Unique,
+  BeforeUpdate,
 } from 'typeorm';
 import { Partner } from './partner.entity';
 
@@ -185,5 +186,17 @@ export class PartnerPermission {
   getResource(): string {
     const parts = this.permission_key.split('.');
     return parts.length > 2 ? parts.slice(1, -1).join('.') : '';
+  }
+
+  // =====================================================================
+  // TypeORM 이벤트 (SQL 트리거 대체)
+  // =====================================================================
+
+  /**
+   * 업데이트 전 자동 실행 (SQL의 set_updated_at 트리거 대체)
+   */
+  @BeforeUpdate()
+  updateTimestamp(): void {
+    this.updated_at = new Date();
   }
 }

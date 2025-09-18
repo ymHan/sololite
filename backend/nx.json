@@ -19,5 +19,53 @@
       "exclude": ["apps-e2e/**/*"]
     }
   ],
-  "workspaceLayout": { "appsDir": "apps", "libsDir": "libs" }
+  "workspaceLayout": { "appsDir": "apps", "libsDir": "libs" },
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "production": [
+      "default",
+      "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
+      "!{projectRoot}/tsconfig.spec.json",
+      "!{projectRoot}/jest.config.[jt]s",
+      "!{projectRoot}/src/test-setup.[jt]s",
+      "!{projectRoot}/test-setup.[jt]s",
+      "!{projectRoot}/.eslintrc.json",
+      "!{projectRoot}/eslint.config.js"
+    ],
+    "sharedGlobals": []
+  },
+  "targetDefaults": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
+    },
+    "proto:compile": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "./libs/proto/compile.sh",
+        "cwd": "."
+      }
+    },
+    "proto:watch": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "nodemon --watch libs/proto --ext proto --exec './libs/proto/compile.sh'",
+        "cwd": "."
+      }
+    },
+    "seed:partner": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node -e \"require('./dist/apps/api-partner/main.js').runSeed();\"",
+        "cwd": "."
+      }
+    },
+    "seed:partner:reset": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node -e \"require('./dist/apps/api-partner/main.js').runSeedReset();\"",
+        "cwd": "."
+      }
+    }
+  }
 }

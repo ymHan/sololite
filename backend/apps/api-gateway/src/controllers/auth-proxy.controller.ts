@@ -126,11 +126,43 @@ export class AuthProxyController {
   async logout(@Body() logoutRequest: any) {
     this.logger.debug('Logout request received');
     
-    // TODO: Call auth service
-    return {
-      success: true,
-      message: 'Logged out successfully',
-    };
+    try {
+      const authClient = this.serviceRegistry.getGrpcClient('auth-service');
+      if (!authClient) {
+        this.logger.error('Auth service client not available');
+        return {
+          success: false,
+          error: 'Auth service unavailable',
+        };
+      }
+
+      const response: any = await new Promise((resolve, reject) => {
+        authClient.Logout({
+          accessToken: logoutRequest.accessToken,
+          reason: logoutRequest.reason || 'user_logout',
+        }, (error: any, result: any) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        });
+      });
+
+      this.logger.debug('Logout gRPC response received:', response);
+
+      return {
+        success: true,
+        message: 'Logged out successfully',
+        sessionId: response?.sessionId,
+      };
+    } catch (error) {
+      this.logger.error('Logout failed:', error);
+      return {
+        success: false,
+        error: error.message || 'Logout failed',
+      };
+    }
   }
 
   @Post('refresh')
@@ -150,12 +182,43 @@ export class AuthProxyController {
   async refreshToken(@Body() refreshRequest: any) {
     this.logger.debug('Refresh token request received');
     
-    // TODO: Call auth service
-    return {
-      accessToken: 'new-mock-access-token',
-      refreshToken: 'new-mock-refresh-token',
-      expiresIn: 3600,
-    };
+    try {
+      const authClient = this.serviceRegistry.getGrpcClient('auth-service');
+      if (!authClient) {
+        this.logger.error('Auth service client not available');
+        return {
+          success: false,
+          error: 'Auth service unavailable',
+        };
+      }
+
+      const response: any = await new Promise((resolve, reject) => {
+        authClient.RefreshToken({
+          refreshToken: refreshRequest.refreshToken,
+        }, (error: any, result: any) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        });
+      });
+
+      this.logger.debug('Refresh token gRPC response received:', response);
+
+      return {
+        success: true,
+        accessToken: response?.accessToken,
+        refreshToken: response?.refreshToken,
+        expiresIn: response?.expiresIn,
+      };
+    } catch (error) {
+      this.logger.error('Refresh token failed:', error);
+      return {
+        success: false,
+        error: error.message || 'Token refresh failed',
+      };
+    }
   }
 
   // =====================================================================
@@ -184,14 +247,50 @@ export class AuthProxyController {
   async createUser(@Body() createUserRequest: any) {
     this.logger.debug('Create user request received');
     
-    // TODO: Call auth service
-    return {
-      id: 'user-123',
-      email: createUserRequest.email,
-      displayName: createUserRequest.displayName,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    };
+    try {
+      const authClient = this.serviceRegistry.getGrpcClient('auth-service');
+      if (!authClient) {
+        this.logger.error('Auth service client not available');
+        return {
+          success: false,
+          error: 'Auth service unavailable',
+        };
+      }
+
+      const response: any = await new Promise((resolve, reject) => {
+        authClient.CreateUser({
+          partnerId: createUserRequest.partnerId,
+          email: createUserRequest.email,
+          password: createUserRequest.password,
+          displayName: createUserRequest.displayName,
+          isSystem: createUserRequest.isSystem || false,
+          roleIds: createUserRequest.roleIds || [],
+        }, (error: any, result: any) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        });
+      });
+
+      this.logger.debug('Create user gRPC response received:', response);
+
+      return {
+        success: true,
+        id: response?.id,
+        email: response?.email,
+        displayName: response?.displayName,
+        status: response?.status || 'pending',
+        createdAt: response?.createdAt || new Date().toISOString(),
+      };
+    } catch (error) {
+      this.logger.error('Create user failed:', error);
+      return {
+        success: false,
+        error: error.message || 'User creation failed',
+      };
+    }
   }
 
   @Get('users')
@@ -205,21 +304,46 @@ export class AuthProxyController {
   async listUsers(@Query() query: any) {
     this.logger.debug('List users request received');
     
-    // TODO: Call auth service
-    return {
-      users: [
-        {
-          id: 'user-1',
-          email: 'admin@example.com',
-          displayName: 'Admin User',
-          status: 'active',
-          createdAt: new Date().toISOString(),
-        },
-      ],
-      total: 1,
-      page: query.page || 1,
-      limit: query.limit || 10,
-    };
+    try {
+      const authClient = this.serviceRegistry.getGrpcClient('auth-service');
+      if (!authClient) {
+        this.logger.error('Auth service client not available');
+        return {
+          success: false,
+          error: 'Auth service unavailable',
+        };
+      }
+
+      const response: any = await new Promise((resolve, reject) => {
+        authClient.ListUsers({
+          page: query.page || 1,
+          limit: query.limit || 10,
+          search: query.search || '',
+        }, (error: any, result: any) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        });
+      });
+
+      this.logger.debug('List users gRPC response received:', response);
+
+      return {
+        success: true,
+        users: response?.users || [],
+        total: response?.total || 0,
+        page: query.page || 1,
+        limit: query.limit || 10,
+      };
+    } catch (error) {
+      this.logger.error('List users failed:', error);
+      return {
+        success: false,
+        error: error.message || 'Failed to list users',
+      };
+    }
   }
 
   @Get('users/:id')
@@ -232,14 +356,46 @@ export class AuthProxyController {
   async getUser(@Param('id') id: string) {
     this.logger.debug(`Get user request received for ID: ${id}`);
     
-    // TODO: Call auth service
-    return {
-      id,
-      email: 'user@example.com',
-      displayName: 'John Doe',
-      status: 'active',
-      createdAt: new Date().toISOString(),
-    };
+    try {
+      const authClient = this.serviceRegistry.getGrpcClient('auth-service');
+      if (!authClient) {
+        this.logger.error('Auth service client not available');
+        return {
+          success: false,
+          error: 'Auth service unavailable',
+        };
+      }
+
+      const response: any = await new Promise((resolve, reject) => {
+        authClient.GetUser({
+          id: id,
+        }, (error: any, result: any) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        });
+      });
+
+      this.logger.debug('Get user gRPC response received:', response);
+
+      return {
+        success: true,
+        id: response?.id,
+        email: response?.email,
+        displayName: response?.displayName,
+        status: response?.status,
+        createdAt: response?.createdAt,
+        updatedAt: response?.updatedAt,
+      };
+    } catch (error) {
+      this.logger.error('Get user failed:', error);
+      return {
+        success: false,
+        error: error.message || 'Failed to get user',
+      };
+    }
   }
 
   @Put('users/:id')
@@ -262,12 +418,48 @@ export class AuthProxyController {
   async updateUser(@Param('id') id: string, @Body() updateRequest: any) {
     this.logger.debug(`Update user request received for ID: ${id}`);
     
-    // TODO: Call auth service
-    return {
-      id,
-      ...updateRequest,
-      updatedAt: new Date().toISOString(),
-    };
+    try {
+      const authClient = this.serviceRegistry.getGrpcClient('auth-service');
+      if (!authClient) {
+        this.logger.error('Auth service client not available');
+        return {
+          success: false,
+          error: 'Auth service unavailable',
+        };
+      }
+
+      const response: any = await new Promise((resolve, reject) => {
+        authClient.UpdateUser({
+          id: id,
+          email: updateRequest.email,
+          displayName: updateRequest.displayName,
+          status: updateRequest.status,
+        }, (error: any, result: any) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        });
+      });
+
+      this.logger.debug('Update user gRPC response received:', response);
+
+      return {
+        success: true,
+        id: response?.id,
+        email: response?.email,
+        displayName: response?.displayName,
+        status: response?.status,
+        updatedAt: response?.updatedAt || new Date().toISOString(),
+      };
+    } catch (error) {
+      this.logger.error('Update user failed:', error);
+      return {
+        success: false,
+        error: error.message || 'Failed to update user',
+      };
+    }
   }
 
   @Delete('users/:id')
@@ -280,11 +472,42 @@ export class AuthProxyController {
   async deleteUser(@Param('id') id: string) {
     this.logger.debug(`Delete user request received for ID: ${id}`);
     
-    // TODO: Call auth service
-    return {
-      success: true,
-      message: 'User deleted successfully',
-    };
+    try {
+      const authClient = this.serviceRegistry.getGrpcClient('auth-service');
+      if (!authClient) {
+        this.logger.error('Auth service client not available');
+        return {
+          success: false,
+          error: 'Auth service unavailable',
+        };
+      }
+
+      const response: any = await new Promise((resolve, reject) => {
+        authClient.DeleteUser({
+          id: id,
+        }, (error: any, result: any) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        });
+      });
+
+      this.logger.debug('Delete user gRPC response received:', response);
+
+      return {
+        success: true,
+        message: 'User deleted successfully',
+        deletedAt: response?.deletedAt || new Date().toISOString(),
+      };
+    } catch (error) {
+      this.logger.error('Delete user failed:', error);
+      return {
+        success: false,
+        error: error.message || 'Failed to delete user',
+      };
+    }
   }
 
   @Post('users/:id/lock')

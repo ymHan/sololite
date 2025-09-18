@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bullmq';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { CacheModule } from '@nestjs/cache-manager';
@@ -45,15 +44,6 @@ import { RateLimitInterceptor } from './interceptors/rate-limit.interceptor';
         },
       },
     ]),
-    TypeOrmModule.forRootAsync({
-      useFactory: () => ({
-        type: 'postgres',
-        url: process.env.DATABASE_URL, // postgres://user:pass@vip:5432/media_router_db
-        autoLoadEntities: false,
-        synchronize: false,
-        ssl: false,
-      }),
-    }),
   ],
   controllers: [MediaRouterController],
   providers: [

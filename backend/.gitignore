@@ -34,6 +34,13 @@ yarn-error.log
 testem.log
 /typings
 
+# Package manager files
+package-lock.json
+yarn.lock
+.npmrc
+.yarnrc
+.yarnrc.yml
+
 # System Files
 .DS_Store
 Thumbs.db
@@ -45,4 +52,30 @@ Thumbs.db
 
 .nx/installation
 
-# .env
+# .env.env.local
+
+# Environment files (Security - Contains sensitive data)
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+.env.staging
+
+# Service-specific environment files
+apps/*/.env
+apps/*/.env.local
+apps/*/.env.development
+apps/*/.env.production
+
+# Keep example files for reference
+!env.example
+!env.services.example
+!apps/*/env.example
+
+# Encryption keys (Security - Never commit these!)
+.env.key
+.env.*.key
+*.key
+
+logs/

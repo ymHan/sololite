@@ -9,11 +9,14 @@ import { CameraModule } from './modules/camera.module';
     TypeOrmModule.forRootAsync({
       useFactory: () => ({
         type: 'postgres',
-        url: process.env.DATABASE_URL, // postgres://user:pass@host:port/camera_db
-        autoLoadEntities: true,
-        synchronize: false, // 프로덕션에서는 false
-        ssl: false,
-        logging: process.env.NODE_ENV === 'development',
+        host: process.env['DB_WRITE_HOST'] || 'localhost',
+        port: parseInt(process.env['DB_WRITE_PORT'], 10) || 5432,
+        username: process.env['DB_WRITE_USERNAME'] || 'postgres',
+        password: process.env['DB_WRITE_PASSWORD'] || 'password',
+        database: process.env['CAMERA_DB_NAME'] || 'camera_service',
+        entities: [__dirname + '/../../libs/entities/camera-service/*.entity.js'],
+        synchronize: process.env['NODE_ENV'] !== 'production',
+        logging: process.env['NODE_ENV'] === 'development',
       }),
     }),
     CameraModule,

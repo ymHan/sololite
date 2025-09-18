@@ -9,6 +9,7 @@ import {
   JoinColumn,
   Index,
   Unique,
+  BeforeUpdate,
 } from 'typeorm';
 import { Partner } from './partner.entity';
 
@@ -164,5 +165,17 @@ export class PartnerSetting {
    */
   isValueEqual(value: any): boolean {
     return JSON.stringify(this.setting_value) === JSON.stringify(value);
+  }
+
+  // =====================================================================
+  // TypeORM 이벤트 (SQL 트리거 대체)
+  // =====================================================================
+
+  /**
+   * 업데이트 전 자동 실행 (SQL의 set_updated_at 트리거 대체)
+   */
+  @BeforeUpdate()
+  updateTimestamp(): void {
+    this.updated_at = new Date();
   }
 }

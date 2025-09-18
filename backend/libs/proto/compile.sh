@@ -9,6 +9,7 @@ set -e
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 echo -e "${GREEN}🚀 Proto 파일 컴파일 시작...${NC}"
@@ -21,26 +22,41 @@ OUTPUT_DIR="$PROJECT_ROOT/libs/generated"
 # 출력 디렉토리 생성
 mkdir -p "$OUTPUT_DIR"
 
+# 타임스탬프
+TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
+echo -e "${BLUE}📅 컴파일 시간: $TIMESTAMP${NC}"
+
 # TypeScript/JavaScript 컴파일
-if command -v protoc-gen-ts_proto &> /dev/null; then
+if [ -f "./node_modules/.bin/protoc" ]; then
     echo -e "${YELLOW}📝 TypeScript 컴파일 중...${NC}"
     
-    # common proto 컴파일
-    protoc \
-        --plugin=protoc-gen-ts_proto=./node_modules/.bin/protoc-gen-ts_proto \
-        --ts_proto_out="$OUTPUT_DIR/typescript" \
-        --ts_proto_opt=esModuleInterop=true \
-        --ts_proto_opt=forceLong=string \
-        --ts_proto_opt=useOptionals=messages \
-        --ts_proto_opt=oneof=unions \
-        --proto_path="$PROTO_DIR" \
-        "$PROTO_DIR"/common/*.proto \
-        "$PROTO_DIR"/basic-service/*.proto
+    # 모든 proto 파일 컴파일
+    for proto_dir in "$PROTO_DIR"/*; do
+        if [ -d "$proto_dir" ]; then
+            service_name=$(basename "$proto_dir")
+            echo -e "${BLUE}  📁 $service_name 서비스 컴파일 중...${NC}"
+            
+            # TypeScript 컴파일
+            if ls "$proto_dir"/*.proto 1> /dev/null 2>&1; then
+                # 출력 디렉토리 생성
+                mkdir -p "$OUTPUT_DIR/typescript/$service_name"
+                
+                ./node_modules/.bin/protoc \
+                    --plugin=protoc-gen-ts=./node_modules/.bin/protoc-gen-ts \
+                    --ts_out="$OUTPUT_DIR/typescript/$service_name" \
+                    --proto_path="$PROTO_DIR" \
+                    "$proto_dir"/*.proto
+                echo -e "${GREEN}    ✅ $service_name 컴파일 완료${NC}"
+            else
+                echo -e "${YELLOW}    ⚠️  $service_name: proto 파일 없음${NC}"
+            fi
+        fi
+    done
     
     echo -e "${GREEN}✅ TypeScript 컴파일 완료${NC}"
 else
-    echo -e "${RED}❌ protoc-gen-ts_proto가 설치되지 않았습니다.${NC}"
-    echo -e "${YELLOW}💡 설치 방법: npm install -g ts-proto${NC}"
+    echo -e "${RED}❌ protoc가 설치되지 않았습니다.${NC}"
+    echo -e "${YELLOW}💡 설치 방법: npm install --save-dev @protobuf-ts/protoc${NC}"
 fi
 
 # Go 컴파일

@@ -3,21 +3,13 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { AppModule } from './app.module';
-import {
-  bootstrapApp,
-  CommonLoggerModule,
-  AllExceptionsFilter,
-  RequestIdMiddleware,
-} from './libs/mock-common';
+import { GlobalExceptionFilter } from '@libs/common/filters';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
   });
   const configService = app.get(ConfigService);
-
-  // 공통 로거 모듈 적용
-  app.get(CommonLoggerModule);
 
   // 글로벌 파이프 설정
   app.useGlobalPipes(
@@ -29,12 +21,7 @@ async function bootstrap() {
   );
 
   // 공통 예외 필터 적용
-  const allExceptionsFilter = app.get(AllExceptionsFilter);
-  app.useGlobalFilters(allExceptionsFilter);
-
-  // 공통 미들웨어 적용
-  const requestIdMiddleware = app.get(RequestIdMiddleware);
-  app.use(requestIdMiddleware.use.bind(requestIdMiddleware));
+  app.useGlobalFilters(new GlobalExceptionFilter());
 
   // gRPC 마이크로서비스 설정 (내부 서비스용)
   const grpcOptions: MicroserviceOptions = {
@@ -66,20 +53,12 @@ async function bootstrap() {
     });
   });
 
-  // 공통 부트스트랩 유틸리티 사용
-  await bootstrapApp(app, {
-    serviceName: 'SoliLite BullMQ Service',
-    defaultPort: 3002,
-    swaggerTitle: 'SoliLite BullMQ Service',
-    swaggerDescription: 'SoliLite 큐 관리 및 예약 서비스',
-    swaggerTags: [
-      { name: 'Queue', description: '큐 관리 API' },
-      { name: 'Reservation', description: '예약 관리 API' },
-      { name: 'Channel', description: '채널 관리 API' },
-      { name: 'Health', description: '헬스체크 API' },
-    ],
-    enableCors: true,
-  });
+  // CORS 설정
+  app.enableCors();
+
+  // 서비스 시작
+  const port = configService.get('PORT', 3006);
+  await app.listen(port);
 
   // gRPC 마이크로서비스 시작
   await app.startAllMicroservices();

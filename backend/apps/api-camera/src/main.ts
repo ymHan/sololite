@@ -24,7 +24,7 @@ async function bootstrap() {
       options: {
         package: 'camera',
         protoPath: join(__dirname, '../../../libs/proto/camera-service/camera.proto'),
-        url: process.env.GRPC_URL || '0.0.0.0:50051',
+        url: process.env.CAMERA_GRPC_PORT ? `0.0.0.0:${process.env.CAMERA_GRPC_PORT}` : '0.0.0.0:50053',
         loader: {
           keepCase: true,
           longs: String,
@@ -48,7 +48,7 @@ async function bootstrap() {
     // gRPC 서비스 시작
     await app.listen();
 
-    logger.log(`🎥 Camera Service started on gRPC port ${process.env.GRPC_URL || '0.0.0.0:50051'}`);
+    logger.log(`🎥 Camera Service started on gRPC port ${process.env.CAMERA_GRPC_PORT ? `0.0.0.0:${process.env.CAMERA_GRPC_PORT}` : '0.0.0.0:50053'}`);
     logger.log(`📊 Database: ${process.env.DATABASE_URL?.split('@')[1] || 'localhost'}`);
     logger.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
   } catch (error) {
