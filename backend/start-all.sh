@@ -33,7 +33,7 @@ CAMERA_PORT=$CAMERA_PORT npx nx serve api-camera &
 echo "🤝 API Partner 시작 중... (포트: $PARTNER_PORT)"
 PARTNER_PORT=$PARTNER_PORT npx nx serve api-partner &
 
-echo "📊 API WZA Monitor 시작 중... (포트: $WZA_MONITOR_PORT)"ㅌㅌ
+echo "📊 API WZA Monitor 시작 중... (포트: $WZA_MONITOR_PORT)"
 WZA_MONITOR_PORT=$WZA_MONITOR_PORT npx nx serve api-wza-monitor &
 
 echo "⚡ API BullMQ 시작 중... (포트: $BULLMQ_PORT)"
