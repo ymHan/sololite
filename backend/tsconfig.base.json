@@ -31,5 +31,5 @@
     }
   },
   "exclude": ["node_modules", "tmp"],
-  "include": ["libs/**/*", "apps/**/*"]
+  "include": ["libs/**/*"]
 }

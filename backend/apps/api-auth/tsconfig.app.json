@@ -1,5 +1,4 @@
 {
-  "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
     "types": ["node"],
@@ -16,15 +15,21 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "moduleResolution": "node",
-    "baseUrl": ".",
+    "baseUrl": "../../",
     "paths": {
-      "@libs/common": ["../../libs/common/src/index.ts"],
-      "@libs/entities": ["../../libs/entities/src/index.ts"],
-      "@libs/proto": ["../../libs/proto/src/index.ts"],
-      "@libs/grpc": ["../../libs/grpc/src/index.ts"]
-    }
+      "@libs/common/*": ["libs/common/*"],
+      "@libs/entities/*": ["libs/entities/*"],
+      "@libs/proto/*": ["libs/proto/*"],
+      "@libs/grpc/*": ["libs/grpc/*"]
+    },
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "sourceMap": true,
+    "declaration": false,
+    "removeComments": true
   },
-  "files": ["../../node_modules/@nx/node/index.d.ts"],
   "exclude": ["jest.config.ts", "src/**/*.spec.ts", "src/**/*.test.ts"],
   "include": ["src/**/*.ts"]
 }
