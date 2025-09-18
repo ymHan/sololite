@@ -1,0 +1,37 @@
+[Unit]
+Description=SoliLite API BullMQ Service
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=sololite
+Group=sololite
+WorkingDirectory=/opt/sololite
+ExecStart=/usr/bin/node dist/apps/api-bullmq/main.js
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sololite-bullmq
+
+# Environment variables
+Environment=NODE_ENV=production
+Environment=BULLMQ_SERVICE_URL=0.0.0.0:50055
+Environment=BULLMQ_HTTP_PORT=3006
+Environment=DB_HOST=192.168.1.123
+Environment=DB_PORT=5432
+Environment=DB_USERNAME=postgres
+Environment=DB_PASSWORD=password
+Environment=DB_DATABASE=bullmq_service
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/sololite
+ReadWritePaths=/var/log/sololite
+
+[Install]
+WantedBy=multi-user.target
