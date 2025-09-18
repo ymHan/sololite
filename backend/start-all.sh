@@ -122,19 +122,12 @@ AUTH_PID=$!
 echo $AUTH_PID > .pids/auth.pid
 sleep 3
 
-# 나머지 서비스들은 Mock 서버로 시작 (개발용)
-echo "👤 API Admin Mock 서버 시작 중... (포트: 3002)"
-node -e "
-const http = require('http');
-const server = http.createServer((req, res) => {
-  res.writeHead(200, {'Content-Type': 'application/json'});
-  res.end(JSON.stringify({status: 'ok', service: 'api-admin', port: 3002}));
-});
-server.listen(3002, () => console.log('Admin mock service started on port 3002'));
-" > logs/admin.log 2>&1 &
+# API Admin 시작 (Mock gRPC 서비스)
+echo "👤 API Admin Mock 서비스 시작 중... (gRPC 포트: 50052)"
+ADMIN_GRPC_PORT=50052 node mock-admin-service.js > logs/admin.log 2>&1 &
 ADMIN_PID=$!
 echo $ADMIN_PID > .pids/admin.pid
-sleep 2
+sleep 3
 
 echo "📹 API Camera Mock 서버 시작 중... (포트: 3003)"
 node -e "

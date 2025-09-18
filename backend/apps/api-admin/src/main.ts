@@ -9,12 +9,12 @@ async function bootstrap() {
     options: {
       package: 'admin',
       protoPath: join(__dirname, '../../../libs/generated/admin-service/admin.proto'),
-      url: process.env.ADMIN_SERVICE_URL || '0.0.0.0:50053',
+      url: process.env.ADMIN_GRPC_PORT ? `0.0.0.0:${process.env.ADMIN_GRPC_PORT}` : '0.0.0.0:50052',
     },
   });
 
   await app.listen();
-  console.log(`Admin service is running on ${process.env.ADMIN_SERVICE_URL || '0.0.0.0:50053'}`);
+  console.log(`Admin service is running on ${process.env.ADMIN_GRPC_PORT ? `0.0.0.0:${process.env.ADMIN_GRPC_PORT}` : '0.0.0.0:50052'}`);
 }
 
 bootstrap();

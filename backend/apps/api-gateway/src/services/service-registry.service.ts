@@ -37,7 +37,7 @@ export class ServiceRegistryService implements OnModuleInit {
     // Admin Service
     this.registerService({
       name: 'admin-service',
-      url: this.mockConfigService.get('ADMIN_SERVICE_URL', 'localhost:50051'),
+      url: this.mockConfigService.get('ADMIN_SERVICE_URL', 'localhost:50052'),
       protoPath: '../../libs/proto/admin-service/admin.proto',
       package: 'admin',
       maxRetries: 3,

@@ -1,27 +1,13 @@
-[Nest] 144848  - 09/18/2025, 1:57:54 PM     LOG [NestFactory] Starting Nest application...
-[Nest] 144848  - 09/18/2025, 1:57:54 PM     LOG [InstanceLoader] AppModule dependencies initialized +50ms
-[Nest] 144848  - 09/18/2025, 1:57:54 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
-[Nest] 144848  - 09/18/2025, 1:57:54 PM     LOG [InstanceLoader] ConfigHostModule dependencies initialized +1ms
-[Nest] 144848  - 09/18/2025, 1:57:54 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +1ms
-[Nest] 144848  - 09/18/2025, 1:57:54 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +0ms
-[Nest] 144848  - 09/18/2025, 1:57:54 PM     LOG [InstanceLoader] JwtModule dependencies initialized +1ms
+[Nest] 177839  - 09/18/2025, 2:56:28 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 177839  - 09/18/2025, 2:56:28 PM     LOG [InstanceLoader] AppModule dependencies initialized +31ms
+[Nest] 177839  - 09/18/2025, 2:56:28 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
+[Nest] 177839  - 09/18/2025, 2:56:28 PM     LOG [InstanceLoader] ConfigHostModule dependencies initialized +1ms
+[Nest] 177839  - 09/18/2025, 2:56:28 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +1ms
+[Nest] 177839  - 09/18/2025, 2:56:28 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +0ms
+[Nest] 177839  - 09/18/2025, 2:56:28 PM     LOG [InstanceLoader] JwtModule dependencies initialized +0ms
 query: SELECT version()
 query: SELECT * FROM current_schema()
-[Nest] 144848  - 09/18/2025, 1:57:54 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (1)...
-SyntaxError: Invalid or unexpected token
-    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
-    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
-    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
-    at Module._compile (node:internal/modules/cjs/loader:1536:5)
-    at Object..js (node:internal/modules/cjs/loader:1706:10)
-    at Module.load (node:internal/modules/cjs/loader:1289:32)
-    at Function._load (node:internal/modules/cjs/loader:1108:12)
-    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
-    at Module.require (node:internal/modules/cjs/loader:1311:12)
-query: SELECT version()
-query: SELECT * FROM current_schema()
-[Nest] 144848  - 09/18/2025, 1:57:57 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (2)...
+[Nest] 177839  - 09/18/2025, 2:56:28 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (1)...
 SyntaxError: Unexpected token 'export'
     at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
     at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
@@ -35,49 +21,7 @@ SyntaxError: Unexpected token 'export'
     at Module.require (node:internal/modules/cjs/loader:1311:12)
 query: SELECT version()
 query: SELECT * FROM current_schema()
-[Nest] 144848  - 09/18/2025, 1:58:00 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (3)...
-SyntaxError: Invalid or unexpected token
-    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
-    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
-    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
-    at Module._compile (node:internal/modules/cjs/loader:1536:5)
-    at Object..js (node:internal/modules/cjs/loader:1706:10)
-    at Module.load (node:internal/modules/cjs/loader:1289:32)
-    at Function._load (node:internal/modules/cjs/loader:1108:12)
-    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
-    at Module.require (node:internal/modules/cjs/loader:1311:12)
-query: SELECT version()
-query: SELECT * FROM current_schema()
-[Nest] 144848  - 09/18/2025, 1:58:03 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (4)...
-SyntaxError: Invalid or unexpected token
-    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
-    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
-    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
-    at Module._compile (node:internal/modules/cjs/loader:1536:5)
-    at Object..js (node:internal/modules/cjs/loader:1706:10)
-    at Module.load (node:internal/modules/cjs/loader:1289:32)
-    at Function._load (node:internal/modules/cjs/loader:1108:12)
-    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
-    at Module.require (node:internal/modules/cjs/loader:1311:12)
-query: SELECT version()
-query: SELECT * FROM current_schema()
-[Nest] 144848  - 09/18/2025, 1:58:06 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (5)...
-SyntaxError: Invalid or unexpected token
-    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
-    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
-    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
-    at Module._compile (node:internal/modules/cjs/loader:1536:5)
-    at Object..js (node:internal/modules/cjs/loader:1706:10)
-    at Module.load (node:internal/modules/cjs/loader:1289:32)
-    at Function._load (node:internal/modules/cjs/loader:1108:12)
-    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
-    at Module.require (node:internal/modules/cjs/loader:1311:12)
-query: SELECT version()
-query: SELECT * FROM current_schema()
-[Nest] 144848  - 09/18/2025, 1:58:09 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (6)...
+[Nest] 177839  - 09/18/2025, 2:56:31 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (2)...
 SyntaxError: Unexpected token 'export'
     at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
     at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
@@ -91,35 +35,7 @@ SyntaxError: Unexpected token 'export'
     at Module.require (node:internal/modules/cjs/loader:1311:12)
 query: SELECT version()
 query: SELECT * FROM current_schema()
-[Nest] 144848  - 09/18/2025, 1:58:13 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (7)...
-SyntaxError: Invalid or unexpected token
-    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
-    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
-    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
-    at Module._compile (node:internal/modules/cjs/loader:1536:5)
-    at Object..js (node:internal/modules/cjs/loader:1706:10)
-    at Module.load (node:internal/modules/cjs/loader:1289:32)
-    at Function._load (node:internal/modules/cjs/loader:1108:12)
-    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
-    at Module.require (node:internal/modules/cjs/loader:1311:12)
-query: SELECT version()
-query: SELECT * FROM current_schema()
-[Nest] 144848  - 09/18/2025, 1:58:16 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (8)...
-SyntaxError: Invalid or unexpected token
-    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
-    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
-    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
-    at Module._compile (node:internal/modules/cjs/loader:1536:5)
-    at Object..js (node:internal/modules/cjs/loader:1706:10)
-    at Module.load (node:internal/modules/cjs/loader:1289:32)
-    at Function._load (node:internal/modules/cjs/loader:1108:12)
-    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
-    at Module.require (node:internal/modules/cjs/loader:1311:12)
-query: SELECT version()
-query: SELECT * FROM current_schema()
-[Nest] 144848  - 09/18/2025, 1:58:19 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (9)...
+[Nest] 177839  - 09/18/2025, 2:56:34 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (3)...
 SyntaxError: Unexpected token 'export'
     at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
     at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
@@ -131,7 +47,91 @@ SyntaxError: Unexpected token 'export'
     at TracingChannel.traceSync (node:diagnostics_channel:322:14)
     at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
     at Module.require (node:internal/modules/cjs/loader:1311:12)
-[Nest] 144848  - 09/18/2025, 1:58:19 PM   ERROR [ExceptionHandler] SyntaxError: Unexpected token 'export'
+query: SELECT version()
+query: SELECT * FROM current_schema()
+[Nest] 177839  - 09/18/2025, 2:56:37 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (4)...
+SyntaxError: Unexpected token 'export'
+    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
+    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
+    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
+    at Module._compile (node:internal/modules/cjs/loader:1536:5)
+    at Object..js (node:internal/modules/cjs/loader:1706:10)
+    at Module.load (node:internal/modules/cjs/loader:1289:32)
+    at Function._load (node:internal/modules/cjs/loader:1108:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
+    at Module.require (node:internal/modules/cjs/loader:1311:12)
+query: SELECT version()
+query: SELECT * FROM current_schema()
+[Nest] 177839  - 09/18/2025, 2:56:40 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (5)...
+SyntaxError: Unexpected token 'export'
+    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
+    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
+    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
+    at Module._compile (node:internal/modules/cjs/loader:1536:5)
+    at Object..js (node:internal/modules/cjs/loader:1706:10)
+    at Module.load (node:internal/modules/cjs/loader:1289:32)
+    at Function._load (node:internal/modules/cjs/loader:1108:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
+    at Module.require (node:internal/modules/cjs/loader:1311:12)
+query: SELECT version()
+query: SELECT * FROM current_schema()
+[Nest] 177839  - 09/18/2025, 2:56:43 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (6)...
+SyntaxError: Unexpected token 'export'
+    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
+    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
+    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
+    at Module._compile (node:internal/modules/cjs/loader:1536:5)
+    at Object..js (node:internal/modules/cjs/loader:1706:10)
+    at Module.load (node:internal/modules/cjs/loader:1289:32)
+    at Function._load (node:internal/modules/cjs/loader:1108:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
+    at Module.require (node:internal/modules/cjs/loader:1311:12)
+query: SELECT version()
+query: SELECT * FROM current_schema()
+[Nest] 177839  - 09/18/2025, 2:56:46 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (7)...
+SyntaxError: Unexpected token 'export'
+    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
+    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
+    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
+    at Module._compile (node:internal/modules/cjs/loader:1536:5)
+    at Object..js (node:internal/modules/cjs/loader:1706:10)
+    at Module.load (node:internal/modules/cjs/loader:1289:32)
+    at Function._load (node:internal/modules/cjs/loader:1108:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
+    at Module.require (node:internal/modules/cjs/loader:1311:12)
+query: SELECT version()
+query: SELECT * FROM current_schema()
+[Nest] 177839  - 09/18/2025, 2:56:49 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (8)...
+SyntaxError: Invalid or unexpected token
+    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
+    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
+    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
+    at Module._compile (node:internal/modules/cjs/loader:1536:5)
+    at Object..js (node:internal/modules/cjs/loader:1706:10)
+    at Module.load (node:internal/modules/cjs/loader:1289:32)
+    at Function._load (node:internal/modules/cjs/loader:1108:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
+    at Module.require (node:internal/modules/cjs/loader:1311:12)
+query: SELECT version()
+query: SELECT * FROM current_schema()
+[Nest] 177839  - 09/18/2025, 2:56:52 PM   ERROR [TypeOrmModule] Unable to connect to the database. Retrying (9)...
+SyntaxError: Unexpected token 'export'
+    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)
+    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)
+    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)
+    at Module._compile (node:internal/modules/cjs/loader:1536:5)
+    at Object..js (node:internal/modules/cjs/loader:1706:10)
+    at Module.load (node:internal/modules/cjs/loader:1289:32)
+    at Function._load (node:internal/modules/cjs/loader:1108:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
+    at Module.require (node:internal/modules/cjs/loader:1311:12)
+[Nest] 177839  - 09/18/2025, 2:56:52 PM   ERROR [ExceptionHandler] SyntaxError: Unexpected token 'export'
 [90m    at compileSourceTextModule (node:internal/modules/esm/utils:338:16)[39m
 [90m    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:353:18)[39m
 [90m    at loadESMFromCJS (node:internal/modules/cjs/loader:1385:24)[39m
