@@ -36,6 +36,7 @@
     "@nestjs/swagger": "^11.2.0",
     "@nestjs/throttler": "^6.4.0",
     "@nestjs/typeorm": "^11.0.0",
+    "@nx/webpack": "^21.5.2",
     "@types/express": "^5.0.3",
     "axios": "^1.6.0",
     "bcrypt": "^6.0.0",

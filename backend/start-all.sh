@@ -2,20 +2,31 @@
 
 # 모든 API 서비스를 한번에 시작하는 스크립트
 
+# 환경 설정 확인
+ENV=${1:-local}
+
+# 환경 설정 스크립트 실행
+if [ ! -f "apps/api-auth/.env" ]; then
+    echo "🔧 환경 설정이 없습니다. 설정을 진행합니다..."
+    ./setup-env.sh "$ENV"
+fi
+
 echo "🚀 모든 API 서비스를 시작합니다..."
+echo "📋 환경: $ENV"
 
 # 현재 디렉토리를 backend로 변경
 cd "$(dirname "$0")"
 
 # 포트 설정
 GATEWAY_PORT=3000
-AUTH_PORT=3001
-ADMIN_PORT=3002
-CAMERA_PORT=3003
-PARTNER_PORT=3004
-WZA_MONITOR_PORT=3005
-BULLMQ_PORT=3006
-MEDIA_ROUTER_PORT=3007
+AUTH_GRPC_PORT=50051
+ADMIN_GRPC_PORT=50052
+CAMERA_GRPC_PORT=50053
+PARTNER_GRPC_PORT=50054
+BULLMQ_GRPC_PORT=50055
+BULLMQ_HTTP_PORT=3006
+WZA_MONITOR_GRPC_PORT=50056
+MEDIA_ROUTER_GRPC_PORT=50057
 
 # 각 서비스를 백그라운드에서 실행
 echo "📡 API Gateway 시작 중... (포트: $GATEWAY_PORT)"

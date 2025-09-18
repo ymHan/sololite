@@ -42,7 +42,7 @@ async function bootstrap() {
     options: {
       package: 'bullmq.v1',
       protoPath: configService.get('GRPC_PROTO_PATH', 'libs/proto/bullmq-service/bullmq.proto'),
-      url: configService.get('GRPC_URL', '0.0.0.0:50051'),
+      url: configService.get('GRPC_URL', '0.0.0.0:50055'),
       loader: {
         keepCase: true,
         longs: String,
@@ -86,9 +86,9 @@ async function bootstrap() {
 
   console.log(`🚀 BullMQ Service started:`);
 
-  console.log(`   HTTP API: http://localhost:${configService.get('PORT', 3002)}`);
+  console.log(`   HTTP API: http://localhost:${configService.get('PORT', 3006)}`);
 
-  console.log(`   gRPC API: ${configService.get('GRPC_URL', '0.0.0.0:50051')}`);
+  console.log(`   gRPC API: ${configService.get('GRPC_URL', '0.0.0.0:50055')}`);
 }
 
 bootstrap().catch((error) => {
