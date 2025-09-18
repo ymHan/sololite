@@ -100,6 +100,11 @@ echo "📋 protobuf 파일 복사 중..."
 mkdir -p dist/libs/proto
 cp -r libs/proto/* dist/libs/proto/ 2>/dev/null || echo "⚠️  protobuf 파일 복사 실패, 계속 진행..."
 
+# 엔티티 파일들을 빌드 디렉토리로 복사
+echo "📋 엔티티 파일 복사 중..."
+mkdir -p dist/libs/entities
+cp -r libs/entities/* dist/libs/entities/ 2>/dev/null || echo "⚠️  엔티티 파일 복사 실패, 계속 진행..."
+
 echo ""
 echo "📡 서비스 시작 중..."
 

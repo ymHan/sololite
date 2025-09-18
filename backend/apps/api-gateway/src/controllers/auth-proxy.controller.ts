@@ -23,13 +23,16 @@ import {
 } from '@nestjs/swagger';
 import { AuthGuard } from '../guards/auth.guard';
 import { Public } from '../decorators/auth.decorators';
+import { ServiceRegistryService } from '../services/service-registry.service';
 
 @ApiTags('Auth Service Proxy')
 @Controller('v1/auth')
 export class AuthProxyController {
   private readonly logger = new Logger(AuthProxyController.name);
 
-  constructor() {}
+  constructor(
+    private readonly serviceRegistry: ServiceRegistryService,
+  ) {}
 
   // =====================================================================
   // 인증 엔드포인트 (Public)
@@ -59,21 +62,49 @@ export class AuthProxyController {
   async login(@Body() loginRequest: any) {
     this.logger.debug('Login request received');
     
-    // TODO: Call auth service
-    return {
-      success: true,
-      accessToken: 'mock-access-token',
-      refreshToken: 'mock-refresh-token',
-      expiresIn: 3600,
-      user: {
-        id: '1',
-        email: loginRequest.email,
-        name: loginRequest.email.split('@')[0],
-        roles: ['user'],
-        permissions: ['read'],
-      },
-      sessionId: 'session-123',
-    };
+    try {
+      // Call actual auth service via gRPC
+      const authClient = this.serviceRegistry.getGrpcClient('auth-service');
+      if (!authClient) {
+        this.logger.error('Auth service client not available');
+        return {
+          success: false,
+          error: 'Auth service unavailable',
+        };
+      }
+
+      const response: any = await new Promise((resolve, reject) => {
+        authClient.Login({
+          email: loginRequest.email,
+          password: loginRequest.password,
+          mfaCode: loginRequest.mfaCode,
+          ipAddress: loginRequest.ipAddress,
+          userAgent: loginRequest.userAgent,
+          deviceFingerprint: loginRequest.deviceFingerprint,
+        }, (error: any, result: any) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
+        });
+      });
+
+      return {
+        success: true,
+        accessToken: response?.accessToken,
+        refreshToken: response?.refreshToken,
+        expiresIn: response?.expiresIn,
+        user: response?.user,
+        sessionId: response?.sessionId,
+      };
+    } catch (error) {
+      this.logger.error('Login failed:', error);
+      return {
+        success: false,
+        error: error.message || 'Login failed',
+      };
+    }
   }
 
   @Post('logout')
