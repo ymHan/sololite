@@ -4,16 +4,13 @@ import { join } from 'path';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  // Create HTTP application
-  const app = await NestFactory.create(AppModule);
-
-  // Create gRPC microservice
+  // Create gRPC microservice only
   const grpcApp = await NestFactory.createMicroservice<MicroserviceOptions>(AppModule, {
     transport: Transport.GRPC,
     options: {
       package: 'auth',
-      protoPath: join(__dirname, '../../libs/proto/auth-service/auth.proto'),
-      url: process.env['AUTH_SERVICE_URL'] || '0.0.0.0:50055',
+      protoPath: join(__dirname, '../../../libs/proto/auth-service/auth.proto'),
+      url: process.env['AUTH_SERVICE_URL'] || '0.0.0.0:50051',
       loader: {
         keepCase: true,
         longs: String,
@@ -24,12 +21,11 @@ async function bootstrap() {
     },
   });
 
-  // Start both applications
-  await Promise.all([app.listen(process.env['AUTH_HTTP_PORT'] || 3005), grpcApp.listen()]);
+  // Start gRPC application
+  await grpcApp.listen();
 
-  console.log(`🚀 Auth Service HTTP running on: ${process.env['AUTH_HTTP_PORT'] || 3005}`);
   console.log(
-    `🚀 Auth Service gRPC running on: ${process.env['AUTH_SERVICE_URL'] || '0.0.0.0:50055'}`,
+    `🚀 Auth Service gRPC running on: ${process.env['AUTH_SERVICE_URL'] || '0.0.0.0:50051'}`,
   );
 }
 

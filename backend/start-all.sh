@@ -115,81 +115,51 @@ GATEWAY_PID=$!
 echo $GATEWAY_PID > .pids/gateway.pid
 sleep 3
 
-# API Auth 시작 (Mock gRPC 서비스)
-echo "🔐 API Auth Mock 서비스 시작 중... (gRPC 포트: $AUTH_GRPC_PORT)"
-AUTH_GRPC_PORT=$AUTH_GRPC_PORT node mock-auth-service.js > logs/auth.log 2>&1 &
+# API Auth 시작
+echo "🔐 API Auth 시작 중... (gRPC 포트: $AUTH_GRPC_PORT)"
+AUTH_SERVICE_URL=0.0.0.0:$AUTH_GRPC_PORT DB_DATABASE=$AUTH_DB_DATABASE node dist/apps/api-auth/main.js > logs/auth.log 2>&1 &
 AUTH_PID=$!
 echo $AUTH_PID > .pids/auth.pid
 sleep 3
 
-# API Admin 시작 (Mock gRPC 서비스)
-echo "👤 API Admin Mock 서비스 시작 중... (gRPC 포트: 50052)"
-ADMIN_GRPC_PORT=50052 node mock-admin-service.js > logs/admin.log 2>&1 &
+# API Admin 시작
+echo "👤 API Admin 시작 중... (gRPC 포트: 50052)"
+ADMIN_GRPC_PORT=50052 DB_DATABASE=$ADMIN_DB_DATABASE node dist/apps/api-admin/apps/api-admin/src/main.js > logs/admin.log 2>&1 &
 ADMIN_PID=$!
 echo $ADMIN_PID > .pids/admin.pid
 sleep 3
 
-echo "📹 API Camera Mock 서버 시작 중... (포트: 3003)"
-node -e "
-const http = require('http');
-const server = http.createServer((req, res) => {
-  res.writeHead(200, {'Content-Type': 'application/json'});
-  res.end(JSON.stringify({status: 'ok', service: 'api-camera', port: 3003}));
-});
-server.listen(3003, () => console.log('Camera mock service started on port 3003'));
-" > logs/camera.log 2>&1 &
+# API Camera 시작
+echo "📹 API Camera 시작 중... (포트: 3003)"
+CAMERA_PORT=3003 DB_DATABASE=$CAMERA_DB_DATABASE node dist/apps/api-camera/main.js > logs/camera.log 2>&1 &
 CAMERA_PID=$!
 echo $CAMERA_PID > .pids/camera.pid
 sleep 2
 
-echo "🤝 API Partner Mock 서버 시작 중... (포트: 3004)"
-node -e "
-const http = require('http');
-const server = http.createServer((req, res) => {
-  res.writeHead(200, {'Content-Type': 'application/json'});
-  res.end(JSON.stringify({status: 'ok', service: 'api-partner', port: 3004}));
-});
-server.listen(3004, () => console.log('Partner mock service started on port 3004'));
-" > logs/partner.log 2>&1 &
+# API Partner 시작
+echo "🤝 API Partner 시작 중... (포트: 3004)"
+PARTNER_PORT=3004 DB_DATABASE=$PARTNER_DB_DATABASE node dist/apps/api-partner/main.js > logs/partner.log 2>&1 &
 PARTNER_PID=$!
 echo $PARTNER_PID > .pids/partner.pid
 sleep 2
 
-echo "📊 API WZA Monitor Mock 서버 시작 중... (포트: 3005)"
-node -e "
-const http = require('http');
-const server = http.createServer((req, res) => {
-  res.writeHead(200, {'Content-Type': 'application/json'});
-  res.end(JSON.stringify({status: 'ok', service: 'api-wza-monitor', port: 3005}));
-});
-server.listen(3005, () => console.log('WZA Monitor mock service started on port 3005'));
-" > logs/wza-monitor.log 2>&1 &
+# API WZA Monitor 시작
+echo "📊 API WZA Monitor 시작 중... (포트: 3005)"
+WZA_MONITOR_PORT=3005 DB_DATABASE=$WZA_MONITOR_DB_DATABASE node dist/apps/api-wza-monitor/main.js > logs/wza-monitor.log 2>&1 &
 WZA_MONITOR_PID=$!
 echo $WZA_MONITOR_PID > .pids/wza-monitor.pid
 sleep 2
 
-echo "⚡ API BullMQ Mock 서버 시작 중... (포트: $BULLMQ_HTTP_PORT)"
-node -e "
-const http = require('http');
-const server = http.createServer((req, res) => {
-  res.writeHead(200, {'Content-Type': 'application/json'});
-  res.end(JSON.stringify({status: 'ok', service: 'api-bullmq', port: 3006}));
-});
-server.listen(3006, () => console.log('BullMQ mock service started on port 3006'));
-" > logs/bullmq.log 2>&1 &
+# API BullMQ 시작
+echo "⚡ API BullMQ 시작 중... (포트: $BULLMQ_HTTP_PORT)"
+BULLMQ_PORT=$BULLMQ_HTTP_PORT DB_DATABASE=$BULLMQ_DB_DATABASE node dist/apps/api-bullmq/main.js > logs/bullmq.log 2>&1 &
 BULLMQ_PID=$!
 echo $BULLMQ_PID > .pids/bullmq.pid
 sleep 2
 
-echo "🎬 API Media Router Mock 서버 시작 중... (포트: 3007)"
-node -e "
-const http = require('http');
-const server = http.createServer((req, res) => {
-  res.writeHead(200, {'Content-Type': 'application/json'});
-  res.end(JSON.stringify({status: 'ok', service: 'api-media-router', port: 3007}));
-});
-server.listen(3007, () => console.log('Media Router mock service started on port 3007'));
-" > logs/media-router.log 2>&1 &
+# API Media Router 시작
+echo "🎬 API Media Router 시작 중... (포트: 3007)"
+MEDIA_ROUTER_PORT=3007 DB_DATABASE=$MEDIA_ROUTER_DB_DATABASE node dist/apps/api-media-router/main.js > logs/media-router.log 2>&1 &
 MEDIA_ROUTER_PID=$!
 echo $MEDIA_ROUTER_PID > .pids/media-router.pid
 
