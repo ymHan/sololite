@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { Injectable, Logger } from '@nestjs/common';
-=======
 import { Injectable, Logger, Inject } from '@nestjs/common';
->>>>>>> fix/detacehd-20250918
 import { ClientGrpc } from '@nestjs/microservices';
 import { Observable } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
@@ -32,17 +28,12 @@ export class NodeSelectionService {
   private wzaMonitorClient: WzaMonitorClient;
 
   constructor(
-<<<<<<< HEAD
-    private readonly _configService: ConfigService,
-    private readonly _client: ClientGrpc,
-=======
     private readonly configService: ConfigService,
     @Inject('WZA_MONITOR_CLIENT') private readonly client: ClientGrpc,
->>>>>>> fix/detacehd-20250918
   ) {}
 
   onModuleInit() {
-    this.wzaMonitorClient = this._client.getService<WzaMonitorClient>('WzaMonitor');
+    this.wzaMonitorClient = this.client.getService<WzaMonitorClient>('WzaMonitor');
   }
 
   /**

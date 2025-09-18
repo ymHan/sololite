@@ -28,7 +28,6 @@ import {
   IngestUrlResponseDto,
   GetPlaybackUrlDto,
   PlaybackUrlResponseDto,
-  Protocol,
 } from '../dto/media-router.dto';
 
 /**
