@@ -1857,3 +1857,27 @@
 [Nest] 23231  - 09/18/2025, 9:54:33 PM    WARN [ServiceRegistryService] gRPC client not found
 [Nest] 23231  - 09/18/2025, 9:54:33 PM    WARN [ServiceRegistryService] Health check failed for wza-monitor-service:
 [Nest] 23231  - 09/18/2025, 9:54:33 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:55:03 PM    WARN [ServiceRegistryService] Health check failed for admin-service:
+[Nest] 23231  - 09/18/2025, 9:55:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:55:03 PM    WARN [ServiceRegistryService] Health check failed for camera-service:
+[Nest] 23231  - 09/18/2025, 9:55:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:55:03 PM    WARN [ServiceRegistryService] Health check failed for partner-service:
+[Nest] 23231  - 09/18/2025, 9:55:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:55:03 PM    WARN [ServiceRegistryService] Health check failed for wza-monitor-service:
+[Nest] 23231  - 09/18/2025, 9:55:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:55:33 PM    WARN [ServiceRegistryService] Health check failed for admin-service:
+[Nest] 23231  - 09/18/2025, 9:55:33 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:55:33 PM    WARN [ServiceRegistryService] Health check failed for camera-service:
+[Nest] 23231  - 09/18/2025, 9:55:33 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:55:33 PM    WARN [ServiceRegistryService] Health check failed for partner-service:
+[Nest] 23231  - 09/18/2025, 9:55:33 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:55:33 PM    WARN [ServiceRegistryService] Health check failed for wza-monitor-service:
+[Nest] 23231  - 09/18/2025, 9:55:33 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:56:03 PM    WARN [ServiceRegistryService] Health check failed for admin-service:
+[Nest] 23231  - 09/18/2025, 9:56:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:56:03 PM    WARN [ServiceRegistryService] Health check failed for camera-service:
+[Nest] 23231  - 09/18/2025, 9:56:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:56:03 PM    WARN [ServiceRegistryService] Health check failed for partner-service:
+[Nest] 23231  - 09/18/2025, 9:56:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 23231  - 09/18/2025, 9:56:03 PM    WARN [ServiceRegistryService] Health check failed for wza-monitor-service:
+[Nest] 23231  - 09/18/2025, 9:56:03 PM    WARN [ServiceRegistryService] gRPC client not found

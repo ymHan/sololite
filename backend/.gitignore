@@ -77,3 +77,5 @@ apps/*/.env.production
 .env.key
 .env.*.key
 *.key
+
+logs/

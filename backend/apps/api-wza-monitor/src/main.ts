@@ -13,7 +13,7 @@ async function bootstrap() {
     options: {
       package: 'wza.monitor.v1',
       protoPath: join(process.cwd(), 'libs/proto/wza-service/wza_monitor.proto'),
-      url: process.env.GRPC_BIND || '0.0.0.0:50058',
+      url: process.env.WZA_MONITOR_GRPC_PORT ? `0.0.0.0:${process.env.WZA_MONITOR_GRPC_PORT}` : '0.0.0.0:50058',
       loader: { keepCase: false, longs: Number, enums: String, defaults: true, oneofs: true },
     },
   });
@@ -35,13 +35,13 @@ async function bootstrap() {
     },
   });
 
-  const port = process.env.PORT || 3005;
+  const port = process.env.WZA_MONITOR_PORT || 3005;
   await app.startAllMicroservices();
   await app.listen(port);
 
   console.log(`🚀 Wza Monitor Service started:`);
   console.log(`   HTTP API: http://localhost:${port}`);
-  console.log(`   gRPC API: ${process.env.GRPC_BIND || '0.0.0.0:50058'}`);
+  console.log(`   gRPC API: ${process.env.WZA_MONITOR_GRPC_PORT ? `0.0.0.0:${process.env.WZA_MONITOR_GRPC_PORT}` : '0.0.0.0:50058'}`);
   console.log(`   API Docs: http://localhost:${port}/api/docs`);
 }
 

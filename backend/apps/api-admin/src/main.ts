@@ -8,7 +8,7 @@ async function bootstrap() {
     transport: Transport.GRPC,
     options: {
       package: 'admin',
-      protoPath: join(__dirname, '../../../libs/generated/admin-service/admin.proto'),
+      protoPath: join(__dirname, '../../../libs/proto/admin-service/admin.proto'),
       url: process.env.ADMIN_GRPC_PORT ? `0.0.0.0:${process.env.ADMIN_GRPC_PORT}` : '0.0.0.0:50052',
     },
   });
