@@ -6,15 +6,31 @@
   "tags": [],
   "targets": {
     "build": {
-      "executor": "nx:run-commands",
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
-        "command": "webpack-cli build",
-        "args": ["--node-env=production"],
-        "cwd": "apps/api-bullmq"
+        "target": "node",
+        "compiler": "tsc",
+        "outputPath": "dist/apps/api-bullmq",
+        "main": "apps/api-bullmq/src/main.ts",
+        "tsConfig": "apps/api-bullmq/tsconfig.app.json",
+        "assets": ["apps/api-bullmq/src/assets"],
+        "isolatedConfig": true,
+        "webpackConfig": "apps/api-bullmq/webpack.config.js"
       },
       "configurations": {
         "development": {
-          "args": ["--node-env=development"]
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "watch": true
+        },
+        "production": {
+          "extractLicenses": true,
+          "optimization": true,
+          "sourceMap": false,
+          "namedChunks": false
         }
       }
     },
