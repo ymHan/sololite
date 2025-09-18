@@ -1,4 +1,5 @@
 const { composePlugins, withNx } = require('@nx/webpack');
+const path = require('path');
 
 // Nx plugins for webpack.
 module.exports = composePlugins(withNx(), (config) => {
@@ -10,6 +11,13 @@ module.exports = composePlugins(withNx(), (config) => {
   config.node = {
     __dirname: false,
     __filename: false,
+  };
+
+  // 출력 설정
+  config.output = {
+    path: path.resolve(__dirname, '../../dist/apps/api-gateway'),
+    filename: 'main.js',
+    clean: true,
   };
 
   // gRPC 관련 설정
