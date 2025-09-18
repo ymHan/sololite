@@ -26,8 +26,6 @@ import { Public } from '../decorators/auth.decorators';
 
 @ApiTags('Auth Service Proxy')
 @Controller('v1/auth')
-@UseGuards(AuthGuard)
-@ApiBearerAuth()
 export class AuthProxyController {
   private readonly logger = new Logger(AuthProxyController.name);
 
@@ -41,12 +39,14 @@ export class AuthProxyController {
   @Public()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'User login' })
+  @ApiResponse({ status: 200, description: 'Login successful' })
+  @ApiResponse({ status: 401, description: 'Login failed' })
   @ApiBody({
     schema: {
       type: 'object',
       properties: {
-        email: { type: 'string', example: 'user@example.com' },
-        password: { type: 'string', example: 'SecurePassword123!' },
+        email: { type: 'string', example: 'admin@sololite.com' },
+        password: { type: 'string', example: 'admin123!' },
         mfaCode: { type: 'string', example: '123456' },
         ipAddress: { type: 'string', example: '192.168.1.1' },
         userAgent: { type: 'string', example: 'Mozilla/5.0...' },
@@ -130,6 +130,7 @@ export class AuthProxyController {
   // =====================================================================
 
   @Post('users')
+  @UseGuards(AuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create user' })
   @ApiBody({
@@ -137,9 +138,9 @@ export class AuthProxyController {
       type: 'object',
       properties: {
         partnerId: { type: 'string', example: '123e4567-e89b-12d3-a456-426614174000' },
-        email: { type: 'string', example: 'user@example.com' },
-        password: { type: 'string', example: 'SecurePassword123!' },
-        displayName: { type: 'string', example: 'John Doe' },
+        email: { type: 'string', example: 'partner@example.com' },
+        password: { type: 'string', example: 'PartnerPassword123!' },
+        displayName: { type: 'string', example: '파트너 사용자' },
         isSystem: { type: 'boolean', example: false },
         roleIds: { type: 'array', items: { type: 'string' } },
       },
@@ -161,6 +162,7 @@ export class AuthProxyController {
   }
 
   @Get('users')
+  @UseGuards(AuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'List users' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -188,6 +190,7 @@ export class AuthProxyController {
   }
 
   @Get('users/:id')
+  @UseGuards(AuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get user by ID' })
   @ApiParam({ name: 'id', type: String, example: 'user-123' })
@@ -207,6 +210,7 @@ export class AuthProxyController {
   }
 
   @Put('users/:id')
+  @UseGuards(AuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update user' })
   @ApiParam({ name: 'id', type: String, example: 'user-123' })
@@ -234,6 +238,7 @@ export class AuthProxyController {
   }
 
   @Delete('users/:id')
+  @UseGuards(AuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete user' })
   @ApiParam({ name: 'id', type: String, example: 'user-123' })

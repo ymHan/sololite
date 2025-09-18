@@ -1,16 +1,303 @@
-node:internal/modules/cjs/loader:1228
-  throw err;
-  ^
-
-Error: Cannot find module '/home/onyxsard/workspace/sololite/backend/dist/apps/api-gateway/main.js'
-    at Function._resolveFilename (node:internal/modules/cjs/loader:1225:15)
-    at Function._load (node:internal/modules/cjs/loader:1055:27)
-    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
-    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:170:5)
-    at node:internal/main/run_main_module:36:49 {
-  code: 'MODULE_NOT_FOUND',
-  requireStack: []
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [LoadBalancerService] Initializing load balancer...
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [LoadBalancerService] Created service instances for admin-service
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [LoadBalancerService] Created service instances for camera-service
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [LoadBalancerService] Created service instances for partner-service
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [LoadBalancerService] Created service instances for wza-monitor-service
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [LoadBalancerService] Load balancer initialized
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [InstanceLoader] ConfigHostModule dependencies initialized +8ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [InstanceLoader] AppModule dependencies initialized +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [InstanceLoader] JwtModule dependencies initialized +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [InstanceLoader] ThrottlerModule dependencies initialized +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [InstanceLoader] GatewayModule dependencies initialized +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RoutesResolver] GatewayController {/v1/gateway}: +37ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/gateway/health, GET} route +3ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/gateway/metrics, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/gateway/routes, GET} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/gateway/auth/login, POST} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/gateway/auth/refresh, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/gateway/auth/logout, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/gateway/auth/me, GET} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RoutesResolver] AdminProxyController {/v1/admin}: +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/admin/admins, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/admin/admins, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/admin/admins/:id, GET} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/admin/admins/:id, PUT} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/admin/admins/:id, DELETE} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/admin/admins/:id/approve, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/admin/admins/:id/lock, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/admin/admins/:id/unlock, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RoutesResolver] CameraProxyController {/v1/camera}: +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/camera/devices, POST} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/camera/devices, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/camera/devices/:id, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/camera/devices/:id, PUT} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/camera/devices/:id, DELETE} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/camera/devices/:id/status, GET} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/camera/devices/:id/stream-profiles, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/camera/devices/:id/stream-profiles, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RoutesResolver] PartnerProxyController {/v1/partner}: +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/partner/partners, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/partner/partners, GET} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/partner/partners/:id, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/partner/partners/:id, PUT} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/partner/partners/:id, DELETE} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/partner/partners/:id/statistics, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/partner/partners/:id/dashboard, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RoutesResolver] WzaMonitorProxyController {/v1/wza-monitor}: +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/wza-monitor/nodes, GET} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/wza-monitor/nodes/:id, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/wza-monitor/nodes/:id/metrics, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/wza-monitor/nodes/:id/status, GET} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/wza-monitor/nodes/:id/collect-metrics, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/wza-monitor/metrics/latest, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/wza-monitor/health, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RoutesResolver] AuthProxyController {/v1/auth}: +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/login, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/logout, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/refresh, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/users, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/users, GET} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/users/:id, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/users/:id, PUT} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/users/:id, DELETE} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/users/:id/lock, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/users/:id/unlock, POST} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/roles, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/roles, GET} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/security/policies, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/security/validate-password, POST} route +0ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [RouterExplorer] Mapped {/v1/auth/security/check-ip, POST} route +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [GatewayService] Gateway service initialized
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [ServiceRegistryService] Initializing service registry...
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Failed to load proto package for admin-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Error: ENOENT: no such file or directory, open '../../libs/proto/admin-service/admin.proto'
+[90m    at Object.openSync (node:fs:562:18)[39m
+[90m    at Object.readFileSync (node:fs:446:35)[39m
+    at fetch [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:195:34[90m)[39m
+    at Root.load [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:231:13[90m)[39m
+    at Root.loadSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:275:17[90m)[39m
+    at loadProtosWithOptionsSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@grpc+proto-loader@0.8.0/node_modules/[4m@grpc[24m/proto-loader/build/src/util.js:67:29[90m)[39m
+    at Object.loadSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@grpc+proto-loader@0.8.0/node_modules/[4m@grpc[24m/proto-loader/build/src/index.js:224:61[90m)[39m
+    at ServiceRegistryService.loadProtoPackage [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:106:51[90m)[39m
+    at ServiceRegistryService.registerService [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:101:14[90m)[39m
+    at ServiceRegistryService.initializeServices [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:30:14[90m)[39m {
+  errno: [33m-2[39m,
+  code: [32m'ENOENT'[39m,
+  syscall: [32m'open'[39m,
+  path: [32m'../../libs/proto/admin-service/admin.proto'[39m
 }
-
-Node.js v22.14.0
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Failed to create gRPC client for admin-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Error: Proto package not found for admin-service
+    at ServiceRegistryService.createGrpcClient [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:125:23[90m)[39m
+    at ServiceRegistryService.registerService [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:102:14[90m)[39m
+    at ServiceRegistryService.initializeServices [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:30:14[90m)[39m
+    at ServiceRegistryService.onModuleInit [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:24:20[90m)[39m
+    at MapIterator.iteratee [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@nestjs+core@11.1.6_@nestjs+common@11.1.6_class-transformer@0.5.1_class-validator@0.14._97be2b38b3fc503206377b9476f3e2c8/node_modules/[4m@nestjs[24m/core/hooks/on-module-init.hook.js:22:43[90m)[39m
+    at MapIterator.next [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/map.js:13:39[90m)[39m
+    at IteratorWithOperators.next [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/iterate.js:21:28[90m)[39m
+    at Function.from (<anonymous>)
+    at IteratorWithOperators.toArray [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/iterate.js:180:22[90m)[39m
+    at callOperator [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@nestjs+core@11.1.6_@nestjs+common@11.1.6_class-transformer@0.5.1_class-validator@0.14._97be2b38b3fc503206377b9476f3e2c8/node_modules/[4m@nestjs[24m/core/hooks/on-module-init.hook.js:23:10[90m)[39m
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Failed to load proto package for camera-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Error: ENOENT: no such file or directory, open '../../libs/proto/camera-service/camera.proto'
+[90m    at Object.openSync (node:fs:562:18)[39m
+[90m    at Object.readFileSync (node:fs:446:35)[39m
+    at fetch [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:195:34[90m)[39m
+    at Root.load [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:231:13[90m)[39m
+    at Root.loadSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:275:17[90m)[39m
+    at loadProtosWithOptionsSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@grpc+proto-loader@0.8.0/node_modules/[4m@grpc[24m/proto-loader/build/src/util.js:67:29[90m)[39m
+    at Object.loadSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@grpc+proto-loader@0.8.0/node_modules/[4m@grpc[24m/proto-loader/build/src/index.js:224:61[90m)[39m
+    at ServiceRegistryService.loadProtoPackage [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:106:51[90m)[39m
+    at ServiceRegistryService.registerService [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:101:14[90m)[39m
+    at ServiceRegistryService.initializeServices [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:42:14[90m)[39m {
+  errno: [33m-2[39m,
+  code: [32m'ENOENT'[39m,
+  syscall: [32m'open'[39m,
+  path: [32m'../../libs/proto/camera-service/camera.proto'[39m
+}
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Failed to create gRPC client for camera-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Error: Proto package not found for camera-service
+    at ServiceRegistryService.createGrpcClient [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:125:23[90m)[39m
+    at ServiceRegistryService.registerService [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:102:14[90m)[39m
+    at ServiceRegistryService.initializeServices [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:42:14[90m)[39m
+    at ServiceRegistryService.onModuleInit [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:24:20[90m)[39m
+    at MapIterator.iteratee [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@nestjs+core@11.1.6_@nestjs+common@11.1.6_class-transformer@0.5.1_class-validator@0.14._97be2b38b3fc503206377b9476f3e2c8/node_modules/[4m@nestjs[24m/core/hooks/on-module-init.hook.js:22:43[90m)[39m
+    at MapIterator.next [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/map.js:13:39[90m)[39m
+    at IteratorWithOperators.next [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/iterate.js:21:28[90m)[39m
+    at Function.from (<anonymous>)
+    at IteratorWithOperators.toArray [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/iterate.js:180:22[90m)[39m
+    at callOperator [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@nestjs+core@11.1.6_@nestjs+common@11.1.6_class-transformer@0.5.1_class-validator@0.14._97be2b38b3fc503206377b9476f3e2c8/node_modules/[4m@nestjs[24m/core/hooks/on-module-init.hook.js:23:10[90m)[39m
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Failed to load proto package for partner-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Error: ENOENT: no such file or directory, open '../../libs/proto/partner-service/partner.proto'
+[90m    at Object.openSync (node:fs:562:18)[39m
+[90m    at Object.readFileSync (node:fs:446:35)[39m
+    at fetch [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:195:34[90m)[39m
+    at Root.load [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:231:13[90m)[39m
+    at Root.loadSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:275:17[90m)[39m
+    at loadProtosWithOptionsSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@grpc+proto-loader@0.8.0/node_modules/[4m@grpc[24m/proto-loader/build/src/util.js:67:29[90m)[39m
+    at Object.loadSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@grpc+proto-loader@0.8.0/node_modules/[4m@grpc[24m/proto-loader/build/src/index.js:224:61[90m)[39m
+    at ServiceRegistryService.loadProtoPackage [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:106:51[90m)[39m
+    at ServiceRegistryService.registerService [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:101:14[90m)[39m
+    at ServiceRegistryService.initializeServices [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:54:14[90m)[39m {
+  errno: [33m-2[39m,
+  code: [32m'ENOENT'[39m,
+  syscall: [32m'open'[39m,
+  path: [32m'../../libs/proto/partner-service/partner.proto'[39m
+}
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Failed to create gRPC client for partner-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Error: Proto package not found for partner-service
+    at ServiceRegistryService.createGrpcClient [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:125:23[90m)[39m
+    at ServiceRegistryService.registerService [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:102:14[90m)[39m
+    at ServiceRegistryService.initializeServices [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:54:14[90m)[39m
+    at ServiceRegistryService.onModuleInit [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:24:20[90m)[39m
+    at MapIterator.iteratee [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@nestjs+core@11.1.6_@nestjs+common@11.1.6_class-transformer@0.5.1_class-validator@0.14._97be2b38b3fc503206377b9476f3e2c8/node_modules/[4m@nestjs[24m/core/hooks/on-module-init.hook.js:22:43[90m)[39m
+    at MapIterator.next [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/map.js:13:39[90m)[39m
+    at IteratorWithOperators.next [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/iterate.js:21:28[90m)[39m
+    at Function.from (<anonymous>)
+    at IteratorWithOperators.toArray [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/iterate.js:180:22[90m)[39m
+    at callOperator [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@nestjs+core@11.1.6_@nestjs+common@11.1.6_class-transformer@0.5.1_class-validator@0.14._97be2b38b3fc503206377b9476f3e2c8/node_modules/[4m@nestjs[24m/core/hooks/on-module-init.hook.js:23:10[90m)[39m
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Failed to load proto package for wza-monitor-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Error: ENOENT: no such file or directory, open '../../libs/proto/wza-monitor/wza-monitor.proto'
+[90m    at Object.openSync (node:fs:562:18)[39m
+[90m    at Object.readFileSync (node:fs:446:35)[39m
+    at fetch [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:195:34[90m)[39m
+    at Root.load [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:231:13[90m)[39m
+    at Root.loadSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:275:17[90m)[39m
+    at loadProtosWithOptionsSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@grpc+proto-loader@0.8.0/node_modules/[4m@grpc[24m/proto-loader/build/src/util.js:67:29[90m)[39m
+    at Object.loadSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@grpc+proto-loader@0.8.0/node_modules/[4m@grpc[24m/proto-loader/build/src/index.js:224:61[90m)[39m
+    at ServiceRegistryService.loadProtoPackage [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:106:51[90m)[39m
+    at ServiceRegistryService.registerService [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:101:14[90m)[39m
+    at ServiceRegistryService.initializeServices [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:66:14[90m)[39m {
+  errno: [33m-2[39m,
+  code: [32m'ENOENT'[39m,
+  syscall: [32m'open'[39m,
+  path: [32m'../../libs/proto/wza-monitor/wza-monitor.proto'[39m
+}
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Failed to create gRPC client for wza-monitor-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Error: Proto package not found for wza-monitor-service
+    at ServiceRegistryService.createGrpcClient [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:125:23[90m)[39m
+    at ServiceRegistryService.registerService [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:102:14[90m)[39m
+    at ServiceRegistryService.initializeServices [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:66:14[90m)[39m
+    at ServiceRegistryService.onModuleInit [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:24:20[90m)[39m
+    at MapIterator.iteratee [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@nestjs+core@11.1.6_@nestjs+common@11.1.6_class-transformer@0.5.1_class-validator@0.14._97be2b38b3fc503206377b9476f3e2c8/node_modules/[4m@nestjs[24m/core/hooks/on-module-init.hook.js:22:43[90m)[39m
+    at MapIterator.next [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/map.js:13:39[90m)[39m
+    at IteratorWithOperators.next [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/iterate.js:21:28[90m)[39m
+    at Function.from (<anonymous>)
+    at IteratorWithOperators.toArray [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/iterate.js:180:22[90m)[39m
+    at callOperator [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@nestjs+core@11.1.6_@nestjs+common@11.1.6_class-transformer@0.5.1_class-validator@0.14._97be2b38b3fc503206377b9476f3e2c8/node_modules/[4m@nestjs[24m/core/hooks/on-module-init.hook.js:23:10[90m)[39m
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Failed to load proto package for auth-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Error: ENOENT: no such file or directory, open '../../libs/proto/auth-service/auth.proto'
+[90m    at Object.openSync (node:fs:562:18)[39m
+[90m    at Object.readFileSync (node:fs:446:35)[39m
+    at fetch [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:195:34[90m)[39m
+    at Root.load [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:231:13[90m)[39m
+    at Root.loadSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/protobufjs@7.5.4/node_modules/[4mprotobufjs[24m/src/root.js:275:17[90m)[39m
+    at loadProtosWithOptionsSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@grpc+proto-loader@0.8.0/node_modules/[4m@grpc[24m/proto-loader/build/src/util.js:67:29[90m)[39m
+    at Object.loadSync [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@grpc+proto-loader@0.8.0/node_modules/[4m@grpc[24m/proto-loader/build/src/index.js:224:61[90m)[39m
+    at ServiceRegistryService.loadProtoPackage [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:106:51[90m)[39m
+    at ServiceRegistryService.registerService [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:101:14[90m)[39m
+    at ServiceRegistryService.initializeServices [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:78:14[90m)[39m {
+  errno: [33m-2[39m,
+  code: [32m'ENOENT'[39m,
+  syscall: [32m'open'[39m,
+  path: [32m'../../libs/proto/auth-service/auth.proto'[39m
+}
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Failed to create gRPC client for auth-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM   ERROR [ServiceRegistryService] Error: Proto package not found for auth-service
+    at ServiceRegistryService.createGrpcClient [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:125:23[90m)[39m
+    at ServiceRegistryService.registerService [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:102:14[90m)[39m
+    at ServiceRegistryService.initializeServices [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:78:14[90m)[39m
+    at ServiceRegistryService.onModuleInit [90m(/home/onyxsard/workspace/sololite/backend/[39mdist/apps/api-gateway/apps/api-gateway/src/services/service-registry.service.js:24:20[90m)[39m
+    at MapIterator.iteratee [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@nestjs+core@11.1.6_@nestjs+common@11.1.6_class-transformer@0.5.1_class-validator@0.14._97be2b38b3fc503206377b9476f3e2c8/node_modules/[4m@nestjs[24m/core/hooks/on-module-init.hook.js:22:43[90m)[39m
+    at MapIterator.next [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/map.js:13:39[90m)[39m
+    at IteratorWithOperators.next [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/iterate.js:21:28[90m)[39m
+    at Function.from (<anonymous>)
+    at IteratorWithOperators.toArray [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/iterare@1.2.1/node_modules/[4miterare[24m/lib/iterate.js:180:22[90m)[39m
+    at callOperator [90m(/home/onyxsard/workspace/sololite/backend/[39mnode_modules/[4m.pnpm[24m/@nestjs+core@11.1.6_@nestjs+common@11.1.6_class-transformer@0.5.1_class-validator@0.14._97be2b38b3fc503206377b9476f3e2c8/node_modules/[4m@nestjs[24m/core/hooks/on-module-init.hook.js:23:10[90m)[39m
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [ServiceRegistryService] Registered 5 services
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [ServiceRegistryService] Starting health checks for all services...
+[Nest] 136457  - 09/18/2025, 1:47:04 PM    WARN [ServiceRegistryService] Health check failed for admin-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 136457  - 09/18/2025, 1:47:04 PM    WARN [ServiceRegistryService] Health check failed for camera-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 136457  - 09/18/2025, 1:47:04 PM    WARN [ServiceRegistryService] Health check failed for partner-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 136457  - 09/18/2025, 1:47:04 PM    WARN [ServiceRegistryService] Health check failed for wza-monitor-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 136457  - 09/18/2025, 1:47:04 PM    WARN [ServiceRegistryService] Health check failed for auth-service:
+[Nest] 136457  - 09/18/2025, 1:47:04 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [NestApplication] Nest application successfully started +1ms
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [Bootstrap] 🚀 API Gateway is running on: http://0.0.0.0:3000
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [Bootstrap] 📚 Swagger documentation: http://0.0.0.0:3000/docs
+[Nest] 136457  - 09/18/2025, 1:47:04 PM     LOG [Bootstrap] 🔍 Health check: http://0.0.0.0:3000/v1/gateway/health
+[Nest] 136457  - 09/18/2025, 1:47:26 PM   DEBUG [LoggingInterceptor] Incoming request
+[Nest] 136457  - 09/18/2025, 1:47:26 PM   DEBUG [LoggingInterceptor] Object(8) {
+  requestId: [32m'2887f665-7e0d-446c-9dc6-6164475effa5'[39m,
+  method: [32m'GET'[39m,
+  url: [32m'/v1/gateway/health'[39m,
+  userAgent: [32m'curl/8.5.0'[39m,
+  ip: [32m'127.0.0.1'[39m,
+  userId: [90mundefined[39m,
+  partnerId: [90mundefined[39m,
+  timestamp: [35m2025-09-18T04:47:26.889Z[39m
+}
+[Nest] 136457  - 09/18/2025, 1:47:26 PM   DEBUG [LoggingInterceptor] Request completed successfully
+[Nest] 136457  - 09/18/2025, 1:47:26 PM   DEBUG [LoggingInterceptor] Object(14) {
+  requestId: [32m'2887f665-7e0d-446c-9dc6-6164475effa5'[39m,
+  method: [32m'GET'[39m,
+  url: [32m'/v1/gateway/health'[39m,
+  userAgent: [32m'curl/8.5.0'[39m,
+  ip: [32m'127.0.0.1'[39m,
+  userId: [90mundefined[39m,
+  partnerId: [90mundefined[39m,
+  timestamp: [35m2025-09-18T04:47:26.889Z[39m,
+  responseTime: [33m2[39m,
+  statusCode: [33m200[39m,
+  success: [33mtrue[39m,
+  service: [32m'unknown'[39m,
+  responseSize: [33m493[39m,
+  memoryUsage: [33m27968472[39m
+}
+[Nest] 136457  - 09/18/2025, 1:47:34 PM    WARN [ServiceRegistryService] Health check failed for admin-service:
+[Nest] 136457  - 09/18/2025, 1:47:34 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 136457  - 09/18/2025, 1:47:34 PM    WARN [ServiceRegistryService] Health check failed for camera-service:
+[Nest] 136457  - 09/18/2025, 1:47:34 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 136457  - 09/18/2025, 1:47:34 PM    WARN [ServiceRegistryService] Health check failed for partner-service:
+[Nest] 136457  - 09/18/2025, 1:47:34 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 136457  - 09/18/2025, 1:47:34 PM    WARN [ServiceRegistryService] Health check failed for wza-monitor-service:
+[Nest] 136457  - 09/18/2025, 1:47:34 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 136457  - 09/18/2025, 1:47:34 PM    WARN [ServiceRegistryService] Health check failed for auth-service:
+[Nest] 136457  - 09/18/2025, 1:47:34 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 136457  - 09/18/2025, 1:47:34 PM   DEBUG [LoggingInterceptor] Incoming request
+[Nest] 136457  - 09/18/2025, 1:47:34 PM   DEBUG [LoggingInterceptor] Object(8) {
+  requestId: [32m'4e5b4bf9-3243-46f3-af6b-20f91e02dff4'[39m,
+  method: [32m'POST'[39m,
+  url: [32m'/v1/auth/login'[39m,
+  userAgent: [32m'curl/8.5.0'[39m,
+  ip: [32m'127.0.0.1'[39m,
+  userId: [90mundefined[39m,
+  partnerId: [90mundefined[39m,
+  timestamp: [35m2025-09-18T04:47:34.794Z[39m
+}
+[Nest] 136457  - 09/18/2025, 1:47:34 PM   DEBUG [AuthProxyController] Login request received
+[Nest] 136457  - 09/18/2025, 1:47:34 PM   DEBUG [LoggingInterceptor] Request completed successfully
+[Nest] 136457  - 09/18/2025, 1:47:34 PM   DEBUG [LoggingInterceptor] Object(14) {
+  requestId: [32m'4e5b4bf9-3243-46f3-af6b-20f91e02dff4'[39m,
+  method: [32m'POST'[39m,
+  url: [32m'/v1/auth/login'[39m,
+  userAgent: [32m'curl/8.5.0'[39m,
+  ip: [32m'127.0.0.1'[39m,
+  userId: [90mundefined[39m,
+  partnerId: [90mundefined[39m,
+  timestamp: [35m2025-09-18T04:47:34.794Z[39m,
+  responseTime: [33m2[39m,
+  statusCode: [33m200[39m,
+  success: [33mtrue[39m,
+  service: [32m'unknown'[39m,
+  responseSize: [33m231[39m,
+  memoryUsage: [33m28964696[39m
+}
