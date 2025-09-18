@@ -355,3 +355,33 @@
 [Nest] 265517  - 09/18/2025, 5:59:33 PM    WARN [ServiceRegistryService] gRPC client not found
 [Nest] 265517  - 09/18/2025, 5:59:38 PM    WARN [ServiceRegistryService] Health check failed for auth-service:
 [Nest] 265517  - 09/18/2025, 5:59:38 PM    WARN [ServiceRegistryService] Failed to connect before the deadline
+[Nest] 265517  - 09/18/2025, 6:00:03 PM    WARN [ServiceRegistryService] Health check failed for admin-service:
+[Nest] 265517  - 09/18/2025, 6:00:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:00:03 PM    WARN [ServiceRegistryService] Health check failed for camera-service:
+[Nest] 265517  - 09/18/2025, 6:00:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:00:03 PM    WARN [ServiceRegistryService] Health check failed for partner-service:
+[Nest] 265517  - 09/18/2025, 6:00:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:00:03 PM    WARN [ServiceRegistryService] Health check failed for wza-monitor-service:
+[Nest] 265517  - 09/18/2025, 6:00:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:00:08 PM    WARN [ServiceRegistryService] Health check failed for auth-service:
+[Nest] 265517  - 09/18/2025, 6:00:08 PM    WARN [ServiceRegistryService] Failed to connect before the deadline
+[Nest] 265517  - 09/18/2025, 6:00:33 PM    WARN [ServiceRegistryService] Health check failed for admin-service:
+[Nest] 265517  - 09/18/2025, 6:00:33 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:00:33 PM    WARN [ServiceRegistryService] Health check failed for camera-service:
+[Nest] 265517  - 09/18/2025, 6:00:33 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:00:33 PM    WARN [ServiceRegistryService] Health check failed for partner-service:
+[Nest] 265517  - 09/18/2025, 6:00:33 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:00:33 PM    WARN [ServiceRegistryService] Health check failed for wza-monitor-service:
+[Nest] 265517  - 09/18/2025, 6:00:33 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:00:38 PM    WARN [ServiceRegistryService] Health check failed for auth-service:
+[Nest] 265517  - 09/18/2025, 6:00:38 PM    WARN [ServiceRegistryService] Failed to connect before the deadline
+[Nest] 265517  - 09/18/2025, 6:01:03 PM    WARN [ServiceRegistryService] Health check failed for admin-service:
+[Nest] 265517  - 09/18/2025, 6:01:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:01:03 PM    WARN [ServiceRegistryService] Health check failed for camera-service:
+[Nest] 265517  - 09/18/2025, 6:01:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:01:03 PM    WARN [ServiceRegistryService] Health check failed for partner-service:
+[Nest] 265517  - 09/18/2025, 6:01:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:01:03 PM    WARN [ServiceRegistryService] Health check failed for wza-monitor-service:
+[Nest] 265517  - 09/18/2025, 6:01:03 PM    WARN [ServiceRegistryService] gRPC client not found
+[Nest] 265517  - 09/18/2025, 6:01:08 PM    WARN [ServiceRegistryService] Health check failed for auth-service:
+[Nest] 265517  - 09/18/2025, 6:01:08 PM    WARN [ServiceRegistryService] Failed to connect before the deadline
