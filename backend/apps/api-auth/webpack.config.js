@@ -25,19 +25,6 @@ module.exports = composePlugins(withNx(), (config) => {
     'grpc': 'commonjs grpc',
     '@grpc/grpc-js': 'commonjs @grpc/grpc-js',
     '@grpc/proto-loader': 'commonjs @grpc/proto-loader',
-    // Optional microservice transport dependencies
-    'kafkajs': 'commonjs kafkajs',
-    'mqtt': 'commonjs mqtt',
-    'nats': 'commonjs nats',
-    'amqplib': 'commonjs amqplib',
-    'amqp-connection-manager': 'commonjs amqp-connection-manager',
-    '@nestjs/websockets/socket-module': 'commonjs @nestjs/websockets/socket-module',
-    'class-transformer/storage': 'commonjs class-transformer/storage',
-    // Node.js native modules
-    '@mapbox/node-pre-gyp': 'commonjs @mapbox/node-pre-gyp',
-    'mock-aws-s3': 'commonjs mock-aws-s3',
-    'aws-sdk': 'commonjs aws-sdk',
-    'nock': 'commonjs nock',
   };
 
   return config;
