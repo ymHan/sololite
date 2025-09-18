@@ -3,7 +3,7 @@ import { AuthGuard } from '@nestjs/passport';
 
 @Injectable()
 export class JwtRefreshGuard extends AuthGuard('jwt-refresh') {
-  handleRequest(err: any, user: any, info: any, context: ExecutionContext) {
+  override handleRequest(err: any, user: any, info: any, context: ExecutionContext) {
     // 에러가 있거나 사용자가 없으면 예외 발생
     if (err || !user) {
       throw err || new UnauthorizedException('리프레시 토큰이 필요합니다.');

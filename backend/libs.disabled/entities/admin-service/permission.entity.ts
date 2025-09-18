@@ -6,8 +6,11 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   ManyToMany,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 import { Role } from './role.entity';
+import { Admin } from './admin.entity';
 
 @Entity('permissions')
 export class Permission {
@@ -23,6 +26,15 @@ export class Permission {
   @Column({ type: 'text', nullable: true })
   description: string | null;
 
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  category?: string;
+
+  @Column({ name: 'is_system_permission', type: 'boolean', default: false })
+  isSystemPermission: boolean;
+
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
+  createdById?: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
@@ -35,4 +47,8 @@ export class Permission {
   // Relations
   @ManyToMany(() => Role, (role) => role.permissions)
   roles: Role[];
+
+  @ManyToOne(() => Admin, { nullable: true })
+  @JoinColumn({ name: 'created_by' })
+  createdBy?: Admin;
 }

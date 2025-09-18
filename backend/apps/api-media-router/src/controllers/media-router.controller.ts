@@ -21,6 +21,7 @@ import { MediaRouterService } from '../services/media-router.service';
 import { PartnerAclGuard } from '../guards/partner-acl.guard';
 import { RateLimitInterceptor } from '../interceptors/rate-limit.interceptor';
 import {
+  Protocol,
   GetStreamUrlDto,
   StreamUrlResponseDto,
   GetIngestUrlDto,

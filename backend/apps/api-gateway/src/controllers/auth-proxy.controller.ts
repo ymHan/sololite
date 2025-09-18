@@ -1,0 +1,438 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Logger,
+  HttpStatus,
+  HttpCode,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiBody,
+  ApiParam,
+  ApiQuery,
+} from '@nestjs/swagger';
+import { AuthGuard } from '../guards/auth.guard';
+import { Public } from '../decorators/auth.decorators';
+
+@ApiTags('Auth Service Proxy')
+@Controller('v1/auth')
+@UseGuards(AuthGuard)
+@ApiBearerAuth()
+export class AuthProxyController {
+  private readonly logger = new Logger(AuthProxyController.name);
+
+  constructor() {}
+
+  // =====================================================================
+  // 인증 엔드포인트 (Public)
+  // =====================================================================
+
+  @Post('login')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'User login' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        email: { type: 'string', example: 'user@example.com' },
+        password: { type: 'string', example: 'SecurePassword123!' },
+        mfaCode: { type: 'string', example: '123456' },
+        ipAddress: { type: 'string', example: '192.168.1.1' },
+        userAgent: { type: 'string', example: 'Mozilla/5.0...' },
+        deviceFingerprint: { type: 'string', example: 'device123' },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'Login successful' })
+  @ApiResponse({ status: 401, description: 'Login failed' })
+  async login(@Body() loginRequest: any) {
+    this.logger.debug('Login request received');
+    
+    // TODO: Call auth service
+    return {
+      success: true,
+      accessToken: 'mock-access-token',
+      refreshToken: 'mock-refresh-token',
+      expiresIn: 3600,
+      user: {
+        id: '1',
+        email: loginRequest.email,
+        name: loginRequest.email.split('@')[0],
+        roles: ['user'],
+        permissions: ['read'],
+      },
+      sessionId: 'session-123',
+    };
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'User logout' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        accessToken: { type: 'string', example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' },
+        reason: { type: 'string', example: 'user_logout' },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'Logout successful' })
+  async logout(@Body() logoutRequest: any) {
+    this.logger.debug('Logout request received');
+    
+    // TODO: Call auth service
+    return {
+      success: true,
+      message: 'Logged out successfully',
+    };
+  }
+
+  @Post('refresh')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Refresh access token' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        refreshToken: { type: 'string', example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'Token refreshed successfully' })
+  @ApiResponse({ status: 401, description: 'Invalid refresh token' })
+  async refreshToken(@Body() refreshRequest: any) {
+    this.logger.debug('Refresh token request received');
+    
+    // TODO: Call auth service
+    return {
+      accessToken: 'new-mock-access-token',
+      refreshToken: 'new-mock-refresh-token',
+      expiresIn: 3600,
+    };
+  }
+
+  // =====================================================================
+  // 사용자 관리 엔드포인트
+  // =====================================================================
+
+  @Post('users')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create user' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        partnerId: { type: 'string', example: '123e4567-e89b-12d3-a456-426614174000' },
+        email: { type: 'string', example: 'user@example.com' },
+        password: { type: 'string', example: 'SecurePassword123!' },
+        displayName: { type: 'string', example: 'John Doe' },
+        isSystem: { type: 'boolean', example: false },
+        roleIds: { type: 'array', items: { type: 'string' } },
+      },
+    },
+  })
+  @ApiResponse({ status: 201, description: 'User created successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid input' })
+  async createUser(@Body() createUserRequest: any) {
+    this.logger.debug('Create user request received');
+    
+    // TODO: Call auth service
+    return {
+      id: 'user-123',
+      email: createUserRequest.email,
+      displayName: createUserRequest.displayName,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  @Get('users')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'List users' })
+  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'search', required: false, type: String, example: 'john' })
+  @ApiResponse({ status: 200, description: 'Users retrieved successfully' })
+  async listUsers(@Query() query: any) {
+    this.logger.debug('List users request received');
+    
+    // TODO: Call auth service
+    return {
+      users: [
+        {
+          id: 'user-1',
+          email: 'admin@example.com',
+          displayName: 'Admin User',
+          status: 'active',
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      total: 1,
+      page: query.page || 1,
+      limit: query.limit || 10,
+    };
+  }
+
+  @Get('users/:id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get user by ID' })
+  @ApiParam({ name: 'id', type: String, example: 'user-123' })
+  @ApiResponse({ status: 200, description: 'User retrieved successfully' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async getUser(@Param('id') id: string) {
+    this.logger.debug(`Get user request received for ID: ${id}`);
+    
+    // TODO: Call auth service
+    return {
+      id,
+      email: 'user@example.com',
+      displayName: 'John Doe',
+      status: 'active',
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  @Put('users/:id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update user' })
+  @ApiParam({ name: 'id', type: String, example: 'user-123' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        email: { type: 'string', example: 'updated@example.com' },
+        displayName: { type: 'string', example: 'Updated Name' },
+        status: { type: 'string', example: 'active' },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'User updated successfully' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async updateUser(@Param('id') id: string, @Body() updateRequest: any) {
+    this.logger.debug(`Update user request received for ID: ${id}`);
+    
+    // TODO: Call auth service
+    return {
+      id,
+      ...updateRequest,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  @Delete('users/:id')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Delete user' })
+  @ApiParam({ name: 'id', type: String, example: 'user-123' })
+  @ApiResponse({ status: 200, description: 'User deleted successfully' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async deleteUser(@Param('id') id: string) {
+    this.logger.debug(`Delete user request received for ID: ${id}`);
+    
+    // TODO: Call auth service
+    return {
+      success: true,
+      message: 'User deleted successfully',
+    };
+  }
+
+  @Post('users/:id/lock')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Lock user account' })
+  @ApiParam({ name: 'id', type: String, example: 'user-123' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        reason: { type: 'string', example: 'suspicious_activity' },
+        durationMinutes: { type: 'number', example: 60 },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'User locked successfully' })
+  async lockUser(@Param('id') id: string, @Body() lockRequest: any) {
+    this.logger.debug(`Lock user request received for ID: ${id}`);
+    
+    // TODO: Call auth service
+    return {
+      success: true,
+      message: 'User locked successfully',
+    };
+  }
+
+  @Post('users/:id/unlock')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Unlock user account' })
+  @ApiParam({ name: 'id', type: String, example: 'user-123' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        reason: { type: 'string', example: 'admin_override' },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'User unlocked successfully' })
+  async unlockUser(@Param('id') id: string, @Body() unlockRequest: any) {
+    this.logger.debug(`Unlock user request received for ID: ${id}`);
+    
+    // TODO: Call auth service
+    return {
+      success: true,
+      message: 'User unlocked successfully',
+    };
+  }
+
+  // =====================================================================
+  // 역할 관리 엔드포인트
+  // =====================================================================
+
+  @Post('roles')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create role' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        code: { type: 'string', example: 'MANAGER' },
+        name: { type: 'string', example: 'Manager' },
+        description: { type: 'string', example: 'Manager role with limited admin access' },
+        permissionIds: { type: 'array', items: { type: 'string' } },
+      },
+    },
+  })
+  @ApiResponse({ status: 201, description: 'Role created successfully' })
+  async createRole(@Body() createRoleRequest: any) {
+    this.logger.debug('Create role request received');
+    
+    // TODO: Call auth service
+    return {
+      id: 'role-123',
+      code: createRoleRequest.code,
+      name: createRoleRequest.name,
+      description: createRoleRequest.description,
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  @Get('roles')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'List roles' })
+  @ApiResponse({ status: 200, description: 'Roles retrieved successfully' })
+  async listRoles() {
+    this.logger.debug('List roles request received');
+    
+    // TODO: Call auth service
+    return {
+      roles: [
+        {
+          id: 'role-1',
+          code: 'ADMIN',
+          name: 'Administrator',
+          description: 'Full system access',
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      total: 1,
+    };
+  }
+
+  // =====================================================================
+  // 보안 정책 엔드포인트
+  // =====================================================================
+
+  @Post('security/policies')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create security policy' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', example: 'Strict Password Policy' },
+        type: { type: 'string', example: 'password' },
+        config: {
+          type: 'object',
+          properties: {
+            min_length: { type: 'number', example: 12 },
+            require_uppercase: { type: 'boolean', example: true },
+            require_lowercase: { type: 'boolean', example: true },
+            require_numbers: { type: 'boolean', example: true },
+            require_special_chars: { type: 'boolean', example: true },
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({ status: 201, description: 'Security policy created successfully' })
+  async createSecurityPolicy(@Body() createPolicyRequest: any) {
+    this.logger.debug('Create security policy request received');
+    
+    // TODO: Call auth service
+    return {
+      id: 'policy-123',
+      name: createPolicyRequest.name,
+      type: createPolicyRequest.type,
+      config: createPolicyRequest.config,
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  @Post('security/validate-password')
+  @Public()
+  @ApiOperation({ summary: 'Validate password against policy' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        password: { type: 'string', example: 'MySecurePassword123!' },
+        policyName: { type: 'string', example: 'Default Password Policy' },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'Password validation result' })
+  async validatePassword(@Body() validateRequest: any) {
+    this.logger.debug('Validate password request received');
+    
+    // TODO: Call auth service
+    return {
+      valid: true,
+      errors: [],
+    };
+  }
+
+  @Post('security/check-ip')
+  @Public()
+  @ApiOperation({ summary: 'Check IP access' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        ipAddress: { type: 'string', example: '192.168.1.1' },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'IP access check result' })
+  async checkIpAccess(@Body() checkRequest: any) {
+    this.logger.debug('Check IP access request received');
+    
+    // TODO: Call auth service
+    return {
+      allowed: true,
+      reason: 'IP is in whitelist',
+      ruleName: 'Office Network',
+    };
+  }
+}

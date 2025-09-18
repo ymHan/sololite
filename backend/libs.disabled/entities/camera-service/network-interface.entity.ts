@@ -57,6 +57,9 @@ export class NetworkInterface {
   @Column({ type: 'boolean', nullable: true })
   reachable: boolean | null;
 
+  @Column({ name: 'is_primary', type: 'boolean', default: false })
+  isPrimary: boolean;
+
   @Column({ name: 'last_checked_at', type: 'timestamptz', nullable: true })
   lastCheckedAt: Date | null;
 

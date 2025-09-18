@@ -40,7 +40,7 @@ export class MediaRouterService {
       const cached = await this._cacheService.get<StreamUrlResponseDto>(cacheKey);
       if (cached && dto.use_cache !== false) {
         this.logger.debug(`Returning cached stream URL for partner ${dto.partner_id}`);
-        return cached;
+        return cached as StreamUrlResponseDto;
       }
 
       // 최적 노드 선택
@@ -109,7 +109,7 @@ export class MediaRouterService {
       const cached = await this._cacheService.get<IngestUrlResponseDto>(cacheKey);
       if (cached) {
         this.logger.debug(`Returning cached ingest URL for partner ${dto.partner_id}`);
-        return cached;
+        return cached as IngestUrlResponseDto;
       }
 
       // 최적 노드 선택
@@ -162,7 +162,7 @@ export class MediaRouterService {
       const cached = await this._cacheService.get<PlaybackUrlResponseDto>(cacheKey);
       if (cached) {
         this.logger.debug(`Returning cached playback URL for partner ${dto.partner_id}`);
-        return cached;
+        return cached as PlaybackUrlResponseDto;
       }
 
       // 최적 노드 선택
