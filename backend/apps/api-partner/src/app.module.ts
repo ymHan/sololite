@@ -17,7 +17,7 @@ import { PartnerModule } from './modules/partner.module';
         username: process.env['DB_WRITE_USERNAME'] || 'postgres',
         password: process.env['DB_WRITE_PASSWORD'] || 'password',
         database: process.env['PARTNER_DB_NAME'] || 'partner_service',
-        entities: [__dirname + '/../../libs/entities/partner-service/*.entity.js'],
+        entities: [__dirname + '/../../libs/entities/partner-service/*.entity{.ts,.js}'],
         synchronize: process.env['NODE_ENV'] === 'development',
         logging: process.env['NODE_ENV'] === 'development',
       }),

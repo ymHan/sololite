@@ -52,6 +52,20 @@
         "command": "nodemon --watch libs/proto --ext proto --exec './libs/proto/compile.sh'",
         "cwd": "."
       }
+    },
+    "seed:partner": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node -e \"require('./dist/apps/api-partner/main.js').runSeed();\"",
+        "cwd": "."
+      }
+    },
+    "seed:partner:reset": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node -e \"require('./dist/apps/api-partner/main.js').runSeedReset();\"",
+        "cwd": "."
+      }
     }
   }
 }

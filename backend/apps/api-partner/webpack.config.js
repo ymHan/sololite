@@ -20,11 +20,17 @@ module.exports = composePlugins(withNx(), (config) => {
     clean: true,
   };
 
-  // gRPC 관련 설정
+  // gRPC 및 마이크로서비스 관련 설정
   config.externals = {
     'grpc': 'commonjs grpc',
     '@grpc/grpc-js': 'commonjs @grpc/grpc-js',
     '@grpc/proto-loader': 'commonjs @grpc/proto-loader',
+    // NestJS 마이크로서비스 선택적 의존성들
+    'nats': 'commonjs nats',
+    'amqplib': 'commonjs amqplib',
+    'amqp-connection-manager': 'commonjs amqp-connection-manager',
+    'kafkajs': 'commonjs kafkajs',
+    'mqtt': 'commonjs mqtt',
   };
 
   return config;

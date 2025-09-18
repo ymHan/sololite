@@ -21,7 +21,9 @@
     "proto:compile": "./libs/proto/compile.sh",
     "proto:watch": "nodemon --watch libs/proto --ext proto --exec './libs/proto/compile.sh'",
     "proto:clean": "rm -rf libs/generated",
-    "proto:rebuild": "pnpm run proto:clean && pnpm run proto:compile"
+    "proto:rebuild": "pnpm run proto:clean && pnpm run proto:compile",
+    "seed:partner": "./scripts/seed-partner.sh",
+    "seed:partner:reset": "echo '시드 데이터 초기화는 수동으로 실행하세요'"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.8.0",

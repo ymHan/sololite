@@ -7,6 +7,7 @@ import {
   DeleteDateColumn,
   OneToMany,
   Index,
+  BeforeUpdate,
 } from 'typeorm';
 import { PartnerSetting } from './partner-setting.entity';
 import { PartnerPermission } from './partner-permission.entity';
@@ -212,5 +213,17 @@ export class Partner {
   removeApiKeyExpiration(updatedBy: string): void {
     this.api_key_expires_at = null;
     this.updated_by = updatedBy;
+  }
+
+  // =====================================================================
+  // TypeORM 이벤트 (SQL 트리거 대체)
+  // =====================================================================
+
+  /**
+   * 업데이트 전 자동 실행 (SQL의 set_updated_at 트리거 대체)
+   */
+  @BeforeUpdate()
+  updateTimestamp(): void {
+    this.updated_at = new Date();
   }
 }

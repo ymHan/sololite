@@ -1,5 +1,7 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
-// JWT service import removed for simplification
+import { Injectable, Logger, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import * as bcrypt from 'bcrypt';
 import {
   LoginRequest,
   LoginResponse,
@@ -10,118 +12,238 @@ import {
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
+  private readonly blacklistedTokens = new Set<string>();
 
-  constructor() {}
-
-  // Mock JWT service methods
-  private mockJwtService = {
-    sign: (payload: any, options?: any) => {
-      const header = { alg: 'HS256', typ: 'JWT' };
-      const encodedHeader = Buffer.from(JSON.stringify(header)).toString('base64url');
-      const encodedPayload = Buffer.from(JSON.stringify(payload)).toString('base64url');
-      const signature = Buffer.from('mock-signature').toString('base64url');
-      return `${encodedHeader}.${encodedPayload}.${signature}`;
-    },
-    verify: (token: string) => {
-      // Mock verification - return decoded payload
-      try {
-        const parts = token.split('.');
-        if (parts.length !== 3) throw new Error('Invalid token');
-        const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString());
-        return payload;
-      } catch {
-        throw new Error('Invalid token');
-      }
-    },
-    verifyAsync: async (token: string, options?: any) => {
-      return this.mockJwtService.verify(token);
-    }
-  };
+  constructor(
+    private jwtService: JwtService,
+    private configService: ConfigService,
+  ) {}
 
   async login(loginRequest: LoginRequest): Promise<LoginResponse> {
     this.logger.debug(`Login attempt for email: ${loginRequest.email}`);
 
-    // TODO: 실제 인증 로직 구현
-    // 여기서는 더미 데이터로 응답
-    if (loginRequest.email === 'admin@sololite.com' && loginRequest.password === 'password123') {
+    try {
+      // 사용자 검증
+      const user = await this.validateUser(loginRequest.email, loginRequest.password);
+      if (!user) {
+        throw new UnauthorizedException('Invalid credentials');
+      }
+
+      // JWT 페이로드 생성
       const payload = {
-        sub: 'admin-123',
-        email: loginRequest.email,
-        name: 'Admin User',
-        roles: ['admin', 'super-admin'],
-        permissions: ['read', 'write', 'delete'],
+        sub: user.id,
+        email: user.email,
+        name: user.name,
+        roles: user.roles,
+        permissions: user.permissions,
+        iat: Math.floor(Date.now() / 1000),
       };
 
-      const accessToken = this.mockJwtService.sign(payload);
-      const refreshToken = this.mockJwtService.sign(payload, { expiresIn: '7d' });
+      // 토큰 생성
+      const accessToken = this.jwtService.sign(payload, {
+        expiresIn: this.configService.get('JWT_ACCESS_EXPIRES_IN', '1h'),
+      });
+
+      const refreshToken = this.jwtService.sign(
+        { sub: user.id, type: 'refresh' },
+        {
+          expiresIn: this.configService.get('JWT_REFRESH_EXPIRES_IN', '7d'),
+        }
+      );
+
+      // 세션 정보 생성
+      const sessionId = this.generateSessionId();
+      const expiresAt = new Date(Date.now() + 3600 * 1000); // 1시간
+
+      this.logger.log(`User ${user.email} logged in successfully`);
 
       return {
         accessToken,
         refreshToken,
         expiresIn: 3600,
         user: {
-          id: 'admin-123',
-          email: loginRequest.email,
-          name: 'Admin User',
-          roles: ['admin', 'super-admin'],
-          permissions: ['read', 'write', 'delete'],
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          roles: user.roles,
+          permissions: user.permissions,
         },
         session: {
-          id: 'session-123',
-          expiresAt: new Date(Date.now() + 3600 * 1000).toISOString(),
+          id: sessionId,
+          expiresAt: expiresAt.toISOString(),
           ipAddress: loginRequest.ipAddress || 'unknown',
           userAgent: loginRequest.userAgent || 'unknown',
         },
       };
+    } catch (error) {
+      this.logger.error(`Login failed for ${loginRequest.email}: ${error.message}`);
+      throw error;
     }
-
-    throw new UnauthorizedException('Invalid credentials');
   }
 
   async refreshToken(refreshRequest: RefreshTokenRequest): Promise<RefreshTokenResponse> {
     this.logger.debug('Refresh token attempt');
 
     try {
-      // TODO: 실제 토큰 검증 로직 구현
-      const payload = this.mockJwtService.verify(refreshRequest.refreshToken);
+      // 리프레시 토큰 검증
+      const payload = this.jwtService.verify(refreshRequest.refreshToken);
+      
+      if (payload.type !== 'refresh') {
+        throw new UnauthorizedException('Invalid token type');
+      }
 
+      // 사용자 정보 조회 (실제 구현에서는 DB에서 조회)
+      const user = await this.getUserById(payload.sub);
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      // 새로운 액세스 토큰 생성
       const newPayload = {
-        sub: payload.sub,
-        email: payload.email,
-        name: payload.name,
-        roles: payload.roles,
-        permissions: payload.permissions,
+        sub: user.id,
+        email: user.email,
+        name: user.name,
+        roles: user.roles,
+        permissions: user.permissions,
+        iat: Math.floor(Date.now() / 1000),
       };
 
-      const accessToken = this.mockJwtService.sign(newPayload);
-      const refreshToken = this.mockJwtService.sign(newPayload, { expiresIn: '7d' });
+      const accessToken = this.jwtService.sign(newPayload, {
+        expiresIn: this.configService.get('JWT_ACCESS_EXPIRES_IN', '1h'),
+      });
+
+      // 새로운 리프레시 토큰 생성
+      const newRefreshToken = this.jwtService.sign(
+        { sub: user.id, type: 'refresh' },
+        {
+          expiresIn: this.configService.get('JWT_REFRESH_EXPIRES_IN', '7d'),
+        }
+      );
+
+      this.logger.log(`Token refreshed for user ${user.email}`);
 
       return {
         accessToken,
-        refreshToken,
+        refreshToken: newRefreshToken,
         expiresIn: 3600,
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(`Token refresh failed: ${error.message}`);
       throw new UnauthorizedException('Invalid refresh token');
     }
   }
 
-  async logout(userId: string): Promise<void> {
+  async logout(userId: string, token?: string): Promise<void> {
     this.logger.debug(`Logout for user: ${userId}`);
-    // TODO: 실제 로그아웃 로직 구현 (토큰 블랙리스트 등)
+
+    try {
+      // 토큰 블랙리스트에 추가
+      if (token) {
+        this.blacklistedTokens.add(token);
+      }
+
+      // 세션 무효화 (실제 구현에서는 DB에서 세션 삭제)
+      this.logger.log(`User ${userId} logged out successfully`);
+    } catch (error) {
+      this.logger.error(`Logout failed for user ${userId}: ${error.message}`);
+      throw error;
+    }
   }
 
   async validateUser(email: string, password: string): Promise<any> {
-    // TODO: 실제 사용자 검증 로직 구현
-    if (email === 'admin@sololite.com' && password === 'password123') {
-      return {
+    try {
+      // 실제 구현에서는 DB에서 사용자 조회
+      // 여기서는 하드코딩된 사용자 데이터 사용
+      const users = [
+        {
+          id: 'admin-123',
+          email: 'admin@sololite.com',
+          password: '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password123
+          name: 'Admin User',
+          roles: ['admin', 'super-admin'],
+          permissions: ['read', 'write', 'delete'],
+        },
+        {
+          id: 'user-456',
+          email: 'user@sololite.com',
+          password: '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password123
+          name: 'Regular User',
+          roles: ['user'],
+          permissions: ['read'],
+        },
+      ];
+
+      const user = users.find(u => u.email === email);
+      if (!user) {
+        return null;
+      }
+
+      // 비밀번호 검증
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) {
+        return null;
+      }
+
+      // 비밀번호 제외하고 반환
+      const { password: _, ...userWithoutPassword } = user;
+      return userWithoutPassword;
+    } catch (error) {
+      this.logger.error(`User validation failed: ${error.message}`);
+      return null;
+    }
+  }
+
+  async getUserById(userId: string): Promise<any> {
+    // 실제 구현에서는 DB에서 사용자 조회
+    const users = [
+      {
         id: 'admin-123',
         email: 'admin@sololite.com',
         name: 'Admin User',
         roles: ['admin', 'super-admin'],
         permissions: ['read', 'write', 'delete'],
-      };
+      },
+      {
+        id: 'user-456',
+        email: 'user@sololite.com',
+        name: 'Regular User',
+        roles: ['user'],
+        permissions: ['read'],
+      },
+    ];
+
+    return users.find(u => u.id === userId);
+  }
+
+  async verifyToken(token: string): Promise<any> {
+    try {
+      // 블랙리스트 확인
+      if (this.blacklistedTokens.has(token)) {
+        throw new UnauthorizedException('Token has been revoked');
+      }
+
+      return this.jwtService.verify(token);
+    } catch (error) {
+      this.logger.error(`Token verification failed: ${error.message}`);
+      throw new UnauthorizedException('Invalid token');
     }
-    return null;
+  }
+
+  async revokeToken(token: string): Promise<void> {
+    this.blacklistedTokens.add(token);
+    this.logger.log('Token revoked successfully');
+  }
+
+  private generateSessionId(): string {
+    return `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  }
+
+  async hashPassword(password: string): Promise<string> {
+    const saltRounds = this.configService.get('BCRYPT_SALT_ROUNDS', 10);
+    return bcrypt.hash(password, saltRounds);
+  }
+
+  async comparePassword(password: string, hashedPassword: string): Promise<boolean> {
+    return bcrypt.compare(password, hashedPassword);
   }
 }
