@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { Not } from 'typeorm';
 import { UserSession } from '@libs/entities/auth-service';
 import { ReadWriteSplitService } from '@libs/saga';
 
@@ -77,10 +78,11 @@ export class SessionService {
 
   async invalidateSession(sessionId: string): Promise<void> {
     try {
-      await this.sessionWriteRepo.update(sessionId, {
-        isActive: false,
-        deletedAt: new Date(),
-        updatedAt: new Date(),
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.update(UserSession, sessionId, {
+          deletedAt: new Date(),
+          updatedAt: new Date(),
+        });
       });
 
       this.logger.log(`Session ${sessionId} invalidated`);
@@ -91,26 +93,24 @@ export class SessionService {
 
   async invalidateUserSessions(userId: string, excludeSessionId?: string): Promise<void> {
     try {
-      const updateData: any = {
-        isActive: false,
-        deletedAt: new Date(),
-        updatedAt: new Date(),
-      };
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        const updateData = {
+          deletedAt: new Date(),
+          updatedAt: new Date(),
+        };
 
-      if (excludeSessionId) {
-        await this.sessionWriteRepo
-          .createQueryBuilder()
-          .update(UserSession)
-          .set(updateData)
-          .where('user_id = :userId', { userId })
-          .andWhere('id != :excludeSessionId', { excludeSessionId })
-          .execute();
-      } else {
-        await this.sessionWriteRepo.update(
-          { userId, isActive: true },
-          updateData
-        );
-      }
+        if (excludeSessionId) {
+          await manager
+            .createQueryBuilder()
+            .update(UserSession)
+            .set(updateData)
+            .where('userId = :userId', { userId })
+            .andWhere('id != :excludeSessionId', { excludeSessionId })
+            .execute();
+        } else {
+          await manager.update(UserSession, { userId }, updateData);
+        }
+      });
 
       this.logger.log(`All sessions invalidated for user ${userId}`);
     } catch (error) {
@@ -120,9 +120,11 @@ export class SessionService {
 
   async updateLastActivity(sessionId: string): Promise<void> {
     try {
-      await this.sessionWriteRepo.update(sessionId, {
-        lastActivityAt: new Date(),
-        updatedAt: new Date(),
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.update(UserSession, sessionId, {
+          lastAccessedAt: new Date(),
+          updatedAt: new Date(),
+        });
       });
     } catch (error) {
       this.logger.error(`Failed to update last activity for session ${sessionId}: ${error.message}`);
@@ -131,14 +133,15 @@ export class SessionService {
 
   async findUserSessions(userId: string, limit: number = 50): Promise<UserSession[]> {
     try {
-      return await this.sessionReadRepo.find({
-        where: { 
-          userId, 
-          isActive: true,
-          deletedAt: null,
-        },
-        take: limit,
-        order: { lastActivityAt: 'DESC' },
+      return await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.find(UserSession, {
+          where: { 
+            userId, 
+            deletedAt: null,
+          },
+          take: limit,
+          order: { lastAccessedAt: 'DESC' },
+        });
       });
     } catch (error) {
       this.logger.error(`Failed to find sessions for user ${userId}: ${error.message}`);
@@ -148,22 +151,23 @@ export class SessionService {
 
   async cleanupExpiredSessions(): Promise<number> {
     try {
-      const result = await this.sessionWriteRepo
-        .createQueryBuilder()
-        .update(UserSession)
-        .set({
-          isActive: false,
-          deletedAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .where('expires_at < :now', { now: new Date() })
-        .andWhere('is_active = :active', { active: true })
-        .execute();
+      return await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        const result = await manager
+          .createQueryBuilder()
+          .update(UserSession)
+          .set({
+            deletedAt: new Date(),
+            updatedAt: new Date(),
+          })
+          .where('expiresAt < :now', { now: new Date() })
+          .andWhere('deletedAt IS NULL')
+          .execute();
 
-      const cleanedCount = result.affected || 0;
-      this.logger.log(`Cleaned up ${cleanedCount} expired sessions`);
-      
-      return cleanedCount;
+        const cleanedCount = result.affected || 0;
+        this.logger.log(`Cleaned up ${cleanedCount} expired sessions`);
+        
+        return cleanedCount;
+      });
     } catch (error) {
       this.logger.error(`Failed to cleanup expired sessions: ${error.message}`);
       return 0;
@@ -176,27 +180,30 @@ export class SessionService {
     totalInactive: number;
   }> {
     try {
-      const [totalActive, totalExpired, totalInactive] = await Promise.all([
-        this.sessionReadRepo.count({
-          where: { isActive: true, deletedAt: null },
-        }),
-        this.sessionReadRepo.count({
-          where: { 
-            expiresAt: () => 'expires_at < NOW()',
-            isActive: true,
-            deletedAt: null,
-          },
-        }),
-        this.sessionReadRepo.count({
-          where: { isActive: false, deletedAt: null },
-        }),
-      ]);
+      return await this.readWriteSplit.runReadQuery(async (manager) => {
+        const [totalActive, totalExpired, totalInactive] = await Promise.all([
+          manager.count(UserSession, {
+            where: { deletedAt: null },
+          }),
+          manager
+            .createQueryBuilder()
+            .select('COUNT(*)', 'count')
+            .from(UserSession, 'session')
+            .where('session.expiresAt < :now', { now: new Date() })
+            .andWhere('session.deletedAt IS NULL')
+            .getRawOne()
+            .then(result => parseInt(result.count) || 0),
+          manager.count(UserSession, {
+            where: { deletedAt: Not(null) },
+          }),
+        ]);
 
-      return {
-        totalActive,
-        totalExpired,
-        totalInactive,
-      };
+        return {
+          totalActive,
+          totalExpired,
+          totalInactive,
+        };
+      });
     } catch (error) {
       this.logger.error(`Failed to get session stats: ${error.message}`);
       return {
