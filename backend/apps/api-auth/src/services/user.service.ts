@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindManyOptions, Like, ILike } from 'typeorm';
-import { User, UserStatus } from '../entities/user.entity';
+import { User, UserStatus } from '@libs/entities/auth-service';
 import { CreateUserDto, UpdateUserDto, UserListDto } from '../dto/user.dto';
 import * as bcrypt from 'bcrypt';
 

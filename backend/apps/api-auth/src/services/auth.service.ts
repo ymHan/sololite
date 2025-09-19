@@ -6,7 +6,7 @@ import { LoginAttemptService } from './login-attempt.service';
 import { IpAccessControlService } from './ip-access-control.service';
 import { SecurityPolicyService } from './security-policy.service';
 import { LoginDto, RefreshTokenDto, LogoutDto } from '../dto/user.dto';
-import { User } from '../entities/user.entity';
+import { User } from '@libs/entities/auth-service';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
