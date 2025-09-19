@@ -10,7 +10,6 @@ import type { handleUnaryCall, UntypedServiceImplementation } from "@grpc/grpc-j
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { wrappers } from "protobufjs";
 import { Observable } from "rxjs";
-import { PaginationInfo } from "../common/common.pb";
 import { Struct } from "../google/protobuf/struct.pb";
 import { Timestamp } from "../google/protobuf/timestamp.pb";
 
@@ -147,7 +146,14 @@ export interface ListJobsRequest {
 /** Job 목록 조회 응답 */
 export interface ListJobsResponse {
   jobs: Job[];
-  pagination: PaginationInfo | undefined;
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    total_pages: number;
+    has_next: boolean;
+    has_prev: boolean;
+  } | undefined;
 }
 
 /** Job 상태 업데이트 요청 */
@@ -1284,7 +1290,8 @@ export const ListJobsResponse: MessageFns<ListJobsResponse> = {
       Job.encode(v!, writer.uint32(10).fork()).join();
     }
     if (message.pagination !== undefined) {
-      PaginationInfo.encode(message.pagination, writer.uint32(18).fork()).join();
+      // PaginationInfo encoding removed - using inline type
+      writer.uint32(18).string(JSON.stringify(message.pagination));
     }
     return writer;
   },
@@ -1309,7 +1316,7 @@ export const ListJobsResponse: MessageFns<ListJobsResponse> = {
             break;
           }
 
-          message.pagination = PaginationInfo.decode(reader, reader.uint32());
+          message.pagination = JSON.parse(reader.string());
           continue;
         }
       }

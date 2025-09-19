@@ -6,13 +6,13 @@
 
 #### 현재 (단일 DB)
 ```
-sololite_db
+postgres
 ├── auth_service.sql
 ├── bullmq_service.sql  
 ├── partner_service.sql
 ├── media_service.sql
 ├── camera_service.sql
-└── wowza_service.sql
+└── wza_service.sql
 ```
 
 #### 목표 (서비스별 독립 DB)

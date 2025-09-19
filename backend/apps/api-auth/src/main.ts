@@ -1,35 +1,36 @@
 import { NestFactory } from '@nestjs/core';
-import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { join } from 'path';
 import { AppModule } from './app.module';
+import { WinstonLoggerService } from '@libs/shared';
+import { GrpcServerService } from '@libs/grpc';
 
 async function bootstrap() {
-  // Create gRPC microservice only
-  const grpcApp = await NestFactory.createMicroservice<MicroserviceOptions>(AppModule, {
-    transport: Transport.GRPC,
-    options: {
-      package: 'auth',
-      protoPath: join(__dirname, '../../../libs/proto/auth-service/auth.proto'),
-      url: process.env['AUTH_SERVICE_URL'] || '0.0.0.0:50051',
-      loader: {
-        keepCase: true,
-        longs: String,
-        enums: String,
-        defaults: true,
-        oneofs: true,
-      },
-    },
-  });
+  // 앱 생성
+  const app = await NestFactory.create(AppModule);
+  
+  // gRPC 서버 설정 (libs/grpc 사용)
+  const grpcServerService = app.get(GrpcServerService);
+  const grpcOptions = grpcServerService.createAuthServerOptions();
+  
+  // gRPC 마이크로서비스 연결
+  app.connectMicroservice(grpcOptions);
 
-  // Start gRPC application
-  await grpcApp.listen();
+  // 글로벌 파이프 및 인터셉터 설정
+  app.useGlobalPipes();
+  app.useGlobalInterceptors();
 
-  console.log(
-    `🚀 Auth Service gRPC running on: ${process.env['AUTH_SERVICE_URL'] || '0.0.0.0:50051'}`,
-  );
+  // 모든 마이크로서비스 시작
+  await app.startAllMicroservices();
+  await app.listen(process.env.HTTP_PORT || 3001);
+  
+  // Winston 로거 사용
+  const logger = app.get(WinstonLoggerService);
+  const grpcPort = process.env.AUTH_SERVICE_PORT || 50051;
+  const httpPort = process.env.HTTP_PORT || 3001;
+  
+  logger.log(`🚀 Auth Service is running on gRPC port ${grpcPort} and HTTP port ${httpPort}`, 'Bootstrap');
 }
 
 bootstrap().catch((error) => {
-  console.error('❌ Failed to start Auth Service:', error);
+  console.error('Failed to start Auth Service:', error);
   process.exit(1);
 });

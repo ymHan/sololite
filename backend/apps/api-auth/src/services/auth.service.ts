@@ -1,336 +1,316 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { UserEntity, UserSessionEntity, UserLoginAttemptEntity } from '@libs/entities/auth-service';
 import { UserService } from './user.service';
-import { UserSessionService } from './user-session.service';
-import { LoginAttemptService } from './login-attempt.service';
-import { IpAccessControlService } from './ip-access-control.service';
-import { SecurityPolicyService } from './security-policy.service';
-import { LoginDto, RefreshTokenDto, LogoutDto } from '../dto/user.dto';
-import { User } from '@libs/entities/auth-service';
+import { SessionService } from './session.service';
+import { 
+  SagaOrchestrator, 
+  ReadWriteSplitService,
+  SagaDefinition,
+  SagaStep 
+} from '@libs/saga';
+import { WinstonLoggerService } from '@libs/shared';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly userService: UserService,
-    private readonly userSessionService: UserSessionService,
-    private readonly loginAttemptService: LoginAttemptService,
-    private readonly ipAccessControlService: IpAccessControlService,
-    private readonly securityPolicyService: SecurityPolicyService,
     private readonly jwtService: JwtService,
+    private readonly userService: UserService,
+    private readonly sessionService: SessionService,
+    private readonly sagaOrchestrator: SagaOrchestrator,
+    private readonly readWriteSplit: ReadWriteSplitService,
+    private readonly logger: WinstonLoggerService,
   ) {}
 
-  async login(loginDto: LoginDto): Promise<{
-    accessToken: string;
-    refreshToken: string;
-    expiresIn: number;
-    user: User;
-    sessionId: string;
-  }> {
-    const { email, password, mfaCode, ipAddress, userAgent, deviceFingerprint } = loginDto;
+  async login(
+    email: string,
+    password: string,
+    deviceFingerprint?: string,
+    ipAddress?: string,
+    userAgent?: string,
+  ) {
+    this.logger.debug(`Login attempt for email: ${email}`, 'AuthService');
 
-    // Check IP access control
-    if (ipAddress) {
-      const ipAccess = await this.ipAccessControlService.checkIpAccess(ipAddress);
-      if (!ipAccess.allowed) {
-        await this.loginAttemptService.recordAttempt(
-          null,
-          email,
-          ipAddress,
-          userAgent,
-          false,
-          ipAccess.reason,
-        );
-        throw new UnauthorizedException(`Access denied: ${ipAccess.reason}`);
-      }
-    }
+    // Saga 패턴으로 로그인 프로세스 정의
+    const loginSaga: SagaDefinition<any> = {
+      name: 'UserLogin',
+      steps: [
+        {
+          name: 'validateUser',
+          execute: async (data) => {
+            const user = await this.userService.findByEmail(email);
+            if (!user) {
+              throw new UnauthorizedException('Invalid credentials');
+            }
+            return { user };
+          },
+          compensate: async () => {
+            // 사용자 검증 실패 시 보상 작업 없음
+          },
+        },
+        {
+          name: 'validatePassword',
+          execute: async (data) => {
+            const isPasswordValid = await bcrypt.compare(password, data.user.passwordHash);
+            if (!isPasswordValid) {
+              throw new UnauthorizedException('Invalid credentials');
+            }
+            return { passwordValid: true };
+          },
+          compensate: async () => {
+            // 비밀번호 검증 실패 시 보상 작업 없음
+          },
+        },
+        {
+          name: 'checkAccountStatus',
+          execute: async (data) => {
+            if (!data.user.isActive) {
+              throw new UnauthorizedException('Account is inactive');
+            }
+            return { accountActive: true };
+          },
+          compensate: async () => {
+            // 계정 상태 확인 실패 시 보상 작업 없음
+          },
+        },
+        {
+          name: 'createSession',
+          execute: async (data) => {
+            const session = await this.sessionService.createSession(
+              data.user.id,
+              deviceFingerprint,
+              ipAddress,
+              userAgent,
+            );
+            return { session };
+          },
+          compensate: async (data) => {
+            // 세션 생성 실패 시 보상 작업 없음
+          },
+        },
+        {
+          name: 'generateTokens',
+          execute: async (data) => {
+            const payload = {
+              sub: data.user.id,
+              email: data.user.email,
+              name: data.user.name,
+              role: data.user.role,
+              sessionId: data.session.id,
+            };
 
-    // Find user
-    const user = await this.userService.findByEmail(email);
-    if (!user) {
-      await this.loginAttemptService.recordAttempt(
-        null,
-        email,
-        ipAddress,
-        userAgent,
-        false,
-        'User not found',
-      );
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
-    // Check account lock status
-    const lockStatus = await this.userService.checkAccountLock(user.id);
-    if (lockStatus.isLocked) {
-      await this.loginAttemptService.recordAttempt(
-        user.id,
-        email,
-        ipAddress,
-        userAgent,
-        false,
-        lockStatus.reason,
-      );
-      throw new UnauthorizedException(lockStatus.reason);
-    }
-
-    // Validate password
-    const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
-    if (!isPasswordValid) {
-      await this.userService.incrementFailedAttempts(user.id);
-      await this.loginAttemptService.recordAttempt(
-        user.id,
-        email,
-        ipAddress,
-        userAgent,
-        false,
-        'Invalid password',
-      );
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
-    // Check MFA if enabled
-    if (user.mfaEnabled) {
-      if (!mfaCode) {
-        await this.loginAttemptService.recordAttempt(
-          user.id,
-          email,
-          ipAddress,
-          userAgent,
-          false,
-          'MFA code required',
-        );
-        throw new UnauthorizedException('MFA code is required');
-      }
-
-      // TODO: Implement MFA validation logic
-      // const isMfaValid = await this.validateMfaCode(user.mfaSecret, mfaCode);
-      // if (!isMfaValid) {
-      //   await this.loginAttemptService.recordAttempt(user.id, email, ipAddress, userAgent, false, 'Invalid MFA code');
-      //   throw new UnauthorizedException('Invalid MFA code');
-      // }
-    }
-
-    // Calculate risk score
-    const riskScore = await this.calculateRiskScore(
-      user.id,
-      ipAddress,
-      userAgent,
-      deviceFingerprint,
-    );
-
-    // Reset failed attempts on successful login
-    await this.userService.resetFailedAttempts(user.id);
-    await this.userService.updateLastLogin(user.id, ipAddress);
-
-    // Generate tokens
-    const payload = {
-      sub: user.id,
-      email: user.email,
-      roles: [], // TODO: Get user roles
-      permissions: [], // TODO: Get user permissions
+            const accessToken = this.jwtService.sign(payload, { expiresIn: '15m' });
+            const refreshToken = this.jwtService.sign(
+              { sub: data.user.id, sessionId: data.session.id },
+              { expiresIn: '7d' }
+            );
+            return { accessToken, refreshToken };
+          },
+          compensate: async () => {
+            // 토큰 생성 실패 시 보상 작업 없음
+          },
+        },
+        {
+          name: 'recordLoginAttempt',
+          execute: async (data) => {
+            await this.recordLoginAttempt(email, true, ipAddress, userAgent, 'Login successful');
+            return { loginRecorded: true };
+          },
+          compensate: async () => {
+            // 로그인 기록 실패 시 보상 작업 없음
+          },
+        },
+      ],
     };
 
-    const accessToken = this.jwtService.sign(payload, { expiresIn: '1h' });
-    const refreshToken = this.jwtService.sign(payload, { expiresIn: '7d' });
+    try {
+      const result = await this.sagaOrchestrator.executeSaga(loginSaga, {});
+      
+      this.logger.logBusinessEvent('USER_LOGIN_SUCCESS', { 
+        email, 
+        userId: result.user.id 
+      }, 'AuthService');
 
-    // Create session
-    const session = await this.userSessionService.create({
-      userId: user.id,
-      sessionTokenHash: await bcrypt.hash(accessToken, 10),
-      refreshTokenHash: await bcrypt.hash(refreshToken, 10),
-      ipAddress,
-      userAgent,
-      deviceFingerprint,
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+      return {
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+        user: {
+          id: result.user.id,
+          email: result.user.email,
+          name: result.user.name,
+          role: result.user.role,
+          isActive: result.user.isActive,
+          createdAt: result.user.createdAt,
+        },
+      };
+    } catch (error) {
+      // 로그인 실패 기록
+      await this.recordLoginAttempt(email, false, ipAddress, userAgent, error.message);
+      throw error;
+    }
+  }
+
+  async register(
+    email: string,
+    password: string,
+    name: string,
+    phone?: string,
+    deviceFingerprint?: string,
+    ipAddress?: string,
+    userAgent?: string,
+  ) {
+    this.logger.debug(`Registration attempt for email: ${email}`, 'AuthService');
+
+    // 이메일 중복 확인
+    const existingUser = await this.userService.findByEmail(email);
+    if (existingUser) {
+      throw new ConflictException('Email already exists');
+    }
+
+    // 비밀번호 해시화
+    const saltRounds = 12;
+    const passwordHash = await bcrypt.hash(password, saltRounds);
+
+    // 사용자 생성
+    const user = await this.readWriteSplit.runWriteTransaction(async (manager) => {
+      const newUser = manager.create(UserEntity, {
+        email,
+        passwordHash,
+        name,
+        phone,
+        role: 'user',
+        isActive: true,
+        emailVerified: false,
+        lastLoginAt: null,
+        loginCount: 0,
+        failedLoginCount: 0,
+        lastFailedLoginAt: null,
+        passwordChangedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      return await manager.save(newUser);
     });
 
-    // Record successful login attempt
-    await this.loginAttemptService.recordAttempt(
-      user.id,
-      email,
-      ipAddress,
-      userAgent,
-      true,
-      null,
-      user.mfaEnabled,
-      user.mfaEnabled,
-      riskScore,
-    );
-
-    // Remove password hash from user object
-    delete user.passwordHash;
+    this.logger.logBusinessEvent('USER_REGISTRATION_SUCCESS', { 
+      email, 
+      userId: user.id 
+    }, 'AuthService');
 
     return {
-      accessToken,
-      refreshToken,
-      expiresIn: 3600, // 1 hour
-      user,
-      sessionId: session.id,
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      isActive: user.isActive,
+      createdAt: user.createdAt,
     };
   }
 
-  async refreshToken(refreshTokenDto: RefreshTokenDto): Promise<{
-    accessToken: string;
-    refreshToken: string;
-    expiresIn: number;
-  }> {
-    const { refreshToken } = refreshTokenDto;
-
+  async refreshToken(refreshToken: string, deviceFingerprint?: string) {
     try {
-      // Verify refresh token
       const payload = this.jwtService.verify(refreshToken);
+      const { sub: userId, sessionId } = payload;
 
-      // Find session
-      const session = await this.userSessionService.findByRefreshToken(refreshToken);
-      if (!session || session.expiresAt < new Date()) {
-        throw new UnauthorizedException('Invalid refresh token');
+      // 세션 검증
+      const session = await this.sessionService.validateSession(sessionId, deviceFingerprint);
+      if (!session) {
+        throw new UnauthorizedException('Invalid session');
       }
 
-      // Get user
-      const user = await this.userService.findOne(payload.sub);
+      // 사용자 조회
+      const user = await this.userService.findById(userId);
+      if (!user || !user.isActive) {
+        throw new UnauthorizedException('User not found or inactive');
+      }
 
-      // Generate new tokens
+      // 새 토큰 생성
       const newPayload = {
         sub: user.id,
         email: user.email,
-        roles: [], // TODO: Get user roles
-        permissions: [], // TODO: Get user permissions
+        name: user.name,
+        role: user.role,
+        sessionId: session.id,
       };
 
-      const newAccessToken = this.jwtService.sign(newPayload, { expiresIn: '1h' });
-      const newRefreshToken = this.jwtService.sign(newPayload, { expiresIn: '7d' });
-
-      // Update session
-      await this.userSessionService.update(session.id, {
-        sessionTokenHash: await bcrypt.hash(newAccessToken, 10),
-        refreshTokenHash: await bcrypt.hash(newRefreshToken, 10),
-        lastAccessedAt: new Date(),
-      });
+      const newAccessToken = this.jwtService.sign(newPayload, { expiresIn: '15m' });
+      const newRefreshToken = this.jwtService.sign(
+        { sub: user.id, sessionId: session.id },
+        { expiresIn: '7d' }
+      );
 
       return {
         accessToken: newAccessToken,
         refreshToken: newRefreshToken,
-        expiresIn: 3600,
       };
     } catch (error) {
       throw new UnauthorizedException('Invalid refresh token');
     }
   }
 
-  async logout(logoutDto: LogoutDto): Promise<void> {
-    const { accessToken, reason } = logoutDto;
-
+  async logout(refreshToken: string) {
     try {
-      // Verify access token
-      const payload = this.jwtService.verify(accessToken);
+      const payload = this.jwtService.verify(refreshToken);
+      const { sessionId } = payload;
 
-      // Find and revoke session
-      const session = await this.userSessionService.findByAccessToken(accessToken);
-      if (session) {
-        await this.userSessionService.revoke(session.id, reason);
+      await this.sessionService.invalidateSession(sessionId);
+      this.logger.log(`User logged out successfully`);
+    } catch (error) {
+      this.logger.warn(`Logout failed: ${error.message}`);
+    }
+  }
+
+  async validateToken(token: string) {
+    try {
+      const payload = this.jwtService.verify(token);
+      const { sub: userId, sessionId } = payload;
+
+      // 세션 검증
+      const session = await this.sessionService.validateSession(sessionId);
+      if (!session) {
+        throw new UnauthorizedException('Invalid session');
       }
 
-      // Add token to revoked tokens list
-      // TODO: Implement revoked tokens service
+      // 사용자 조회
+      const user = await this.userService.findById(userId);
+      if (!user || !user.isActive) {
+        throw new UnauthorizedException('User not found or inactive');
+      }
+
+      return {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        isActive: user.isActive,
+      };
     } catch (error) {
-      // Even if token is invalid, we should not throw error during logout
-      console.warn('Invalid token during logout:', error.message);
+      throw new UnauthorizedException('Invalid token');
     }
   }
 
-  async changePassword(
-    userId: string,
-    currentPassword: string,
-    newPassword: string,
-  ): Promise<void> {
-    const user = await this.userService.findOne(userId);
-
-    if (!user.passwordHash) {
-      throw new BadRequestException('User has no password set');
-    }
-
-    // Validate current password
-    const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!isCurrentPasswordValid) {
-      throw new UnauthorizedException('Current password is incorrect');
-    }
-
-    // Validate new password against policy
-    const passwordValidation = await this.securityPolicyService.validatePassword(
-      newPassword,
-      'Default Password Policy',
-    );
-    if (!passwordValidation.valid) {
-      throw new BadRequestException(
-        `Password validation failed: ${passwordValidation.errors.join(', ')}`,
-      );
-    }
-
-    // Hash new password
-    const hashedPassword = await bcrypt.hash(newPassword, 12);
-
-    // Update password
-    await this.userService.update(userId, {
-      id: userId,
-      password: hashedPassword,
-    });
-  }
-
-  async resetPassword(email: string, resetToken: string, newPassword: string): Promise<void> {
-    // TODO: Implement password reset logic
-    // 1. Validate reset token
-    // 2. Check token expiration
-    // 3. Validate new password against policy
-    // 4. Update password
-    // 5. Invalidate reset token
-    throw new BadRequestException('Password reset not implemented yet');
-  }
-
-  private async calculateRiskScore(
-    userId: string,
+  private async recordLoginAttempt(
+    email: string,
+    success: boolean,
     ipAddress?: string,
     userAgent?: string,
-    deviceFingerprint?: string,
-  ): Promise<number> {
-    let riskScore = 0;
+    reason?: string,
+  ) {
+    try {
+      const attempt = this.loginAttemptWriteRepo.create({
+        email,
+        success,
+        ipAddress,
+        userAgent,
+        reason,
+        attemptedAt: new Date(),
+      });
 
-    // Get recent login attempts
-    const recentAttempts = await this.loginAttemptService.getRecentAttempts(userId, 24); // Last 24 hours
-    const failedAttempts = recentAttempts.filter((attempt) => !attempt.success);
-
-    if (failedAttempts.length > 0) {
-      riskScore += failedAttempts.length * 10;
+      await this.loginAttemptWriteRepo.save(attempt);
+    } catch (error) {
+      this.logger.error(`Failed to record login attempt: ${error.message}`);
     }
-
-    // Check for new IP address
-    const user = await this.userService.findOne(userId);
-    if (ipAddress && user.lastLoginIp && ipAddress !== user.lastLoginIp) {
-      riskScore += 20;
-    }
-
-    // Check for new device fingerprint
-    if (deviceFingerprint) {
-      const existingSessions = await this.userSessionService.findByUser(userId);
-      const hasExistingDevice = existingSessions.some(
-        (session) => session.deviceFingerprint === deviceFingerprint,
-      );
-
-      if (!hasExistingDevice) {
-        riskScore += 30;
-      }
-    }
-
-    // Check for suspicious user agent
-    if (userAgent && !userAgent.includes('Mozilla')) {
-      riskScore += 15;
-    }
-
-    return Math.min(riskScore, 100); // Cap at 100
-  }
-
-  private async validateMfaCode(mfaSecret: string, mfaCode: string): Promise<boolean> {
-    // TODO: Implement TOTP validation
-    // Use libraries like 'speakeasy' or 'otplib'
-    return true; // Placeholder
   }
 }

@@ -1,0 +1,320 @@
+syntax = "proto3";
+
+package wza;
+
+// WZA Service gRPC 정의
+// Solo Lite - WZA Service (Wowza 서버 모니터링)
+
+// =====================================================================
+// ENUM 정의
+// =====================================================================
+
+enum NodeStatus {
+  NODE_STATUS_UNSPECIFIED = 0;
+  NODE_STATUS_ONLINE = 1;        // 온라인
+  NODE_STATUS_OFFLINE = 2;      // 오프라인
+  NODE_STATUS_MAINTENANCE = 3;   // 유지보수
+  NODE_STATUS_ERROR = 4;        // 오류
+}
+
+// =====================================================================
+// 메시지 정의
+// =====================================================================
+
+message WowzaNode {
+  int64 id = 1;
+  string name = 2;
+  string host = 3;
+  int32 api_port = 4;
+  int32 rtmp_port = 5;
+  NodeStatus status = 6;
+  string description = 7;
+  string created_at = 8;
+  string updated_at = 9;
+}
+
+message WowzaAppMetric {
+  int64 node_id = 1;
+  string app_name = 2;
+  string collected_at = 3;
+  int32 live_streams = 4;
+  int32 hls_sessions = 5;
+  int32 rtmp_sessions = 6;
+  int32 total_connections = 7;
+  double cpu_pct = 8;
+  double mem_pct = 9;
+  double disk_pct = 10;
+  double nic_in_mbps = 11;
+  double nic_out_mbps = 12;
+}
+
+message WowzaAppMetricLatest {
+  int64 node_id = 1;
+  string app_name = 2;
+  string collected_at = 3;
+  int32 live_streams = 4;
+  int32 hls_sessions = 5;
+  int32 rtmp_sessions = 6;
+  int32 total_connections = 7;
+  double cpu_pct = 8;
+  double mem_pct = 9;
+  double disk_pct = 10;
+  double nic_in_mbps = 11;
+  double nic_out_mbps = 12;
+}
+
+message WowzaMetric {
+  int64 id = 1;
+  int64 node_id = 2;
+  string collected_at = 3;
+  double cpu_pct = 4;
+  double mem_pct = 5;
+  double disk_pct = 6;
+  double nic_in_mbps = 7;
+  double nic_out_mbps = 8;
+  int32 active_connections = 9;
+  int32 total_streams = 10;
+  double bandwidth_in_mbps = 11;
+  double bandwidth_out_mbps = 12;
+}
+
+message WowzaMetricLatest {
+  int64 node_id = 1;
+  string collected_at = 2;
+  double cpu_pct = 3;
+  double mem_pct = 4;
+  double disk_pct = 5;
+  double nic_in_mbps = 6;
+  double nic_out_mbps = 7;
+  int32 active_connections = 8;
+  int32 total_streams = 9;
+  double bandwidth_in_mbps = 10;
+  double bandwidth_out_mbps = 11;
+}
+
+message WowzaNodePartnerAcl {
+  int64 node_id = 1;
+  string partner_id = 2;
+  bool allowed = 3;
+}
+
+// =====================================================================
+// 요청/응답 메시지
+// =====================================================================
+
+message CreateNodeRequest {
+  string name = 1;
+  string host = 2;
+  int32 api_port = 3;
+  int32 rtmp_port = 4;
+  string description = 5;
+}
+
+message CreateNodeResponse {
+  bool success = 1;
+  string message = 2;
+  WowzaNode node = 3;
+}
+
+message GetNodeRequest {
+  int64 id = 1;
+}
+
+message GetNodeResponse {
+  bool success = 1;
+  string message = 2;
+  WowzaNode node = 3;
+}
+
+message ListNodesRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+  NodeStatus status = 4;
+}
+
+message ListNodesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated WowzaNode nodes = 3;
+  int32 total = 4;
+}
+
+message UpdateNodeRequest {
+  int64 id = 1;
+  string name = 2;
+  string host = 3;
+  int32 api_port = 4;
+  int32 rtmp_port = 5;
+  NodeStatus status = 6;
+  string description = 7;
+}
+
+message UpdateNodeResponse {
+  bool success = 1;
+  string message = 2;
+  WowzaNode node = 3;
+}
+
+message DeleteNodeRequest {
+  int64 id = 1;
+}
+
+message DeleteNodeResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetAppMetricsRequest {
+  int64 node_id = 1;
+  string app_name = 2;
+  string start_date = 3;
+  string end_date = 4;
+  int32 page = 5;
+  int32 limit = 6;
+}
+
+message GetAppMetricsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated WowzaAppMetric metrics = 3;
+  int32 total = 4;
+}
+
+message GetAppMetricsLatestRequest {
+  int64 node_id = 1;
+  string app_name = 2;
+}
+
+message GetAppMetricsLatestResponse {
+  bool success = 1;
+  string message = 2;
+  WowzaAppMetricLatest metric = 3;
+}
+
+message GetNodeMetricsRequest {
+  int64 node_id = 1;
+  string start_date = 2;
+  string end_date = 3;
+  int32 page = 4;
+  int32 limit = 5;
+}
+
+message GetNodeMetricsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated WowzaMetric metrics = 3;
+  int32 total = 4;
+}
+
+message GetNodeMetricsLatestRequest {
+  int64 node_id = 1;
+}
+
+message GetNodeMetricsLatestResponse {
+  bool success = 1;
+  string message = 2;
+  WowzaMetricLatest metric = 3;
+}
+
+message CreateNodePartnerAclRequest {
+  int64 node_id = 1;
+  string partner_id = 2;
+  bool allowed = 3;
+}
+
+message CreateNodePartnerAclResponse {
+  bool success = 1;
+  string message = 2;
+  WowzaNodePartnerAcl acl = 3;
+}
+
+message ListNodePartnerAclsRequest {
+  int64 node_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message ListNodePartnerAclsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated WowzaNodePartnerAcl acls = 3;
+  int32 total = 4;
+}
+
+message UpdateNodePartnerAclRequest {
+  int64 node_id = 1;
+  string partner_id = 2;
+  bool allowed = 3;
+}
+
+message UpdateNodePartnerAclResponse {
+  bool success = 1;
+  string message = 2;
+  WowzaNodePartnerAcl acl = 3;
+}
+
+message DeleteNodePartnerAclRequest {
+  int64 node_id = 1;
+  string partner_id = 2;
+}
+
+message DeleteNodePartnerAclResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetNodeHealthRequest {
+  int64 node_id = 1;
+}
+
+message GetNodeHealthResponse {
+  bool success = 1;
+  string message = 2;
+  bool is_healthy = 3;
+  WowzaMetricLatest latest_metric = 4;
+  repeated WowzaAppMetricLatest app_metrics = 5;
+}
+
+message ListAllNodesHealthRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message ListAllNodesHealthResponse {
+  bool success = 1;
+  string message = 2;
+  repeated GetNodeHealthResponse node_healths = 3;
+  int32 total = 4;
+}
+
+// =====================================================================
+// 서비스 정의
+// =====================================================================
+
+service WzaService {
+  // 노드 관리
+  rpc CreateNode(CreateNodeRequest) returns (CreateNodeResponse);
+  rpc GetNode(GetNodeRequest) returns (GetNodeResponse);
+  rpc ListNodes(ListNodesRequest) returns (ListNodesResponse);
+  rpc UpdateNode(UpdateNodeRequest) returns (UpdateNodeResponse);
+  rpc DeleteNode(DeleteNodeRequest) returns (DeleteNodeResponse);
+  
+  // 앱 메트릭
+  rpc GetAppMetrics(GetAppMetricsRequest) returns (GetAppMetricsResponse);
+  rpc GetAppMetricsLatest(GetAppMetricsLatestRequest) returns (GetAppMetricsLatestResponse);
+  
+  // 노드 메트릭
+  rpc GetNodeMetrics(GetNodeMetricsRequest) returns (GetNodeMetricsResponse);
+  rpc GetNodeMetricsLatest(GetNodeMetricsLatestRequest) returns (GetNodeMetricsLatestResponse);
+  
+  // 파트너 ACL 관리
+  rpc CreateNodePartnerAcl(CreateNodePartnerAclRequest) returns (CreateNodePartnerAclResponse);
+  rpc ListNodePartnerAcls(ListNodePartnerAclsRequest) returns (ListNodePartnerAclsResponse);
+  rpc UpdateNodePartnerAcl(UpdateNodePartnerAclRequest) returns (UpdateNodePartnerAclResponse);
+  rpc DeleteNodePartnerAcl(DeleteNodePartnerAclRequest) returns (DeleteNodePartnerAclResponse);
+  
+  // 헬스체크
+  rpc GetNodeHealth(GetNodeHealthRequest) returns (GetNodeHealthResponse);
+  rpc ListAllNodesHealth(ListAllNodesHealthRequest) returns (ListAllNodesHealthResponse);
+}

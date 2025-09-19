@@ -1,28 +1,59 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthModule } from './modules/auth.module';
+
+// libs 공통 라이브러리 import
+import { 
+  redisConfig, 
+  jwtConfig,
+  envValidation 
+} from '@libs/config';
+import { 
+  AuthModule as LibAuthModule,
+  JwtStrategy
+} from '@libs/auth';
+import { 
+  AuthDatabaseModule
+} from '@libs/database';
+import { 
+  SagaModule,
+  SagaOrchestrator,
+  ReadWriteSplitService as SagaReadWriteSplit
+} from '@libs/saga';
+import { LoggerModule } from '@libs/shared';
+import { GrpcModule } from '@libs/grpc';
+
+// 로컬 모듈들
+import { AuthController } from './controllers/auth.controller';
+import { AuthService } from './services/auth.service';
+import { UserService } from './services/user.service';
+import { SessionService } from './services/session.service';
 
 @Module({
   imports: [
+    // 환경 변수 설정
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['.env.local', '.env'],
+      load: [redisConfig, jwtConfig],
+      validationSchema: envValidation,
     }),
-    TypeOrmModule.forRootAsync({
-      useFactory: () => ({
-        type: 'postgres',
-        host: process.env['DB_HOST'] || 'localhost',
-        port: parseInt(process.env['DB_PORT'], 10) || 5432,
-        username: process.env['DB_USERNAME'] || 'postgres',
-        password: process.env['DB_PASSWORD'] || 'password',
-        database: process.env['DB_DATABASE'] || 'sololite_auth',
-        entities: [__dirname + '/../../libs/entities/auth-service/**/*.entity{.ts,.js}'],
-        synchronize: process.env['NODE_ENV'] !== 'production',
-        logging: process.env['NODE_ENV'] === 'development',
-      }),
-    }),
-    AuthModule,
+    
+    // 공통 라이브러리 모듈들 (libs 활용)
+    LoggerModule,       // Winston 로거
+    GrpcModule,         // gRPC 서버 설정
+    AuthDatabaseModule, // auth_service 데이터베이스 연결
+    LibAuthModule,      // JWT 인증 모듈
+    SagaModule,         // Saga 패턴 (읽기/쓰기 분리)
   ],
+  controllers: [AuthController],
+  providers: [
+    AuthService,
+    UserService,
+    SessionService,
+    // libs에서 제공하는 서비스들
+    SagaOrchestrator,
+    SagaReadWriteSplit,
+    JwtStrategy,
+  ],
+  exports: [AuthService, UserService, SessionService],
 })
 export class AppModule {}

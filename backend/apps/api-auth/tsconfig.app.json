@@ -1,35 +1,42 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "../../dist/out-tsc",
-    "types": ["node"],
-    "module": "commonjs",
-    "target": "es2020",
-    "lib": ["es2020"],
-    "experimentalDecorators": true,
+    "declaration": true,
+    "removeComments": true,
     "emitDecoratorMetadata": true,
-    "skipLibCheck": true,
-    "strict": false,
-    "noImplicitAny": false,
-    "strictNullChecks": false,
-    "strictFunctionTypes": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "moduleResolution": "node",
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2022",
+    "sourceMap": true,
+    "outDir": "../../dist/apps/api-auth",
     "baseUrl": "../../",
+    "incremental": true,
+    "skipLibCheck": true,
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "strictBindCallApply": false,
+    "forceConsistentCasingInFileNames": false,
+    "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@libs/common/*": ["libs/common/*"],
+      "@libs/*": ["libs/*"],
+      "@libs/shared/*": ["libs/shared/*"],
+      "@libs/config/*": ["libs/config/*"],
+      "@libs/database/*": ["libs/database/*"],
+      "@libs/auth/*": ["libs/auth/*"],
+      "@libs/grpc/*": ["libs/grpc/*"],
+      "@libs/saga/*": ["libs/saga/*"],
       "@libs/entities/*": ["libs/entities/*"],
       "@libs/proto/*": ["libs/proto/*"],
-      "@libs/grpc/*": ["libs/grpc/*"]
-    },
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
-    "sourceMap": true,
-    "declaration": false,
-    "removeComments": true
+      "@libs/generated/*": ["libs/generated/*"]
+    }
   },
-  "exclude": ["jest.config.ts", "src/**/*.spec.ts", "src/**/*.test.ts"],
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "test",
+    "**/*spec.ts"
+  ]
 }

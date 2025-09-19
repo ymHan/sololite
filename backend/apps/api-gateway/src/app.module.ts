@@ -1,23 +1,21 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_PIPE } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
-
-import { GatewayModule } from './modules/gateway.module';
+import { DatabaseModule } from '@libs/database';
+import { databaseConfig, redisConfig, jwtConfig, envValidation } from '@libs/config';
+import { AuthModule } from './modules/auth.module';
+import { HealthModule } from './modules/health.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env.local', '.env'],
+      validationSchema: envValidation,
+      load: [databaseConfig, redisConfig, jwtConfig],
     }),
-    GatewayModule,
-  ],
-  providers: [
-    {
-      provide: APP_PIPE,
-      useClass: ValidationPipe,
-    },
+    DatabaseModule,
+    AuthModule,
+    HealthModule,
   ],
 })
 export class AppModule {}

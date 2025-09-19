@@ -2,9 +2,8 @@ syntax = "proto3";
 
 package auth;
 
-import "google/protobuf/any.proto";
-import "google/protobuf/timestamp.proto";
-import "google/protobuf/empty.proto";
+// Auth Service gRPC 정의
+// Solo Lite - Auth Service (사용자 인증/권한/세션 관리)
 
 // =====================================================================
 // ENUM 정의
@@ -12,101 +11,36 @@ import "google/protobuf/empty.proto";
 
 enum UserStatus {
   USER_STATUS_UNSPECIFIED = 0;
-  USER_STATUS_ACTIVE = 1;
-  USER_STATUS_INACTIVE = 2;
-  USER_STATUS_LOCKED = 3;
-  USER_STATUS_SUSPENDED = 4;
-  USER_STATUS_PENDING = 5;
+  USER_STATUS_ACTIVE = 1;      // 정상 사용 가능
+  USER_STATUS_INACTIVE = 2;    // 비활성화
+  USER_STATUS_LOCKED = 3;      // 잠금(비밀번호 오류, 보안 정책 등)
+  USER_STATUS_SUSPENDED = 4;   // 일시 정지(관리자 조치 등)
+  USER_STATUS_PENDING = 5;     // 승인 대기
 }
 
-enum DeviceStatus {
-  DEVICE_STATUS_UNSPECIFIED = 0;
-  DEVICE_STATUS_ACTIVE = 1;
-  DEVICE_STATUS_INACTIVE = 2;
-  DEVICE_STATUS_REVOKED = 3;
-  DEVICE_STATUS_MAINTENANCE = 4;
+enum LoginResult {
+  LOGIN_RESULT_UNSPECIFIED = 0;
+  LOGIN_RESULT_SUCCESS = 1;              // 성공
+  LOGIN_RESULT_INVALID_CREDENTIALS = 2;  // 잘못된 인증 정보
+  LOGIN_RESULT_ACCOUNT_LOCKED = 3;       // 계정 잠금
+  LOGIN_RESULT_ACCOUNT_SUSPENDED = 4;    // 계정 정지
+  LOGIN_RESULT_MFA_REQUIRED = 5;         // MFA 필요
+  LOGIN_RESULT_MFA_INVALID = 6;          // MFA 실패
+  LOGIN_RESULT_RATE_LIMITED = 7;         // 속도 제한
+  LOGIN_RESULT_IP_BLOCKED = 8;           // IP 차단
+  LOGIN_RESULT_SESSION_EXPIRED = 9;      // 세션 만료
 }
 
-enum CredentialStatus {
-  CREDENTIAL_STATUS_UNSPECIFIED = 0;
-  CREDENTIAL_STATUS_ACTIVE = 1;
-  CREDENTIAL_STATUS_ROTATING = 2;
-  CREDENTIAL_STATUS_REVOKED = 3;
-  CREDENTIAL_STATUS_EXPIRED = 4;
-}
-
-enum OwnerType {
-  OWNER_TYPE_UNSPECIFIED = 0;
-  OWNER_TYPE_USER = 1;
-  OWNER_TYPE_SYSTEM = 2;
-  OWNER_TYPE_SERVICE = 3;
-  OWNER_TYPE_PARTNER = 4;
-}
-
-enum ActorType {
-  ACTOR_TYPE_UNSPECIFIED = 0;
-  ACTOR_TYPE_USER = 1;
-  ACTOR_TYPE_SYSTEM = 2;
-  ACTOR_TYPE_SERVICE = 3;
-  ACTOR_TYPE_PARTNER = 4;
-  ACTOR_TYPE_API_KEY = 5;
-}
-
-enum ActionType {
-  ACTION_TYPE_UNSPECIFIED = 0;
-  ACTION_TYPE_LOGIN = 1;
-  ACTION_TYPE_LOGOUT = 2;
-  ACTION_TYPE_CREATE = 3;
-  ACTION_TYPE_UPDATE = 4;
-  ACTION_TYPE_DELETE = 5;
-  ACTION_TYPE_GRANT = 6;
-  ACTION_TYPE_REVOKE = 7;
-  ACTION_TYPE_ROTATE = 8;
-}
-
-enum RevokeReason {
-  REVOKE_REASON_UNSPECIFIED = 0;
-  REVOKE_REASON_LOGOUT = 1;
-  REVOKE_REASON_SECURITY_BREACH = 2;
-  REVOKE_REASON_EXPIRED = 3;
-  REVOKE_REASON_ADMIN_REVOKE = 4;
-  REVOKE_REASON_SUSPICIOUS_ACTIVITY = 5;
+enum AuditLevel {
+  AUDIT_LEVEL_UNSPECIFIED = 0;
+  AUDIT_LEVEL_INFO = 1;        // 정보
+  AUDIT_LEVEL_WARNING = 2;     // 경고
+  AUDIT_LEVEL_ERROR = 3;       // 오류
+  AUDIT_LEVEL_CRITICAL = 4;    // 치명적
 }
 
 // =====================================================================
-// 공통 메시지
-// =====================================================================
-
-message Empty {}
-
-message IdRequest {
-  string id = 1;
-}
-
-message ListRequest {
-  int32 page = 1;
-  int32 limit = 2;
-  string search = 3;
-  string sort_by = 4;
-  string sort_order = 5;
-  map<string, string> filters = 6;
-}
-
-message ListResponse {
-  repeated google.protobuf.Any items = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
-  int32 total_pages = 5;
-}
-
-message SuccessResponse {
-  bool success = 1;
-  string message = 2;
-}
-
-// =====================================================================
-// 사용자(User) 관련 메시지
+// 메시지 정의
 // =====================================================================
 
 message User {
@@ -114,57 +48,116 @@ message User {
   string partner_id = 2;
   string email = 3;
   string phone = 4;
-  UserStatus status = 5;
-  string display_name = 6;
-  bool is_system = 7;
-  int32 failed_login_attempts = 8;
-  string locked_until = 9;
-  string password_changed_at = 10;
-  string password_expires_at = 11;
-  string last_login_at = 12;
-  string last_login_ip = 13;
-  bool mfa_enabled = 14;
-  string created_at = 15;
-  string updated_at = 16;
-  repeated string roles = 17;
-  repeated string permissions = 18;
+  string password_hash = 5;
+  string password_algo = 6;
+  string mfa_secret = 7;
+  bool mfa_enabled = 8;
+  UserStatus status = 9;
+  string display_name = 10;
+  bool is_system = 11;
+  int32 failed_login_attempts = 12;
+  string locked_until = 13;
+  string password_changed_at = 14;
+  string password_expires_at = 15;
+  string last_login_at = 16;
+  string last_login_ip = 17;
+  string created_at = 18;
+  string updated_at = 19;
+  string deleted_at = 20;
+  repeated Role roles = 21;
 }
+
+message Role {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  bool is_system = 4;
+  string created_at = 5;
+  string updated_at = 6;
+  string deleted_at = 7;
+  repeated Permission permissions = 8;
+}
+
+message Permission {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string resource = 4;
+  string action = 5;
+  bool is_system = 6;
+  string created_at = 7;
+  string updated_at = 8;
+  string deleted_at = 9;
+}
+
+message UserSession {
+  string id = 1;
+  string user_id = 2;
+  string session_token = 3;
+  string ip_address = 4;
+  string user_agent = 5;
+  string device_fingerprint = 6;
+  string expires_at = 7;
+  string last_activity_at = 8;
+  bool is_active = 9;
+  string created_at = 10;
+  string updated_at = 11;
+}
+
+message ApiKey {
+  string id = 1;
+  string user_id = 2;
+  string name = 3;
+  string key_hash = 4;
+  string permissions = 5;
+  string expires_at = 6;
+  bool is_active = 7;
+  string last_used_at = 8;
+  string created_at = 9;
+  string updated_at = 10;
+}
+
+message AuditLog {
+  string id = 1;
+  string user_id = 2;
+  string action = 3;
+  string resource_type = 4;
+  string resource_id = 5;
+  string details = 6;
+  AuditLevel level = 7;
+  string ip_address = 8;
+  string user_agent = 9;
+  string created_at = 10;
+}
+
+message LoginAttempt {
+  string id = 1;
+  string user_id = 2;
+  string email = 3;
+  string ip_address = 4;
+  string user_agent = 5;
+  LoginResult result = 6;
+  string failure_reason = 7;
+  string created_at = 8;
+}
+
+// =====================================================================
+// 요청/응답 메시지
+// =====================================================================
 
 message CreateUserRequest {
   string partner_id = 1;
   string email = 2;
-  string phone = 3;
-  string password = 4;
+  string password = 3;
+  string phone = 4;
   string display_name = 5;
-  bool is_system = 6;
-  repeated string role_ids = 7;
+  repeated string role_ids = 6;
 }
 
-message UpdateUserRequest {
-  string id = 1;
-  string email = 2;
-  string phone = 3;
-  string display_name = 4;
-  UserStatus status = 5;
-  string password = 6;
-  bool mfa_enabled = 7;
-  string password_expires_at = 8;
-}
-
-message UserListRequest {
-  int32 page = 1;
-  int32 limit = 2;
-  string search = 3;
-  string partner_id = 4;
-  UserStatus status = 5;
-  bool is_system = 6;
-}
-
-message UserListResponse {
-  repeated User users = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
+message CreateUserResponse {
+  bool success = 1;
+  string message = 2;
+  User user = 3;
 }
 
 message LoginRequest {
@@ -177,11 +170,140 @@ message LoginRequest {
 }
 
 message LoginResponse {
-  string access_token = 1;
-  string refresh_token = 2;
-  int32 expires_in = 3;
-  User user = 4;
-  string session_id = 5;
+  bool success = 1;
+  LoginResult result = 2;
+  string message = 3;
+  string access_token = 4;
+  string refresh_token = 5;
+  string expires_in = 6;
+  User user = 7;
+  UserSession session = 8;
+}
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message GetUserResponse {
+  bool success = 1;
+  string message = 2;
+  User user = 3;
+}
+
+message ListUsersRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+  string partner_id = 4;
+  UserStatus status = 5;
+  bool is_system = 6;
+}
+
+message ListUsersResponse {
+  bool success = 1;
+  string message = 2;
+  repeated User users = 3;
+  int32 total = 4;
+  int32 page = 5;
+  int32 limit = 6;
+}
+
+message UpdateUserRequest {
+  string id = 1;
+  string email = 2;
+  string password = 3;
+  string phone = 4;
+  string display_name = 5;
+  UserStatus status = 6;
+  bool mfa_enabled = 7;
+  repeated string role_ids = 8;
+}
+
+message UpdateUserResponse {
+  bool success = 1;
+  string message = 2;
+  User user = 3;
+}
+
+message DeleteUserRequest {
+  string id = 1;
+}
+
+message DeleteUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message CreateRoleRequest {
+  string name = 1;
+  string description = 2;
+  repeated string permission_ids = 3;
+}
+
+message CreateRoleResponse {
+  bool success = 1;
+  string message = 2;
+  Role role = 3;
+}
+
+message ListRolesRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+}
+
+message ListRolesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Role roles = 3;
+  int32 total = 4;
+}
+
+message CreatePermissionRequest {
+  string name = 1;
+  string description = 2;
+  string resource = 3;
+  string action = 4;
+}
+
+message CreatePermissionResponse {
+  bool success = 1;
+  string message = 2;
+  Permission permission = 3;
+}
+
+message ListPermissionsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+  string resource = 4;
+}
+
+message ListPermissionsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Permission permissions = 3;
+  int32 total = 4;
+}
+
+message LogoutRequest {
+  string session_id = 1;
+}
+
+message LogoutResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ValidateSessionRequest {
+  string session_token = 1;
+}
+
+message ValidateSessionResponse {
+  bool success = 1;
+  string message = 2;
+  User user = 3;
+  UserSession session = 4;
 }
 
 message RefreshTokenRequest {
@@ -189,527 +311,81 @@ message RefreshTokenRequest {
 }
 
 message RefreshTokenResponse {
-  string access_token = 1;
-  string refresh_token = 2;
-  int32 expires_in = 3;
-}
-
-message LogoutRequest {
-  string access_token = 1;
-  string reason = 2;
-}
-
-message ChangePasswordRequest {
-  string user_id = 1;
-  string current_password = 2;
-  string new_password = 3;
-}
-
-message ResetPasswordRequest {
-  string email = 1;
-  string reset_token = 2;
-  string new_password = 3;
-}
-
-message LockUserRequest {
-  string user_id = 1;
-  string reason = 2;
-  int32 duration_minutes = 3;
-}
-
-message UnlockUserRequest {
-  string user_id = 1;
-  string reason = 2;
-}
-
-// =====================================================================
-// 역할(Role) 관련 메시지
-// =====================================================================
-
-message Role {
-  string id = 1;
-  string code = 2;
-  string name = 3;
-  string description = 4;
-  bool is_system_role = 5;
-  int32 priority = 6;
-  string created_by = 7;
-  string created_at = 8;
-  string updated_at = 9;
-  repeated string permissions = 10;
-}
-
-message CreateRoleRequest {
-  string code = 1;
-  string name = 2;
-  string description = 3;
-  bool is_system_role = 4;
-  int32 priority = 5;
-  repeated string permission_ids = 6;
-}
-
-message UpdateRoleRequest {
-  string id = 1;
-  string name = 2;
-  string description = 3;
-  int32 priority = 4;
-  repeated string permission_ids = 5;
-}
-
-message RoleListRequest {
-  int32 page = 1;
-  int32 limit = 2;
-  string search = 3;
-  bool is_system_role = 4;
-}
-
-message RoleListResponse {
-  repeated Role roles = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
-}
-
-// =====================================================================
-// 권한(Permission) 관련 메시지
-// =====================================================================
-
-message Permission {
-  string id = 1;
-  string code = 2;
-  string name = 3;
-  string description = 4;
-  string category = 5;
-  bool is_system_permission = 6;
-  string created_by = 7;
-  string created_at = 8;
-  string updated_at = 9;
-}
-
-message CreatePermissionRequest {
-  string code = 1;
-  string name = 2;
-  string description = 3;
-  string category = 4;
-  bool is_system_permission = 5;
-}
-
-message UpdatePermissionRequest {
-  string id = 1;
-  string name = 2;
-  string description = 3;
-  string category = 4;
-}
-
-message PermissionListRequest {
-  int32 page = 1;
-  int32 limit = 2;
-  string search = 3;
-  string category = 4;
-  bool is_system_permission = 5;
-}
-
-message PermissionListResponse {
-  repeated Permission permissions = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
-}
-
-// =====================================================================
-// 카메라(Camera) 관련 메시지
-// =====================================================================
-
-message Camera {
-  string id = 1;
-  string partner_id = 2;
-  string camera_key = 3;
-  string model = 4;
-  string serial_number = 5;
-  string firmware_version = 6;
-  DeviceStatus status = 7;
-  string last_seen_at = 8;
-  string note = 9;
-  google.protobuf.Any metadata = 10;
-  string created_at = 11;
-  string updated_at = 12;
-}
-
-message CreateCameraRequest {
-  string partner_id = 1;
-  string camera_key = 2;
-  string model = 3;
-  string serial_number = 4;
-  string firmware_version = 5;
-  string note = 6;
-  google.protobuf.Any metadata = 7;
-}
-
-message UpdateCameraRequest {
-  string id = 1;
-  string model = 2;
-  string serial_number = 3;
-  string firmware_version = 4;
-  DeviceStatus status = 5;
-  string note = 6;
-  google.protobuf.Any metadata = 7;
-}
-
-message CameraListRequest {
-  int32 page = 1;
-  int32 limit = 2;
-  string search = 3;
-  string partner_id = 4;
-  DeviceStatus status = 5;
-}
-
-message CameraListResponse {
-  repeated Camera cameras = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
-}
-
-// =====================================================================
-// 카메라 자격증명(CameraCredential) 관련 메시지
-// =====================================================================
-
-message CameraCredential {
-  string id = 1;
-  string camera_id = 2;
-  string username = 3;
-  CredentialStatus status = 4;
-  string active_from = 5;
-  string active_until = 6;
-  string wowza_synced_at = 7;
-  string last_used_at = 8;
-  int32 usage_count = 9;
-  string created_at = 10;
-  string updated_at = 11;
-}
-
-message CreateCameraCredentialRequest {
-  string camera_id = 1;
-  string username = 2;
-  string password = 3;
-  string active_until = 4;
-}
-
-message UpdateCameraCredentialRequest {
-  string id = 1;
-  string username = 2;
-  string password = 3;
-  CredentialStatus status = 4;
-  string active_until = 5;
-}
-
-message CameraCredentialListRequest {
-  int32 page = 1;
-  int32 limit = 2;
-  string camera_id = 3;
-  CredentialStatus status = 4;
-}
-
-message CameraCredentialListResponse {
-  repeated CameraCredential credentials = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
-}
-
-// =====================================================================
-// API 키(ApiKey) 관련 메시지
-// =====================================================================
-
-message ApiKey {
-  string id = 1;
-  OwnerType owner_type = 2;
-  string owner_id = 3;
-  string key_id = 4;
-  string name = 5;
-  repeated string scopes = 6;
-  bool is_active = 7;
-  string expires_at = 8;
-  string last_used_at = 9;
-  string last_used_ip = 10;
-  int64 usage_count = 11;
-  int32 rate_limit_per_hour = 12;
-  string created_at = 13;
-  string updated_at = 14;
+  bool success = 1;
+  string message = 2;
+  string access_token = 3;
+  string refresh_token = 4;
+  string expires_in = 5;
 }
 
 message CreateApiKeyRequest {
-  OwnerType owner_type = 1;
-  string owner_id = 2;
-  string name = 3;
-  repeated string scopes = 4;
-  string expires_at = 5;
-  int32 rate_limit_per_hour = 6;
-}
-
-message UpdateApiKeyRequest {
-  string id = 1;
+  string user_id = 1;
   string name = 2;
-  repeated string scopes = 3;
-  bool is_active = 4;
-  string expires_at = 5;
-  int32 rate_limit_per_hour = 6;
+  string permissions = 3;
+  string expires_at = 4;
 }
 
-message ApiKeyListRequest {
-  int32 page = 1;
-  int32 limit = 2;
-  OwnerType owner_type = 3;
-  string owner_id = 4;
-  bool is_active = 5;
+message CreateApiKeyResponse {
+  bool success = 1;
+  string message = 2;
+  ApiKey api_key = 3;
+  string api_key_value = 4; // 생성된 API 키 값 (한 번만 표시)
 }
 
-message ApiKeyListResponse {
-  repeated ApiKey api_keys = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
+message ListApiKeysRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
 }
 
-message ValidateApiKeyRequest {
-  string key_id = 1;
-  string key_secret = 2;
-  string ip_address = 3;
+message ListApiKeysResponse {
+  bool success = 1;
+  string message = 2;
+  repeated ApiKey api_keys = 3;
+  int32 total = 4;
 }
 
-message ValidateApiKeyResponse {
-  bool valid = 1;
-  string owner_type = 2;
-  string owner_id = 3;
-  repeated string scopes = 4;
-  string expires_at = 5;
-  int32 rate_limit_per_hour = 6;
-}
-
-// =====================================================================
-// 보안 정책(SecurityPolicy) 관련 메시지
-// =====================================================================
-
-message SecurityPolicy {
+message RevokeApiKeyRequest {
   string id = 1;
-  string name = 2;
-  string type = 3;
-  google.protobuf.Any config = 4;
-  bool is_active = 5;
-  string created_by = 6;
-  string created_at = 7;
-  string updated_at = 8;
 }
 
-message CreateSecurityPolicyRequest {
-  string name = 1;
-  string type = 2;
-  google.protobuf.Any config = 3;
+message RevokeApiKeyResponse {
+  bool success = 1;
+  string message = 2;
 }
 
-message UpdateSecurityPolicyRequest {
-  string id = 1;
-  string name = 2;
-  google.protobuf.Any config = 3;
-  bool is_active = 4;
-}
-
-message SecurityPolicyListRequest {
-  int32 page = 1;
-  int32 limit = 2;
-  string type = 3;
-  bool is_active = 4;
-}
-
-message SecurityPolicyListResponse {
-  repeated SecurityPolicy policies = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
-}
-
-message ValidatePasswordRequest {
-  string password = 1;
-  string policy_name = 2;
-}
-
-message ValidatePasswordResponse {
-  bool valid = 1;
-  repeated string errors = 2;
-}
-
-// =====================================================================
-// IP 접근 제어(IpAccessControl) 관련 메시지
-// =====================================================================
-
-message IpAccessControl {
-  string id = 1;
-  string name = 2;
-  string ip_address = 3;
-  string ip_range = 4;
-  string type = 5;
-  bool is_active = 6;
-  string description = 7;
-  string created_by = 8;
-  string created_at = 9;
-  string updated_at = 10;
-}
-
-message CreateIpAccessControlRequest {
-  string name = 1;
-  string ip_address = 2;
-  string ip_range = 3;
-  string type = 4;
-  string description = 5;
-}
-
-message UpdateIpAccessControlRequest {
-  string id = 1;
-  string name = 2;
-  string ip_address = 3;
-  string ip_range = 4;
-  string type = 5;
-  bool is_active = 6;
-  string description = 7;
-}
-
-message IpAccessControlListRequest {
-  int32 page = 1;
-  int32 limit = 2;
-  string type = 3;
-  bool is_active = 4;
-}
-
-message IpAccessControlListResponse {
-  repeated IpAccessControl rules = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
-}
-
-message CheckIpAccessRequest {
-  string ip_address = 1;
-}
-
-message CheckIpAccessResponse {
-  bool allowed = 1;
-  string reason = 2;
-  string rule_name = 3;
-}
-
-// =====================================================================
-// 사용자 세션(UserSession) 관련 메시지
-// =====================================================================
-
-message UserSession {
-  string id = 1;
-  string user_id = 2;
-  string ip_address = 3;
-  string user_agent = 4;
-  string device_fingerprint = 5;
-  string country_code = 6;
-  string city = 7;
-  bool is_mobile = 8;
-  string expires_at = 9;
-  string last_accessed_at = 10;
-  string created_at = 11;
-}
-
-message UserSessionListRequest {
+message ListAuditLogsRequest {
   int32 page = 1;
   int32 limit = 2;
   string user_id = 3;
-  bool active_only = 4;
+  string action = 4;
+  AuditLevel level = 5;
+  string start_date = 6;
+  string end_date = 7;
 }
 
-message UserSessionListResponse {
-  repeated UserSession sessions = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
+message ListAuditLogsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated AuditLog logs = 3;
+  int32 total = 4;
 }
 
-message RevokeSessionRequest {
-  string session_id = 1;
-  string reason = 2;
-}
-
-// =====================================================================
-// 로그인 시도(LoginAttempt) 관련 메시지
-// =====================================================================
-
-message LoginAttempt {
-  string id = 1;
-  string user_id = 2;
-  string email = 3;
-  string ip_address = 4;
-  string user_agent = 5;
-  bool success = 6;
-  string failure_reason = 7;
-  bool mfa_attempted = 8;
-  bool mfa_success = 9;
-  string country_code = 10;
-  string city = 11;
-  int32 risk_score = 12;
-  string created_at = 13;
-}
-
-message LoginAttemptListRequest {
+message ListLoginAttemptsRequest {
   int32 page = 1;
   int32 limit = 2;
   string user_id = 3;
   string email = 4;
-  string ip_address = 5;
-  bool success = 6;
-  int32 min_risk_score = 7;
+  LoginResult result = 5;
+  string start_date = 6;
+  string end_date = 7;
 }
 
-message LoginAttemptListResponse {
-  repeated LoginAttempt attempts = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
-}
-
-// =====================================================================
-// 감사 로그(AuditLog) 관련 메시지
-// =====================================================================
-
-message AuditLog {
-  string id = 1;
-  ActorType actor_type = 2;
-  string actor_id = 3;
-  ActionType action = 4;
-  string target_type = 5;
-  string target_id = 6;
-  string resource_type = 7;
-  string resource_id = 8;
-  string ip_address = 9;
-  string user_agent = 10;
-  bool success = 11;
-  string error_message = 12;
-  google.protobuf.Any meta = 13;
-  string created_at = 14;
-}
-
-message AuditLogListRequest {
-  int32 page = 1;
-  int32 limit = 2;
-  ActorType actor_type = 3;
-  string actor_id = 4;
-  ActionType action = 5;
-  string target_type = 6;
-  string target_id = 7;
-  bool success = 8;
-  string start_date = 9;
-  string end_date = 10;
-}
-
-message AuditLogListResponse {
-  repeated AuditLog logs = 1;
-  int32 total = 2;
-  int32 page = 3;
-  int32 limit = 4;
+message ListLoginAttemptsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated LoginAttempt attempts = 3;
+  int32 total = 4;
 }
 
 // =====================================================================
@@ -718,83 +394,32 @@ message AuditLogListResponse {
 
 service AuthService {
   // 사용자 관리
-  rpc CreateUser(CreateUserRequest) returns (User);
-  rpc GetUser(IdRequest) returns (User);
-  rpc ListUsers(UserListRequest) returns (UserListResponse);
-  rpc UpdateUser(UpdateUserRequest) returns (User);
-  rpc DeleteUser(IdRequest) returns (SuccessResponse);
-  rpc LockUser(LockUserRequest) returns (SuccessResponse);
-  rpc UnlockUser(UnlockUserRequest) returns (SuccessResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
   
   // 인증
   rpc Login(LoginRequest) returns (LoginResponse);
-  rpc Logout(LogoutRequest) returns (SuccessResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  rpc ValidateSession(ValidateSessionRequest) returns (ValidateSessionResponse);
   rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
-  rpc ChangePassword(ChangePasswordRequest) returns (SuccessResponse);
-  rpc ResetPassword(ResetPasswordRequest) returns (SuccessResponse);
   
   // 역할 관리
-  rpc CreateRole(CreateRoleRequest) returns (Role);
-  rpc GetRole(IdRequest) returns (Role);
-  rpc ListRoles(RoleListRequest) returns (RoleListResponse);
-  rpc UpdateRole(UpdateRoleRequest) returns (Role);
-  rpc DeleteRole(IdRequest) returns (SuccessResponse);
+  rpc CreateRole(CreateRoleRequest) returns (CreateRoleResponse);
+  rpc ListRoles(ListRolesRequest) returns (ListRolesResponse);
   
   // 권한 관리
-  rpc CreatePermission(CreatePermissionRequest) returns (Permission);
-  rpc GetPermission(IdRequest) returns (Permission);
-  rpc ListPermissions(PermissionListRequest) returns (PermissionListResponse);
-  rpc UpdatePermission(UpdatePermissionRequest) returns (Permission);
-  rpc DeletePermission(IdRequest) returns (SuccessResponse);
-  
-  // 카메라 관리
-  rpc CreateCamera(CreateCameraRequest) returns (Camera);
-  rpc GetCamera(IdRequest) returns (Camera);
-  rpc ListCameras(CameraListRequest) returns (CameraListResponse);
-  rpc UpdateCamera(UpdateCameraRequest) returns (Camera);
-  rpc DeleteCamera(IdRequest) returns (SuccessResponse);
-  
-  // 카메라 자격증명 관리
-  rpc CreateCameraCredential(CreateCameraCredentialRequest) returns (CameraCredential);
-  rpc GetCameraCredential(IdRequest) returns (CameraCredential);
-  rpc ListCameraCredentials(CameraCredentialListRequest) returns (CameraCredentialListResponse);
-  rpc UpdateCameraCredential(UpdateCameraCredentialRequest) returns (CameraCredential);
-  rpc DeleteCameraCredential(IdRequest) returns (SuccessResponse);
+  rpc CreatePermission(CreatePermissionRequest) returns (CreatePermissionResponse);
+  rpc ListPermissions(ListPermissionsRequest) returns (ListPermissionsResponse);
   
   // API 키 관리
-  rpc CreateApiKey(CreateApiKeyRequest) returns (ApiKey);
-  rpc GetApiKey(IdRequest) returns (ApiKey);
-  rpc ListApiKeys(ApiKeyListRequest) returns (ApiKeyListResponse);
-  rpc UpdateApiKey(UpdateApiKeyRequest) returns (ApiKey);
-  rpc DeleteApiKey(IdRequest) returns (SuccessResponse);
-  rpc ValidateApiKey(ValidateApiKeyRequest) returns (ValidateApiKeyResponse);
+  rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse);
+  rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse);
+  rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse);
   
-  // 보안 정책 관리
-  rpc CreateSecurityPolicy(CreateSecurityPolicyRequest) returns (SecurityPolicy);
-  rpc GetSecurityPolicy(IdRequest) returns (SecurityPolicy);
-  rpc ListSecurityPolicies(SecurityPolicyListRequest) returns (SecurityPolicyListResponse);
-  rpc UpdateSecurityPolicy(UpdateSecurityPolicyRequest) returns (SecurityPolicy);
-  rpc DeleteSecurityPolicy(IdRequest) returns (SuccessResponse);
-  rpc ValidatePassword(ValidatePasswordRequest) returns (ValidatePasswordResponse);
-  
-  // IP 접근 제어 관리
-  rpc CreateIpAccessControl(CreateIpAccessControlRequest) returns (IpAccessControl);
-  rpc GetIpAccessControl(IdRequest) returns (IpAccessControl);
-  rpc ListIpAccessControls(IpAccessControlListRequest) returns (IpAccessControlListResponse);
-  rpc UpdateIpAccessControl(UpdateIpAccessControlRequest) returns (IpAccessControl);
-  rpc DeleteIpAccessControl(IdRequest) returns (SuccessResponse);
-  rpc CheckIpAccess(CheckIpAccessRequest) returns (CheckIpAccessResponse);
-  
-  // 사용자 세션 관리
-  rpc ListUserSessions(UserSessionListRequest) returns (UserSessionListResponse);
-  rpc RevokeSession(RevokeSessionRequest) returns (SuccessResponse);
-  rpc RevokeAllUserSessions(IdRequest) returns (SuccessResponse);
-  
-  // 로그인 시도 관리
-  rpc ListLoginAttempts(LoginAttemptListRequest) returns (LoginAttemptListResponse);
-  rpc GetLoginAttempt(IdRequest) returns (LoginAttempt);
-  
-  // 감사 로그 관리
-  rpc ListAuditLogs(AuditLogListRequest) returns (AuditLogListResponse);
-  rpc GetAuditLog(IdRequest) returns (AuditLog);
+  // 감사 로그
+  rpc ListAuditLogs(ListAuditLogsRequest) returns (ListAuditLogsResponse);
+  rpc ListLoginAttempts(ListLoginAttemptsRequest) returns (ListLoginAttemptsResponse);
 }

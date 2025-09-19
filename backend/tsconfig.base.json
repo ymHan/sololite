@@ -23,11 +23,16 @@
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "paths": {
-      "@libs/common/*": ["libs/common/*"],
-      "@libs/entities/*": ["libs/entities/*"],
-      "@libs/generated/*": ["libs/generated/*"],
+      "@libs/*": ["libs/*"],
+      "@libs/shared/*": ["libs/shared/*"],
+      "@libs/config/*": ["libs/config/*"],
+      "@libs/database/*": ["libs/database/*"],
+      "@libs/auth/*": ["libs/auth/*"],
       "@libs/grpc/*": ["libs/grpc/*"],
-      "@libs/proto/*": ["libs/proto/*"]
+      "@libs/saga/*": ["libs/saga/*"],
+      "@libs/entities/*": ["libs/entities/*"],
+      "@libs/proto/*": ["libs/proto/*"],
+      "@libs/generated/*": ["libs/generated/*"]
     }
   },
   "exclude": ["node_modules", "tmp"],

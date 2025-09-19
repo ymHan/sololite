@@ -1,667 +1,321 @@
 syntax = "proto3";
 
-// 카메라 도메인을 위한 프로토콜 버퍼 정의입니다. camera_service.sql 스키마를
-// 기반으로 모델, 장치, 네트워크 인터페이스, 스트림 프로필, 퍼블리시 타깃,
-// 펌웨어, 헬스체크 및 감사 로그 등을 메시지로 표현하고 CRUD용 gRPC 서비스를
-// 정의합니다.
-
 package camera;
 
-import "google/protobuf/timestamp.proto";
-import "google/protobuf/empty.proto";
-import "google/protobuf/struct.proto";
+// Camera Service gRPC 정의
+// Solo Lite - Camera Service (카메라 장치 관리)
 
-// -----------------------------------------------------------------------------
-// ENUM: CameraStatus
-// camera.camera_status ENUM을 나타냅니다.
-enum CameraStatus {
-  CAMERA_STATUS_PROVISIONED = 0;   // 장치 등록만 완료(미배포)
-  CAMERA_STATUS_ACTIVE = 1;        // 운영 중
-  CAMERA_STATUS_INACTIVE = 2;      // 일시 중지
-  CAMERA_STATUS_DECOMMISSIONED = 3;// 폐기/운영종료
+// =====================================================================
+// ENUM 정의
+// =====================================================================
+
+enum DeviceStatus {
+  DEVICE_STATUS_UNSPECIFIED = 0;
+  DEVICE_STATUS_ONLINE = 1;        // 온라인
+  DEVICE_STATUS_OFFLINE = 2;      // 오프라인
+  DEVICE_STATUS_MAINTENANCE = 3;  // 유지보수
+  DEVICE_STATUS_ERROR = 4;        // 오류
 }
 
-// ENUM: PublishProtocol
-enum PublishProtocol {
-  PUBLISH_PROTOCOL_RTMP = 0;
-  PUBLISH_PROTOCOL_RTSP = 1;
-  PUBLISH_PROTOCOL_SRT  = 2;
-  PUBLISH_PROTOCOL_RIST = 3;
+enum StreamStatus {
+  STREAM_STATUS_UNSPECIFIED = 0;
+  STREAM_STATUS_ACTIVE = 1;       // 활성
+  STREAM_STATUS_INACTIVE = 2;     // 비활성
+  STREAM_STATUS_ERROR = 3;         // 오류
 }
 
-// ENUM: NetIfType
-enum NetIfType {
-  NET_IF_TYPE_ETHERNET = 0;
-  NET_IF_TYPE_WIFI = 1;
-  NET_IF_TYPE_CELLULAR = 2;
+enum HealthCheckType {
+  HEALTH_CHECK_TYPE_UNSPECIFIED = 0;
+  HEALTH_CHECK_TYPE_REACHABILITY = 1;  // 연결성
+  HEALTH_CHECK_TYPE_RTT = 2;            // 응답시간
+  HEALTH_CHECK_TYPE_TEMPERATURE = 3;    // 온도
+  HEALTH_CHECK_TYPE_SD_CARD = 4;        // SD카드
+  HEALTH_CHECK_TYPE_ALARM = 5;          // 알람
 }
 
-// ENUM: StreamRole
-enum StreamRole {
-  STREAM_ROLE_MAIN = 0;
-  STREAM_ROLE_SUB1 = 1;
-  STREAM_ROLE_SUB2 = 2;
-  STREAM_ROLE_SUB3 = 3;
-}
+// =====================================================================
+// 메시지 정의
+// =====================================================================
 
-// ENUM: MountType
-enum MountType {
-  MOUNT_TYPE_DOME = 0;
-  MOUNT_TYPE_BULLET = 1;
-  MOUNT_TYPE_PTZ = 2;
-  MOUNT_TYPE_BOX = 3;
-  MOUNT_TYPE_TURRET = 4;
-  MOUNT_TYPE_OTHER = 5;
-}
-
-// -----------------------------------------------------------------------------
-// MESSAGE: ModelEntity
-// camera.models 테이블을 표현합니다. 카메라 모델 카탈로그입니다.
-message ModelEntity {
+message Model {
   string id = 1;
-  string vendor = 2;
-  string family = 3;
-  string model_code = 4;
-  MountType mount = 5;
-  double sensor_inches = 6;
-  string max_resolution = 7;
-  uint32 max_fps_main = 8;
-  string varifocal_range = 9;
-  string aperture_max = 10;
-  uint32 ir_distance_m = 11;
-  uint32 wdr_db = 12;
-  string audio_in_out = 13;
-  string alarm_in_out = 14;
-  uint32 sd_max_gb = 15;
-  string protection_ip = 16;
-  string protection_ik = 17;
-  bool poe = 18;
-  bool power_12vdc = 19;
-  repeated string codec_support = 20;
-  repeated string onvif_profiles = 21;
-  repeated string protocols = 22;
-  string operating_temp = 23;
-  uint32 total_bw_mbps = 24;
-  string notes = 25;
-  google.protobuf.Struct extra = 26;
-  google.protobuf.Timestamp created_at = 27;
-  google.protobuf.Timestamp updated_at = 28;
-  google.protobuf.Timestamp deleted_at = 29;
+  string name = 2;
+  string manufacturer = 3;
+  string model_number = 4;
+  string description = 5;
+  string specifications = 6; // JSON string
+  string created_at = 7;
+  string updated_at = 8;
 }
+
+message Device {
+  string id = 1;
+  string model_id = 2;
+  string name = 3;
+  string serial_number = 4;
+  string ip_address = 5;
+  DeviceStatus status = 6;
+  string location = 7;
+  string description = 8;
+  string configuration = 9; // JSON string
+  string created_at = 10;
+  string updated_at = 11;
+}
+
+message NetworkInterface {
+  string id = 1;
+  string device_id = 2;
+  string name = 3;
+  string ip_address = 4;
+  string subnet_mask = 5;
+  string gateway = 6;
+  string mac_address = 7;
+  bool is_primary = 8;
+  string created_at = 9;
+  string updated_at = 10;
+}
+
+message StreamProfile {
+  string id = 1;
+  string device_id = 2;
+  string name = 3;
+  string resolution = 4;
+  int32 bitrate = 5;
+  int32 framerate = 6;
+  string codec = 7;
+  StreamStatus status = 8;
+  string created_at = 9;
+  string updated_at = 10;
+}
+
+message PublishTarget {
+  string id = 1;
+  string device_id = 2;
+  string name = 3;
+  string url = 4;
+  string protocol = 5;
+  string configuration = 6; // JSON string
+  bool is_active = 7;
+  string created_at = 8;
+  string updated_at = 9;
+}
+
+message HealthCheck {
+  string id = 1;
+  string device_id = 2;
+  HealthCheckType type = 3;
+  string status = 4;
+  string value = 5;
+  string message = 6;
+  string created_at = 7;
+}
+
+message AuditLog {
+  string id = 1;
+  string device_id = 2;
+  string action = 3;
+  string details = 4; // JSON string
+  string ip_address = 5;
+  string user_agent = 6;
+  string created_at = 7;
+}
+
+message DeviceStatusHistory {
+  string id = 1;
+  string device_id = 2;
+  DeviceStatus old_status = 3;
+  DeviceStatus new_status = 4;
+  string reason = 5;
+  string created_at = 6;
+}
+
+// =====================================================================
+// 요청/응답 메시지
+// =====================================================================
 
 message CreateModelRequest {
-  string vendor = 1;
-  string family = 2;
-  string model_code = 3;
-  MountType mount = 4;
-  double sensor_inches = 5;
-  string max_resolution = 6;
-  uint32 max_fps_main = 7;
-  string varifocal_range = 8;
-  string aperture_max = 9;
-  uint32 ir_distance_m = 10;
-  uint32 wdr_db = 11;
-  string audio_in_out = 12;
-  string alarm_in_out = 13;
-  uint32 sd_max_gb = 14;
-  string protection_ip = 15;
-  string protection_ik = 16;
-  bool poe = 17;
-  bool power_12vdc = 18;
-  repeated string codec_support = 19;
-  repeated string onvif_profiles = 20;
-  repeated string protocols = 21;
-  string operating_temp = 22;
-  uint32 total_bw_mbps = 23;
-  string notes = 24;
-  google.protobuf.Struct extra = 25;
+  string name = 1;
+  string manufacturer = 2;
+  string model_number = 3;
+  string description = 4;
+  string specifications = 5; // JSON string
 }
 
-message UpdateModelRequest {
-  string id = 1;
-  string vendor = 2;
-  string family = 3;
-  string model_code = 4;
-  MountType mount = 5;
-  double sensor_inches = 6;
-  string max_resolution = 7;
-  uint32 max_fps_main = 8;
-  string varifocal_range = 9;
-  string aperture_max = 10;
-  uint32 ir_distance_m = 11;
-  uint32 wdr_db = 12;
-  string audio_in_out = 13;
-  string alarm_in_out = 14;
-  uint32 sd_max_gb = 15;
-  string protection_ip = 16;
-  string protection_ik = 17;
-  bool poe = 18;
-  bool power_12vdc = 19;
-  repeated string codec_support = 20;
-  repeated string onvif_profiles = 21;
-  repeated string protocols = 22;
-  string operating_temp = 23;
-  uint32 total_bw_mbps = 24;
-  string notes = 25;
-  google.protobuf.Struct extra = 26;
-}
-
-message GetModelRequest {
-  string id = 1;
-}
-
-message DeleteModelRequest {
-  string id = 1;
-}
-
-message ListModelsRequest {
-  string vendor = 1;
-  string model_code = 2;
-  uint32 page = 3;
-  uint32 page_size = 4;
-}
-
-message ListModelsResponse {
-  repeated ModelEntity models = 1;
-}
-
-// -----------------------------------------------------------------------------
-// MESSAGE: DeviceEntity
-// camera.devices 테이블을 표현합니다. 파트너 소속 카메라 장치를 나타냅니다.
-message DeviceEntity {
-  string id = 1;
-  string partner_id = 2;
-  string model_id = 3;
-  string camera_key = 4;
-  string name = 5;
-  CameraStatus status = 6;
-  string credential_username = 7;
-  string location_label = 8;
-  double latitude = 9;
-  double longitude = 10;
-  double install_height_m = 11;
-  double orientation_deg = 12;
-  repeated string tags = 13;
-  google.protobuf.Struct meta = 14;
-  google.protobuf.Timestamp created_at = 15;
-  google.protobuf.Timestamp updated_at = 16;
-  google.protobuf.Timestamp deleted_at = 17;
+message CreateModelResponse {
+  bool success = 1;
+  string message = 2;
+  Model model = 3;
 }
 
 message CreateDeviceRequest {
-  string partner_id = 1;
-  string model_id = 2;
-  string camera_key = 3;
-  string name = 4;
-  CameraStatus status = 5;
-  string credential_username = 6;
-  string location_label = 7;
-  double latitude = 8;
-  double longitude = 9;
-  double install_height_m = 10;
-  double orientation_deg = 11;
-  repeated string tags = 12;
-  google.protobuf.Struct meta = 13;
+  string model_id = 1;
+  string name = 2;
+  string serial_number = 3;
+  string ip_address = 4;
+  string location = 5;
+  string description = 6;
+  string configuration = 7; // JSON string
+}
+
+message CreateDeviceResponse {
+  bool success = 1;
+  string message = 2;
+  Device device = 3;
+}
+
+message ListDevicesRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+  DeviceStatus status = 4;
+  string model_id = 5;
+}
+
+message ListDevicesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Device devices = 3;
+  int32 total = 4;
 }
 
 message UpdateDeviceRequest {
   string id = 1;
-  string model_id = 2;
-  string camera_key = 3;
-  string name = 4;
-  CameraStatus status = 5;
-  string credential_username = 6;
-  string location_label = 7;
-  double latitude = 8;
-  double longitude = 9;
-  double install_height_m = 10;
-  double orientation_deg = 11;
-  repeated string tags = 12;
-  google.protobuf.Struct meta = 13;
+  string name = 2;
+  string ip_address = 3;
+  DeviceStatus status = 4;
+  string location = 5;
+  string description = 6;
+  string configuration = 7; // JSON string
+}
+
+message UpdateDeviceResponse {
+  bool success = 1;
+  string message = 2;
+  Device device = 3;
 }
 
 message GetDeviceRequest {
   string id = 1;
 }
 
-message DeleteDeviceRequest {
-  string id = 1;
-}
-
-message ListDevicesRequest {
-  string partner_id = 1;
-  CameraStatus status = 2;
-  uint32 page = 3;
-  uint32 page_size = 4;
-}
-
-message ListDevicesResponse {
-  repeated DeviceEntity devices = 1;
-}
-
-// -----------------------------------------------------------------------------
-// MESSAGE: NetworkInterfaceEntity
-// camera.network_interfaces 테이블을 표현합니다.
-message NetworkInterfaceEntity {
-  string id = 1;
-  string device_id = 2;
-  NetIfType if_type = 3;
-  string mac_address = 4;
-  string ipv4_address = 5;
-  string ipv4_gateway = 6;
-  string ipv4_netmask = 7;
-  uint32 vlan_id = 8;
-  bool poe_enabled = 9;
-  uint32 mtu = 10;
-  repeated string dns_servers = 11;
-  repeated string ntp_servers = 12;
-  bool reachable = 13;
-  google.protobuf.Timestamp last_checked_at = 14;
-  string notes = 15;
-  google.protobuf.Timestamp created_at = 16;
-  google.protobuf.Timestamp updated_at = 17;
-  google.protobuf.Timestamp deleted_at = 18;
-}
-
-message CreateNetworkInterfaceRequest {
-  string device_id = 1;
-  NetIfType if_type = 2;
-  string mac_address = 3;
-  string ipv4_address = 4;
-  string ipv4_gateway = 5;
-  string ipv4_netmask = 6;
-  uint32 vlan_id = 7;
-  bool poe_enabled = 8;
-  uint32 mtu = 9;
-  repeated string dns_servers = 10;
-  repeated string ntp_servers = 11;
-  bool reachable = 12;
-  google.protobuf.Timestamp last_checked_at = 13;
-  string notes = 14;
-}
-
-message UpdateNetworkInterfaceRequest {
-  string id = 1;
-  NetIfType if_type = 2;
-  string mac_address = 3;
-  string ipv4_address = 4;
-  string ipv4_gateway = 5;
-  string ipv4_netmask = 6;
-  uint32 vlan_id = 7;
-  bool poe_enabled = 8;
-  uint32 mtu = 9;
-  repeated string dns_servers = 10;
-  repeated string ntp_servers = 11;
-  bool reachable = 12;
-  google.protobuf.Timestamp last_checked_at = 13;
-  string notes = 14;
-}
-
-message GetNetworkInterfaceRequest {
-  string id = 1;
-}
-
-message DeleteNetworkInterfaceRequest {
-  string id = 1;
-}
-
-message ListNetworkInterfacesRequest {
-  string device_id = 1;
-  uint32 page = 2;
-  uint32 page_size = 3;
-}
-
-message ListNetworkInterfacesResponse {
-  repeated NetworkInterfaceEntity network_interfaces = 1;
-}
-
-// -----------------------------------------------------------------------------
-// MESSAGE: StreamProfileEntity
-// camera.stream_profiles 테이블을 표현합니다.
-message StreamProfileEntity {
-  string id = 1;
-  string device_id = 2;
-  StreamRole role = 3;
-  string codec = 4;
-  string resolution = 5;
-  uint32 fps = 6;
-  uint32 bitrate_kbps = 7;
-  uint32 gop = 8;
-  string profile_name = 9;
-  uint32 rotation_deg = 10;
-  google.protobuf.Struct roi_regions = 11;
-  bool dnr_3d = 12;
-  string wdr_mode = 13;
-  bool ssa_enabled = 14;
-  bool smart_codec = 15;
-  bool ai_codec = 16;
-  google.protobuf.Struct extra = 17;
-  google.protobuf.Timestamp created_at = 18;
-  google.protobuf.Timestamp updated_at = 19;
-  google.protobuf.Timestamp deleted_at = 20;
+message GetDeviceResponse {
+  bool success = 1;
+  string message = 2;
+  Device device = 3;
 }
 
 message CreateStreamProfileRequest {
   string device_id = 1;
-  StreamRole role = 2;
-  string codec = 3;
-  string resolution = 4;
-  uint32 fps = 5;
-  uint32 bitrate_kbps = 6;
-  uint32 gop = 7;
-  string profile_name = 8;
-  uint32 rotation_deg = 9;
-  google.protobuf.Struct roi_regions = 10;
-  bool dnr_3d = 11;
-  string wdr_mode = 12;
-  bool ssa_enabled = 13;
-  bool smart_codec = 14;
-  bool ai_codec = 15;
-  google.protobuf.Struct extra = 16;
+  string name = 2;
+  string resolution = 3;
+  int32 bitrate = 4;
+  int32 framerate = 5;
+  string codec = 6;
 }
 
-message UpdateStreamProfileRequest {
-  string id = 1;
-  StreamRole role = 2;
-  string codec = 3;
-  string resolution = 4;
-  uint32 fps = 5;
-  uint32 bitrate_kbps = 6;
-  uint32 gop = 7;
-  string profile_name = 8;
-  uint32 rotation_deg = 9;
-  google.protobuf.Struct roi_regions = 10;
-  bool dnr_3d = 11;
-  string wdr_mode = 12;
-  bool ssa_enabled = 13;
-  bool smart_codec = 14;
-  bool ai_codec = 15;
-  google.protobuf.Struct extra = 16;
-}
-
-message GetStreamProfileRequest {
-  string id = 1;
-}
-
-message DeleteStreamProfileRequest {
-  string id = 1;
+message CreateStreamProfileResponse {
+  bool success = 1;
+  string message = 2;
+  StreamProfile profile = 3;
 }
 
 message ListStreamProfilesRequest {
   string device_id = 1;
-  uint32 page = 2;
-  uint32 page_size = 3;
+  int32 page = 2;
+  int32 limit = 3;
 }
 
 message ListStreamProfilesResponse {
-  repeated StreamProfileEntity profiles = 1;
-}
-
-// -----------------------------------------------------------------------------
-// MESSAGE: PublishTargetEntity
-// camera.publish_targets 테이블을 표현합니다.
-message PublishTargetEntity {
-  string id = 1;
-  string device_id = 2;
-  PublishProtocol protocol = 3;
-  string name = 4;
-  string host = 5;
-  uint32 port = 6;
-  string app = 7;
-  string stream_key = 8;
-  string username_ref = 9;
-  string querystring = 10;
-  bool is_primary = 11;
-  bool enabled = 12;
-  uint32 priority = 13;
-  google.protobuf.Struct extra = 14;
-  google.protobuf.Timestamp created_at = 15;
-  google.protobuf.Timestamp updated_at = 16;
-  google.protobuf.Timestamp deleted_at = 17;
+  bool success = 1;
+  string message = 2;
+  repeated StreamProfile profiles = 3;
+  int32 total = 4;
 }
 
 message CreatePublishTargetRequest {
   string device_id = 1;
-  PublishProtocol protocol = 2;
-  string name = 3;
-  string host = 4;
-  uint32 port = 5;
-  string app = 6;
-  string stream_key = 7;
-  string username_ref = 8;
-  string querystring = 9;
-  bool is_primary = 10;
-  bool enabled = 11;
-  uint32 priority = 12;
-  google.protobuf.Struct extra = 13;
+  string name = 2;
+  string url = 3;
+  string protocol = 4;
+  string configuration = 5; // JSON string
 }
 
-message UpdatePublishTargetRequest {
-  string id = 1;
-  PublishProtocol protocol = 2;
-  string name = 3;
-  string host = 4;
-  uint32 port = 5;
-  string app = 6;
-  string stream_key = 7;
-  string username_ref = 8;
-  string querystring = 9;
-  bool is_primary = 10;
-  bool enabled = 11;
-  uint32 priority = 12;
-  google.protobuf.Struct extra = 13;
-}
-
-message GetPublishTargetRequest {
-  string id = 1;
-}
-
-message DeletePublishTargetRequest {
-  string id = 1;
+message CreatePublishTargetResponse {
+  bool success = 1;
+  string message = 2;
+  PublishTarget target = 3;
 }
 
 message ListPublishTargetsRequest {
   string device_id = 1;
-  bool enabled = 2;
-  uint32 page = 3;
-  uint32 page_size = 4;
+  int32 page = 2;
+  int32 limit = 3;
 }
 
 message ListPublishTargetsResponse {
-  repeated PublishTargetEntity targets = 1;
-}
-
-// -----------------------------------------------------------------------------
-// MESSAGE: FirmwareEntity
-// camera.firmwares 테이블을 표현합니다.
-message FirmwareEntity {
-  string id = 1;
-  string device_id = 2;
-  string version = 3;
-  google.protobuf.Timestamp released_at = 4;
-  google.protobuf.Timestamp installed_at = 5;
-  string notes = 6;
-  google.protobuf.Timestamp created_at = 7;
-  google.protobuf.Timestamp updated_at = 8;
-  google.protobuf.Timestamp deleted_at = 9;
-}
-
-message CreateFirmwareRequest {
-  string device_id = 1;
-  string version = 2;
-  google.protobuf.Timestamp released_at = 3;
-  google.protobuf.Timestamp installed_at = 4;
-  string notes = 5;
-}
-
-message UpdateFirmwareRequest {
-  string id = 1;
-  string version = 2;
-  google.protobuf.Timestamp released_at = 3;
-  google.protobuf.Timestamp installed_at = 4;
-  string notes = 5;
-}
-
-message GetFirmwareRequest {
-  string id = 1;
-}
-
-message DeleteFirmwareRequest {
-  string id = 1;
-}
-
-message ListFirmwaresRequest {
-  string device_id = 1;
-  uint32 page = 2;
-  uint32 page_size = 3;
-}
-
-message ListFirmwaresResponse {
-  repeated FirmwareEntity firmwares = 1;
-}
-
-// -----------------------------------------------------------------------------
-// MESSAGE: HealthCheckEntity
-// camera.health_checks 테이블을 표현합니다.
-message HealthCheckEntity {
-  string id = 1;
-  string device_id = 2;
-  google.protobuf.Timestamp checked_at = 3;
-  bool reachable = 4;
-  uint32 rtt_ms = 5;
-  double temperature_c = 6;
-  string sd_health = 7;
-  string last_alarm_code = 8;
-  google.protobuf.Struct extra = 9;
-  google.protobuf.Timestamp created_at = 10;
-  google.protobuf.Timestamp updated_at = 11;
-  google.protobuf.Timestamp deleted_at = 12;
-}
-
-message CreateHealthCheckRequest {
-  string device_id = 1;
-  google.protobuf.Timestamp checked_at = 2;
-  bool reachable = 3;
-  uint32 rtt_ms = 4;
-  double temperature_c = 5;
-  string sd_health = 6;
-  string last_alarm_code = 7;
-  google.protobuf.Struct extra = 8;
-}
-
-message UpdateHealthCheckRequest {
-  string id = 1;
-  google.protobuf.Timestamp checked_at = 2;
-  bool reachable = 3;
-  uint32 rtt_ms = 4;
-  double temperature_c = 5;
-  string sd_health = 6;
-  string last_alarm_code = 7;
-  google.protobuf.Struct extra = 8;
-}
-
-message GetHealthCheckRequest {
-  string id = 1;
-}
-
-message DeleteHealthCheckRequest {
-  string id = 1;
+  bool success = 1;
+  string message = 2;
+  repeated PublishTarget targets = 3;
+  int32 total = 4;
 }
 
 message ListHealthChecksRequest {
   string device_id = 1;
-  uint32 page = 2;
-  uint32 page_size = 3;
+  int32 page = 2;
+  int32 limit = 3;
+  HealthCheckType type = 4;
+  string start_date = 5;
+  string end_date = 6;
 }
 
 message ListHealthChecksResponse {
-  repeated HealthCheckEntity health_checks = 1;
+  bool success = 1;
+  string message = 2;
+  repeated HealthCheck checks = 3;
+  int32 total = 4;
 }
 
-// -----------------------------------------------------------------------------
-// MESSAGE: CameraAuditLogEntry
-// camera.audit_logs 테이블을 표현합니다.
-message CameraAuditLogEntry {
-  uint64 id = 1;
-  string actor_type = 2;
-  string actor_id = 3;
+message ListAuditLogsRequest {
+  string device_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
   string action = 4;
-  string target_type = 5;
-  string target_id = 6;
-  google.protobuf.Struct meta = 7;
-  google.protobuf.Timestamp created_at = 8;
-  google.protobuf.Timestamp updated_at = 9;
-  google.protobuf.Timestamp deleted_at = 10;
+  string start_date = 5;
+  string end_date = 6;
 }
 
-message GetCameraAuditLogRequest {
-  uint64 id = 1;
+message ListAuditLogsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated AuditLog logs = 3;
+  int32 total = 4;
 }
 
-message ListCameraAuditLogsRequest {
-  uint32 page = 1;
-  uint32 page_size = 2;
-}
+// =====================================================================
+// 서비스 정의
+// =====================================================================
 
-message ListCameraAuditLogsResponse {
-  repeated CameraAuditLogEntry audit_logs = 1;
-}
-
-// -----------------------------------------------------------------------------
-// SERVICE: CameraService
-// 카메라 도메인의 모델/장치/네트워크 인터페이스/스트림 프로필/퍼블리시 타깃/
-// 펌웨어/헬스체크 관리와 감사 로그 조회 기능을 제공하는 gRPC 서비스입니다.
 service CameraService {
-  // 모델 CRUD
-  rpc CreateModel (CreateModelRequest) returns (ModelEntity);
-  rpc GetModel (GetModelRequest) returns (ModelEntity);
-  rpc ListModels (ListModelsRequest) returns (ListModelsResponse);
-  rpc UpdateModel (UpdateModelRequest) returns (ModelEntity);
-  rpc DeleteModel (DeleteModelRequest) returns (google.protobuf.Empty);
-
-  // 장치 CRUD
-  rpc CreateDevice (CreateDeviceRequest) returns (DeviceEntity);
-  rpc GetDevice (GetDeviceRequest) returns (DeviceEntity);
-  rpc ListDevices (ListDevicesRequest) returns (ListDevicesResponse);
-  rpc UpdateDevice (UpdateDeviceRequest) returns (DeviceEntity);
-  rpc DeleteDevice (DeleteDeviceRequest) returns (google.protobuf.Empty);
-
-  // 네트워크 인터페이스 CRUD
-  rpc CreateNetworkInterface (CreateNetworkInterfaceRequest) returns (NetworkInterfaceEntity);
-  rpc GetNetworkInterface (GetNetworkInterfaceRequest) returns (NetworkInterfaceEntity);
-  rpc ListNetworkInterfaces (ListNetworkInterfacesRequest) returns (ListNetworkInterfacesResponse);
-  rpc UpdateNetworkInterface (UpdateNetworkInterfaceRequest) returns (NetworkInterfaceEntity);
-  rpc DeleteNetworkInterface (DeleteNetworkInterfaceRequest) returns (google.protobuf.Empty);
-
-  // 스트림 프로필 CRUD
-  rpc CreateStreamProfile (CreateStreamProfileRequest) returns (StreamProfileEntity);
-  rpc GetStreamProfile (GetStreamProfileRequest) returns (StreamProfileEntity);
-  rpc ListStreamProfiles (ListStreamProfilesRequest) returns (ListStreamProfilesResponse);
-  rpc UpdateStreamProfile (UpdateStreamProfileRequest) returns (StreamProfileEntity);
-  rpc DeleteStreamProfile (DeleteStreamProfileRequest) returns (google.protobuf.Empty);
-
-  // 퍼블리시 타깃 CRUD
-  rpc CreatePublishTarget (CreatePublishTargetRequest) returns (PublishTargetEntity);
-  rpc GetPublishTarget (GetPublishTargetRequest) returns (PublishTargetEntity);
-  rpc ListPublishTargets (ListPublishTargetsRequest) returns (ListPublishTargetsResponse);
-  rpc UpdatePublishTarget (UpdatePublishTargetRequest) returns (PublishTargetEntity);
-  rpc DeletePublishTarget (DeletePublishTargetRequest) returns (google.protobuf.Empty);
-
-  // 펌웨어 CRUD
-  rpc CreateFirmware (CreateFirmwareRequest) returns (FirmwareEntity);
-  rpc GetFirmware (GetFirmwareRequest) returns (FirmwareEntity);
-  rpc ListFirmwares (ListFirmwaresRequest) returns (ListFirmwaresResponse);
-  rpc UpdateFirmware (UpdateFirmwareRequest) returns (FirmwareEntity);
-  rpc DeleteFirmware (DeleteFirmwareRequest) returns (google.protobuf.Empty);
-
-  // 헬스체크 CRUD
-  rpc CreateHealthCheck (CreateHealthCheckRequest) returns (HealthCheckEntity);
-  rpc GetHealthCheck (GetHealthCheckRequest) returns (HealthCheckEntity);
-  rpc ListHealthChecks (ListHealthChecksRequest) returns (ListHealthChecksResponse);
-  rpc UpdateHealthCheck (UpdateHealthCheckRequest) returns (HealthCheckEntity);
-  rpc DeleteHealthCheck (DeleteHealthCheckRequest) returns (google.protobuf.Empty);
-
-  // 감사 로그 조회
-  rpc GetCameraAuditLog (GetCameraAuditLogRequest) returns (CameraAuditLogEntry);
-  rpc ListCameraAuditLogs (ListCameraAuditLogsRequest) returns (ListCameraAuditLogsResponse);
+  // 모델 관리
+  rpc CreateModel(CreateModelRequest) returns (CreateModelResponse);
+  
+  // 장치 관리
+  rpc CreateDevice(CreateDeviceRequest) returns (CreateDeviceResponse);
+  rpc GetDevice(GetDeviceRequest) returns (GetDeviceResponse);
+  rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
+  rpc UpdateDevice(UpdateDeviceRequest) returns (UpdateDeviceResponse);
+  
+  // 스트림 프로필 관리
+  rpc CreateStreamProfile(CreateStreamProfileRequest) returns (CreateStreamProfileResponse);
+  rpc ListStreamProfiles(ListStreamProfilesRequest) returns (ListStreamProfilesResponse);
+  
+  // 퍼블리시 타겟 관리
+  rpc CreatePublishTarget(CreatePublishTargetRequest) returns (CreatePublishTargetResponse);
+  rpc ListPublishTargets(ListPublishTargetsRequest) returns (ListPublishTargetsResponse);
+  
+  // 헬스체크
+  rpc ListHealthChecks(ListHealthChecksRequest) returns (ListHealthChecksResponse);
+  
+  // 감사 로그
+  rpc ListAuditLogs(ListAuditLogsRequest) returns (ListAuditLogsResponse);
 }

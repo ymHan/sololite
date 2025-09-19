@@ -5,75 +5,68 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   DeleteDateColumn,
-  OneToMany,
+  Index,
 } from 'typeorm';
-import { Clip } from './clip.entity';
-import { Thumbnail } from './thumbnail.entity';
-import { SpriteIndex } from './sprite-index.entity';
 
 export enum VideoStatus {
   INGEST = 'ingest',
   PROCESSING = 'processing',
   READY = 'ready',
-  ARCHIVED = 'archived',
-  FAILED = 'failed',
-  DELETED = 'deleted',
+  ERROR = 'error',
 }
 
 @Entity('videos')
+@Index(['partnerId'], { where: 'deleted_at IS NULL' })
+@Index(['channelKey'], { where: 'deleted_at IS NULL' })
+@Index(['cameraId'], { where: 'deleted_at IS NULL' })
+@Index(['status'], { where: 'deleted_at IS NULL' })
 export class Video {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'partner_id', type: 'uuid' })
+  @Column({ type: 'uuid' })
   partnerId: string;
 
-  @Column({ name: 'channel_key', type: 'varchar', length: 100, nullable: true })
-  channelKey: string | null;
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  channelKey: string;
 
-  @Column({ name: 'camera_id', type: 'uuid', nullable: true })
-  cameraId: string | null;
+  @Column({ type: 'uuid', nullable: true })
+  cameraId: string;
 
-  @Column({ name: 'file_path', type: 'text' })
+  @Column({ type: 'text' })
   filePath: string;
 
-  @Column({ name: 'file_name', type: 'text', nullable: true })
-  fileName: string | null;
+  @Column({ type: 'text', nullable: true })
+  fileName: string;
 
   @Column({ type: 'varchar', length: 16, nullable: true })
-  format: string | null;
+  format: string;
 
-  @Column({ name: 'duration_seconds', type: 'integer', nullable: true })
-  durationSeconds: number | null;
+  @Column({ type: 'int', nullable: true })
+  durationSeconds: number;
 
   @Column({ type: 'varchar', length: 32, nullable: true })
-  resolution: string | null;
+  resolution: string;
 
-  @Column({ type: 'enum', enum: VideoStatus, default: VideoStatus.INGEST })
+  @Column({
+    type: 'enum',
+    enum: VideoStatus,
+    default: VideoStatus.INGEST,
+  })
   status: VideoStatus;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @Column({ type: 'uuid', nullable: true })
+  createdBy: string;
+
+  @Column({ type: 'uuid', nullable: true })
+  updatedBy: string;
+
+  @CreateDateColumn()
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn()
   updatedAt: Date;
 
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  @Column({ name: 'created_by', type: 'uuid', nullable: true })
-  createdBy: string | null;
-
-  @Column({ name: 'updated_by', type: 'uuid', nullable: true })
-  updatedBy: string | null;
-
-  // Relations
-  @OneToMany(() => Clip, (clip) => clip.video)
-  clips: Clip[];
-
-  @OneToMany(() => Thumbnail, (thumbnail) => thumbnail.video)
-  thumbnails: Thumbnail[];
-
-  @OneToMany(() => SpriteIndex, (spriteIndex) => spriteIndex.video)
-  spriteIndexes: SpriteIndex[];
+  @DeleteDateColumn()
+  deletedAt: Date;
 }

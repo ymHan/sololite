@@ -1,210 +1,196 @@
 syntax = "proto3";
 
-package bullmq.v1;
+package bullmq;
 
-import "google/protobuf/timestamp.proto";
-import "google/protobuf/struct.proto";
+// BullMQ Service gRPC 정의
+// Solo Lite - BullMQ Service (녹화 예약 관리)
 
 // =====================================================================
-// ENUM 정의 (SQL 스키마 기반)
+// ENUM 정의
 // =====================================================================
 
-// 예약 상태 ENUM (SQL: reservation_status)
 enum ReservationStatus {
   RESERVATION_STATUS_UNSPECIFIED = 0;
-  WAITING = 1;        // 예약만 등록된 상태
-  QUEUED = 2;         // 큐에 작업이 들어간 상태
-  PROCESSING = 3;     // 실제 녹화 중
-  COMPLETED = 4;      // 녹화 완료
-  FAILED = 5;         // 오류로 실패
-  CANCELLED = 6;      // 취소됨
+  RESERVATION_STATUS_PENDING = 1;      // 대기 중
+  RESERVATION_STATUS_SCHEDULED = 2;    // 예약됨
+  RESERVATION_STATUS_RECORDING = 3;    // 녹화 중
+  RESERVATION_STATUS_COMPLETED = 4;    // 완료
+  RESERVATION_STATUS_FAILED = 5;       // 실패
+  RESERVATION_STATUS_CANCELLED = 6;    // 취소됨
+}
+
+enum ChannelStatus {
+  CHANNEL_STATUS_UNSPECIFIED = 0;
+  CHANNEL_STATUS_ACTIVE = 1;          // 활성
+  CHANNEL_STATUS_INACTIVE = 2;        // 비활성
+  CHANNEL_STATUS_MAINTENANCE = 3;     // 유지보수
 }
 
 // =====================================================================
-// 메시지 정의 (SQL 테이블 기반)
+// 메시지 정의
 // =====================================================================
 
-// 채널 메시지 (SQL: channels 테이블)
 message Channel {
-  string id = 1;                    // 채널 PK (UUID)
-  string partner_id = 2;            // 소속 파트너 UUID
-  string channel_key = 3;           // 채널 고유 키
-  string name = 4;                  // 채널 이름
-  bool is_active = 5;               // 활성화 여부
-  google.protobuf.Timestamp created_at = 6;  // 생성 시각
-  google.protobuf.Timestamp updated_at = 7;  // 수정 시각
-  google.protobuf.Timestamp deleted_at = 8;  // soft delete 시각
-}
-
-// 녹화 예약 메시지 (SQL: recording_reservations 테이블)
-message RecordingReservation {
-  string id = 1;                    // 예약 PK (UUID)
-  string partner_id = 2;            // 소속 파트너
-  string channel_key = 3;           // 채널 키
-  google.protobuf.Timestamp start_time = 4;  // 녹화 시작 시각
-  google.protobuf.Timestamp end_time = 5;     // 녹화 종료 시각
-  string job_id = 6;                // BullMQ 등 큐 잡 ID
-  ReservationStatus status = 7;      // 예약 상태
-  bool overlay_required = 8;        // 오버레이 필요 여부
-  string cancel_reason = 9;         // 취소 사유
-  string created_by = 10;           // 생성 주체 ID
-  string created_by_type = 11;      // 생성 주체 타입
-  string updated_by = 12;           // 마지막 수정 주체
-  google.protobuf.Timestamp created_at = 13;  // 생성 시각
-  google.protobuf.Timestamp updated_at = 14;  // 수정 시각
-  google.protobuf.Timestamp deleted_at = 15;  // soft delete 시각
-}
-
-// 예약 로그 메시지 (SQL: reservation_logs 테이블)
-message ReservationLog {
-  string id = 1;                    // 로그 PK (UUID)
-  google.protobuf.Timestamp created_at = 2;   // 로그 생성 시각
-  string reservation_id = 3;        // 예약 FK
-  ReservationStatus status = 4;     // 상태 값
-  string message = 5;              // 상태 변경 메시지
-  string error_code = 6;           // 오류 코드
-  google.protobuf.Struct metadata = 7;       // 추가 메타데이터
-  google.protobuf.Timestamp updated_at = 8;   // 수정 시각
-  google.protobuf.Timestamp deleted_at = 9;  // soft delete 시각
-}
-
-// =====================================================================
-// 요청/응답 메시지 정의
-// =====================================================================
-
-// 채널 생성 요청
-message CreateChannelRequest {
-  string partner_id = 1;
-  string channel_key = 2;
-  string name = 3;
-  bool is_active = 4;
-}
-
-// 채널 조회 요청
-message GetChannelRequest {
-  string channel_key = 1;
-}
-
-// 채널 목록 조회 요청
-message GetChannelsRequest {
-  string partner_id = 1;  // 선택적 필터링
-}
-
-// 채널 응답
-message ChannelResponse {
-  bool success = 1;
-  string message = 2;
-  Channel data = 3;
-  string error = 4;
-}
-
-// 채널 목록 응답
-message ChannelsResponse {
-  bool success = 1;
-  string message = 2;
-  repeated Channel data = 3;
-  string error = 4;
-}
-
-// 예약 생성 요청
-message CreateReservationRequest {
-  string partner_id = 1;
-  string channel_key = 2;
-  google.protobuf.Timestamp start_time = 3;
-  google.protobuf.Timestamp end_time = 4;
-  bool overlay_required = 5;
-  string created_by = 6;
-  string created_by_type = 7;
-}
-
-// 예약 조회 요청
-message GetReservationRequest {
   string id = 1;
+  string name = 2;
+  string description = 3;
+  ChannelStatus status = 4;
+  string url = 5;
+  string created_at = 6;
+  string updated_at = 7;
 }
 
-// 예약 목록 조회 요청
-message GetReservationsRequest {
-  string partner_id = 1;     // 선택적 필터링
-  ReservationStatus status = 2;  // 선택적 필터링
-  string channel_key = 3;    // 선택적 필터링
+message RecordingReservation {
+  string id = 1;
+  string channel_id = 2;
+  string title = 3;
+  string description = 4;
+  string start_time = 5;
+  string end_time = 6;
+  ReservationStatus status = 7;
+  string output_path = 8;
+  string created_by = 9;
+  string created_at = 10;
+  string updated_at = 11;
 }
 
-// 예약 수정 요청
+message ReservationLog {
+  string id = 1;
+  string reservation_id = 2;
+  string action = 3;
+  string message = 4;
+  string details = 5; // JSON string
+  string created_at = 6;
+}
+
+message QueueSettings {
+  string id = 1;
+  string name = 2;
+  string value = 3; // JSON string
+  string description = 4;
+  string created_at = 5;
+  string updated_at = 6;
+}
+
+message JobMetadata {
+  string id = 1;
+  string job_id = 2;
+  string key = 3;
+  string value = 4; // JSON string
+  string created_at = 5;
+}
+
+// =====================================================================
+// 요청/응답 메시지
+// =====================================================================
+
+message CreateChannelRequest {
+  string name = 1;
+  string description = 2;
+  string url = 3;
+}
+
+message CreateChannelResponse {
+  bool success = 1;
+  string message = 2;
+  Channel channel = 3;
+}
+
+message ListChannelsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+  ChannelStatus status = 4;
+}
+
+message ListChannelsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Channel channels = 3;
+  int32 total = 4;
+}
+
+message CreateReservationRequest {
+  string channel_id = 1;
+  string title = 2;
+  string description = 3;
+  string start_time = 4;
+  string end_time = 5;
+  string output_path = 6;
+  string created_by = 7;
+}
+
+message CreateReservationResponse {
+  bool success = 1;
+  string message = 2;
+  RecordingReservation reservation = 3;
+}
+
+message ListReservationsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string channel_id = 3;
+  ReservationStatus status = 4;
+  string start_date = 5;
+  string end_date = 6;
+}
+
+message ListReservationsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated RecordingReservation reservations = 3;
+  int32 total = 4;
+}
+
 message UpdateReservationRequest {
   string id = 1;
-  ReservationStatus status = 2;
-  string cancel_reason = 3;
-  string updated_by = 4;
+  string title = 2;
+  string description = 3;
+  string start_time = 4;
+  string end_time = 5;
+  ReservationStatus status = 6;
 }
 
-// 예약 취소 요청
+message UpdateReservationResponse {
+  bool success = 1;
+  string message = 2;
+  RecordingReservation reservation = 3;
+}
+
 message CancelReservationRequest {
   string id = 1;
   string reason = 2;
-  string updated_by = 3;
 }
 
-// 예약 응답
-message ReservationResponse {
+message CancelReservationResponse {
   bool success = 1;
   string message = 2;
-  RecordingReservation data = 3;
-  string error = 4;
 }
 
-// 예약 목록 응답
-message ReservationsResponse {
+message ListReservationLogsRequest {
+  string reservation_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message ListReservationLogsResponse {
   bool success = 1;
   string message = 2;
-  repeated RecordingReservation data = 3;
-  string error = 4;
+  repeated ReservationLog logs = 3;
+  int32 total = 4;
 }
 
-// 예약 로그 조회 요청
-message GetReservationLogsRequest {
-  string id = 1;
+message AddReservationLogRequest {
+  string reservation_id = 1;
+  string action = 2;
+  string message = 3;
+  string details = 4; // JSON string
 }
 
-// 예약 로그 응답
-message ReservationLogsResponse {
+message AddReservationLogResponse {
   bool success = 1;
   string message = 2;
-  repeated ReservationLog data = 3;
-  string error = 4;
-}
-
-// 큐 상태 조회 요청 (빈 메시지)
-message GetQueueStatusRequest {}
-
-// 큐 상태 응답
-message QueueStatusResponse {
-  bool success = 1;
-  string message = 2;
-  QueueStatus data = 3;
-  string error = 4;
-}
-
-// 큐 상태 데이터
-message QueueStatus {
-  repeated ReservationStats reservations = 1;
-  QueueStats queue = 2;
-  google.protobuf.Timestamp timestamp = 3;
-}
-
-// 예약 통계
-message ReservationStats {
-  ReservationStatus status = 1;
-  int32 count = 2;
-}
-
-// 큐 통계
-message QueueStats {
-  int32 waiting = 1;
-  int32 active = 2;
-  int32 completed = 3;
-  int32 failed = 4;
-  int32 delayed = 5;
-  int32 total = 6;
+  ReservationLog log = 3;
 }
 
 // =====================================================================
@@ -213,18 +199,16 @@ message QueueStats {
 
 service BullMQService {
   // 채널 관리
-  rpc CreateChannel(CreateChannelRequest) returns (ChannelResponse);
-  rpc GetChannel(GetChannelRequest) returns (ChannelResponse);
-  rpc GetChannels(GetChannelsRequest) returns (ChannelsResponse);
-
+  rpc CreateChannel(CreateChannelRequest) returns (CreateChannelResponse);
+  rpc ListChannels(ListChannelsRequest) returns (ListChannelsResponse);
+  
   // 예약 관리
-  rpc CreateReservation(CreateReservationRequest) returns (ReservationResponse);
-  rpc GetReservation(GetReservationRequest) returns (ReservationResponse);
-  rpc GetReservations(GetReservationsRequest) returns (ReservationsResponse);
-  rpc UpdateReservation(UpdateReservationRequest) returns (ReservationResponse);
-  rpc CancelReservation(CancelReservationRequest) returns (ReservationResponse);
-
-  // 로그 및 상태 관리
-  rpc GetReservationLogs(GetReservationLogsRequest) returns (ReservationLogsResponse);
-  rpc GetQueueStatus(GetQueueStatusRequest) returns (QueueStatusResponse);
+  rpc CreateReservation(CreateReservationRequest) returns (CreateReservationResponse);
+  rpc ListReservations(ListReservationsRequest) returns (ListReservationsResponse);
+  rpc UpdateReservation(UpdateReservationRequest) returns (UpdateReservationResponse);
+  rpc CancelReservation(CancelReservationRequest) returns (CancelReservationResponse);
+  
+  // 예약 로그
+  rpc ListReservationLogs(ListReservationLogsRequest) returns (ListReservationLogsResponse);
+  rpc AddReservationLog(AddReservationLogRequest) returns (AddReservationLogResponse);
 }

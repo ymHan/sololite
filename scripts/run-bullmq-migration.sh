@@ -67,7 +67,7 @@ show_help() {
     echo ""
     echo "Examples:"
     echo "  $0                                    # Use default settings"
-    echo "  $0 -h db.example.com -d sololite_prod # Custom database"
+    echo "  $0 -h db.example.com -d bullmq_service # Custom database"
     echo "  $0 --dry-run                          # Preview migration"
     echo "  $0 --backup                           # Backup before migration"
 }
