@@ -9,19 +9,44 @@ package camera;
 // ENUM 정의
 // =====================================================================
 
-enum DeviceStatus {
-  DEVICE_STATUS_UNSPECIFIED = 0;
-  DEVICE_STATUS_ONLINE = 1;        // 온라인
-  DEVICE_STATUS_OFFLINE = 2;      // 오프라인
-  DEVICE_STATUS_MAINTENANCE = 3;  // 유지보수
-  DEVICE_STATUS_ERROR = 4;        // 오류
+enum MountType {
+  MOUNT_TYPE_UNSPECIFIED = 0;
+  MOUNT_TYPE_DOME = 1;      // 돔형
+  MOUNT_TYPE_BULLET = 2;    // 불릿형
+  MOUNT_TYPE_PTZ = 3;       // PTZ
+  MOUNT_TYPE_OTHER = 4;     // 기타
 }
 
-enum StreamStatus {
-  STREAM_STATUS_UNSPECIFIED = 0;
-  STREAM_STATUS_ACTIVE = 1;       // 활성
-  STREAM_STATUS_INACTIVE = 2;     // 비활성
-  STREAM_STATUS_ERROR = 3;         // 오류
+enum CameraStatus {
+  CAMERA_STATUS_UNSPECIFIED = 0;
+  CAMERA_STATUS_PROVISIONED = 1;  // 프로비저닝됨
+  CAMERA_STATUS_ACTIVE = 2;       // 활성
+  CAMERA_STATUS_INACTIVE = 3;     // 비활성
+  CAMERA_STATUS_MAINTENANCE = 4;  // 유지보수
+  CAMERA_STATUS_ERROR = 5;        // 오류
+}
+
+enum NetIfType {
+  NET_IF_TYPE_UNSPECIFIED = 0;
+  NET_IF_TYPE_ETHERNET = 1;  // 이더넷
+  NET_IF_TYPE_WIFI = 2;       // WiFi
+  NET_IF_TYPE_CELLULAR = 3;   // 셀룰러
+}
+
+enum StreamRole {
+  STREAM_ROLE_UNSPECIFIED = 0;
+  STREAM_ROLE_MAIN = 1;    // 메인 스트림
+  STREAM_ROLE_SUB1 = 2;    // 서브 스트림 1
+  STREAM_ROLE_SUB2 = 3;    // 서브 스트림 2
+  STREAM_ROLE_SUB3 = 4;    // 서브 스트림 3
+}
+
+enum PublishProtocol {
+  PUBLISH_PROTOCOL_UNSPECIFIED = 0;
+  PUBLISH_PROTOCOL_RTSP = 1;    // RTSP
+  PUBLISH_PROTOCOL_RTMP = 2;    // RTMP
+  PUBLISH_PROTOCOL_HLS = 3;     // HLS
+  PUBLISH_PROTOCOL_WEBRTC = 4;  // WebRTC
 }
 
 enum HealthCheckType {
@@ -31,6 +56,22 @@ enum HealthCheckType {
   HEALTH_CHECK_TYPE_TEMPERATURE = 3;    // 온도
   HEALTH_CHECK_TYPE_SD_CARD = 4;        // SD카드
   HEALTH_CHECK_TYPE_ALARM = 5;          // 알람
+  HEALTH_CHECK_TYPE_STREAM_QUALITY = 6; // 스트림 품질
+  HEALTH_CHECK_TYPE_DISK_SPACE = 7;     // 디스크 공간
+}
+
+enum AuditAction {
+  AUDIT_ACTION_UNSPECIFIED = 0;
+  AUDIT_ACTION_CREATE = 1;           // 생성
+  AUDIT_ACTION_UPDATE = 2;           // 수정
+  AUDIT_ACTION_DELETE = 3;           // 삭제
+  AUDIT_ACTION_LOGIN = 4;            // 로그인
+  AUDIT_ACTION_LOGOUT = 5;           // 로그아웃
+  AUDIT_ACTION_CONFIG_CHANGE = 6;    // 설정 변경
+  AUDIT_ACTION_FIRMWARE_UPDATE = 7;  // 펌웨어 업데이트
+  AUDIT_ACTION_STATUS_CHANGE = 8;    // 상태 변경
+  AUDIT_ACTION_ALARM_TRIGGER = 9;    // 알람 발생
+  AUDIT_ACTION_HEALTH_CHECK = 10;    // 헬스체크
 }
 
 // =====================================================================
@@ -39,94 +80,185 @@ enum HealthCheckType {
 
 message Model {
   string id = 1;
-  string name = 2;
-  string manufacturer = 3;
-  string model_number = 4;
-  string description = 5;
-  string specifications = 6; // JSON string
-  string created_at = 7;
-  string updated_at = 8;
+  string vendor = 2;
+  string family = 3;
+  string model_code = 4;
+  MountType mount = 5;
+  double sensor_inches = 6;
+  string max_resolution = 7;
+  int32 max_fps_main = 8;
+  string varifocal_range = 9;
+  string aperture_max = 10;
+  int32 ir_distance_m = 11;
+  int32 wdr_db = 12;
+  string audio_in_out = 13;
+  string alarm_in_out = 14;
+  int32 sd_max_gb = 15;
+  string protection_ip = 16;
+  string protection_ik = 17;
+  bool poe = 18;
+  bool power_12vdc = 19;
+  repeated string codec_support = 20;
+  repeated string onvif_profiles = 21;
+  repeated string protocols = 22;
+  string operating_temp = 23;
+  int32 total_bw_mbps = 24;
+  string created_at = 25;
+  string updated_at = 26;
+  string deleted_at = 27;
 }
 
 message Device {
   string id = 1;
-  string model_id = 2;
-  string name = 3;
-  string serial_number = 4;
-  string ip_address = 5;
-  DeviceStatus status = 6;
-  string location = 7;
-  string description = 8;
-  string configuration = 9; // JSON string
-  string created_at = 10;
-  string updated_at = 11;
+  string partner_id = 2;
+  string model_id = 3;
+  string camera_key = 4;
+  string name = 5;
+  CameraStatus status = 6;
+  string credential_username = 7;
+  string location_label = 8;
+  double latitude = 9;
+  double longitude = 10;
+  double install_height_m = 11;
+  double orientation_deg = 12;
+  repeated string tags = 13;
+  string meta = 14; // JSON string
+  string created_at = 15;
+  string updated_at = 16;
+  string deleted_at = 17;
 }
 
 message NetworkInterface {
   string id = 1;
   string device_id = 2;
-  string name = 3;
-  string ip_address = 4;
-  string subnet_mask = 5;
-  string gateway = 6;
-  string mac_address = 7;
-  bool is_primary = 8;
-  string created_at = 9;
-  string updated_at = 10;
+  string interface_name = 3;
+  NetIfType interface_type = 4;
+  string ip_address = 5;
+  string subnet_mask = 6;
+  string gateway = 7;
+  string mac_address = 8;
+  bool is_primary = 9;
+  bool is_active = 10;
+  int32 bandwidth_mbps = 11;
+  int32 signal_strength = 12;
+  string connection_quality = 13;
+  string last_seen_at = 14;
+  string created_at = 15;
+  string updated_at = 16;
+  string deleted_at = 17;
 }
 
 message StreamProfile {
   string id = 1;
   string device_id = 2;
-  string name = 3;
-  string resolution = 4;
-  int32 bitrate = 5;
-  int32 framerate = 6;
-  string codec = 7;
-  StreamStatus status = 8;
-  string created_at = 9;
-  string updated_at = 10;
+  string profile_name = 3;
+  StreamRole stream_role = 4;
+  int32 resolution_width = 5;
+  int32 resolution_height = 6;
+  int32 frame_rate = 7;
+  int32 bitrate_kbps = 8;
+  string codec = 9;
+  string quality_level = 10;
+  bool is_enabled = 11;
+  bool is_default = 12;
+  string stream_url = 13;
+  string rtsp_path = 14;
+  bool authentication_required = 15;
+  string username = 16;
+  string password = 17;
+  string created_at = 18;
+  string updated_at = 19;
+  string deleted_at = 20;
 }
 
 message PublishTarget {
   string id = 1;
   string device_id = 2;
-  string name = 3;
-  string url = 4;
-  string protocol = 5;
+  string target_name = 3;
+  string target_url = 4;
+  PublishProtocol protocol = 5;
   string configuration = 6; // JSON string
   bool is_active = 7;
   string created_at = 8;
   string updated_at = 9;
+  string deleted_at = 10;
+}
+
+message ModelCapabilities {
+  string id = 1;
+  string model_id = 2;
+  string feature = 3;
+  string value = 4;
+  string created_at = 5;
+  string updated_at = 6;
+  string deleted_at = 7;
+}
+
+message Firmware {
+  string id = 1;
+  string model_id = 2;
+  string version = 3;
+  string release_date = 4;
+  string download_url = 5;
+  string checksum = 6;
+  string release_notes = 7;
+  bool is_current = 8;
+  string created_at = 9;
+  string updated_at = 10;
+  string deleted_at = 11;
 }
 
 message HealthCheck {
   string id = 1;
   string device_id = 2;
-  HealthCheckType type = 3;
+  HealthCheckType check_type = 3;
   string status = 4;
   string value = 5;
-  string message = 6;
-  string created_at = 7;
+  string unit = 6;
+  int32 threshold_warning = 7;
+  int32 threshold_critical = 8;
+  string message = 9;
+  string details = 10; // JSON string
+  string checked_at = 11;
+  string next_check_at = 12;
+  bool is_enabled = 13;
+  string created_at = 14;
+  string updated_at = 15;
+  string deleted_at = 16;
 }
 
 message AuditLog {
   string id = 1;
-  string device_id = 2;
-  string action = 3;
-  string details = 4; // JSON string
-  string ip_address = 5;
-  string user_agent = 6;
-  string created_at = 7;
+  string entity_type = 2;
+  string entity_id = 3;
+  AuditAction action = 4;
+  string user_id = 5;
+  string user_name = 6;
+  string ip_address = 7;
+  string user_agent = 8;
+  string old_values = 9; // JSON string
+  string new_values = 10; // JSON string
+  string message = 11;
+  string severity = 12;
+  string metadata = 13; // JSON string
+  string created_at = 14;
+  string updated_at = 15;
+  string deleted_at = 16;
 }
 
 message DeviceStatusHistory {
   string id = 1;
   string device_id = 2;
-  DeviceStatus old_status = 3;
-  DeviceStatus new_status = 4;
+  string status = 3;
+  string previous_status = 4;
   string reason = 5;
-  string created_at = 6;
+  string message = 6;
+  string metadata = 7; // JSON string
+  int32 duration_seconds = 8;
+  string changed_at = 9;
+  string created_at = 10;
+  string updated_at = 11;
+  string deleted_at = 12;
 }
 
 // =====================================================================
@@ -134,11 +266,29 @@ message DeviceStatusHistory {
 // =====================================================================
 
 message CreateModelRequest {
-  string name = 1;
-  string manufacturer = 2;
-  string model_number = 3;
-  string description = 4;
-  string specifications = 5; // JSON string
+  string vendor = 1;
+  string family = 2;
+  string model_code = 3;
+  MountType mount = 4;
+  double sensor_inches = 5;
+  string max_resolution = 6;
+  int32 max_fps_main = 7;
+  string varifocal_range = 8;
+  string aperture_max = 9;
+  int32 ir_distance_m = 10;
+  int32 wdr_db = 11;
+  string audio_in_out = 12;
+  string alarm_in_out = 13;
+  int32 sd_max_gb = 14;
+  string protection_ip = 15;
+  string protection_ik = 16;
+  bool poe = 17;
+  bool power_12vdc = 18;
+  repeated string codec_support = 19;
+  repeated string onvif_profiles = 20;
+  repeated string protocols = 21;
+  string operating_temp = 22;
+  int32 total_bw_mbps = 23;
 }
 
 message CreateModelResponse {
@@ -148,13 +298,18 @@ message CreateModelResponse {
 }
 
 message CreateDeviceRequest {
-  string model_id = 1;
-  string name = 2;
-  string serial_number = 3;
-  string ip_address = 4;
-  string location = 5;
-  string description = 6;
-  string configuration = 7; // JSON string
+  string partner_id = 1;
+  string model_id = 2;
+  string camera_key = 3;
+  string name = 4;
+  string credential_username = 5;
+  string location_label = 6;
+  double latitude = 7;
+  double longitude = 8;
+  double install_height_m = 9;
+  double orientation_deg = 10;
+  repeated string tags = 11;
+  string meta = 12; // JSON string
 }
 
 message CreateDeviceResponse {
@@ -167,8 +322,9 @@ message ListDevicesRequest {
   int32 page = 1;
   int32 limit = 2;
   string search = 3;
-  DeviceStatus status = 4;
+  CameraStatus status = 4;
   string model_id = 5;
+  string partner_id = 6;
 }
 
 message ListDevicesResponse {
@@ -181,11 +337,15 @@ message ListDevicesResponse {
 message UpdateDeviceRequest {
   string id = 1;
   string name = 2;
-  string ip_address = 3;
-  DeviceStatus status = 4;
-  string location = 5;
-  string description = 6;
-  string configuration = 7; // JSON string
+  CameraStatus status = 3;
+  string credential_username = 4;
+  string location_label = 5;
+  double latitude = 6;
+  double longitude = 7;
+  double install_height_m = 8;
+  double orientation_deg = 9;
+  repeated string tags = 10;
+  string meta = 11; // JSON string
 }
 
 message UpdateDeviceResponse {
@@ -206,11 +366,21 @@ message GetDeviceResponse {
 
 message CreateStreamProfileRequest {
   string device_id = 1;
-  string name = 2;
-  string resolution = 3;
-  int32 bitrate = 4;
-  int32 framerate = 5;
-  string codec = 6;
+  string profile_name = 2;
+  StreamRole stream_role = 3;
+  int32 resolution_width = 4;
+  int32 resolution_height = 5;
+  int32 frame_rate = 6;
+  int32 bitrate_kbps = 7;
+  string codec = 8;
+  string quality_level = 9;
+  bool is_enabled = 10;
+  bool is_default = 11;
+  string stream_url = 12;
+  string rtsp_path = 13;
+  bool authentication_required = 14;
+  string username = 15;
+  string password = 16;
 }
 
 message CreateStreamProfileResponse {
@@ -234,10 +404,11 @@ message ListStreamProfilesResponse {
 
 message CreatePublishTargetRequest {
   string device_id = 1;
-  string name = 2;
-  string url = 3;
-  string protocol = 4;
+  string target_name = 2;
+  string target_url = 3;
+  PublishProtocol protocol = 4;
   string configuration = 5; // JSON string
+  bool is_active = 6;
 }
 
 message CreatePublishTargetResponse {
@@ -259,6 +430,40 @@ message ListPublishTargetsResponse {
   int32 total = 4;
 }
 
+message CreateNetworkInterfaceRequest {
+  string device_id = 1;
+  string interface_name = 2;
+  NetIfType interface_type = 3;
+  string ip_address = 4;
+  string subnet_mask = 5;
+  string gateway = 6;
+  string mac_address = 7;
+  bool is_primary = 8;
+  bool is_active = 9;
+  int32 bandwidth_mbps = 10;
+  int32 signal_strength = 11;
+  string connection_quality = 12;
+}
+
+message CreateNetworkInterfaceResponse {
+  bool success = 1;
+  string message = 2;
+  NetworkInterface network_interface = 3;
+}
+
+message ListNetworkInterfacesRequest {
+  string device_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message ListNetworkInterfacesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated NetworkInterface network_interfaces = 3;
+  int32 total = 4;
+}
+
 message ListHealthChecksRequest {
   string device_id = 1;
   int32 page = 2;
@@ -276,12 +481,13 @@ message ListHealthChecksResponse {
 }
 
 message ListAuditLogsRequest {
-  string device_id = 1;
-  int32 page = 2;
-  int32 limit = 3;
-  string action = 4;
-  string start_date = 5;
-  string end_date = 6;
+  string entity_type = 1;
+  string entity_id = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  AuditAction action = 5;
+  string start_date = 6;
+  string end_date = 7;
 }
 
 message ListAuditLogsResponse {
@@ -291,6 +497,95 @@ message ListAuditLogsResponse {
   int32 total = 4;
 }
 
+message ListDeviceStatusHistoryRequest {
+  string device_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string start_date = 4;
+  string end_date = 5;
+}
+
+message ListDeviceStatusHistoryResponse {
+  bool success = 1;
+  string message = 2;
+  repeated DeviceStatusHistory history = 3;
+  int32 total = 4;
+}
+
+message GetModelRequest {
+  string id = 1;
+}
+
+message GetModelResponse {
+  bool success = 1;
+  string message = 2;
+  Model model = 3;
+}
+
+message ListModelsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+}
+
+message ListModelsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Model models = 3;
+  int32 total = 4;
+}
+
+message UpdateModelRequest {
+  string id = 1;
+  string vendor = 2;
+  string family = 3;
+  string model_code = 4;
+  MountType mount = 5;
+  double sensor_inches = 6;
+  string max_resolution = 7;
+  int32 max_fps_main = 8;
+  string varifocal_range = 9;
+  string aperture_max = 10;
+  int32 ir_distance_m = 11;
+  int32 wdr_db = 12;
+  string audio_in_out = 13;
+  string alarm_in_out = 14;
+  int32 sd_max_gb = 15;
+  string protection_ip = 16;
+  string protection_ik = 17;
+  bool poe = 18;
+  bool power_12vdc = 19;
+  repeated string codec_support = 20;
+  repeated string onvif_profiles = 21;
+  repeated string protocols = 22;
+  string operating_temp = 23;
+  int32 total_bw_mbps = 24;
+}
+
+message UpdateModelResponse {
+  bool success = 1;
+  string message = 2;
+  Model model = 3;
+}
+
+message DeleteModelRequest {
+  string id = 1;
+}
+
+message DeleteModelResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message DeleteDeviceRequest {
+  string id = 1;
+}
+
+message DeleteDeviceResponse {
+  bool success = 1;
+  string message = 2;
+}
+
 // =====================================================================
 // 서비스 정의
 // =====================================================================
@@ -298,12 +593,21 @@ message ListAuditLogsResponse {
 service CameraService {
   // 모델 관리
   rpc CreateModel(CreateModelRequest) returns (CreateModelResponse);
+  rpc GetModel(GetModelRequest) returns (GetModelResponse);
+  rpc ListModels(ListModelsRequest) returns (ListModelsResponse);
+  rpc UpdateModel(UpdateModelRequest) returns (UpdateModelResponse);
+  rpc DeleteModel(DeleteModelRequest) returns (DeleteModelResponse);
   
   // 장치 관리
   rpc CreateDevice(CreateDeviceRequest) returns (CreateDeviceResponse);
   rpc GetDevice(GetDeviceRequest) returns (GetDeviceResponse);
   rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
   rpc UpdateDevice(UpdateDeviceRequest) returns (UpdateDeviceResponse);
+  rpc DeleteDevice(DeleteDeviceRequest) returns (DeleteDeviceResponse);
+  
+  // 네트워크 인터페이스 관리
+  rpc CreateNetworkInterface(CreateNetworkInterfaceRequest) returns (CreateNetworkInterfaceResponse);
+  rpc ListNetworkInterfaces(ListNetworkInterfacesRequest) returns (ListNetworkInterfacesResponse);
   
   // 스트림 프로필 관리
   rpc CreateStreamProfile(CreateStreamProfileRequest) returns (CreateStreamProfileResponse);
@@ -318,4 +622,7 @@ service CameraService {
   
   // 감사 로그
   rpc ListAuditLogs(ListAuditLogsRequest) returns (ListAuditLogsResponse);
+  
+  // 장치 상태 히스토리
+  rpc ListDeviceStatusHistory(ListDeviceStatusHistoryRequest) returns (ListDeviceStatusHistoryResponse);
 }

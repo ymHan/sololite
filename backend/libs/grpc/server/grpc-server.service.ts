@@ -58,7 +58,7 @@ export class GrpcServerService {
     return this.createServerOptions({
       package: 'camera',
       protoPath: 'camera-service/camera.proto',
-      port: parseInt(this.configService.get('CAMERA_SERVICE_PORT', '50053'), 10),
+      port: parseInt(this.configService.get('CAMERA_SERVICE_PORT', '50056'), 10),
     });
   }
 

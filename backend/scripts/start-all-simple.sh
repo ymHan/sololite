@@ -53,9 +53,18 @@ cleanup_existing_processes() {
         fi
         rm -f .pids/bullmq.pid
     fi
+
+    if [ -f ".pids/camera.pid" ]; then
+        CAMERA_PID=$(cat .pids/camera.pid)
+        if kill -0 $CAMERA_PID 2>/dev/null; then
+            echo "   - Camera 프로세스 종료 중... (PID: $CAMERA_PID)"
+            kill -TERM $CAMERA_PID 2>/dev/null || kill -9 $CAMERA_PID 2>/dev/null
+        fi
+        rm -f .pids/camera.pid
+    fi
     
     # 포트별로 실행 중인 프로세스 확인 및 종료
-    for port in 3000 3001 3002 3003 3004 3005 50051 50052 50053 50054 50055; do
+    for port in 3000 3001 3002 3003 3004 3005 3006 50051 50052 50053 50054 50055 50056; do
         PID=$(lsof -ti:$port 2>/dev/null)
         if [ ! -z "$PID" ]; then
             echo "   - 포트 $port 사용 프로세스 종료 중... (PID: $PID)"
@@ -71,7 +80,7 @@ cleanup_existing_processes() {
 cleanup_existing_processes
 
 # 빌드가 필요한지 확인
-if [ ! -f "dist/apps/api-gateway/main.js" ] || [ ! -f "dist/apps/api-auth/main.js" ] || [ ! -f "dist/apps/api-partner/main.js" ] || [ ! -f "dist/apps/api-admin/main.js" ] || [ ! -f "dist/apps/api-bullmq/main.js" ]; then
+if [ ! -f "dist/apps/api-gateway/main.js" ] || [ ! -f "dist/apps/api-auth/main.js" ] || [ ! -f "dist/apps/api-partner/main.js" ] || [ ! -f "dist/apps/api-admin/main.js" ] || [ ! -f "dist/apps/api-bullmq/main.js" ] || [ ! -f "dist/apps/api-camera/main.js" ]; then
     echo "🔨 빌드가 필요합니다. 빌드 중..."
     pnpm run build:all
 fi
@@ -109,6 +118,10 @@ echo "📋 BullMQ Service 시작 중..."
 NODE_OPTIONS="--no-inspect" BULLMQ_SERVICE_PORT=50055 BULLMQ_HTTP_PORT=3005 node dist/apps/api-bullmq/main.js &
 echo $! > .pids/bullmq.pid
 
+echo "📷 Camera Service 시작 중..."
+NODE_OPTIONS="--no-inspect" CAMERA_SERVICE_PORT=50056 CAMERA_HTTP_PORT=3006 node dist/apps/api-camera/main.js &
+echo $! > .pids/camera.pid
+
 echo ""
 echo "✅ 모든 서비스들이 시작되었습니다!"
 echo "📊 서비스 상태:"
@@ -117,6 +130,7 @@ echo "   - Auth Service: http://localhost:3001 (gRPC: 50051)"
 echo "   - Partner Service: gRPC (50054) + HTTP (3004)"
 echo "   - Admin Service: gRPC (50053) + HTTP (3003)"
 echo "   - BullMQ Service: gRPC (50055) + HTTP (3005)"
+echo "   - Camera Service: gRPC (50056) + HTTP (3006)"
 echo ""
 echo "🛑 중지: pnpm run stop:all"
 echo "📋 로그: 각 서비스의 콘솔 출력 확인"
@@ -127,3 +141,4 @@ echo "   - Auth PID: $(cat .pids/auth.pid 2>/dev/null || echo 'N/A')"
 echo "   - Partner PID: $(cat .pids/partner.pid 2>/dev/null || echo 'N/A')"
 echo "   - Admin PID: $(cat .pids/admin.pid 2>/dev/null || echo 'N/A')"
 echo "   - BullMQ PID: $(cat .pids/bullmq.pid 2>/dev/null || echo 'N/A')"
+echo "   - Camera PID: $(cat .pids/camera.pid 2>/dev/null || echo 'N/A')"

@@ -5,5 +5,6 @@ export * from './saga-database.module';
 export * from './partner-database.module';
 export * from './admin-database.module';
 export * from './bullmq-database.module';
+export * from './camera-database.module';
 export * from './repositories';
 export * from './migrations';

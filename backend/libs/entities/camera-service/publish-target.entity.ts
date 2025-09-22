@@ -2,13 +2,13 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
+  ManyToOne,
   CreateDateColumn,
   UpdateDateColumn,
   DeleteDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Index,
 } from 'typeorm';
-import { Device } from './device.entity';
+// import { Device } from './device.entity';
 
 export enum PublishProtocol {
   RTMP = 'rtmp',
@@ -22,44 +22,51 @@ export class PublishTarget {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'device_id', type: 'uuid' })
+  @Column({ name: 'device_id' })
+  @Index()
   deviceId: string;
 
-  @Column({ type: 'enum', enum: PublishProtocol, default: PublishProtocol.RTMP })
+  @Column({ name: 'target_name' })
+  targetName: string;
+
+  @Column({ name: 'protocol', type: 'enum', enum: PublishProtocol })
   protocol: PublishProtocol;
 
-  @Column({ type: 'text' })
-  name: string;
+  @Column({ name: 'server_url' })
+  serverUrl: string;
 
-  @Column({ type: 'text' })
-  host: string;
+  @Column({ name: 'stream_key', nullable: true })
+  streamKey: string;
 
-  @Column({ type: 'integer', nullable: true })
-  port: number | null;
+  @Column({ name: 'username', nullable: true })
+  username: string;
 
-  @Column({ type: 'text', nullable: true })
-  app: string | null;
+  @Column({ name: 'password', nullable: true })
+  password: string;
 
-  @Column({ name: 'stream_key', type: 'text', nullable: true })
-  streamKey: string | null;
+  @Column({ name: 'port', nullable: true })
+  port: number;
 
-  @Column({ name: 'username_ref', type: 'text', nullable: true })
-  usernameRef: string | null;
+  @Column({ name: 'path', nullable: true })
+  path: string;
 
-  @Column({ type: 'text', nullable: true })
-  querystring: string | null;
+  @Column({ name: 'is_enabled', default: true })
+  isEnabled: boolean;
 
-  @Column({ name: 'is_primary', type: 'boolean', default: false })
+  @Column({ name: 'is_primary', default: false })
   isPrimary: boolean;
 
-  @Column({ type: 'boolean', default: true })
-  enabled: boolean;
+  @Column({ name: 'retry_count', default: 3 })
+  retryCount: number;
 
-  @Column({ type: 'integer', default: 100 })
-  priority: number;
+  @Column({ name: 'timeout_seconds', default: 30 })
+  timeoutSeconds: number;
 
-  @Column({ type: 'jsonb', nullable: true })
-  extra: Record<string, any> | null;
+  @Column({ name: 'last_connected_at', nullable: true })
+  lastConnectedAt: Date;
+
+  @Column({ name: 'connection_status', default: 'disconnected' })
+  connectionStatus: string;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
@@ -68,10 +75,12 @@ export class PublishTarget {
   updatedAt: Date;
 
   @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
+  deletedAt: Date;
 
   // Relations
-  @ManyToOne(() => Device, (device) => device.publishTargets)
-  @JoinColumn({ name: 'device_id' })
-  device: Device;
+  @ManyToOne('Device', 'publishTargets', {
+    nullable: false,
+    onDelete: 'CASCADE',
+  })
+  device: any;
 }

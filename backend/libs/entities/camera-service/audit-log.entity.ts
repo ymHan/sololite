@@ -5,49 +5,74 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   DeleteDateColumn,
+  Index,
 } from 'typeorm';
+
+export enum AuditAction {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LOGIN = 'login',
+  LOGOUT = 'logout',
+  CONFIG_CHANGE = 'config_change',
+  FIRMWARE_UPDATE = 'firmware_update',
+  STATUS_CHANGE = 'status_change',
+  ALARM_TRIGGER = 'alarm_trigger',
+  HEALTH_CHECK = 'health_check',
+}
 
 @Entity('audit_logs')
 export class AuditLog {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-  @Column({ name: 'actor_type', type: 'text' })
-  actorType: string;
+  @Column({ name: 'entity_type' })
+  @Index()
+  entityType: string; // 'device', 'model', 'firmware', etc.
 
-  @Column({ name: 'actor_id', type: 'text', nullable: true })
-  actorId: string | null;
+  @Column({ name: 'entity_id' })
+  @Index()
+  entityId: string;
 
-  @Column({ type: 'text' })
-  action: string;
+  @Column({ name: 'action', type: 'enum', enum: AuditAction })
+  @Index()
+  action: AuditAction;
 
-  @Column({ name: 'target_type', type: 'text', nullable: true })
-  targetType: string | null;
+  @Column({ name: 'user_id', nullable: true })
+  @Index()
+  userId: string;
 
-  @Column({ name: 'target_id', type: 'text', nullable: true })
-  targetId: string | null;
+  @Column({ name: 'user_name', nullable: true })
+  userName: string;
 
-  @Column({ type: 'jsonb', nullable: true })
-  meta: Record<string, any> | null;
+  @Column({ name: 'ip_address', nullable: true })
+  ipAddress: string;
 
-  @Column({ name: 'resource_type', type: 'text', nullable: true })
-  resourceType: string | null;
+  @Column({ name: 'user_agent', nullable: true })
+  userAgent: string;
 
-  @Column({ name: 'resource_id', type: 'text', nullable: true })
-  resourceId: string | null;
+  @Column({ name: 'old_values', type: 'jsonb', nullable: true })
+  oldValues: any;
 
-  @Column({ name: 'old_value', type: 'jsonb', nullable: true })
-  oldValue: Record<string, any> | null;
+  @Column({ name: 'new_values', type: 'jsonb', nullable: true })
+  newValues: any;
 
-  @Column({ name: 'new_value', type: 'jsonb', nullable: true })
-  newValue: Record<string, any> | null;
+  @Column({ name: 'message', nullable: true })
+  message: string;
+
+  @Column({ name: 'severity', default: 'info' })
+  severity: string; // 'info', 'warning', 'error', 'critical'
+
+  @Column({ name: 'metadata', type: 'jsonb', nullable: true })
+  metadata: any;
 
   @CreateDateColumn({ name: 'created_at' })
+  @Index()
   createdAt: Date;
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
   @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
+  deletedAt: Date;
 }

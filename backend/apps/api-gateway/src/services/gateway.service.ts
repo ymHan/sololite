@@ -20,7 +20,7 @@ export class GatewayService {
 
     try {
       const url = `${service.url}${path}`;
-      this.logger.debug(`Proxying ${method} request to ${url}`);
+      this.logger.log(`Proxying ${method} request to ${url}`);
 
       const requestOptions: RequestInit = {
         method,

@@ -6,10 +6,16 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   ManyToOne,
+  OneToMany,
   JoinColumn,
   Index,
 } from 'typeorm';
-import { Model } from './model.entity';
+// import { Model } from './model.entity';
+// import { NetworkInterface } from './network-interface.entity';
+// import { StreamProfile } from './stream-profile.entity';
+// import { PublishTarget } from './publish-target.entity';
+// import { HealthCheck } from './health-check.entity';
+// import { DeviceStatusHistory } from './device-status-history.entity';
 
 export enum CameraStatus {
   PROVISIONED = 'provisioned',
@@ -20,9 +26,9 @@ export enum CameraStatus {
 }
 
 @Entity('devices')
-@Index(['partnerId'], { where: 'deleted_at IS NULL' })
-@Index(['status'], { where: 'deleted_at IS NULL' })
-@Index(['cameraKey'], { where: 'deleted_at IS NULL' })
+@Index(['partnerId'])
+@Index(['status'])
+@Index(['cameraKey'])
 export class Device {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -80,7 +86,22 @@ export class Device {
   deletedAt: Date;
 
   // Relations
-  @ManyToOne(() => Model, { onDelete: 'RESTRICT' })
+  @ManyToOne('Model', { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'modelId' })
-  model: Model;
+  model: any;
+
+  @OneToMany('NetworkInterface', 'device')
+  networkInterfaces: any[];
+
+  @OneToMany('StreamProfile', 'device')
+  streamProfiles: any[];
+
+  @OneToMany('PublishTarget', 'device')
+  publishTargets: any[];
+
+  @OneToMany('HealthCheck', 'device')
+  healthChecks: any[];
+
+  @OneToMany('DeviceStatusHistory', 'device')
+  statusHistory: any[];
 }

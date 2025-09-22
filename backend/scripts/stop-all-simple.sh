@@ -64,6 +64,18 @@ if [ -f ".pids/bullmq.pid" ]; then
     rm -f .pids/bullmq.pid
 fi
 
+if [ -f ".pids/camera.pid" ]; then
+    CAMERA_PID=$(cat .pids/camera.pid)
+    if ps -p $CAMERA_PID > /dev/null 2>&1; then
+        echo "📷 Camera Service 중지 중... (PID: $CAMERA_PID)"
+        kill $CAMERA_PID
+        echo "✅ Camera Service 중지 완료"
+    else
+        echo "⚠️  Camera Service 프로세스를 찾을 수 없습니다"
+    fi
+    rm -f .pids/camera.pid
+fi
+
 # 남은 Node.js 프로세스 정리
 echo "🧹 남은 프로세스 정리 중..."
 pkill -f "node.*dist/apps" 2>/dev/null || true

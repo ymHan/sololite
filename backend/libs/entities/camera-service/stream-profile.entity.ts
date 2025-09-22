@@ -2,13 +2,13 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
+  ManyToOne,
   CreateDateColumn,
   UpdateDateColumn,
   DeleteDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Index,
 } from 'typeorm';
-import { Device } from './device.entity';
+// import { Device } from './device.entity';
 
 export enum StreamRole {
   MAIN = 'main',
@@ -22,56 +22,54 @@ export class StreamProfile {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'device_id', type: 'uuid' })
+  @Column({ name: 'device_id' })
+  @Index()
   deviceId: string;
 
-  @Column({ type: 'enum', enum: StreamRole })
-  role: StreamRole;
+  @Column({ name: 'profile_name' })
+  profileName: string;
 
-  @Column({ type: 'text' })
+  @Column({ name: 'stream_role', type: 'enum', enum: StreamRole })
+  streamRole: StreamRole;
+
+  @Column({ name: 'resolution_width' })
+  resolutionWidth: number;
+
+  @Column({ name: 'resolution_height' })
+  resolutionHeight: number;
+
+  @Column({ name: 'frame_rate' })
+  frameRate: number;
+
+  @Column({ name: 'bitrate_kbps' })
+  bitrateKbps: number;
+
+  @Column({ name: 'codec', default: 'H264' })
   codec: string;
 
-  @Column({ type: 'text' })
-  resolution: string;
+  @Column({ name: 'quality_level', default: 'medium' })
+  qualityLevel: string;
 
-  @Column({ type: 'integer' })
-  fps: number;
+  @Column({ name: 'is_enabled', default: true })
+  isEnabled: boolean;
 
-  @Column({ name: 'bitrate_kbps', type: 'integer', nullable: true })
-  bitrateKbps: number | null;
+  @Column({ name: 'is_default', default: false })
+  isDefault: boolean;
 
-  @Column({ type: 'integer', nullable: true })
-  bitrate: number | null;
+  @Column({ name: 'stream_url', nullable: true })
+  streamUrl: string;
 
-  @Column({ type: 'integer', nullable: true })
-  gop: number | null;
+  @Column({ name: 'rtsp_path', nullable: true })
+  rtspPath: string;
 
-  @Column({ name: 'profile_name', type: 'text', nullable: true })
-  profileName: string | null;
+  @Column({ name: 'authentication_required', default: false })
+  authenticationRequired: boolean;
 
-  @Column({ name: 'rotation_deg', type: 'integer', nullable: true })
-  rotationDeg: number | null;
+  @Column({ name: 'username', nullable: true })
+  username: string;
 
-  @Column({ name: 'roi_regions', type: 'jsonb', nullable: true })
-  roiRegions: Record<string, any> | null;
-
-  @Column({ name: 'dnr_3d', type: 'boolean', nullable: true })
-  dnr3d: boolean | null;
-
-  @Column({ name: 'wdr_mode', type: 'text', nullable: true })
-  wdrMode: string | null;
-
-  @Column({ name: 'ssa_enabled', type: 'boolean', nullable: true })
-  ssaEnabled: boolean | null;
-
-  @Column({ name: 'smart_codec', type: 'boolean', nullable: true })
-  smartCodec: boolean | null;
-
-  @Column({ name: 'ai_codec', type: 'boolean', nullable: true })
-  aiCodec: boolean | null;
-
-  @Column({ type: 'jsonb', nullable: true })
-  extra: Record<string, any> | null;
+  @Column({ name: 'password', nullable: true })
+  password: string;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
@@ -80,10 +78,12 @@ export class StreamProfile {
   updatedAt: Date;
 
   @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
+  deletedAt: Date;
 
   // Relations
-  @ManyToOne(() => Device, (device) => device.streamProfiles)
-  @JoinColumn({ name: 'device_id' })
-  device: Device;
+  @ManyToOne('Device', 'streamProfiles', {
+    nullable: false,
+    onDelete: 'CASCADE',
+  })
+  device: any;
 }

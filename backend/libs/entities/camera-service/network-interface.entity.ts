@@ -2,13 +2,13 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
+  ManyToOne,
   CreateDateColumn,
   UpdateDateColumn,
   DeleteDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Index,
 } from 'typeorm';
-import { Device } from './device.entity';
+// import { Device } from './device.entity';
 
 export enum NetIfType {
   ETHERNET = 'ethernet',
@@ -21,50 +21,45 @@ export class NetworkInterface {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'device_id', type: 'uuid' })
+  @Column({ name: 'device_id' })
+  @Index()
   deviceId: string;
 
-  @Column({ name: 'if_type', type: 'enum', enum: NetIfType, default: NetIfType.ETHERNET })
-  ifType: NetIfType;
+  @Column({ name: 'interface_name' })
+  interfaceName: string;
 
-  @Column({ name: 'mac_address', type: 'text', nullable: true })
-  macAddress: string | null;
+  @Column({ name: 'interface_type', type: 'enum', enum: NetIfType })
+  interfaceType: NetIfType;
 
-  @Column({ name: 'ipv4_address', type: 'inet', nullable: true })
-  ipv4Address: string | null;
+  @Column({ name: 'ip_address', nullable: true })
+  ipAddress: string;
 
-  @Column({ name: 'ipv4_gateway', type: 'inet', nullable: true })
-  ipv4Gateway: string | null;
+  @Column({ name: 'subnet_mask', nullable: true })
+  subnetMask: string;
 
-  @Column({ name: 'ipv4_netmask', type: 'inet', nullable: true })
-  ipv4Netmask: string | null;
+  @Column({ name: 'gateway', nullable: true })
+  gateway: string;
 
-  @Column({ name: 'vlan_id', type: 'integer', nullable: true })
-  vlanId: number | null;
+  @Column({ name: 'mac_address', nullable: true })
+  macAddress: string;
 
-  @Column({ name: 'poe_enabled', type: 'boolean', nullable: true })
-  poeEnabled: boolean | null;
-
-  @Column({ type: 'integer', nullable: true })
-  mtu: number | null;
-
-  @Column({ name: 'dns_servers', type: 'inet', array: true, nullable: true })
-  dnsServers: string[] | null;
-
-  @Column({ name: 'ntp_servers', type: 'text', array: true, nullable: true })
-  ntpServers: string[] | null;
-
-  @Column({ type: 'boolean', nullable: true })
-  reachable: boolean | null;
-
-  @Column({ name: 'is_primary', type: 'boolean', default: false })
+  @Column({ name: 'is_primary', default: false })
   isPrimary: boolean;
 
-  @Column({ name: 'last_checked_at', type: 'timestamptz', nullable: true })
-  lastCheckedAt: Date | null;
+  @Column({ name: 'is_active', default: true })
+  isActive: boolean;
 
-  @Column({ type: 'text', nullable: true })
-  notes: string | null;
+  @Column({ name: 'bandwidth_mbps', nullable: true })
+  bandwidthMbps: number;
+
+  @Column({ name: 'signal_strength', nullable: true })
+  signalStrength: number;
+
+  @Column({ name: 'connection_quality', nullable: true })
+  connectionQuality: string;
+
+  @Column({ name: 'last_seen_at', nullable: true })
+  lastSeenAt: Date;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
@@ -73,10 +68,12 @@ export class NetworkInterface {
   updatedAt: Date;
 
   @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
+  deletedAt: Date;
 
   // Relations
-  @ManyToOne(() => Device, (device) => device.networkInterfaces)
-  @JoinColumn({ name: 'device_id' })
-  device: Device;
+  @ManyToOne('Device', 'networkInterfaces', {
+    nullable: false,
+    onDelete: 'CASCADE',
+  })
+  device: any;
 }

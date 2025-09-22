@@ -8,6 +8,9 @@ import {
   OneToMany,
   Index,
 } from 'typeorm';
+// import { Device } from './device.entity';
+// import { ModelCapabilities } from './model-capabilities.entity';
+// import { Firmware } from './firmware.entity';
 
 export enum MountType {
   DOME = 'dome',
@@ -17,8 +20,8 @@ export enum MountType {
 }
 
 @Entity('models')
-@Index(['vendor'], { where: 'deleted_at IS NULL' })
-@Index(['modelCode'], { where: 'deleted_at IS NULL' })
+@Index(['vendor'])
+@Index(['modelCode'])
 export class Model {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -104,4 +107,14 @@ export class Model {
 
   @DeleteDateColumn()
   deletedAt: Date;
+
+  // Relations
+  @OneToMany('Device', 'model')
+  devices: any[];
+
+  @OneToMany('ModelCapabilities', 'model')
+  capabilities: any[];
+
+  @OneToMany('Firmware', 'model')
+  firmwares: any[];
 }

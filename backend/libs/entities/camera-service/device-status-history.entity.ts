@@ -2,38 +2,59 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   ManyToOne,
-  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  Index,
 } from 'typeorm';
-import { Device } from './device.entity';
-import { CameraStatus } from './device.entity';
+// import { Device } from './device.entity';
 
 @Entity('device_status_history')
 export class DeviceStatusHistory {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'device_id', type: 'uuid' })
+  @Column({ name: 'device_id' })
+  @Index()
   deviceId: string;
 
-  @Column({ name: 'previous_status', type: 'enum', enum: CameraStatus })
-  previousStatus: CameraStatus;
+  @Column({ name: 'status' })
+  @Index()
+  status: string;
 
-  @Column({ name: 'new_status', type: 'enum', enum: CameraStatus })
-  newStatus: CameraStatus;
+  @Column({ name: 'previous_status', nullable: true })
+  previousStatus: string;
 
-  @Column({ name: 'changed_at', type: 'timestamptz' })
+  @Column({ name: 'reason', nullable: true })
+  reason: string;
+
+  @Column({ name: 'message', nullable: true })
+  message: string;
+
+  @Column({ name: 'metadata', type: 'jsonb', nullable: true })
+  metadata: any;
+
+  @Column({ name: 'duration_seconds', nullable: true })
+  durationSeconds: number;
+
+  @Column({ name: 'changed_at' })
+  @Index()
   changedAt: Date;
 
-  @Column({ name: 'changed_by', type: 'text', nullable: true })
-  changedBy: string | null;
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
 
-  @Column({ type: 'text', nullable: true })
-  notes: string | null;
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt: Date;
 
   // Relations
-  @ManyToOne(() => Device)
-  @JoinColumn({ name: 'device_id' })
-  device: Device;
+  @ManyToOne('Device', 'statusHistory', {
+    nullable: false,
+    onDelete: 'CASCADE',
+  })
+  device: any;
 }

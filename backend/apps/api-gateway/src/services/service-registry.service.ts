@@ -43,9 +43,9 @@ export class ServiceRegistryService {
     // Camera Service
     this.services.set('camera', {
       name: 'camera',
-      url: this.configService.get('CAMERA_SERVICE_URL', 'http://localhost:3003'),
-      port: this.configService.get('CAMERA_SERVICE_PORT', 3003),
-      healthCheck: '/health',
+      url: this.configService.get('CAMERA_SERVICE_URL', 'http://localhost:3006'),
+      port: this.configService.get('CAMERA_SERVICE_PORT', 3006),
+      healthCheck: '/camera/health',
       status: 'unknown',
       lastCheck: new Date(),
     });
