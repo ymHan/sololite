@@ -8,7 +8,6 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { RecordingReservation } from './recording-reservation.entity';
 import { ReservationStatus } from './recording-reservation.entity';
 
 @Entity('reservation_logs')
@@ -41,7 +40,7 @@ export class ReservationLog {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToOne(() => RecordingReservation, (reservation) => reservation.logs, { nullable: false })
+  @ManyToOne('RecordingReservation', 'logs', { nullable: false })
   @JoinColumn({ name: 'reservation_id' })
-  reservation: RecordingReservation;
+  reservation: any;
 }

@@ -60,6 +60,16 @@ export class ServiceRegistryService {
       lastCheck: new Date(),
     });
 
+    // BullMQ Service
+    this.services.set('bullmq', {
+      name: 'bullmq',
+      url: this.configService.get('BULLMQ_SERVICE_URL', 'http://localhost:3005'),
+      port: this.configService.get('BULLMQ_SERVICE_PORT', 3005),
+      healthCheck: '/bullmq/health',
+      status: 'unknown',
+      lastCheck: new Date(),
+    });
+
     this.logger.debug('Service registry initialized with services:', Array.from(this.services.keys()));
   }
 

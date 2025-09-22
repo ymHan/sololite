@@ -52,6 +52,18 @@ if [ -f ".pids/admin.pid" ]; then
     rm -f .pids/admin.pid
 fi
 
+if [ -f ".pids/bullmq.pid" ]; then
+    BULLMQ_PID=$(cat .pids/bullmq.pid)
+    if ps -p $BULLMQ_PID > /dev/null 2>&1; then
+        echo "📋 BullMQ Service 중지 중... (PID: $BULLMQ_PID)"
+        kill $BULLMQ_PID
+        echo "✅ BullMQ Service 중지 완료"
+    else
+        echo "⚠️  BullMQ Service 프로세스를 찾을 수 없습니다"
+    fi
+    rm -f .pids/bullmq.pid
+fi
+
 # 남은 Node.js 프로세스 정리
 echo "🧹 남은 프로세스 정리 중..."
 pkill -f "node.*dist/apps" 2>/dev/null || true

@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AuthProxyController } from './controllers/auth-proxy.controller';
 import { PartnerProxyController } from './controllers/partner-proxy.controller';
 import { AdminProxyController } from './controllers/admin-proxy.controller';
+import { BullMQProxyController } from './controllers/bullmq-proxy.controller';
 import { HealthController } from './controllers/health.controller';
 import { ServiceRegistryService } from './services/service-registry.service';
 import { GatewayService } from './services/gateway.service';
@@ -15,7 +16,7 @@ import { GatewayService } from './services/gateway.service';
       isGlobal: true,
     }),
   ],
-  controllers: [AuthProxyController, PartnerProxyController, AdminProxyController, HealthController],
+  controllers: [AuthProxyController, PartnerProxyController, AdminProxyController, BullMQProxyController, HealthController],
   providers: [
     ServiceRegistryService,
     GatewayService,

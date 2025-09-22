@@ -9,12 +9,11 @@ import {
   OneToMany,
   JoinColumn,
 } from 'typeorm';
-import { Channel } from './channel.entity';
-import { ReservationLog } from './reservation-log.entity';
 
 export enum ReservationStatus {
   WAITING = 'waiting',
   QUEUED = 'queued',
+  RECORDING = 'recording',
   PROCESSING = 'processing',
   COMPLETED = 'completed',
   FAILED = 'failed',
@@ -69,10 +68,10 @@ export class RecordingReservation {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToOne(() => Channel, (channel) => channel.reservations, { nullable: false })
+  @ManyToOne('Channel', 'reservations', { nullable: false })
   @JoinColumn({ name: 'channel_key', referencedColumnName: 'channelKey' })
-  channel: Channel;
+  channel: any;
 
-  @OneToMany(() => ReservationLog, (log) => log.reservation)
-  logs: ReservationLog[];
+  @OneToMany('ReservationLog', 'reservation')
+  logs: any[];
 }

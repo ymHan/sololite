@@ -8,11 +8,11 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { RecordingReservation } from './recording-reservation.entity';
 
 export enum JobType {
   RECORDING = 'recording',
   PROCESSING = 'processing',
+  CLEANUP = 'cleanup',
   UPLOAD = 'upload',
   NOTIFICATION = 'notification',
 }
@@ -73,7 +73,7 @@ export class JobMetadata {
   deletedAt: Date | null;
 
   // Relations
-  @ManyToOne(() => RecordingReservation, { nullable: false })
+  @ManyToOne('RecordingReservation', { nullable: false })
   @JoinColumn({ name: 'reservation_id' })
-  reservation: RecordingReservation;
+  reservation: any;
 }
