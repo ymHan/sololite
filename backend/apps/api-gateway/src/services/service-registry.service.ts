@@ -50,6 +50,16 @@ export class ServiceRegistryService {
       lastCheck: new Date(),
     });
 
+    // WZA Monitor Service
+    this.services.set('wza-monitor', {
+      name: 'wza-monitor',
+      url: this.configService.get('WZA_MONITOR_SERVICE_URL', 'http://localhost:3007'),
+      port: this.configService.get('WZA_MONITOR_SERVICE_PORT', 3007),
+      healthCheck: '/wza-monitor/health',
+      status: 'unknown',
+      lastCheck: new Date(),
+    });
+
     // Partner Service
     this.services.set('partner', {
       name: 'partner',

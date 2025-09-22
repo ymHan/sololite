@@ -27,6 +27,8 @@ async function bootstrap() {
     .setVersion('1.0')
     .addTag('auth', '인증 관련 API')
     .addTag('health', '헬스체크 API')
+    .addTag('camera', '카메라 관리 API')
+    .addTag('wza-monitor', 'WZA 모니터링 API')
     .addBearerAuth()
     .build();
   

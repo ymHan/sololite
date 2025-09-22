@@ -7,6 +7,7 @@ import { PartnerProxyController } from './controllers/partner-proxy.controller';
 import { AdminProxyController } from './controllers/admin-proxy.controller';
 import { BullMQProxyController } from './controllers/bullmq-proxy.controller';
 import { CameraProxyController } from './controllers/camera-proxy.controller';
+import { WzaMonitorProxyController } from './controllers/wza-monitor-proxy.controller';
 import { HealthController } from './controllers/health.controller';
 import { ServiceRegistryService } from './services/service-registry.service';
 import { GatewayService } from './services/gateway.service';
@@ -17,7 +18,7 @@ import { GatewayService } from './services/gateway.service';
       isGlobal: true,
     }),
   ],
-  controllers: [AuthProxyController, PartnerProxyController, AdminProxyController, BullMQProxyController, CameraProxyController, HealthController],
+  controllers: [AuthProxyController, PartnerProxyController, AdminProxyController, BullMQProxyController, CameraProxyController, WzaMonitorProxyController, HealthController],
   providers: [
     ServiceRegistryService,
     GatewayService,

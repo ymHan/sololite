@@ -78,4 +78,12 @@ export class GrpcServerService {
     });
   }
 
+      createWzaMonitorServerOptions(): MicroserviceOptions {
+        return this.createServerOptions({
+          package: 'wza_monitor',
+          protoPath: 'wza-monitor-service/wza-monitor.proto',
+          port: parseInt(this.configService.get('WZA_MONITOR_SERVICE_PORT', '50057'), 10),
+        });
+      }
+
 }

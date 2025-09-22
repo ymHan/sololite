@@ -80,7 +80,7 @@ cleanup_existing_processes() {
 cleanup_existing_processes
 
 # 빌드가 필요한지 확인
-if [ ! -f "dist/apps/api-gateway/main.js" ] || [ ! -f "dist/apps/api-auth/main.js" ] || [ ! -f "dist/apps/api-partner/main.js" ] || [ ! -f "dist/apps/api-admin/main.js" ] || [ ! -f "dist/apps/api-bullmq/main.js" ] || [ ! -f "dist/apps/api-camera/main.js" ]; then
+if [ ! -f "dist/apps/api-gateway/main.js" ] || [ ! -f "dist/apps/api-auth/main.js" ] || [ ! -f "dist/apps/api-partner/main.js" ] || [ ! -f "dist/apps/api-admin/main.js" ] || [ ! -f "dist/apps/api-bullmq/main.js" ] || [ ! -f "dist/apps/api-camera/main.js" ] || [ ! -f "dist/apps/api-wza-monitor/main.js" ]; then
     echo "🔨 빌드가 필요합니다. 빌드 중..."
     pnpm run build:all
 fi
@@ -122,6 +122,10 @@ echo "📷 Camera Service 시작 중..."
 NODE_OPTIONS="--no-inspect" CAMERA_SERVICE_PORT=50056 CAMERA_HTTP_PORT=3006 node dist/apps/api-camera/main.js &
 echo $! > .pids/camera.pid
 
+echo "📊 WZA Monitor Service 시작 중..."
+NODE_OPTIONS="--no-inspect" WZA_MONITOR_SERVICE_PORT=50057 WZA_MONITOR_HTTP_PORT=3007 node dist/apps/api-wza-monitor/main.js &
+echo $! > .pids/wza-monitor.pid
+
 echo ""
 echo "✅ 모든 서비스들이 시작되었습니다!"
 echo "📊 서비스 상태:"
@@ -131,6 +135,7 @@ echo "   - Partner Service: gRPC (50054) + HTTP (3004)"
 echo "   - Admin Service: gRPC (50053) + HTTP (3003)"
 echo "   - BullMQ Service: gRPC (50055) + HTTP (3005)"
 echo "   - Camera Service: gRPC (50056) + HTTP (3006)"
+echo "   - WZA Monitor Service: gRPC (50057) + HTTP (3007)"
 echo ""
 echo "🛑 중지: pnpm run stop:all"
 echo "📋 로그: 각 서비스의 콘솔 출력 확인"
@@ -142,3 +147,4 @@ echo "   - Partner PID: $(cat .pids/partner.pid 2>/dev/null || echo 'N/A')"
 echo "   - Admin PID: $(cat .pids/admin.pid 2>/dev/null || echo 'N/A')"
 echo "   - BullMQ PID: $(cat .pids/bullmq.pid 2>/dev/null || echo 'N/A')"
 echo "   - Camera PID: $(cat .pids/camera.pid 2>/dev/null || echo 'N/A')"
+echo "   - WZA Monitor PID: $(cat .pids/wza-monitor.pid 2>/dev/null || echo 'N/A')"

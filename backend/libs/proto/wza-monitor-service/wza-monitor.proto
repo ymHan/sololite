@@ -1,0 +1,462 @@
+syntax = "proto3";
+
+package wza_monitor;
+
+// =====================================================================
+// Enums
+// =====================================================================
+
+enum ServerStatus {
+  SERVER_STATUS_UNSPECIFIED = 0;
+  SERVER_STATUS_ONLINE = 1;        // 온라인
+  SERVER_STATUS_OFFLINE = 2;       // 오프라인
+  SERVER_STATUS_MAINTENANCE = 3;   // 유지보수
+  SERVER_STATUS_ERROR = 4;         // 오류
+}
+
+enum StreamStatus {
+  STREAM_STATUS_UNSPECIFIED = 0;
+  STREAM_STATUS_ACTIVE = 1;        // 활성
+  STREAM_STATUS_INACTIVE = 2;      // 비활성
+  STREAM_STATUS_ERROR = 3;         // 오류
+  STREAM_STATUS_BUFFERING = 4;     // 버퍼링
+}
+
+enum AlertLevel {
+  ALERT_LEVEL_UNSPECIFIED = 0;
+  ALERT_LEVEL_INFO = 1;            // 정보
+  ALERT_LEVEL_WARNING = 2;         // 경고
+  ALERT_LEVEL_ERROR = 3;           // 오류
+  ALERT_LEVEL_CRITICAL = 4;        // 심각
+}
+
+enum MetricType {
+  METRIC_TYPE_UNSPECIFIED = 0;
+  METRIC_TYPE_CPU_USAGE = 1;       // CPU 사용률
+  METRIC_TYPE_MEMORY_USAGE = 2;    // 메모리 사용률
+  METRIC_TYPE_DISK_USAGE = 3;      // 디스크 사용률
+  METRIC_TYPE_NETWORK_IN = 4;      // 네트워크 인바운드
+  METRIC_TYPE_NETWORK_OUT = 5;     // 네트워크 아웃바운드
+  METRIC_TYPE_CONNECTIONS = 6;     // 연결 수
+  METRIC_TYPE_BANDWIDTH = 7;       // 대역폭
+  METRIC_TYPE_LATENCY = 8;         // 지연시간
+  METRIC_TYPE_FRAME_RATE = 9;      // 프레임 레이트
+  METRIC_TYPE_BITRATE = 10;        // 비트레이트
+}
+
+// =====================================================================
+// Messages
+// =====================================================================
+
+message WowzaServer {
+  string id = 1;
+  string name = 2;
+  string host = 3;
+  int32 port = 4;
+  string username = 5;
+  string password = 6;
+  ServerStatus status = 7;
+  string version = 8;
+  string description = 9;
+  string location = 10;
+  bool is_active = 11;
+  string created_at = 12;
+  string updated_at = 13;
+  string deleted_at = 14;
+}
+
+message Stream {
+  string id = 1;
+  string server_id = 2;
+  string name = 3;
+  string application_name = 4;
+  string stream_name = 5;
+  StreamStatus status = 6;
+  string source_url = 7;
+  string destination_url = 8;
+  int32 bitrate = 9;
+  int32 framerate = 10;
+  string resolution = 11;
+  string codec = 12;
+  int32 connections = 13;
+  double bandwidth = 14;
+  bool is_recording = 15;
+  string created_at = 16;
+  string updated_at = 17;
+  string deleted_at = 18;
+}
+
+message Metric {
+  string id = 1;
+  string server_id = 2;
+  string stream_id = 3;
+  MetricType type = 4;
+  double value = 5;
+  string unit = 6;
+  string timestamp = 7;
+  string created_at = 8;
+}
+
+message Alert {
+  string id = 1;
+  string server_id = 2;
+  string stream_id = 3;
+  AlertLevel level = 4;
+  string title = 5;
+  string message = 6;
+  string metric_type = 7;
+  double threshold_value = 8;
+  double actual_value = 9;
+  bool is_resolved = 10;
+  string resolved_at = 11;
+  string created_at = 12;
+  string updated_at = 13;
+}
+
+message ServerHealth {
+  string id = 1;
+  string server_id = 2;
+  ServerStatus status = 3;
+  double cpu_usage = 4;
+  double memory_usage = 5;
+  double disk_usage = 6;
+  int32 network_in = 7;
+  int32 network_out = 8;
+  int32 active_connections = 9;
+  double response_time = 10;
+  string last_check = 11;
+  string created_at = 12;
+}
+
+message StreamHealth {
+  string id = 1;
+  string stream_id = 2;
+  StreamStatus status = 3;
+  double bitrate = 4;
+  double framerate = 5;
+  int32 dropped_frames = 6;
+  double latency = 7;
+  int32 connections = 8;
+  double bandwidth = 9;
+  string last_check = 10;
+  string created_at = 11;
+}
+
+message MonitoringConfig {
+  string id = 1;
+  string server_id = 2;
+  int32 check_interval = 3;
+  double cpu_threshold = 4;
+  double memory_threshold = 5;
+  double disk_threshold = 6;
+  double bandwidth_threshold = 7;
+  double latency_threshold = 8;
+  bool enable_alerts = 9;
+  string alert_email = 10;
+  string alert_webhook = 11;
+  string created_at = 12;
+  string updated_at = 13;
+}
+
+// =====================================================================
+// Request/Response Messages
+// =====================================================================
+
+// Server Management
+message CreateServerRequest {
+  string name = 1;
+  string host = 2;
+  int32 port = 3;
+  string username = 4;
+  string password = 5;
+  string version = 6;
+  string description = 7;
+  string location = 8;
+}
+
+message CreateServerResponse {
+  bool success = 1;
+  string message = 2;
+  WowzaServer server = 3;
+}
+
+message GetServerRequest {
+  string id = 1;
+}
+
+message GetServerResponse {
+  bool success = 1;
+  string message = 2;
+  WowzaServer server = 3;
+}
+
+message ListServersRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+  ServerStatus status = 4;
+}
+
+message ListServersResponse {
+  bool success = 1;
+  string message = 2;
+  repeated WowzaServer servers = 3;
+  int32 total = 4;
+}
+
+message UpdateServerRequest {
+  string id = 1;
+  string name = 2;
+  string host = 3;
+  int32 port = 4;
+  string username = 5;
+  string password = 6;
+  string version = 7;
+  string description = 8;
+  string location = 9;
+  bool is_active = 10;
+}
+
+message UpdateServerResponse {
+  bool success = 1;
+  string message = 2;
+  WowzaServer server = 3;
+}
+
+message DeleteServerRequest {
+  string id = 1;
+}
+
+message DeleteServerResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// Stream Management
+message CreateStreamRequest {
+  string server_id = 1;
+  string name = 2;
+  string application_name = 3;
+  string stream_name = 4;
+  string source_url = 5;
+  string destination_url = 6;
+  int32 bitrate = 7;
+  int32 framerate = 8;
+  string resolution = 9;
+  string codec = 10;
+}
+
+message CreateStreamResponse {
+  bool success = 1;
+  string message = 2;
+  Stream stream = 3;
+}
+
+message GetStreamRequest {
+  string id = 1;
+}
+
+message GetStreamResponse {
+  bool success = 1;
+  string message = 2;
+  Stream stream = 3;
+}
+
+message ListStreamsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+  string server_id = 4;
+  StreamStatus status = 5;
+}
+
+message ListStreamsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Stream streams = 3;
+  int32 total = 4;
+}
+
+message UpdateStreamRequest {
+  string id = 1;
+  string name = 2;
+  string application_name = 3;
+  string stream_name = 4;
+  string source_url = 5;
+  string destination_url = 6;
+  int32 bitrate = 7;
+  int32 framerate = 8;
+  string resolution = 9;
+  string codec = 10;
+}
+
+message UpdateStreamResponse {
+  bool success = 1;
+  string message = 2;
+  Stream stream = 3;
+}
+
+message DeleteStreamRequest {
+  string id = 1;
+}
+
+message DeleteStreamResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// Health Monitoring
+message GetServerHealthRequest {
+  string server_id = 1;
+}
+
+message GetServerHealthResponse {
+  bool success = 1;
+  string message = 2;
+  ServerHealth health = 3;
+}
+
+message ListServerHealthRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string server_id = 3;
+}
+
+message ListServerHealthResponse {
+  bool success = 1;
+  string message = 2;
+  repeated ServerHealth health_records = 3;
+  int32 total = 4;
+}
+
+message GetStreamHealthRequest {
+  string stream_id = 1;
+}
+
+message GetStreamHealthResponse {
+  bool success = 1;
+  string message = 2;
+  StreamHealth health = 3;
+}
+
+message ListStreamHealthRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string stream_id = 3;
+}
+
+message ListStreamHealthResponse {
+  bool success = 1;
+  string message = 2;
+  repeated StreamHealth health_records = 3;
+  int32 total = 4;
+}
+
+// Metrics
+message GetMetricsRequest {
+  string server_id = 1;
+  string stream_id = 2;
+  MetricType type = 3;
+  string start_time = 4;
+  string end_time = 5;
+  int32 limit = 6;
+}
+
+message GetMetricsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Metric metrics = 3;
+}
+
+// Alerts
+message ListAlertsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string server_id = 3;
+  string stream_id = 4;
+  AlertLevel level = 5;
+  bool is_resolved = 6;
+}
+
+message ListAlertsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Alert alerts = 3;
+  int32 total = 4;
+}
+
+message ResolveAlertRequest {
+  string id = 1;
+}
+
+message ResolveAlertResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// Configuration
+message GetMonitoringConfigRequest {
+  string server_id = 1;
+}
+
+message GetMonitoringConfigResponse {
+  bool success = 1;
+  string message = 2;
+  MonitoringConfig config = 3;
+}
+
+message UpdateMonitoringConfigRequest {
+  string server_id = 1;
+  int32 check_interval = 2;
+  double cpu_threshold = 3;
+  double memory_threshold = 4;
+  double disk_threshold = 5;
+  double bandwidth_threshold = 6;
+  double latency_threshold = 7;
+  bool enable_alerts = 8;
+  string alert_email = 9;
+  string alert_webhook = 10;
+}
+
+message UpdateMonitoringConfigResponse {
+  bool success = 1;
+  string message = 2;
+  MonitoringConfig config = 3;
+}
+
+// =====================================================================
+// Service Definition
+// =====================================================================
+
+service WzaMonitorService {
+  // Server Management
+  rpc CreateServer(CreateServerRequest) returns (CreateServerResponse);
+  rpc GetServer(GetServerRequest) returns (GetServerResponse);
+  rpc ListServers(ListServersRequest) returns (ListServersResponse);
+  rpc UpdateServer(UpdateServerRequest) returns (UpdateServerResponse);
+  rpc DeleteServer(DeleteServerRequest) returns (DeleteServerResponse);
+  
+  // Stream Management
+  rpc CreateStream(CreateStreamRequest) returns (CreateStreamResponse);
+  rpc GetStream(GetStreamRequest) returns (GetStreamResponse);
+  rpc ListStreams(ListStreamsRequest) returns (ListStreamsResponse);
+  rpc UpdateStream(UpdateStreamRequest) returns (UpdateStreamResponse);
+  rpc DeleteStream(DeleteStreamRequest) returns (DeleteStreamResponse);
+  
+  // Health Monitoring
+  rpc GetServerHealth(GetServerHealthRequest) returns (GetServerHealthResponse);
+  rpc ListServerHealth(ListServerHealthRequest) returns (ListServerHealthResponse);
+  rpc GetStreamHealth(GetStreamHealthRequest) returns (GetStreamHealthResponse);
+  rpc ListStreamHealth(ListStreamHealthRequest) returns (ListStreamHealthResponse);
+  
+  // Metrics
+  rpc GetMetrics(GetMetricsRequest) returns (GetMetricsResponse);
+  
+  // Alerts
+  rpc ListAlerts(ListAlertsRequest) returns (ListAlertsResponse);
+  rpc ResolveAlert(ResolveAlertRequest) returns (ResolveAlertResponse);
+  
+  // Configuration
+  rpc GetMonitoringConfig(GetMonitoringConfigRequest) returns (GetMonitoringConfigResponse);
+  rpc UpdateMonitoringConfig(UpdateMonitoringConfigRequest) returns (UpdateMonitoringConfigResponse);
+}
