@@ -1,5 +1,8 @@
 import { randomBytes } from 'crypto';
 
+// bcrypt 타입 선언
+declare const bcrypt: any;
+
 // Utility functions
 export const generateId = (): string => {
   return randomBytes(16).toString('hex');
@@ -19,12 +22,12 @@ export const isValidEmail = (email: string): boolean => {
 };
 
 export const hashPassword = async (password: string): Promise<string> => {
-  const bcrypt = await import('bcrypt');
+  const bcrypt = require('bcrypt');
   return bcrypt.hash(password, 12);
 };
 
 export const comparePassword = async (password: string, hash: string): Promise<boolean> => {
-  const bcrypt = await import('bcrypt');
+  const bcrypt = require('bcrypt');
   return bcrypt.compare(password, hash);
 };
 

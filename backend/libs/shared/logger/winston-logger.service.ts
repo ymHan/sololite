@@ -105,7 +105,7 @@ export class WinstonLoggerService implements LoggerService {
 
   // 구조화된 로깅을 위한 헬퍼 메서드
   logWithMeta(level: LogLevel, message: string, meta: any, context?: string): void {
-    this.logger[level](message, { context, ...meta });
+    (this.logger as any)[level](message, { context, ...meta });
   }
 
   // 요청/응답 로깅을 위한 헬퍼 메서드

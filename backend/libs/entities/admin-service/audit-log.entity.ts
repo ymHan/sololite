@@ -3,45 +3,62 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Index,
 } from 'typeorm';
-import { Admin } from './admin.entity';
 
-@Entity('audit_logs')
-export class AuditLog {
+/**
+ * 관리자 감사 로그 엔티티
+ * 
+ * @description
+ * - 모든 관리자 작업 추적
+ * - 보안 및 컴플라이언스 지원
+ * - 변경 이력 관리
+ */
+@Entity('admin_audit_logs')
+@Index(['userId', 'action'])
+@Index(['resourceType', 'resourceId'])
+@Index(['createdAt'])
+@Index(['ipAddress'])
+export class AdminAuditLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
+  @Column({ type: 'uuid' })
+  userId: string;
 
-  @Column({ name: 'actor_admin_id', type: 'uuid', nullable: true })
-  actorAdminId: string | null;
+  @Column({ type: 'varchar', length: 100 })
+  username: string;
 
-  @Column({ type: 'varchar', length: 128 })
-  action: string;
+  @Column({ type: 'varchar', length: 100 })
+  action: string; // 'CREATE', 'UPDATE', 'DELETE', 'LOGIN', 'LOGOUT', 'EXPORT'
 
-  @Column({ name: 'resource_type', type: 'varchar', length: 64 })
-  resourceType: string;
+  @Column({ type: 'varchar', length: 100 })
+  resourceType: string; // 'USER', 'PARTNER', 'SYSTEM_CONFIG', 'AUDIT_LOG'
 
-  @Column({ name: 'resource_id', type: 'uuid', nullable: true })
-  resourceId: string | null;
+  @Column({ type: 'uuid', nullable: true })
+  resourceId: string;
 
   @Column({ type: 'text', nullable: true })
-  description: string | null;
+  oldValues: string; // JSON 형태
 
-  @Column({ name: 'old_value', type: 'jsonb', nullable: true })
-  oldValue: Record<string, any> | null;
+  @Column({ type: 'text', nullable: true })
+  newValues: string; // JSON 형태
 
-  @Column({ name: 'new_value', type: 'jsonb', nullable: true })
-  newValue: Record<string, any> | null;
+  @Column({ type: 'varchar', length: 45 })
+  ipAddress: string;
 
-  @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, any> | null;
+  @Column({ type: 'text', nullable: true })
+  userAgent: string;
 
-  // Relations
-  @ManyToOne(() => Admin, { nullable: true })
-  @JoinColumn({ name: 'actor_admin_id' })
-  actorAdmin: Admin | null;
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  description: string;
+
+  @Column({ type: 'boolean', default: false })
+  isSuccess: boolean;
+
+  @Column({ type: 'text', nullable: true })
+  errorMessage: string;
+
+  @CreateDateColumn()
+  createdAt: Date;
 }

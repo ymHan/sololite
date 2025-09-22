@@ -13,12 +13,13 @@ export abstract class BaseRepository<T extends BaseEntity> {
   }
 
   async create(data: Partial<T>): Promise<T> {
-    const entity = this.repository.create(data);
-    return this.repository.save(entity);
+    const entity = this.repository.create(data as any);
+    const result = await this.repository.save(entity);
+    return Array.isArray(result) ? result[0] : result;
   }
 
   async update(id: string, data: Partial<T>): Promise<T | null> {
-    await this.repository.update(id, data);
+    await this.repository.update(id, data as any);
     return this.findById(id);
   }
 

@@ -59,3 +59,6 @@ export class LoginAttempt {
   @JoinColumn({ name: 'userId' })
   user: User;
 }
+
+// Alias for backward compatibility
+export const UserLoginAttemptEntity = LoginAttempt;

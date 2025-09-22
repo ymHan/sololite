@@ -37,7 +37,7 @@ export const envValidation = Joi.object({
   
   // Database Read Connection
   DB_READ_HOST: Joi.string().default('localhost'),
-  DB_READ_PORT: Joi.number().port().default(5432),
+  DB_READ_PORT: Joi.number().port().default(6432),
   DB_READ_USERNAME: Joi.string().default('postgres'),
   DB_READ_PASSWORD: Joi.string().default('password'),
   

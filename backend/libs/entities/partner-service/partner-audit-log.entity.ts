@@ -93,7 +93,7 @@ export class PartnerAuditLog {
   /**
    * 관련 파트너 (N:1)
    */
-  @ManyToOne(() => Partner, (partner) => partner.audit_logs, {
+  @ManyToOne('Partner', 'auditLogs', {
     onDelete: 'CASCADE',
     eager: false,
   })

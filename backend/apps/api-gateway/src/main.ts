@@ -1,36 +1,63 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
+import { ValidationPipe, Logger } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const logger = new Logger('Bootstrap');
   
-  const configService = app.get(ConfigService);
-  
-  // Global validation pipe
+  // 글로벌 파이프 설정
   app.useGlobalPipes(new ValidationPipe({
+    transform: true,
     whitelist: true,
     forbidNonWhitelisted: true,
-    transform: true,
   }));
-  
-  // CORS
+
+  // CORS 설정
   app.enableCors({
-    origin: true,
+    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
     credentials: true,
   });
+
+  // Swagger 설정
+  const config = new DocumentBuilder()
+    .setTitle('SoliLite API Gateway')
+    .setDescription('SoliLite 마이크로서비스 API Gateway 문서')
+    .setVersion('1.0')
+    .addTag('auth', '인증 관련 API')
+    .addTag('health', '헬스체크 API')
+    .addBearerAuth()
+    .build();
   
-  // Global prefix
-  app.setGlobalPrefix('v1');
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  });
+
+  const port = parseInt(process.env.GATEWAY_PORT || '3000', 10);
   
-  const port = configService.get('GATEWAY_HTTP_PORT', 3000);
-  await app.listen(port);
-  
-  console.log(`🚀 Gateway service running on port ${port}`);
+  // 포트 충돌 방지
+  try {
+    await app.listen(port);
+    logger.log(`🚀 API Gateway is running on port ${port}`);
+    logger.log(`📚 Swagger UI available at http://localhost:${port}/api/docs`);
+  } catch (error: any) {
+    if (error.code === 'EADDRINUSE') {
+      const nextPort = port + 1;
+      logger.error(`Port ${port} is already in use. Trying port ${nextPort}`);
+      await app.listen(nextPort);
+      logger.log(`🚀 API Gateway is running on port ${nextPort}`);
+      logger.log(`📚 Swagger UI available at http://localhost:${nextPort}/api/docs`);
+    } else {
+      throw error;
+    }
+  }
 }
 
 bootstrap().catch((error) => {
-  console.error('❌ Failed to start Gateway service:', error);
+  console.error('Failed to start API Gateway:', error);
   process.exit(1);
 });

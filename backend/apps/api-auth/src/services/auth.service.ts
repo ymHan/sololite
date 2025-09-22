@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UserEntity, UserSessionEntity, UserLoginAttemptEntity } from '@libs/entities/auth-service';
+import { UserEntity, UserSessionEntity, UserLoginAttemptEntity, LoginAttempt } from '@libs/entities/auth-service';
 import { UserService } from './user.service';
 import { SessionService } from './session.service';
 import { 
@@ -34,7 +34,7 @@ export class AuthService {
 
     // Saga 패턴으로 로그인 프로세스 정의
     const loginSaga: SagaDefinition<any> = {
-      name: 'UserLogin',
+      sagaId: 'UserLogin',
       steps: [
         {
           name: 'validateUser',
@@ -129,19 +129,19 @@ export class AuthService {
       
       this.logger.logBusinessEvent('USER_LOGIN_SUCCESS', { 
         email, 
-        userId: result.user.id 
+        userId: result.data?.user?.id 
       }, 'AuthService');
 
       return {
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
+        accessToken: result.data?.accessToken,
+        refreshToken: result.data?.refreshToken,
         user: {
-          id: result.user.id,
-          email: result.user.email,
-          name: result.user.name,
-          role: result.user.role,
-          isActive: result.user.isActive,
-          createdAt: result.user.createdAt,
+          id: result.data?.user?.id,
+          email: result.data?.user?.email,
+          name: result.data?.user?.displayName,
+          roles: result.data?.user?.roles,
+          status: result.data?.user?.status,
+          createdAt: result.data?.user?.createdAt,
         },
       };
     } catch (error) {
@@ -202,9 +202,9 @@ export class AuthService {
     return {
       id: user.id,
       email: user.email,
-      name: user.name,
-      role: user.role,
-      isActive: user.isActive,
+      name: user.displayName,
+      roles: user.roles,
+      status: user.status,
       createdAt: user.createdAt,
     };
   }
@@ -222,7 +222,7 @@ export class AuthService {
 
       // 사용자 조회
       const user = await this.userService.findById(userId);
-      if (!user || !user.isActive) {
+      if (!user || user.status !== 'active') {
         throw new UnauthorizedException('User not found or inactive');
       }
 
@@ -230,8 +230,8 @@ export class AuthService {
       const newPayload = {
         sub: user.id,
         email: user.email,
-        name: user.name,
-        role: user.role,
+        name: user.displayName,
+        roles: user.roles,
         sessionId: session.id,
       };
 
@@ -275,16 +275,16 @@ export class AuthService {
 
       // 사용자 조회
       const user = await this.userService.findById(userId);
-      if (!user || !user.isActive) {
+      if (!user || user.status !== 'active') {
         throw new UnauthorizedException('User not found or inactive');
       }
 
       return {
         id: user.id,
         email: user.email,
-        name: user.name,
-        role: user.role,
-        isActive: user.isActive,
+        name: user.displayName,
+        roles: user.roles,
+        status: user.status,
       };
     } catch (error) {
       throw new UnauthorizedException('Invalid token');
@@ -299,16 +299,19 @@ export class AuthService {
     reason?: string,
   ) {
     try {
-      const attempt = this.loginAttemptWriteRepo.create({
-        email,
-        success,
-        ipAddress,
-        userAgent,
-        reason,
-        attemptedAt: new Date(),
-      });
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        const attempt = manager.create(LoginAttempt, {
+          email,
+          success,
+          ipAddress,
+          userAgent,
+          reason,
+          attemptedAt: new Date(),
+          createdAt: new Date(),
+        });
 
-      await this.loginAttemptWriteRepo.save(attempt);
+        await manager.save(attempt);
+      });
     } catch (error) {
       this.logger.error(`Failed to record login attempt: ${error.message}`);
     }

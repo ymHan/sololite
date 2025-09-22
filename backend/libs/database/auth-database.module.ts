@@ -15,7 +15,7 @@ import { databaseConfig } from '../config';
         return {
           type: 'postgres',
           ...config,
-          database: process.env.AUTH_DB_NAME || 'auth_service', // auth_service 데이터베이스
+          database: process.env['AUTH_DB_NAME'] || 'auth_service', // auth_service 데이터베이스
           entities: [__dirname + '/../../libs/entities/auth-service/**/*.entity{.ts,.js}'],
           migrations: [__dirname + '/migrations/auth-service/*{.ts,.js}'],
           migrationsRun: false,
@@ -34,7 +34,7 @@ import { databaseConfig } from '../config';
         return {
           type: 'postgres',
           ...config,
-          database: process.env.AUTH_DB_NAME || 'auth_service', // auth_service 데이터베이스
+          database: process.env['AUTH_DB_NAME'] || 'auth_service', // auth_service 데이터베이스
           entities: [__dirname + '/../../libs/entities/auth-service/**/*.entity{.ts,.js}'],
           migrations: [__dirname + '/migrations/auth-service/*{.ts,.js}'],
           migrationsRun: false,

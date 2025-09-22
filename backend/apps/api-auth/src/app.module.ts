@@ -20,7 +20,7 @@ import {
   ReadWriteSplitService as SagaReadWriteSplit
 } from '@libs/saga';
 import { LoggerModule } from '@libs/shared';
-import { GrpcModule } from '@libs/grpc';
+import { GrpcModule, GrpcServerModule } from '@libs/grpc';
 
 // 로컬 모듈들
 import { AuthController } from './controllers/auth.controller';
@@ -39,7 +39,8 @@ import { SessionService } from './services/session.service';
     
     // 공통 라이브러리 모듈들 (libs 활용)
     LoggerModule,       // Winston 로거
-    GrpcModule,         // gRPC 서버 설정
+    GrpcModule,         // gRPC 클라이언트 설정
+    GrpcServerModule,   // gRPC 서버 설정
     AuthDatabaseModule, // auth_service 데이터베이스 연결
     LibAuthModule,      // JWT 인증 모듈
     SagaModule,         // Saga 패턴 (읽기/쓰기 분리)

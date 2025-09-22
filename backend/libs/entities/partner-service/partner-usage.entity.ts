@@ -89,7 +89,7 @@ export class PartnerUsage {
   /**
    * 소유 파트너 (N:1)
    */
-  @ManyToOne(() => Partner, (partner) => partner.usage, {
+  @ManyToOne('Partner', 'usage', {
     onDelete: 'CASCADE',
     eager: false,
   })

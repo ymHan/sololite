@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as grpc from '@grpc/grpc-js';
 import * as protoLoader from '@grpc/proto-loader';
+import { join } from 'path';
 
 export interface GrpcClientConfig {
   package: string;
@@ -28,7 +29,7 @@ export class GrpcClientFactory {
       });
 
       const proto = grpc.loadPackageDefinition(packageDefinition);
-      const Client = proto[config.package];
+      const Client = proto[config.package] as any;
 
       const client = new Client(
         config.url,
@@ -54,7 +55,7 @@ export class GrpcClientFactory {
   createAuthClient(): any {
     return this.createClient({
       package: 'auth',
-      protoPath: require.resolve('@libs/proto/auth-service/auth.proto'),
+      protoPath: join(__dirname, '../../proto/auth-service/auth.proto'),
       url: this.configService.get('AUTH_SERVICE_URL', 'localhost:50051'),
     });
   }
@@ -62,7 +63,7 @@ export class GrpcClientFactory {
   createAdminClient(): any {
     return this.createClient({
       package: 'admin',
-      protoPath: require.resolve('@libs/proto/admin-service/admin.proto'),
+      protoPath: join(__dirname, '../../proto/admin-service/admin.proto'),
       url: this.configService.get('ADMIN_SERVICE_URL', 'localhost:50052'),
     });
   }
@@ -70,7 +71,7 @@ export class GrpcClientFactory {
   createCameraClient(): any {
     return this.createClient({
       package: 'camera',
-      protoPath: require.resolve('@libs/proto/camera-service/camera.proto'),
+      protoPath: join(__dirname, '../../proto/camera-service/camera.proto'),
       url: this.configService.get('CAMERA_SERVICE_URL', 'localhost:50053'),
     });
   }
@@ -78,7 +79,7 @@ export class GrpcClientFactory {
   createPartnerClient(): any {
     return this.createClient({
       package: 'partner',
-      protoPath: require.resolve('@libs/proto/partner-service/partner.proto'),
+      protoPath: join(__dirname, '../../proto/partner-service/partner.proto'),
       url: this.configService.get('PARTNER_SERVICE_URL', 'localhost:50054'),
     });
   }
@@ -86,16 +87,9 @@ export class GrpcClientFactory {
   createBullmqClient(): any {
     return this.createClient({
       package: 'bullmq',
-      protoPath: require.resolve('@libs/proto/bullmq-service/bullmq.proto'),
+      protoPath: join(__dirname, '../../proto/bullmq-service/bullmq.proto'),
       url: this.configService.get('BULLMQ_SERVICE_URL', 'localhost:50055'),
     });
   }
 
-  createMediaRouterClient(): any {
-    return this.createClient({
-      package: 'media_router',
-      protoPath: require.resolve('@libs/proto/media-router-service/media-router.proto'),
-      url: this.configService.get('MEDIA_ROUTER_SERVICE_URL', 'localhost:50056'),
-    });
-  }
 }

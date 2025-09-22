@@ -110,9 +110,6 @@ export class SagaTransaction {
     return this.transactionState === 'running';
   }
 
-  isCompleted(): boolean {
-    return this.transactionState === 'completed';
-  }
 
   isFailed(): boolean {
     return this.transactionState === 'failed';

@@ -115,3 +115,6 @@ export class User {
   @OneToMany('AuditLog', 'user')
   auditLogs: any[];
 }
+
+// Alias for backward compatibility
+export const UserEntity = User;

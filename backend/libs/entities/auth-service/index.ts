@@ -10,3 +10,8 @@ export * from './camera.entity';
 export * from './permission.entity';
 export * from './revoked-token.entity';
 export * from './role.entity';
+
+// Export aliases for backward compatibility
+export { UserEntity } from './user.entity';
+export { UserSessionEntity } from './user-session.entity';
+export { UserLoginAttemptEntity } from './login-attempt.entity';

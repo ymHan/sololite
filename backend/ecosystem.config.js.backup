@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: 'api-gateway',
-      script: 'dist/apps/api-gateway/apps/api-gateway/src/main.js',
+      script: 'dist/apps/api-gateway/main.js',
       instances: 1,
       exec_mode: 'fork',
       env: {
@@ -46,7 +46,7 @@ module.exports = {
     },
     {
       name: 'api-admin',
-      script: 'dist/apps/api-admin/apps/api-admin/src/main.js',
+      script: 'dist/apps/api-admin/main.js',
       instances: 1,
       exec_mode: 'fork',
       env: {
@@ -68,7 +68,7 @@ module.exports = {
     },
     {
       name: 'api-camera',
-      script: 'dist/out-tsc/apps/api-camera/src/main.js',
+      script: 'dist/apps/api-camera/main.js',
       instances: 1,
       exec_mode: 'fork',
       env: {
@@ -90,7 +90,7 @@ module.exports = {
     },
     {
       name: 'api-partner',
-      script: 'dist/out-tsc/apps/api-partner/src/main.js',
+      script: 'dist/apps/api-partner/main.js',
       instances: 1,
       exec_mode: 'fork',
       env: {
@@ -112,7 +112,7 @@ module.exports = {
     },
     {
       name: 'api-wza-monitor',
-      script: 'dist/out-tsc/apps/api-wza-monitor/src/main.js',
+      script: 'dist/apps/api-wza-monitor/main.js',
       instances: 1,
       exec_mode: 'fork',
       env: {
@@ -134,7 +134,7 @@ module.exports = {
     },
     {
       name: 'api-bullmq',
-      script: 'dist/out-tsc/apps/api-bullmq/src/main.js',
+      script: 'dist/apps/api-bullmq/main.js',
       instances: 1,
       exec_mode: 'fork',
       env: {
@@ -156,7 +156,7 @@ module.exports = {
     },
     {
       name: 'api-media-router',
-      script: 'dist/out-tsc/apps/api-media-router/src/main.js',
+      script: 'dist/apps/api-media-router/main.js',
       instances: 1,
       exec_mode: 'fork',
       env: {

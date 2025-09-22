@@ -10,8 +10,8 @@ import {
 
 @Entity('saga_states')
 @Index(['sagaId'], { unique: true })
-@Index(['status'], { where: 'deleted_at IS NULL' })
-@Index(['createdAt'], { where: 'deleted_at IS NULL' })
+@Index(['status'])
+@Index(['createdAt'])
 export class SagaStateEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;

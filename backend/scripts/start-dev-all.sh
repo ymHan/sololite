@@ -6,37 +6,37 @@ echo "📋 환경: ${NODE_ENV:-development}"
 echo "💡 Hot Reload 활성화됨"
 echo ""
 
-# 각 서비스를 백그라운드에서 시작
+# 각 서비스를 백그라운드에서 시작 (디버거 비활성화)
 echo "🔧 API Gateway 시작 중..."
-pnpm run start:gateway &
+NODE_OPTIONS="--no-inspect" pnpm run start:gateway &
 GATEWAY_PID=$!
 
 echo "🔐 Auth Service 시작 중..."
-pnpm run start:auth &
+NODE_OPTIONS="--no-inspect" pnpm run start:auth &
 AUTH_PID=$!
 
 echo "👤 Admin Service 시작 중..."
-pnpm run start:admin &
+NODE_OPTIONS="--no-inspect" pnpm run start:admin &
 ADMIN_PID=$!
 
 echo "📷 Camera Service 시작 중..."
-pnpm run start:camera &
+NODE_OPTIONS="--no-inspect" pnpm run start:camera &
 CAMERA_PID=$!
 
 echo "🤝 Partner Service 시작 중..."
-pnpm run start:partner &
+NODE_OPTIONS="--no-inspect" pnpm run start:partner &
 PARTNER_PID=$!
 
 echo "📊 WZA Monitor 시작 중..."
-pnpm run start:wza-monitor &
+NODE_OPTIONS="--no-inspect" pnpm run start:wza-monitor &
 WZA_PID=$!
 
 echo "⚡ BullMQ Service 시작 중..."
-pnpm run start:bullmq &
+NODE_OPTIONS="--no-inspect" pnpm run start:bullmq &
 BULLMQ_PID=$!
 
 echo "🎬 Media Router 시작 중..."
-pnpm run start:media-router &
+NODE_OPTIONS="--no-inspect" pnpm run start:media-router &
 MEDIA_ROUTER_PID=$!
 
 # 잠시 대기

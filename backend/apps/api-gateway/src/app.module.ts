@@ -1,21 +1,25 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { DatabaseModule } from '@libs/database';
-import { databaseConfig, redisConfig, jwtConfig, envValidation } from '@libs/config';
-import { AuthModule } from './modules/auth.module';
-import { HealthModule } from './modules/health.module';
+
+// 로컬 모듈들
+import { AuthProxyController } from './controllers/auth-proxy.controller';
+import { PartnerProxyController } from './controllers/partner-proxy.controller';
+import { AdminProxyController } from './controllers/admin-proxy.controller';
+import { HealthController } from './controllers/health.controller';
+import { ServiceRegistryService } from './services/service-registry.service';
+import { GatewayService } from './services/gateway.service';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['.env.local', '.env'],
-      validationSchema: envValidation,
-      load: [databaseConfig, redisConfig, jwtConfig],
     }),
-    DatabaseModule,
-    AuthModule,
-    HealthModule,
   ],
+  controllers: [AuthProxyController, PartnerProxyController, AdminProxyController, HealthController],
+  providers: [
+    ServiceRegistryService,
+    GatewayService,
+  ],
+  exports: [ServiceRegistryService, GatewayService],
 })
 export class AppModule {}

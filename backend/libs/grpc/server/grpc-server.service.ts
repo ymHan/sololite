@@ -23,7 +23,7 @@ export class GrpcServerService {
       transport: Transport.GRPC,
       options: {
         package: config.package,
-        protoPath: join(__dirname, '../../proto', config.protoPath),
+        protoPath: join(process.cwd(), 'dist/libs/proto', config.protoPath),
         url,
         loader: {
           keepCase: true,
