@@ -1,0 +1,284 @@
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { CreateStreamDto, UpdateStreamDto, StreamQueryDto, StreamStatus } from '../dto/stream.dto';
+
+export interface Stream {
+  id: string;
+  name: string;
+  description?: string;
+  cameraId: string;
+  type: string;
+  streamUrl: string;
+  streamKey: string;
+  bitrate: number;
+  resolution: string;
+  framerate: number;
+  codec: string;
+  quality: string;
+  status: StreamStatus;
+  autoStart: boolean;
+  recording: boolean;
+  settings?: Record<string, any>;
+  tags?: string[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface StreamMetrics {
+  id: string;
+  bitrate: number;
+  framerate: number;
+  resolution: string;
+  quality: string;
+  viewers: number;
+  uptime: number;
+  lastActivity: Date;
+}
+
+@Injectable()
+export class StreamService {
+  private readonly logger = new Logger(StreamService.name);
+  private streams: Map<string, Stream> = new Map();
+
+  constructor(private readonly configService: ConfigService) {
+    this.initializeDefaultStreams();
+  }
+
+  private initializeDefaultStreams() {
+    // 기본 스트림들 초기화
+    const defaultStreams: Omit<Stream, 'id' | 'createdAt' | 'updatedAt'>[] = [
+      {
+        name: 'Default Live Stream',
+        description: '기본 라이브 스트림',
+        cameraId: 'default-camera',
+        type: 'live',
+        streamUrl: 'rtsp://192.168.1.100:554/stream',
+        streamKey: 'default-live-stream',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+        status: StreamStatus.CREATED,
+        autoStart: false,
+        recording: false,
+        settings: {},
+        tags: ['default', 'live'],
+      },
+    ];
+
+    defaultStreams.forEach((stream, index) => {
+      const id = `stream-${index + 1}`;
+      const now = new Date();
+      this.streams.set(id, {
+        ...stream,
+        id,
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+
+    this.logger.log(`Initialized ${defaultStreams.length} default streams`);
+  }
+
+  async createStream(createStreamDto: CreateStreamDto): Promise<Stream> {
+    try {
+      const id = `stream-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const now = new Date();
+
+      const stream: Stream = {
+        id,
+        ...createStreamDto,
+        status: StreamStatus.CREATED,
+        autoStart: createStreamDto.autoStart ?? false,
+        recording: createStreamDto.recording ?? false,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      this.streams.set(id, stream);
+      this.logger.log(`Created stream: ${id}`);
+
+      return stream;
+    } catch (error) {
+      this.logger.error('Failed to create stream:', error);
+      throw error;
+    }
+  }
+
+  async listStreams(query: StreamQueryDto): Promise<{ streams: Stream[]; pagination: any }> {
+    try {
+      const { page = 1, limit = 10, status, type, cameraId, search, sortBy = 'createdAt', sortOrder = 'desc' } = query;
+      
+      let filteredStreams = Array.from(this.streams.values());
+
+      // 필터링
+      if (status) {
+        filteredStreams = filteredStreams.filter(stream => stream.status === status);
+      }
+      if (type) {
+        filteredStreams = filteredStreams.filter(stream => stream.type === type);
+      }
+      if (cameraId) {
+        filteredStreams = filteredStreams.filter(stream => stream.cameraId === cameraId);
+      }
+      if (search) {
+        const searchLower = search.toLowerCase();
+        filteredStreams = filteredStreams.filter(stream => 
+          stream.name.toLowerCase().includes(searchLower) ||
+          stream.description?.toLowerCase().includes(searchLower)
+        );
+      }
+
+      // 정렬
+      filteredStreams.sort((a, b) => {
+        const aValue = a[sortBy as keyof Stream];
+        const bValue = b[sortBy as keyof Stream];
+        
+        if (sortOrder === 'asc') {
+          return aValue > bValue ? 1 : -1;
+        } else {
+          return aValue < bValue ? 1 : -1;
+        }
+      });
+
+      // 페이지네이션
+      const total = filteredStreams.length;
+      const totalPages = Math.ceil(total / limit);
+      const startIndex = (page - 1) * limit;
+      const endIndex = startIndex + limit;
+      const streams = filteredStreams.slice(startIndex, endIndex);
+
+      return {
+        streams,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages,
+        },
+      };
+    } catch (error) {
+      this.logger.error('Failed to list streams:', error);
+      throw error;
+    }
+  }
+
+  async getStream(id: string): Promise<Stream> {
+    try {
+      const stream = this.streams.get(id);
+      if (!stream) {
+        throw new NotFoundException(`Stream with ID ${id} not found`);
+      }
+      return stream;
+    } catch (error) {
+      this.logger.error(`Failed to get stream ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async updateStream(id: string, updateStreamDto: UpdateStreamDto): Promise<Stream> {
+    try {
+      const existingStream = this.streams.get(id);
+      if (!existingStream) {
+        throw new NotFoundException(`Stream with ID ${id} not found`);
+      }
+
+      const updatedStream: Stream = {
+        ...existingStream,
+        ...updateStreamDto,
+        updatedAt: new Date(),
+      };
+
+      this.streams.set(id, updatedStream);
+      this.logger.log(`Updated stream: ${id}`);
+
+      return updatedStream;
+    } catch (error) {
+      this.logger.error(`Failed to update stream ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async deleteStream(id: string): Promise<void> {
+    try {
+      const stream = this.streams.get(id);
+      if (!stream) {
+        throw new NotFoundException(`Stream with ID ${id} not found`);
+      }
+
+      this.streams.delete(id);
+      this.logger.log(`Deleted stream: ${id}`);
+    } catch (error) {
+      this.logger.error(`Failed to delete stream ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async startStream(id: string): Promise<Stream> {
+    try {
+      const stream = await this.getStream(id);
+      const updatedStream = await this.updateStream(id, { status: StreamStatus.ACTIVE });
+      this.logger.log(`Started stream: ${id}`);
+      return updatedStream;
+    } catch (error) {
+      this.logger.error(`Failed to start stream ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async stopStream(id: string): Promise<Stream> {
+    try {
+      const stream = await this.getStream(id);
+      const updatedStream = await this.updateStream(id, { status: StreamStatus.STOPPED });
+      this.logger.log(`Stopped stream: ${id}`);
+      return updatedStream;
+    } catch (error) {
+      this.logger.error(`Failed to stop stream ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async getStreamStatus(id: string): Promise<{ id: string; status: StreamStatus; lastChecked: Date; metrics?: any }> {
+    try {
+      const stream = await this.getStream(id);
+      
+      // TODO: 실제 스트림 상태 확인 로직 구현
+      return {
+        id: stream.id,
+        status: stream.status,
+        lastChecked: new Date(),
+        metrics: {
+          bitrate: stream.bitrate,
+          resolution: stream.resolution,
+          framerate: stream.framerate,
+          quality: stream.quality,
+        },
+      };
+    } catch (error) {
+      this.logger.error(`Failed to get stream status ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async getStreamMetrics(id: string, period?: string): Promise<StreamMetrics> {
+    try {
+      const stream = await this.getStream(id);
+      
+      // TODO: 실제 메트릭 데이터 조회 로직 구현
+      return {
+        id: stream.id,
+        bitrate: stream.bitrate,
+        framerate: stream.framerate,
+        resolution: stream.resolution,
+        quality: stream.quality,
+        viewers: Math.floor(Math.random() * 100), // 임시 데이터
+        uptime: Date.now() - stream.createdAt.getTime(),
+        lastActivity: new Date(),
+      };
+    } catch (error) {
+      this.logger.error(`Failed to get stream metrics ${id}:`, error);
+      throw error;
+    }
+  }
+}

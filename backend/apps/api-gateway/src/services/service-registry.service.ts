@@ -80,6 +80,16 @@ export class ServiceRegistryService {
       lastCheck: new Date(),
     });
 
+    // Media Router Service
+    this.services.set('media-router', {
+      name: 'media-router',
+      url: this.configService.get('MEDIA_ROUTER_SERVICE_URL', 'http://localhost:3007'),
+      port: this.configService.get('MEDIA_ROUTER_SERVICE_PORT', 3007),
+      healthCheck: '/health',
+      status: 'unknown',
+      lastCheck: new Date(),
+    });
+
     this.logger.debug('Service registry initialized with services:', Array.from(this.services.keys()));
   }
 

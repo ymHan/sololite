@@ -78,12 +78,20 @@ export class GrpcServerService {
     });
   }
 
-      createWzaMonitorServerOptions(): MicroserviceOptions {
-        return this.createServerOptions({
-          package: 'wza_monitor',
-          protoPath: 'wza-monitor-service/wza-monitor.proto',
-          port: parseInt(this.configService.get('WZA_MONITOR_SERVICE_PORT', '50057'), 10),
-        });
-      }
+  createWzaMonitorServerOptions(): MicroserviceOptions {
+    return this.createServerOptions({
+      package: 'wza_monitor',
+      protoPath: 'wza-monitor-service/wza-monitor.proto',
+      port: parseInt(this.configService.get('WZA_MONITOR_SERVICE_PORT', '50057'), 10),
+    });
+  }
+
+  createMediaRouterServerOptions(): MicroserviceOptions {
+    return this.createServerOptions({
+      package: 'media_router',
+      protoPath: 'media-router-service/media-router.proto',
+      port: parseInt(this.configService.get('MEDIA_ROUTER_GRPC_PORT', '50058'), 10),
+    });
+  }
 
 }

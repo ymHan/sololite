@@ -55,7 +55,7 @@ cleanup_processes() {
     echo -e "${YELLOW}🧹 기존 프로세스 정리 중...${NC}"
     
     # PID 파일 방식 정리
-    for service in gateway auth admin camera partner wza-monitor bullmq; do
+    for service in gateway auth admin camera partner wza-monitor bullmq media-router; do
         if [ -f ".pids/${service}.pid" ]; then
             PID=$(cat .pids/${service}.pid)
             if kill -0 $PID 2>/dev/null; then
@@ -85,7 +85,7 @@ start_dev() {
     sleep 2
     
     # 각 서비스를 백그라운드에서 시작
-    services=("gateway:3000" "auth:3001" "admin:3002" "camera:3003" "partner:3004" "wza-monitor:3005" "bullmq:3006")
+    services=("gateway:3000" "auth:3001" "admin:3002" "camera:3003" "partner:3004" "wza-monitor:3005" "bullmq:3006" "media-router:3007")
     
     for service_info in "${services[@]}"; do
         IFS=':' read -r service port <<< "$service_info"
@@ -99,6 +99,7 @@ start_dev() {
             partner) NODE_OPTIONS="--no-inspect" pnpm run start:partner > logs/partner-dev.log 2>&1 & ;;
             wza-monitor) NODE_OPTIONS="--no-inspect" pnpm run start:wza-monitor > logs/wza-monitor-dev.log 2>&1 & ;;
             bullmq) NODE_OPTIONS="--no-inspect" pnpm run start:bullmq > logs/bullmq-dev.log 2>&1 & ;;
+            media-router) NODE_OPTIONS="--no-inspect" pnpm run start:media-router > logs/media-router-dev.log 2>&1 & ;;
         esac
         
         sleep 3
@@ -124,7 +125,7 @@ start_prod() {
     sleep 2
     
     # 각 서비스를 백그라운드에서 시작하고 PID 저장
-    services=("gateway:3000" "auth:3001" "admin:3002" "camera:3003" "partner:3004" "wza-monitor:3005" "bullmq:3006")
+    services=("gateway:3000" "auth:3001" "admin:3002" "camera:3003" "partner:3004" "wza-monitor:3005" "bullmq:3006" "media-router:3007")
     
     for service_info in "${services[@]}"; do
         IFS=':' read -r service port <<< "$service_info"
@@ -138,6 +139,7 @@ start_prod() {
             partner) pnpm run start:partner > logs/partner.log 2>&1 & echo $! > .pids/partner.pid ;;
             wza-monitor) pnpm run start:wza-monitor > logs/wza-monitor.log 2>&1 & echo $! > .pids/wza-monitor.pid ;;
             bullmq) pnpm run start:bullmq > logs/bullmq.log 2>&1 & echo $! > .pids/bullmq.pid ;;
+            media-router) pnpm run start:media-router > logs/media-router.log 2>&1 & echo $! > .pids/media-router.pid ;;
         esac
         
         sleep 3
@@ -170,7 +172,7 @@ stop_prod() {
     echo -e "${RED}🛑 SoloLite API 서비스들을 중지합니다...${NC}"
     
     # PID 파일 방식으로 중지
-    services=("gateway" "auth" "admin" "camera" "partner" "wza-monitor" "bullmq")
+    services=("gateway" "auth" "admin" "camera" "partner" "wza-monitor" "bullmq" "media-router")
     
     for service in "${services[@]}"; do
         if [ -f ".pids/${service}.pid" ]; then
@@ -196,7 +198,7 @@ show_status() {
     
     # PID 파일 방식 상태 확인
     echo -e "${YELLOW}📁 프로덕션 모드 (PID 파일):${NC}"
-    services=("gateway" "auth" "admin" "camera" "partner" "wza-monitor" "bullmq")
+    services=("gateway" "auth" "admin" "camera" "partner" "wza-monitor" "bullmq" "media-router")
     
     for service in "${services[@]}"; do
         if [ -f ".pids/${service}.pid" ]; then
@@ -228,7 +230,7 @@ show_status() {
     
     # 포트 사용 현황
     echo -e "${YELLOW}🌐 포트 사용 현황:${NC}"
-    ports=(3000 3001 3002 3003 3004 3005 3006)
+    ports=(3000 3001 3002 3003 3004 3005 3006 3007)
     for port in "${ports[@]}"; do
         if lsof -i :$port > /dev/null 2>&1; then
             echo -e "  ✅ 포트 $port: 사용 중"

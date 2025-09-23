@@ -22,6 +22,7 @@ module.exports = {
       assets: [],
       optimization: false,
       outputHashing: 'none',
+      include: ['libs/**/*'],
     }),
   ],
 };

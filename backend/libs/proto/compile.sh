@@ -60,12 +60,12 @@ if command -v protoc &> /dev/null; then
             
             # TypeScript 컴파일
             if ls "$proto_dir"/*.proto 1> /dev/null 2>&1; then
-                # 출력 디렉토리 생성
-                mkdir -p "$OUTPUT_DIR/typescript/$service_name"
+                # 출력 디렉토리 생성 (평면 구조)
+                mkdir -p "$OUTPUT_DIR/typescript"
                 
                 protoc \
                     --plugin=protoc-gen-ts="$PROTOC_GEN_TS" \
-                    --ts_out="$OUTPUT_DIR/typescript/$service_name" \
+                    --ts_out="$OUTPUT_DIR/typescript" \
                     --proto_path="$PROTO_DIR" \
                     "$proto_dir"/*.proto
                 echo -e "${GREEN}    ✅ $service_name 컴파일 완료${NC}"
@@ -76,6 +76,76 @@ if command -v protoc &> /dev/null; then
     done
     
     echo -e "${GREEN}✅ TypeScript 컴파일 완료${NC}"
+    
+    # 평면 구조로 정리
+    echo -e "${YELLOW}📁 평면 구조로 정리 중...${NC}"
+    for service_dir in "$OUTPUT_DIR/typescript"/*; do
+        if [ -d "$service_dir" ]; then
+            service_name=$(basename "$service_dir")
+            if [ "$service_name" != "common" ] && [ "$service_name" != "flat-structure" ]; then
+                echo -e "${BLUE}  📁 $service_name 정리 중...${NC}"
+                
+                # 서비스 디렉토리 내의 파일들을 평면 구조로 이동
+                if [ -d "$service_dir/$service_name" ]; then
+                    # 중첩된 서비스 디렉토리가 있는 경우
+                    for ts_file in "$service_dir/$service_name"/*.ts; do
+                        if [ -f "$ts_file" ]; then
+                            filename=$(basename "$ts_file")
+                            # 파일명을 서비스명으로 변경
+                            new_filename="${service_name}.ts"
+                            mv "$ts_file" "$OUTPUT_DIR/typescript/$new_filename"
+                            echo -e "${GREEN}    ✅ $filename → $new_filename${NC}"
+                        fi
+                    done
+                    # 빈 디렉토리 제거
+                    rm -rf "$service_dir"
+                else
+                    # 직접 파일이 있는 경우
+                    for ts_file in "$service_dir"/*.ts; do
+                        if [ -f "$ts_file" ]; then
+                            filename=$(basename "$ts_file")
+                            new_filename="${service_name}.ts"
+                            mv "$ts_file" "$OUTPUT_DIR/typescript/$new_filename"
+                            echo -e "${GREEN}    ✅ $filename → $new_filename${NC}"
+                        fi
+                    done
+                    # 빈 디렉토리 제거
+                    rm -rf "$service_dir"
+                fi
+            fi
+        fi
+    done
+    
+    echo -e "${GREEN}✅ 평면 구조 정리 완료${NC}"
+    
+    # index.ts 자동 업데이트
+    echo -e "${YELLOW}📝 index.ts 업데이트 중...${NC}"
+    INDEX_FILE="$OUTPUT_DIR/typescript/index.ts"
+    
+    cat > "$INDEX_FILE" << 'EOF'
+/**
+ * Generated TypeScript files from Protocol Buffers
+ * 
+ * @description
+ * - 컴파일된 TypeScript gRPC 코드
+ * - 서비스별 클라이언트 및 서버 인터페이스
+ * - 타입 정의 및 메시지 클래스
+ * - 평면 구조로 정리된 버전 (자동 생성)
+ */
+
+// Service-specific TypeScript generated code (Flat Structure)
+EOF
+    
+    # 서비스 파일들을 index.ts에 추가
+    for ts_file in "$OUTPUT_DIR/typescript"/*-service.ts; do
+        if [ -f "$ts_file" ]; then
+            service_name=$(basename "$ts_file" .ts)
+            echo "export * from './$service_name';" >> "$INDEX_FILE"
+            echo -e "${GREEN}    ✅ $service_name 추가됨${NC}"
+        fi
+    done
+    
+    echo -e "${GREEN}✅ index.ts 업데이트 완료${NC}"
 else
     echo -e "${RED}❌ protoc가 설치되지 않았습니다.${NC}"
     echo -e "${YELLOW}💡 설치 방법: sudo apt-get install protobuf-compiler${NC}"

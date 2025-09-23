@@ -25,6 +25,9 @@ export * from './bullmq-service';
 // Media Service Entities
 export * from './media-service';
 
+// Media Router Service Entities
+export * from './media-router-service';
+
 // Saga Service Entities
 export * from './saga-service';
 

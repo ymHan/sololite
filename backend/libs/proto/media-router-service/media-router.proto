@@ -1,0 +1,417 @@
+syntax = "proto3";
+
+package media_router;
+
+// Media Router Service gRPC 정의
+// Solo Lite - Media Router Service (미디어 라우팅 및 스트림 관리)
+
+// =====================================================================
+// ENUM 정의
+// =====================================================================
+
+enum RouteStatus {
+  ROUTE_STATUS_UNSPECIFIED = 0;
+  ROUTE_STATUS_ACTIVE = 1;        // 활성
+  ROUTE_STATUS_INACTIVE = 2;      // 비활성
+  ROUTE_STATUS_MAINTENANCE = 3;   // 유지보수
+  ROUTE_STATUS_ERROR = 4;         // 오류
+}
+
+enum RouteType {
+  ROUTE_TYPE_UNSPECIFIED = 0;
+  ROUTE_TYPE_RTMP = 1;            // RTMP
+  ROUTE_TYPE_HLS = 2;             // HLS
+  ROUTE_TYPE_DASH = 3;            // DASH
+  ROUTE_TYPE_WEBRTC = 4;          // WebRTC
+  ROUTE_TYPE_RTSP = 5;            // RTSP
+}
+
+enum StreamStatus {
+  STREAM_STATUS_UNSPECIFIED = 0;
+  STREAM_STATUS_CREATED = 1;      // 생성됨
+  STREAM_STATUS_STARTING = 2;     // 시작 중
+  STREAM_STATUS_ACTIVE = 3;       // 활성
+  STREAM_STATUS_STOPPING = 4;     // 중지 중
+  STREAM_STATUS_STOPPED = 5;      // 중지됨
+  STREAM_STATUS_ERROR = 6;        // 오류
+}
+
+enum StreamType {
+  STREAM_TYPE_UNSPECIFIED = 0;
+  STREAM_TYPE_LIVE = 1;           // 라이브
+  STREAM_TYPE_RECORDED = 2;       // 녹화
+  STREAM_TYPE_VOD = 3;            // VOD
+}
+
+// =====================================================================
+// 메시지 정의
+// =====================================================================
+
+message MediaRoute {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string source_camera_id = 4;
+  RouteType type = 5;
+  string target_url = 6;
+  string stream_key = 7;
+  int32 bitrate = 8;
+  string resolution = 9;
+  int32 framerate = 10;
+  string codec = 11;
+  string quality = 12;
+  RouteStatus status = 13;
+  map<string, string> settings = 14;
+  repeated string tags = 15;
+  string created_at = 16;
+  string updated_at = 17;
+}
+
+message MediaStream {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string camera_id = 4;
+  string route_id = 5;
+  StreamType type = 6;
+  string stream_url = 7;
+  string stream_key = 8;
+  int32 bitrate = 9;
+  string resolution = 10;
+  int32 framerate = 11;
+  string codec = 12;
+  string quality = 13;
+  StreamStatus status = 14;
+  bool auto_start = 15;
+  bool recording = 16;
+  map<string, string> settings = 17;
+  repeated string tags = 18;
+  string created_at = 19;
+  string updated_at = 20;
+}
+
+message RouteMetric {
+  string id = 1;
+  string route_id = 2;
+  string timestamp = 3;
+  int32 bitrate = 4;
+  int32 framerate = 5;
+  string resolution = 6;
+  string quality = 7;
+  int32 viewers = 8;
+  int64 uptime = 9;
+  string last_activity = 10;
+  string created_at = 11;
+}
+
+message StreamMetric {
+  string id = 1;
+  string stream_id = 2;
+  string timestamp = 3;
+  int32 bitrate = 4;
+  int32 framerate = 5;
+  string resolution = 6;
+  string quality = 7;
+  int32 viewers = 8;
+  int64 uptime = 9;
+  string last_activity = 10;
+  string created_at = 11;
+}
+
+// =====================================================================
+// 요청/응답 메시지
+// =====================================================================
+
+// 라우트 관리
+message CreateRouteRequest {
+  string name = 1;
+  string description = 2;
+  string source_camera_id = 3;
+  RouteType type = 4;
+  string target_url = 5;
+  string stream_key = 6;
+  int32 bitrate = 7;
+  string resolution = 8;
+  int32 framerate = 9;
+  string codec = 10;
+  string quality = 11;
+  map<string, string> settings = 12;
+  repeated string tags = 13;
+}
+
+message CreateRouteResponse {
+  bool success = 1;
+  string message = 2;
+  MediaRoute route = 3;
+}
+
+message GetRouteRequest {
+  string id = 1;
+}
+
+message GetRouteResponse {
+  bool success = 1;
+  string message = 2;
+  MediaRoute route = 3;
+}
+
+message ListRoutesRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  RouteStatus status = 3;
+  RouteType type = 4;
+  string source_camera_id = 5;
+  string search = 6;
+  string sort_by = 7;
+  string sort_order = 8;
+}
+
+message ListRoutesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated MediaRoute routes = 3;
+  PaginationInfo pagination = 4;
+}
+
+message UpdateRouteRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string target_url = 4;
+  string stream_key = 5;
+  int32 bitrate = 6;
+  string resolution = 7;
+  int32 framerate = 8;
+  string codec = 9;
+  string quality = 10;
+  RouteStatus status = 11;
+  map<string, string> settings = 12;
+  repeated string tags = 13;
+}
+
+message UpdateRouteResponse {
+  bool success = 1;
+  string message = 2;
+  MediaRoute route = 3;
+}
+
+message DeleteRouteRequest {
+  string id = 1;
+}
+
+message DeleteRouteResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ActivateRouteRequest {
+  string id = 1;
+}
+
+message ActivateRouteResponse {
+  bool success = 1;
+  string message = 2;
+  MediaRoute route = 3;
+}
+
+message DeactivateRouteRequest {
+  string id = 1;
+}
+
+message DeactivateRouteResponse {
+  bool success = 1;
+  string message = 2;
+  MediaRoute route = 3;
+}
+
+message GetRouteStatusRequest {
+  string id = 1;
+}
+
+message GetRouteStatusResponse {
+  bool success = 1;
+  string message = 2;
+  string id = 3;
+  RouteStatus status = 4;
+  string last_checked = 5;
+  map<string, string> metrics = 6;
+}
+
+// 스트림 관리
+message CreateStreamRequest {
+  string name = 1;
+  string description = 2;
+  string camera_id = 3;
+  string route_id = 4;
+  StreamType type = 5;
+  string stream_url = 6;
+  string stream_key = 7;
+  int32 bitrate = 8;
+  string resolution = 9;
+  int32 framerate = 10;
+  string codec = 11;
+  string quality = 12;
+  bool auto_start = 13;
+  bool recording = 14;
+  map<string, string> settings = 15;
+  repeated string tags = 16;
+}
+
+message CreateStreamResponse {
+  bool success = 1;
+  string message = 2;
+  MediaStream stream = 3;
+}
+
+message GetStreamRequest {
+  string id = 1;
+}
+
+message GetStreamResponse {
+  bool success = 1;
+  string message = 2;
+  MediaStream stream = 3;
+}
+
+message ListStreamsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  StreamStatus status = 3;
+  StreamType type = 4;
+  string camera_id = 5;
+  string search = 6;
+  string sort_by = 7;
+  string sort_order = 8;
+}
+
+message ListStreamsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated MediaStream streams = 3;
+  PaginationInfo pagination = 4;
+}
+
+message UpdateStreamRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string stream_url = 4;
+  string stream_key = 5;
+  int32 bitrate = 6;
+  string resolution = 7;
+  int32 framerate = 8;
+  string codec = 9;
+  string quality = 10;
+  StreamStatus status = 11;
+  bool recording = 12;
+  map<string, string> settings = 13;
+  repeated string tags = 14;
+}
+
+message UpdateStreamResponse {
+  bool success = 1;
+  string message = 2;
+  MediaStream stream = 3;
+}
+
+message DeleteStreamRequest {
+  string id = 1;
+}
+
+message DeleteStreamResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message StartStreamRequest {
+  string id = 1;
+}
+
+message StartStreamResponse {
+  bool success = 1;
+  string message = 2;
+  MediaStream stream = 3;
+}
+
+message StopStreamRequest {
+  string id = 1;
+}
+
+message StopStreamResponse {
+  bool success = 1;
+  string message = 2;
+  MediaStream stream = 3;
+}
+
+message GetStreamStatusRequest {
+  string id = 1;
+}
+
+message GetStreamStatusResponse {
+  bool success = 1;
+  string message = 2;
+  string id = 3;
+  StreamStatus status = 4;
+  string last_checked = 5;
+  map<string, string> metrics = 6;
+}
+
+message GetStreamMetricsRequest {
+  string id = 1;
+  string period = 2;
+}
+
+message GetStreamMetricsResponse {
+  bool success = 1;
+  string message = 2;
+  StreamMetric metrics = 3;
+}
+
+// 공통 메시지
+message PaginationInfo {
+  int32 total = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  int32 total_pages = 4;
+}
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+  bool success = 1;
+  string message = 2;
+  string timestamp = 3;
+  string service = 4;
+  string version = 5;
+  string status = 6;
+}
+
+// =====================================================================
+// 서비스 정의
+// =====================================================================
+
+service MediaRouterService {
+  // 라우트 관리
+  rpc CreateRoute(CreateRouteRequest) returns (CreateRouteResponse);
+  rpc GetRoute(GetRouteRequest) returns (GetRouteResponse);
+  rpc ListRoutes(ListRoutesRequest) returns (ListRoutesResponse);
+  rpc UpdateRoute(UpdateRouteRequest) returns (UpdateRouteResponse);
+  rpc DeleteRoute(DeleteRouteRequest) returns (DeleteRouteResponse);
+  rpc ActivateRoute(ActivateRouteRequest) returns (ActivateRouteResponse);
+  rpc DeactivateRoute(DeactivateRouteRequest) returns (DeactivateRouteResponse);
+  rpc GetRouteStatus(GetRouteStatusRequest) returns (GetRouteStatusResponse);
+
+  // 스트림 관리
+  rpc CreateStream(CreateStreamRequest) returns (CreateStreamResponse);
+  rpc GetStream(GetStreamRequest) returns (GetStreamResponse);
+  rpc ListStreams(ListStreamsRequest) returns (ListStreamsResponse);
+  rpc UpdateStream(UpdateStreamRequest) returns (UpdateStreamResponse);
+  rpc DeleteStream(DeleteStreamRequest) returns (DeleteStreamResponse);
+  rpc StartStream(StartStreamRequest) returns (StartStreamResponse);
+  rpc StopStream(StopStreamRequest) returns (StopStreamResponse);
+  rpc GetStreamStatus(GetStreamStatusRequest) returns (GetStreamStatusResponse);
+  rpc GetStreamMetrics(GetStreamMetricsRequest) returns (GetStreamMetricsResponse);
+
+  // 헬스 체크
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
