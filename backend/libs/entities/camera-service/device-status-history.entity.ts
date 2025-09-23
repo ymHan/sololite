@@ -1,27 +1,19 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
   ManyToOne,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 // import { Device } from './device.entity';
 
 @Entity('device_status_history')
-export class DeviceStatusHistory {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'device_id' })
-  @Index()
-  deviceId: string;
+export class DeviceStatusHistory extends BaseEntity {
+    @Column({ name: 'device_id' })
+    deviceId: string;
 
   @Column({ name: 'status' })
-  @Index()
-  status: string;
+    status: string;
 
   @Column({ name: 'previous_status', nullable: true })
   previousStatus: string;
@@ -39,19 +31,9 @@ export class DeviceStatusHistory {
   durationSeconds: number;
 
   @Column({ name: 'changed_at' })
-  @Index()
-  changedAt: Date;
+    changedAt: Date;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne('Device', 'statusHistory', {
     nullable: false,
     onDelete: 'CASCADE',

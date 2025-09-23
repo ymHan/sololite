@@ -2,6 +2,13 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { databaseConfig } from '../config';
+import {
+  Partner,
+  PartnerSetting,
+  PartnerPermission,
+  PartnerUsage,
+  PartnerAuditLog,
+} from '@libs/entities/partner-service';
 
 @Module({
   imports: [
@@ -16,10 +23,18 @@ import { databaseConfig } from '../config';
           type: 'postgres',
           ...config,
           database: process.env['AUTH_DB_NAME'] || 'auth_service', // auth_service 데이터베이스
-          entities: [__dirname + '/../../libs/entities/auth-service/**/*.entity{.ts,.js}'],
+          entities: [
+            __dirname + '/../../entities/auth-service/**/*.entity{.ts,.js}',
+            // Partner 관련 엔티티들 (ApiKeyModule에서 사용)
+            Partner,
+            PartnerSetting,
+            PartnerPermission,
+            PartnerUsage,
+            PartnerAuditLog,
+          ],
           migrations: [__dirname + '/migrations/auth-service/*{.ts,.js}'],
           migrationsRun: false,
-          synchronize: config.synchronize,
+          synchronize: false, // 데이터베이스 동기화 비활성화
           logging: config.logging,
         };
       },
@@ -35,7 +50,15 @@ import { databaseConfig } from '../config';
           type: 'postgres',
           ...config,
           database: process.env['AUTH_DB_NAME'] || 'auth_service', // auth_service 데이터베이스
-          entities: [__dirname + '/../../libs/entities/auth-service/**/*.entity{.ts,.js}'],
+          entities: [
+            __dirname + '/../../entities/auth-service/**/*.entity{.ts,.js}',
+            // Partner 관련 엔티티들 (ApiKeyModule에서 사용)
+            Partner,
+            PartnerSetting,
+            PartnerPermission,
+            PartnerUsage,
+            PartnerAuditLog,
+          ],
           migrations: [__dirname + '/migrations/auth-service/*{.ts,.js}'],
           migrationsRun: false,
           synchronize: false, // Read connection은 동기화하지 않음

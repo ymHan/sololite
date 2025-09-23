@@ -1,13 +1,10 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
   ManyToOne,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 // import { Device } from './device.entity';
 
 export enum StreamRole {
@@ -18,13 +15,9 @@ export enum StreamRole {
 }
 
 @Entity('stream_profiles')
-export class StreamProfile {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'device_id' })
-  @Index()
-  deviceId: string;
+export class StreamProfile extends BaseEntity {
+    @Column({ name: 'device_id' })
+    deviceId: string;
 
   @Column({ name: 'profile_name' })
   profileName: string;
@@ -71,16 +64,7 @@ export class StreamProfile {
   @Column({ name: 'password', nullable: true })
   password: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne('Device', 'streamProfiles', {
     nullable: false,
     onDelete: 'CASCADE',

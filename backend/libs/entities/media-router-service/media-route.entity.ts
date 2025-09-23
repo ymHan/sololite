@@ -1,15 +1,12 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   Index,
   ManyToOne,
   OneToMany,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum RouteStatus {
   ACTIVE = 'active',
@@ -31,19 +28,15 @@ export enum RouteType {
 @Index(['status'])
 @Index(['type'])
 @Index(['createdAt'])
-export class MediaRoute {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'name', type: 'varchar', length: 255 })
+export class MediaRoute extends BaseEntity {
+    @Column({ name: 'name', type: 'varchar', length: 255 })
   name: string;
 
   @Column({ name: 'description', type: 'text', nullable: true })
   description?: string;
 
   @Column({ name: 'source_camera_id', type: 'uuid' })
-  @Index()
-  sourceCameraId: string;
+    sourceCameraId: string;
 
   @Column({ 
     name: 'type', 
@@ -86,15 +79,6 @@ export class MediaRoute {
 
   @Column({ name: 'tags', type: 'text', array: true, nullable: true })
   tags?: string[];
-
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at', nullable: true })
-  deletedAt?: Date;
 
   // Relations
   @OneToMany('MediaStream', 'route')

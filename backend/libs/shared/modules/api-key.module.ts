@@ -7,9 +7,19 @@ import { Partner } from '../../entities/partner-service/partner.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ApiKey, Partner]),
+    TypeOrmModule.forFeature([ApiKey], 'write'),
+    TypeOrmModule.forFeature([ApiKey], 'read'),
+    TypeOrmModule.forFeature([Partner], 'write'),
+    TypeOrmModule.forFeature([Partner], 'read'),
   ],
   providers: [ApiKeyService, ApiKeyGuard],
   exports: [ApiKeyService, ApiKeyGuard],
 })
 export class ApiKeyModule {}
+
+// 데이터베이스 연결 없이 사용할 수 있는 모듈
+@Module({
+  providers: [ApiKeyGuard],
+  exports: [ApiKeyGuard],
+})
+export class ApiKeyGuardModule {}

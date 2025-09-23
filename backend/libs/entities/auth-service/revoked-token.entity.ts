@@ -1,14 +1,12 @@
 import {
   Entity,
   PrimaryColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
+  Column
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('revoked_tokens')
-export class RevokedToken {
+export class RevokedToken extends BaseEntity {
   @PrimaryColumn({ type: 'text' })
   jti: string;
 
@@ -24,9 +22,4 @@ export class RevokedToken {
   @Column({ name: 'expires_at', type: 'timestamptz', nullable: true })
   expiresAt: Date | null;
 
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-}
+    }

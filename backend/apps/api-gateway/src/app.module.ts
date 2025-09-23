@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { ApiKeyModule } from '../../../libs/shared';
 import { GrpcModule } from '../../../libs/grpc';
 
 // 로컬 모듈들
@@ -20,7 +19,6 @@ import { GatewayService } from './services/gateway.service';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    ApiKeyModule, // API 키 인증 모듈
     GrpcModule, // gRPC 클라이언트 모듈
   ],
   controllers: [

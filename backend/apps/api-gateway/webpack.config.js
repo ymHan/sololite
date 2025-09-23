@@ -1,5 +1,6 @@
 const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
 const { join } = require('path');
+const CopyWebpackPlugin = require('copy-webpack-plugin');
 
 module.exports = {
   output: {
@@ -23,6 +24,14 @@ module.exports = {
       optimization: false,
       outputHashing: 'none',
       include: ['libs/**/*'],
+    }),
+    new CopyWebpackPlugin({
+      patterns: [
+        {
+          from: join(__dirname, '../../libs/proto'),
+          to: join(__dirname, '../../dist/libs/proto'),
+        },
+      ],
     }),
   ],
 };

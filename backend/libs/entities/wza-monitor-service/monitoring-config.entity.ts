@@ -1,22 +1,17 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
   Index,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('monitoring_configs')
 @Index(['serverId'])
 @Index(['createdAt'])
-export class MonitoringConfig {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'server_id', type: 'uuid' })
+export class MonitoringConfig extends BaseEntity {
+    @Column({ name: 'server_id', type: 'uuid' })
   serverId: string;
 
   @Column({ name: 'check_interval', type: 'int', default: 60 })
@@ -46,13 +41,7 @@ export class MonitoringConfig {
   @Column({ name: 'alert_webhook', type: 'varchar', length: 500, nullable: true })
   alertWebhook: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  // Relations
+      // Relations
   @ManyToOne('WowzaServer', 'configs')
   @JoinColumn({ name: 'server_id' })
   server: any;

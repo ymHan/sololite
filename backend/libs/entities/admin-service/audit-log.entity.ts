@@ -1,10 +1,9 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 /**
  * 관리자 감사 로그 엔티티
@@ -19,11 +18,8 @@ import {
 @Index(['resourceType', 'resourceId'])
 @Index(['createdAt'])
 @Index(['ipAddress'])
-export class AdminAuditLog {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'uuid' })
+export class AdminAuditLog extends BaseEntity {
+    @Column({ type: 'uuid' })
   userId: string;
 
   @Column({ type: 'varchar', length: 100 })
@@ -59,6 +55,4 @@ export class AdminAuditLog {
   @Column({ type: 'text', nullable: true })
   errorMessage: string;
 
-  @CreateDateColumn()
-  createdAt: Date;
-}
+  }

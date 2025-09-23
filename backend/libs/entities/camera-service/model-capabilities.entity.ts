@@ -1,23 +1,16 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
   ManyToOne,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 // import { Model } from './model.entity';
 
 @Entity('model_capabilities')
-export class ModelCapabilities {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'model_id' })
-  @Index()
-  modelId: string;
+export class ModelCapabilities extends BaseEntity {
+    @Column({ name: 'model_id' })
+    modelId: string;
 
   @Column({ name: 'max_resolution_width' })
   maxResolutionWidth: number;
@@ -67,16 +60,7 @@ export class ModelCapabilities {
   @Column({ name: 'ip_rating', nullable: true })
   ipRating: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne('Model', 'capabilities', {
     nullable: false,
     onDelete: 'CASCADE',

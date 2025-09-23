@@ -1,23 +1,16 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
   ManyToOne,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 // import { Model } from './model.entity';
 
 @Entity('firmwares')
-export class Firmware {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'model_id' })
-  @Index()
-  modelId: string;
+export class Firmware extends BaseEntity {
+    @Column({ name: 'model_id' })
+    modelId: string;
 
   @Column({ name: 'version' })
   version: string;
@@ -55,16 +48,7 @@ export class Firmware {
   @Column({ name: 'installation_instructions', type: 'text', nullable: true })
   installationInstructions: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne('Model', 'firmwares', {
     nullable: false,
     onDelete: 'CASCADE',

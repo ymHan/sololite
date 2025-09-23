@@ -1,36 +1,21 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToMany,
-  JoinTable,
+  JoinTable
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Permission } from './permission.entity';
 
 @Entity('roles')
-export class Role {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'text', unique: true })
+export class Role extends BaseEntity {
+    @Column({ type: 'text', unique: true })
   code: string;
 
   @Column({ type: 'text' })
   name: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  // Relations
+        // Relations
   @ManyToMany(() => Permission)
   @JoinTable({
     name: 'role_permissions',

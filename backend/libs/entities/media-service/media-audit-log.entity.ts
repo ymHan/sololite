@@ -1,20 +1,12 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  DeleteDateColumn,
+  Column
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('media_audit_logs')
-export class MediaAuditLog {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @Column({ name: 'actor_id', type: 'uuid', nullable: true })
+export class MediaAuditLog extends BaseEntity {
+      @Column({ name: 'actor_id', type: 'uuid', nullable: true })
   actorId: string | null;
 
   @Column({ type: 'varchar', length: 128 })
@@ -38,6 +30,4 @@ export class MediaAuditLog {
   @Column({ type: 'jsonb', nullable: true })
   metadata: Record<string, any> | null;
 
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-}
+  }

@@ -1,12 +1,9 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum VideoStatus {
   INGEST = 'ingest',
@@ -16,15 +13,12 @@ export enum VideoStatus {
 }
 
 @Entity('videos')
-@Index(['partnerId'], { where: 'deleted_at IS NULL' })
-@Index(['channelKey'], { where: 'deleted_at IS NULL' })
-@Index(['cameraId'], { where: 'deleted_at IS NULL' })
-@Index(['status'], { where: 'deleted_at IS NULL' })
-export class Video {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'uuid' })
+@Index(['partnerId'], { where: 'deletedAt IS NULL' })
+@Index(['channelKey'], { where: 'deletedAt IS NULL' })
+@Index(['cameraId'], { where: 'deletedAt IS NULL' })
+@Index(['status'], { where: 'deletedAt IS NULL' })
+export class Video extends BaseEntity {
+    @Column({ type: 'uuid' })
   partnerId: string;
 
   @Column({ type: 'varchar', length: 100, nullable: true })
@@ -61,12 +55,4 @@ export class Video {
   @Column({ type: 'uuid', nullable: true })
   updatedBy: string;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date;
-}
+      }

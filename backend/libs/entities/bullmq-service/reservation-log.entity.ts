@@ -1,24 +1,15 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { ReservationStatus } from './recording-reservation.entity';
 
 @Entity('reservation_logs')
-export class ReservationLog {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @Column({ name: 'reservation_id', type: 'uuid' })
+export class ReservationLog extends BaseEntity {
+      @Column({ name: 'reservation_id', type: 'uuid' })
   reservationId: string;
 
   @Column({ type: 'enum', enum: ReservationStatus })
@@ -33,13 +24,7 @@ export class ReservationLog {
   @Column({ type: 'jsonb', nullable: true })
   metadata: Record<string, any> | null;
 
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  // Relations
+      // Relations
   @ManyToOne('RecordingReservation', 'logs', { nullable: false })
   @JoinColumn({ name: 'reservation_id' })
   reservation: any;

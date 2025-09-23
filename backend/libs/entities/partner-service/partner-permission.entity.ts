@@ -1,16 +1,13 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
   JoinColumn,
   Index,
   Unique,
-  BeforeUpdate,
+  BeforeUpdate
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Partner } from './partner.entity';
 
 /**
@@ -25,17 +22,14 @@ import { Partner } from './partner.entity';
 @Index(['partner_id']) // 파트너별 권한 조회 최적화
 @Index(['permission_key']) // 권한 키별 조회 최적화
 @Index(['is_granted']) // 권한 부여 여부 조회 최적화
-@Index(['deleted_at']) // soft delete 조회 최적화
+@Index(['deletedAt']) // soft delete 조회 최적화
 @Unique(['partner_id', 'permission_key']) // 파트너별 권한 키는 유일해야 함
-export class PartnerPermission {
+export class PartnerPermission extends BaseEntity {
   /**
    * 권한 고유 식별자 (UUID)
    * @example "550e8400-e29b-41d4-a716-446655440000"
    */
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  /**
+    /**
    * 파트너 ID (FK)
    * @example "550e8400-e29b-41d4-a716-446655440001"
    */
@@ -60,24 +54,15 @@ export class PartnerPermission {
    * 생성 시각
    * @example "2024-01-01T00:00:00.000Z"
    */
-  @CreateDateColumn({ type: 'timestamptz' })
-  created_at: Date;
-
-  /**
+    /**
    * 수정 시각 (트리거로 자동 갱신)
    * @example "2024-01-01T00:00:00.000Z"
    */
-  @UpdateDateColumn({ type: 'timestamptz' })
-  updated_at: Date;
-
-  /**
+    /**
    * soft delete 시각 (NULL=유효, 값 있음=삭제됨)
    * @example "2024-01-01T00:00:00.000Z"
    */
-  @DeleteDateColumn({ type: 'timestamptz' })
-  deleted_at: Date | null;
-
-  // =====================================================================
+    // =====================================================================
   // 관계 정의
   // =====================================================================
 
@@ -100,7 +85,7 @@ export class PartnerPermission {
    * @returns {boolean} 권한 허용 여부
    */
   isGranted(): boolean {
-    return this.is_granted && !this.deleted_at;
+    return this.is_granted && !this.deletedAt;
   }
 
   /**
@@ -108,7 +93,7 @@ export class PartnerPermission {
    * @returns {boolean} 권한 차단 여부
    */
   isDenied(): boolean {
-    return !this.is_granted || !!this.deleted_at;
+    return !this.is_granted || !!this.deletedAt;
   }
 
   /**
@@ -197,6 +182,6 @@ export class PartnerPermission {
    */
   @BeforeUpdate()
   updateTimestamp(): void {
-    this.updated_at = new Date();
+    this.updatedAt = new Date();
   }
 }

@@ -1,12 +1,9 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum JobType {
   RECORDING = 'recording',
@@ -31,17 +28,14 @@ export enum OverlayPolicy {
 }
 
 @Entity('jobs', { schema: 'basic' })
-@Index(['partnerId'], { where: 'deleted_at IS NULL' })
-@Index(['cameraId'], { where: 'deleted_at IS NULL' })
-@Index(['status'], { where: 'deleted_at IS NULL' })
-@Index(['scheduledAt'], { where: 'deleted_at IS NULL' })
-@Index(['priority', 'scheduledAt'], { where: 'deleted_at IS NULL' })
-@Index(['deletedAt'], { where: 'deleted_at IS NULL' })
-export class JobEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'uuid', nullable: true })
+@Index(['partnerId'], { where: 'deletedAt IS NULL' })
+@Index(['cameraId'], { where: 'deletedAt IS NULL' })
+@Index(['status'], { where: 'deletedAt IS NULL' })
+@Index(['scheduledAt'], { where: 'deletedAt IS NULL' })
+@Index(['priority', 'scheduledAt'], { where: 'deletedAt IS NULL' })
+@Index(['deletedAt'], { where: 'deletedAt IS NULL' })
+export class JobEntity extends BaseEntity {
+    @Column({ type: 'uuid', nullable: true })
   partnerId: string;
 
   @Column({ type: 'uuid', nullable: true })
@@ -130,12 +124,4 @@ export class JobEntity {
   @Column({ type: 'uuid', nullable: true })
   updatedBy: string;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date;
-}
+      }

@@ -1,11 +1,9 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 /**
  * 시스템 설정 엔티티
@@ -18,11 +16,8 @@ import {
 @Entity('system_configs')
 @Index(['configKey'], { unique: true })
 @Index(['category'])
-export class SystemConfig {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'varchar', length: 100, unique: true })
+export class SystemConfig extends BaseEntity {
+    @Column({ type: 'varchar', length: 100, unique: true })
   configKey: string;
 
   @Column({ type: 'varchar', length: 50 })
@@ -49,9 +44,4 @@ export class SystemConfig {
   @Column({ type: 'uuid', nullable: true })
   updatedBy: string;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-}
+    }

@@ -1,12 +1,11 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   Index,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { StreamStatus } from './stream.entity';
 
 @Entity('stream_health')
@@ -14,11 +13,8 @@ import { StreamStatus } from './stream.entity';
 @Index(['status'])
 @Index(['lastCheck'])
 @Index(['createdAt'])
-export class StreamHealth {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'stream_id', type: 'uuid' })
+export class StreamHealth extends BaseEntity {
+    @Column({ name: 'stream_id', type: 'uuid' })
   streamId: string;
 
   @Column({
@@ -48,10 +44,7 @@ export class StreamHealth {
   @Column({ name: 'last_check', type: 'timestamp' })
   lastCheck: Date;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  // Relations
+    // Relations
   @ManyToOne('Stream', 'healthRecords')
   @JoinColumn({ name: 'stream_id' })
   stream: any;

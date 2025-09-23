@@ -1,22 +1,16 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Video } from './video.entity';
 import { Clip } from './clip.entity';
 
 @Entity('sprite_indexes')
-export class SpriteIndex {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'video_id', type: 'uuid', nullable: true })
+export class SpriteIndex extends BaseEntity {
+    @Column({ name: 'video_id', type: 'uuid', nullable: true })
   videoId: string | null;
 
   @Column({ name: 'clip_id', type: 'uuid', nullable: true })
@@ -40,16 +34,7 @@ export class SpriteIndex {
   @Column({ name: 'tiles_per_column', type: 'integer' })
   tilesPerColumn: number;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  @Column({ name: 'created_by', type: 'uuid', nullable: true })
+        @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdBy: string | null;
 
   @Column({ name: 'updated_by', type: 'uuid', nullable: true })

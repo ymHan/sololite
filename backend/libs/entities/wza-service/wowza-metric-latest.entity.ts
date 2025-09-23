@@ -2,14 +2,14 @@ import {
   Entity,
   PrimaryColumn,
   Column,
-  UpdateDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('wowza_metric_latest')
 @Index(['collectedAt'], { where: 'collected_at IS NOT NULL' })
 @Index(['routerScore', 'collectedAt'], { where: 'router_score IS NOT NULL' })
-export class WowzaMetricLatestEntity {
+export class WowzaMetricLatestEntity extends BaseEntity {
   @PrimaryColumn({ type: 'bigint' })
   nodeId: number;
 
@@ -49,10 +49,7 @@ export class WowzaMetricLatestEntity {
   @Column({ type: 'decimal', precision: 8, scale: 3, nullable: true })
   routerScore: number;
 
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @Column({ type: 'decimal', precision: 5, scale: 2, nullable: true })
+    @Column({ type: 'decimal', precision: 5, scale: 2, nullable: true })
   diskUsedPct: number;
 
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })

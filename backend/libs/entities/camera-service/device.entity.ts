@@ -1,15 +1,12 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
   OneToMany,
   JoinColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 // import { Model } from './model.entity';
 // import { NetworkInterface } from './network-interface.entity';
 // import { StreamProfile } from './stream-profile.entity';
@@ -29,11 +26,8 @@ export enum CameraStatus {
 @Index(['partnerId'])
 @Index(['status'])
 @Index(['cameraKey'])
-export class Device {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'uuid' })
+export class Device extends BaseEntity {
+    @Column({ type: 'uuid' })
   partnerId: string;
 
   @Column({ type: 'uuid' })
@@ -76,16 +70,7 @@ export class Device {
   @Column({ type: 'jsonb', nullable: true })
   meta: any;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne('Model', { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'modelId' })
   model: any;

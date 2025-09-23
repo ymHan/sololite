@@ -13,6 +13,13 @@ import {
   AuditLog,
   DeviceStatusHistory,
 } from '@libs/entities/camera-service';
+import {
+  Partner,
+  PartnerSetting,
+  PartnerPermission,
+  PartnerUsage,
+  PartnerAuditLog,
+} from '@libs/entities/partner-service';
 
 @Module({
   imports: [
@@ -26,7 +33,6 @@ import {
         username: configService.get('DB_USERNAME'),
         password: configService.get('DB_PASSWORD'),
         database: configService.get('CAMERA_DB_NAME'),
-        schema: 'camera_service',
         entities: [
           Model,
           Device,
@@ -38,8 +44,14 @@ import {
           HealthCheck,
           AuditLog,
           DeviceStatusHistory,
+          // Partner 관련 엔티티들 (ApiKeyModule에서 사용)
+          Partner,
+          PartnerSetting,
+          PartnerPermission,
+          PartnerUsage,
+          PartnerAuditLog,
         ],
-        synchronize: configService.get('NODE_ENV') === 'development',
+        synchronize: false,
         logging: configService.get('NODE_ENV') === 'development',
         ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
       }),
@@ -55,7 +67,6 @@ import {
         username: configService.get('DB_READ_USERNAME') || configService.get('DB_USERNAME'),
         password: configService.get('DB_READ_PASSWORD') || configService.get('DB_PASSWORD'),
         database: configService.get('CAMERA_DB_NAME'),
-        schema: 'camera_service',
         entities: [
           Model,
           Device,
@@ -67,6 +78,12 @@ import {
           HealthCheck,
           AuditLog,
           DeviceStatusHistory,
+          // Partner 관련 엔티티들 (ApiKeyModule에서 사용)
+          Partner,
+          PartnerSetting,
+          PartnerPermission,
+          PartnerUsage,
+          PartnerAuditLog,
         ],
         synchronize: false, // 읽기 전용이므로 동기화 비활성화
         logging: false,

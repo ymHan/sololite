@@ -1,19 +1,14 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('queue_statistics')
 @Index(['queueName', 'date'], { unique: true })
-export class QueueStatistics {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'queue_name', type: 'varchar', length: 100 })
+export class QueueStatistics extends BaseEntity {
+    @Column({ name: 'queue_name', type: 'varchar', length: 100 })
   queueName: string;
 
   @Column({ type: 'date', default: () => 'CURRENT_DATE' })
@@ -40,9 +35,4 @@ export class QueueStatistics {
   @Column({ name: 'min_processing_time_ms', type: 'integer', default: 0 })
   minProcessingTimeMs: number;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-}
+    }

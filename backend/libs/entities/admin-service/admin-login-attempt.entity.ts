@@ -1,13 +1,10 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Admin } from './admin.entity';
 
 export enum LoginResult {
@@ -23,11 +20,8 @@ export enum LoginResult {
 }
 
 @Entity('admin_login_attempts')
-export class AdminLoginAttempt {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'admin_id', type: 'uuid', nullable: true })
+export class AdminLoginAttempt extends BaseEntity {
+    @Column({ name: 'admin_id', type: 'uuid', nullable: true })
   adminId: string | null;
 
   @Column({ type: 'citext', nullable: true })
@@ -75,16 +69,7 @@ export class AdminLoginAttempt {
   @Column({ name: 'is_blocked', type: 'boolean', default: false })
   isBlocked: boolean;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  // Relations
+        // Relations
   @ManyToOne(() => Admin, (admin) => admin.loginAttempts, { nullable: true })
   @JoinColumn({ name: 'admin_id' })
   admin: Admin | null;

@@ -1,13 +1,10 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum JobType {
   RECORDING = 'recording',
@@ -18,11 +15,8 @@ export enum JobType {
 }
 
 @Entity('job_metadata')
-export class JobMetadata {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'job_id', type: 'varchar', length: 100, unique: true })
+export class JobMetadata extends BaseEntity {
+    @Column({ name: 'job_id', type: 'varchar', length: 100, unique: true })
   jobId: string;
 
   @Column({ name: 'reservation_id', type: 'uuid' })
@@ -63,16 +57,7 @@ export class JobMetadata {
   @Column({ name: 'completed_at', type: 'timestamptz', nullable: true })
   completedAt: Date | null;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  // Relations
+        // Relations
   @ManyToOne('RecordingReservation', { nullable: false })
   @JoinColumn({ name: 'reservation_id' })
   reservation: any;

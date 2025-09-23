@@ -1,12 +1,9 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum SecurityPolicyType {
   PASSWORD = 'password',
@@ -17,13 +14,10 @@ export enum SecurityPolicyType {
 }
 
 @Entity('security_policies')
-@Index(['type'], { where: 'deleted_at IS NULL' })
-@Index(['isActive'], { where: 'deleted_at IS NULL' })
-export class SecurityPolicy {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'text', unique: true })
+@Index(['type'], { where: 'deletedAt IS NULL' })
+@Index(['isActive'], { where: 'deletedAt IS NULL' })
+export class SecurityPolicy extends BaseEntity {
+    @Column({ type: 'text', unique: true })
   name: string;
 
   @Column({ 
@@ -41,12 +35,4 @@ export class SecurityPolicy {
   @Column({ type: 'uuid', nullable: true })
   createdBy: string;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date;
-}
+      }

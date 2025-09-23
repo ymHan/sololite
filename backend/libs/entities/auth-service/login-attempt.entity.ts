@@ -1,24 +1,20 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   ManyToOne,
   JoinColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { User } from './user.entity';
 
 @Entity('login_attempts')
-@Index(['userId'], { where: 'deleted_at IS NULL' })
-@Index(['email'], { where: 'deleted_at IS NULL' })
-@Index(['ipAddress'], { where: 'deleted_at IS NULL' })
-@Index(['createdAt'], { where: 'deleted_at IS NULL' })
-export class LoginAttempt {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'uuid', nullable: true })
+@Index(['userId'], { where: 'deletedAt IS NULL' })
+@Index(['email'], { where: 'deletedAt IS NULL' })
+@Index(['ipAddress'], { where: 'deletedAt IS NULL' })
+@Index(['createdAt'], { where: 'deletedAt IS NULL' })
+export class LoginAttempt extends BaseEntity {
+    @Column({ type: 'uuid', nullable: true })
   userId: string;
 
   @Column({ type: 'citext', nullable: true })
@@ -51,10 +47,7 @@ export class LoginAttempt {
   @Column({ type: 'int', default: 0 })
   riskScore: number;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  // Relations
+    // Relations
   @ManyToOne(() => User, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'userId' })
   user: User;

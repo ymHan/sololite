@@ -1,23 +1,17 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToMany,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Role } from './role.entity';
 import { Admin } from './admin.entity';
 
 @Entity('permissions')
-export class Permission {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'varchar', length: 128, unique: true })
+export class Permission extends BaseEntity {
+    @Column({ type: 'varchar', length: 128, unique: true })
   code: string;
 
   @Column({ type: 'varchar', length: 100 })
@@ -35,16 +29,7 @@ export class Permission {
   @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdById?: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  // Relations
+        // Relations
   @ManyToMany(() => Role, (role) => role.permissions)
   roles: Role[];
 

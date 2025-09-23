@@ -1,12 +1,11 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   Index,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { ServerStatus } from './wowza-server.entity';
 
 @Entity('server_health')
@@ -14,11 +13,8 @@ import { ServerStatus } from './wowza-server.entity';
 @Index(['status'])
 @Index(['lastCheck'])
 @Index(['createdAt'])
-export class ServerHealth {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'server_id', type: 'uuid' })
+export class ServerHealth extends BaseEntity {
+    @Column({ name: 'server_id', type: 'uuid' })
   serverId: string;
 
   @Column({
@@ -51,10 +47,7 @@ export class ServerHealth {
   @Column({ name: 'last_check', type: 'timestamp' })
   lastCheck: Date;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  // Relations
+    // Relations
   @ManyToOne('WowzaServer', 'healthRecords')
   @JoinColumn({ name: 'server_id' })
   server: any;

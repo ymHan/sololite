@@ -1,20 +1,15 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('wowza_node')
 @Index(['enabled'], { where: 'enabled IS NOT NULL' })
 @Index(['vlan'], { where: 'vlan IS NOT NULL' })
-export class WowzaNodeEntity {
-  @PrimaryGeneratedColumn('bigint')
-  id: number;
-
-  @Column({ type: 'text', unique: true })
+export class WowzaNodeEntity extends BaseEntity {
+    @Column({ type: 'text', unique: true })
   name: string;
 
   @Column({ type: 'inet' })
@@ -41,13 +36,7 @@ export class WowzaNodeEntity {
   @Column({ type: 'int', default: 0 })
   weightBias: number;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @Column({ type: 'timestamptz', nullable: true })
+      @Column({ type: 'timestamptz', nullable: true })
   lastSeen: Date;
 
   @Column({ type: 'boolean', default: false })

@@ -1,15 +1,12 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   OneToMany,
   ManyToMany,
   JoinTable,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum UserStatus {
   ACTIVE = 'active',
@@ -20,17 +17,14 @@ export enum UserStatus {
 }
 
 @Entity('users')
-@Index(['partner_id'], { where: 'deleted_at IS NULL' })
-@Index(['status'], { where: 'deleted_at IS NULL' })
-@Index(['email'], { where: 'deleted_at IS NULL' })
-@Index(['last_login_at'], { where: 'deleted_at IS NULL' })
-@Index(['locked_until'], { where: 'locked_until IS NOT NULL AND deleted_at IS NULL' })
-@Index(['password_expires_at'], { where: 'password_expires_at IS NOT NULL AND deleted_at IS NULL' })
-export class User {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'uuid', nullable: true })
+@Index(['partner_id'], { where: 'deletedAt IS NULL' })
+@Index(['status'], { where: 'deletedAt IS NULL' })
+@Index(['email'], { where: 'deletedAt IS NULL' })
+@Index(['last_login_at'], { where: 'deletedAt IS NULL' })
+@Index(['locked_until'], { where: 'locked_until IS NOT NULL AND deletedAt IS NULL' })
+@Index(['password_expires_at'], { where: 'password_expires_at IS NOT NULL AND deletedAt IS NULL' })
+export class User extends BaseEntity {
+    @Column({ type: 'uuid', nullable: true })
   partnerId: string;
 
   @Column({ type: 'citext', unique: true })
@@ -82,16 +76,7 @@ export class User {
   @Column({ type: 'inet', nullable: true })
   lastLoginIp: string;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date;
-
-  // Relations - Forward references to avoid circular dependencies
+        // Relations - Forward references to avoid circular dependencies
   @ManyToMany('Role', 'users')
   @JoinTable({
     name: 'user_roles',

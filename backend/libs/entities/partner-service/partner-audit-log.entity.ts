@@ -1,12 +1,11 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   ManyToOne,
   JoinColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Partner } from './partner.entity';
 
 /**
@@ -21,16 +20,13 @@ import { Partner } from './partner.entity';
 @Index(['partner_id']) // 파트너별 감사 로그 조회 최적화
 @Index(['action']) // 작업 유형별 감사 로그 조회 최적화
 @Index(['actor_id']) // 수행자별 감사 로그 조회 최적화
-@Index(['created_at']) // 시간순 감사 로그 조회 최적화
-export class PartnerAuditLog {
+@Index(['createdAt']) // 시간순 감사 로그 조회 최적화
+export class PartnerAuditLog extends BaseEntity {
   /**
    * 감사 로그 고유 식별자 (UUID)
    * @example "550e8400-e29b-41d4-a716-446655440000"
    */
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  /**
+    /**
    * 파트너 ID (FK)
    * @example "550e8400-e29b-41d4-a716-446655440001"
    */
@@ -83,10 +79,7 @@ export class PartnerAuditLog {
    * 작업 수행 시각
    * @example "2024-01-01T00:00:00.000Z"
    */
-  @CreateDateColumn({ type: 'timestamptz' })
-  created_at: Date;
-
-  // =====================================================================
+    // =====================================================================
   // 관계 정의
   // =====================================================================
 
@@ -240,7 +233,7 @@ export class PartnerAuditLog {
    * @returns {boolean} 시간 범위 내 여부
    */
   isWithinDateRange(startDate: Date, endDate: Date): boolean {
-    return this.created_at >= startDate && this.created_at <= endDate;
+    return this.createdAt >= startDate && this.createdAt <= endDate;
   }
 
   /**
@@ -277,7 +270,7 @@ export class PartnerAuditLog {
       changedFields: this.getChangedFields(),
       actorId: this.actor_id,
       ipAddress: this.ip_address,
-      createdAt: this.created_at,
+      createdAt: this.createdAt,
     };
   }
 }

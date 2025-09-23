@@ -1,26 +1,20 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
   JoinColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { User } from './user.entity';
 
 @Entity('user_sessions')
-@Index(['userId'], { where: 'deleted_at IS NULL' })
-@Index(['sessionTokenHash'], { where: 'deleted_at IS NULL' })
-@Index(['expiresAt'], { where: 'deleted_at IS NULL' })
-@Index(['lastAccessedAt'], { where: 'deleted_at IS NULL' })
-export class UserSession {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'uuid' })
+@Index(['userId'], { where: 'deletedAt IS NULL' })
+@Index(['sessionTokenHash'], { where: 'deletedAt IS NULL' })
+@Index(['expiresAt'], { where: 'deletedAt IS NULL' })
+@Index(['lastAccessedAt'], { where: 'deletedAt IS NULL' })
+export class UserSession extends BaseEntity {
+    @Column({ type: 'uuid' })
   userId: string;
 
   @Column({ type: 'text' })
@@ -53,16 +47,7 @@ export class UserSession {
   @Column({ type: 'timestamptz', default: () => 'now()' })
   lastAccessedAt: Date;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
   user: User;

@@ -1,12 +1,9 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum IpAccessControlType {
   WHITELIST = 'whitelist',
@@ -14,13 +11,10 @@ export enum IpAccessControlType {
 }
 
 @Entity('ip_access_control')
-@Index(['ipAddress'], { where: 'deleted_at IS NULL' })
-@Index(['ipRange'], { where: 'deleted_at IS NULL' })
-export class IpAccessControl {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'text' })
+@Index(['ipAddress'], { where: 'deletedAt IS NULL' })
+@Index(['ipRange'], { where: 'deletedAt IS NULL' })
+export class IpAccessControl extends BaseEntity {
+    @Column({ type: 'text' })
   name: string;
 
   @Column({ type: 'inet', nullable: true })
@@ -44,12 +38,4 @@ export class IpAccessControl {
   @Column({ type: 'uuid', nullable: true })
   createdBy: string;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date;
-}
+      }

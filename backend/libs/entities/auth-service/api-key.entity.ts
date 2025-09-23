@@ -1,18 +1,16 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   Index,
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum OwnerType {
   USER = 'user',
   PARTNER = 'partner',
   SYSTEM = 'system',
   SERVICE = 'service',
+  ADMIN = 'admin',
 }
 
 @Entity('api_keys')
@@ -21,9 +19,7 @@ export enum OwnerType {
 @Index(['expiresAt'])
 @Index(['lastUsedAt'])
 @Index(['scopes'])
-export class ApiKey {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+export class ApiKey extends BaseEntity {
 
   @Column({ 
     name: 'owner_type', 
@@ -65,15 +61,6 @@ export class ApiKey {
 
   @Column({ name: 'rate_limit_per_hour', type: 'integer', nullable: true })
   rateLimitPerHour: number | null;
-
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
 
   // 헬퍼 메서드들
   isExpired(): boolean {

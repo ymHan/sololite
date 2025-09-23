@@ -1,12 +1,9 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum AuditAction {
   CREATE = 'create',
@@ -22,25 +19,18 @@ export enum AuditAction {
 }
 
 @Entity('audit_logs')
-export class AuditLog {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'entity_type' })
-  @Index()
-  entityType: string; // 'device', 'model', 'firmware', etc.
+export class AuditLog extends BaseEntity {
+    @Column({ name: 'entity_type' })
+    entityType: string; // 'device', 'model', 'firmware', etc.
 
   @Column({ name: 'entity_id' })
-  @Index()
-  entityId: string;
+    entityId: string;
 
   @Column({ name: 'action', type: 'enum', enum: AuditAction })
-  @Index()
-  action: AuditAction;
+    action: AuditAction;
 
   @Column({ name: 'user_id', nullable: true })
-  @Index()
-  userId: string;
+    userId: string;
 
   @Column({ name: 'user_name', nullable: true })
   userName: string;
@@ -65,14 +55,4 @@ export class AuditLog {
 
   @Column({ name: 'metadata', type: 'jsonb', nullable: true })
   metadata: any;
-
-  @CreateDateColumn({ name: 'created_at' })
-  @Index()
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
 }

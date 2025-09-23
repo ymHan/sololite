@@ -1,12 +1,11 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   Index,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum MetricType {
   CPU_USAGE = 'cpu_usage',
@@ -27,11 +26,8 @@ export enum MetricType {
 @Index(['type'])
 @Index(['timestamp'])
 @Index(['createdAt'])
-export class Metric {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'server_id', type: 'uuid', nullable: true })
+export class Metric extends BaseEntity {
+    @Column({ name: 'server_id', type: 'uuid', nullable: true })
   serverId: string;
 
   @Column({ name: 'stream_id', type: 'uuid', nullable: true })
@@ -52,10 +48,7 @@ export class Metric {
   @Column({ type: 'timestamp' })
   timestamp: Date;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  // Relations
+    // Relations
   @ManyToOne('WowzaServer', 'metrics')
   @JoinColumn({ name: 'server_id' })
   server: any;

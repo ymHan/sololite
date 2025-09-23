@@ -11,10 +11,10 @@ import {
   HttpStatus,
   HttpCode,
 } from '@nestjs/common';
-import { ApiKeyService } from '../../../libs/shared/services/api-key.service';
-import { ApiKeyGuard, ApiKeyMetadata } from '../../../libs/shared/guards/api-key.guard';
-import { RequireApiKey, RequirePartnerApiKey } from '../../../libs/shared/decorators/api-key.decorator';
-import { OwnerType } from '../../../libs/entities/auth-service/api-key.entity';
+import { ApiKeyService } from '@libs/shared';
+import { ApiKeyGuard, ApiKeyMetadata } from '@libs/shared';
+import { RequireApiKey, RequirePartnerApiKey } from '@libs/shared';
+import { OwnerType } from '@libs/entities/auth-service';
 
 export interface CreateApiKeyDto {
   ownerType: OwnerType;

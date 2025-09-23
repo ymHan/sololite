@@ -1,12 +1,9 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   Index,
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 /**
  * 관리자 사용자 엔티티
@@ -21,9 +18,7 @@ import {
 @Index(['username'], { unique: true })
 @Index(['role'])
 @Index(['isActive'])
-export class AdminUser {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+export class AdminUser extends BaseEntity {
 
   @Column({ type: 'varchar', length: 100, unique: true })
   username: string;
@@ -64,13 +59,4 @@ export class AdminUser {
 
   @Column({ type: 'uuid', nullable: true })
   updatedBy: string;
-
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date;
 }

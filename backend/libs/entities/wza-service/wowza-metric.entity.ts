@@ -1,18 +1,15 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('wowza_metric')
 @Index(['nodeId', 'collectedAt'], { where: 'node_id IS NOT NULL' })
 @Index(['health'], { where: 'health IS DISTINCT FROM \'ok\'' })
-export class WowzaMetricEntity {
-  @PrimaryGeneratedColumn('bigint')
-  id: number;
-
-  @Column({ type: 'bigint' })
+export class WowzaMetricEntity extends BaseEntity {
+    @Column({ type: 'bigint' })
   nodeId: number;
 
   @Column({ type: 'timestamptz' })

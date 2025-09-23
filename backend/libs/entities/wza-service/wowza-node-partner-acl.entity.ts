@@ -1,11 +1,12 @@
 import {
   Entity,
   PrimaryColumn,
-  Column,
+  Column
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('wowza_node_partner_acl')
-export class WowzaNodePartnerAclEntity {
+export class WowzaNodePartnerAclEntity extends BaseEntity {
   @PrimaryColumn({ type: 'bigint' })
   nodeId: number;
 

@@ -1,27 +1,21 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   Index,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('route_metrics')
 @Index(['routeId'])
 @Index(['timestamp'])
-export class RouteMetric {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'route_id', type: 'uuid' })
-  @Index()
-  routeId: string;
+export class RouteMetric extends BaseEntity {
+    @Column({ name: 'route_id', type: 'uuid' })
+    routeId: string;
 
   @Column({ name: 'timestamp', type: 'timestamp' })
-  @Index()
-  timestamp: Date;
+    timestamp: Date;
 
   @Column({ name: 'bitrate', type: 'integer' })
   bitrate: number;
@@ -44,10 +38,7 @@ export class RouteMetric {
   @Column({ name: 'last_activity', type: 'timestamp' })
   lastActivity: Date;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  // Relations
+    // Relations
   @ManyToOne('MediaRoute', 'metrics')
   @JoinColumn({ name: 'route_id' })
   route: any;

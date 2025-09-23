@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { join } from 'path';
+import { GrpcClientService } from './client';
 
 @Module({
   imports: [
@@ -108,8 +109,29 @@ import { join } from 'path';
         }),
         inject: [ConfigService],
       },
+      {
+        name: 'MEDIA_ROUTER_SERVICE',
+        imports: [ConfigModule],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.GRPC,
+          options: {
+            package: 'media_router',
+            protoPath: join(process.cwd(), 'dist/libs/proto/media-router-service/media-router.proto'),
+            url: configService.get('MEDIA_ROUTER_SERVICE_URL', 'localhost:50056'),
+            loader: {
+              keepCase: true,
+              longs: String,
+              enums: String,
+              defaults: true,
+              oneofs: true,
+            },
+          },
+        }),
+        inject: [ConfigService],
+      },
     ]),
   ],
-  exports: [ClientsModule],
+  providers: [GrpcClientService],
+  exports: [ClientsModule, GrpcClientService],
 })
 export class GrpcModule {}

@@ -1,8 +1,11 @@
-import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity, PrimaryColumn, Column, ManyToOne, JoinColumn
+} from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { WowzaNode } from './wowza-node.entity';
 
 @Entity('wowza_app_metric')
-export class WowzaAppMetric {
+export class WowzaAppMetric extends BaseEntity {
   @PrimaryColumn({ type: 'bigint' })
   node_id: number;
 

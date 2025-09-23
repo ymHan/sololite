@@ -1,12 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity, Column, ManyToOne, JoinColumn
+} from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { WowzaNode } from './wowza-node.entity';
 
 @Entity('wowza_metric')
-export class WowzaMetric {
-  @PrimaryGeneratedColumn('increment')
-  id: number;
-
-  @Column({ type: 'bigint' })
+export class WowzaMetric extends BaseEntity {
+    @Column({ type: 'bigint' })
   node_id: number;
 
   @Column({ type: 'timestamp with time zone' })

@@ -1,18 +1,14 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('job_outputs', { schema: 'basic' })
 @Index(['jobId', 'kind'], { where: 'job_id IS NOT NULL' })
-export class JobOutputEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'uuid' })
+export class JobOutputEntity extends BaseEntity {
+    @Column({ type: 'uuid' })
   jobId: string;
 
   @Column({ type: 'text' })
@@ -24,6 +20,4 @@ export class JobOutputEntity {
   @Column({ type: 'jsonb', nullable: true })
   meta: any;
 
-  @CreateDateColumn()
-  createdAt: Date;
-}
+  }

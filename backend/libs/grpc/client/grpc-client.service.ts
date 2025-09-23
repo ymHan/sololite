@@ -25,7 +25,7 @@ export class GrpcClientService implements OnModuleInit, OnModuleDestroy {
     this.adminService = this.adminClient.getService('AdminService');
     this.cameraService = this.cameraClient.getService('CameraService');
     this.partnerService = this.partnerClient.getService('PartnerService');
-    this.bullmqService = this.bullmqClient.getService('BullmqService');
+    this.bullmqService = this.bullmqClient.getService('BullMQService');
     this.mediaRouterService = this.mediaRouterClient.getService('MediaRouterService');
   }
 

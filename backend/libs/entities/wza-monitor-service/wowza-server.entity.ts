@@ -1,13 +1,10 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   Index,
-  OneToMany,
+  OneToMany
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum ServerStatus {
   ONLINE = 'online',
@@ -20,11 +17,8 @@ export enum ServerStatus {
 @Index(['status'])
 @Index(['isActive'])
 @Index(['createdAt'])
-export class WowzaServer {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'varchar', length: 255 })
+export class WowzaServer extends BaseEntity {
+    @Column({ type: 'varchar', length: 255 })
   name: string;
 
   @Column({ type: 'varchar', length: 255 })
@@ -58,16 +52,7 @@ export class WowzaServer {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @OneToMany('Stream', 'server')
   streams: any[];
 

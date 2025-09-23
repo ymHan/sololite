@@ -1,12 +1,9 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  OneToMany,
+  OneToMany
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { CameraCredential } from './camera-credential.entity';
 
 export enum DeviceStatus {
@@ -16,11 +13,8 @@ export enum DeviceStatus {
 }
 
 @Entity('cameras')
-export class Camera {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'partner_id', type: 'uuid' })
+export class Camera extends BaseEntity {
+    @Column({ name: 'partner_id', type: 'uuid' })
   partnerId: string;
 
   @Column({ name: 'camera_key', type: 'text', unique: true })
@@ -35,16 +29,7 @@ export class Camera {
   @Column({ type: 'text', nullable: true })
   note: string | null;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  // Relations
+        // Relations
   @OneToMany(() => CameraCredential, (credential) => credential.camera)
   credentials: CameraCredential[];
 }

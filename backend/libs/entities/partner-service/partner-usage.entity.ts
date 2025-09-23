@@ -1,15 +1,13 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
   ManyToOne,
   JoinColumn,
   Index,
   Unique,
-  BeforeUpdate,
+  BeforeUpdate
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Partner } from './partner.entity';
 
 /**
@@ -25,15 +23,12 @@ import { Partner } from './partner.entity';
 @Index(['month']) // 월별 사용량 조회 최적화
 @Index(['partner_id', 'month']) // 파트너별 월별 사용량 조회 최적화
 @Unique(['partner_id', 'month']) // 파트너별 월별 사용량은 유일해야 함
-export class PartnerUsage {
+export class PartnerUsage extends BaseEntity {
   /**
    * 사용량 고유 식별자 (UUID)
    * @example "550e8400-e29b-41d4-a716-446655440000"
    */
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  /**
+    /**
    * 파트너 ID (FK)
    * @example "550e8400-e29b-41d4-a716-446655440001"
    */
@@ -72,17 +67,11 @@ export class PartnerUsage {
    * 생성 시각
    * @example "2024-01-01T00:00:00.000Z"
    */
-  @CreateDateColumn({ type: 'timestamptz' })
-  created_at: Date;
-
-  /**
+    /**
    * 수정 시각 (트리거로 자동 갱신)
    * @example "2024-01-01T00:00:00.000Z"
    */
-  @UpdateDateColumn({ type: 'timestamptz' })
-  updated_at: Date;
-
-  // =====================================================================
+    // =====================================================================
   // 관계 정의
   // =====================================================================
 
@@ -258,6 +247,6 @@ export class PartnerUsage {
    */
   @BeforeUpdate()
   updateTimestamp(): void {
-    this.updated_at = new Date();
+    this.updatedAt = new Date();
   }
 }

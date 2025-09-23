@@ -1,13 +1,10 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   OneToMany,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 // import { Device } from './device.entity';
 // import { ModelCapabilities } from './model-capabilities.entity';
 // import { Firmware } from './firmware.entity';
@@ -22,11 +19,8 @@ export enum MountType {
 @Entity('models')
 @Index(['vendor'])
 @Index(['modelCode'])
-export class Model {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'text' })
+export class Model extends BaseEntity {
+    @Column({ type: 'text' })
   vendor: string;
 
   @Column({ type: 'text', nullable: true })
@@ -99,16 +93,7 @@ export class Model {
   @Column({ type: 'int', nullable: true })
   totalBwMbps: number;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @OneToMany('Device', 'model')
   devices: any[];
 

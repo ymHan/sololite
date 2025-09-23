@@ -1,4 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import {
+  Entity, Column, OneToMany
+} from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { WowzaMetric } from './wowza-metric.entity';
 import { WowzaMetricLatest } from './wowza-metric-latest.entity';
 import { WowzaAppMetric } from './wowza-app-metric.entity';
@@ -6,11 +9,8 @@ import { WowzaAppMetricLatest } from './wowza-app-metric-latest.entity';
 import { WowzaNodePartnerAcl } from './wowza-node-partner-acl.entity';
 
 @Entity('wowza_node')
-export class WowzaNode {
-  @PrimaryGeneratedColumn('increment')
-  id: number;
-
-  @Column({ type: 'text' })
+export class WowzaNode extends BaseEntity {
+    @Column({ type: 'text' })
   name: string;
 
   @Column({ type: 'inet' })
@@ -37,13 +37,7 @@ export class WowzaNode {
   @Column({ type: 'integer', default: 0 })
   weight_bias: number;
 
-  @CreateDateColumn({ type: 'timestamp with time zone' })
-  created_at: Date;
-
-  @UpdateDateColumn({ type: 'timestamp with time zone' })
-  updated_at: Date;
-
-  @Column({ type: 'timestamp with time zone', nullable: true })
+      @Column({ type: 'timestamp with time zone', nullable: true })
   last_seen: Date;
 
   @Column({ type: 'boolean', default: false })

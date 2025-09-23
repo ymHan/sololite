@@ -1,19 +1,15 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('job_logs', { schema: 'basic' })
 @Index(['jobId', 'at'], { where: 'at IS NOT NULL' })
 @Index(['level'], { where: 'level IS NOT NULL' })
-export class JobLogEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'uuid' })
+export class JobLogEntity extends BaseEntity {
+    @Column({ type: 'uuid' })
   jobId: string;
 
   @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
@@ -34,6 +30,4 @@ export class JobLogEntity {
   @Column({ type: 'jsonb', nullable: true })
   context: any;
 
-  @CreateDateColumn()
-  createdAt: Date;
-}
+  }

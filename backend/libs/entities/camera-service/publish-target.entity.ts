@@ -1,13 +1,10 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
   ManyToOne,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 // import { Device } from './device.entity';
 
 export enum PublishProtocol {
@@ -18,13 +15,9 @@ export enum PublishProtocol {
 }
 
 @Entity('publish_targets')
-export class PublishTarget {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'device_id' })
-  @Index()
-  deviceId: string;
+export class PublishTarget extends BaseEntity {
+    @Column({ name: 'device_id' })
+    deviceId: string;
 
   @Column({ name: 'target_name' })
   targetName: string;
@@ -68,16 +61,7 @@ export class PublishTarget {
   @Column({ name: 'connection_status', default: 'disconnected' })
   connectionStatus: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne('Device', 'publishTargets', {
     nullable: false,
     onDelete: 'CASCADE',

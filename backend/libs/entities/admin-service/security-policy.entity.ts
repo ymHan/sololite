@@ -1,12 +1,12 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity, Column, ManyToOne, JoinColumn
+} from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Admin } from './admin.entity';
 
 @Entity('security_policies')
-export class SecurityPolicy {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'varchar', length: 100, unique: true })
+export class SecurityPolicy extends BaseEntity {
+    @Column({ type: 'varchar', length: 100, unique: true })
   name: string;
 
   @Column({ type: 'text', nullable: true })
@@ -24,13 +24,7 @@ export class SecurityPolicy {
   @Column({ type: 'uuid', nullable: true })
   createdById?: string;
 
-  @CreateDateColumn({ type: 'timestamptz' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: 'timestamptz' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ type: 'timestamptz', nullable: true })
+      @DeleteDateColumn({ type: 'timestamptz', nullable: true })
   deletedAt?: Date;
 
   // Relations

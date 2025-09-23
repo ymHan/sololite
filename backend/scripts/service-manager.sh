@@ -117,6 +117,14 @@ start_prod() {
     echo -e "${GREEN}🚀 SoloLite API 서비스들을 프로덕션 모드로 시작합니다...${NC}"
     echo -e "${BLUE}📋 환경: ${NODE_ENV:-production}${NC}"
     
+    # 환경변수 로드
+    if [ -f ".env.local" ]; then
+        echo -e "${YELLOW}📄 환경변수 로드: .env.local${NC}"
+        set -a
+        source .env.local
+        set +a
+    fi
+    
     create_pid_dir
     create_log_dir
     
@@ -132,14 +140,14 @@ start_prod() {
         echo -e "${BLUE}🔧 API ${service^} Service 시작 중... (포트: $port)${NC}"
         
         case $service in
-            gateway) pnpm run start:gateway > logs/gateway.log 2>&1 & echo $! > .pids/gateway.pid ;;
-            auth) pnpm run start:auth > logs/auth.log 2>&1 & echo $! > .pids/auth.pid ;;
-            admin) pnpm run start:admin > logs/admin.log 2>&1 & echo $! > .pids/admin.pid ;;
-            camera) pnpm run start:camera > logs/camera.log 2>&1 & echo $! > .pids/camera.pid ;;
-            partner) pnpm run start:partner > logs/partner.log 2>&1 & echo $! > .pids/partner.pid ;;
-            wza-monitor) pnpm run start:wza-monitor > logs/wza-monitor.log 2>&1 & echo $! > .pids/wza-monitor.pid ;;
-            bullmq) pnpm run start:bullmq > logs/bullmq.log 2>&1 & echo $! > .pids/bullmq.pid ;;
-            media-router) pnpm run start:media-router > logs/media-router.log 2>&1 & echo $! > .pids/media-router.pid ;;
+            gateway) env $(grep -v '^#' .env.local | xargs) node dist/apps/api-gateway/main.js > logs/gateway.log 2>&1 & echo $! > .pids/gateway.pid ;;
+            auth) env $(grep -v '^#' .env.local | xargs) node dist/apps/api-auth/main.js > logs/auth.log 2>&1 & echo $! > .pids/auth.pid ;;
+            admin) env $(grep -v '^#' .env.local | xargs) node dist/apps/api-admin/main.js > logs/admin.log 2>&1 & echo $! > .pids/admin.pid ;;
+            camera) env $(grep -v '^#' .env.local | xargs) node dist/apps/api-camera/main.js > logs/camera.log 2>&1 & echo $! > .pids/camera.pid ;;
+            partner) env $(grep -v '^#' .env.local | xargs) node dist/apps/api-partner/main.js > logs/partner.log 2>&1 & echo $! > .pids/partner.pid ;;
+            wza-monitor) env $(grep -v '^#' .env.local | xargs) node dist/apps/api-wza-monitor/main.js > logs/wza-monitor.log 2>&1 & echo $! > .pids/wza-monitor.pid ;;
+            bullmq) env $(grep -v '^#' .env.local | xargs) node dist/apps/api-bullmq/main.js > logs/bullmq.log 2>&1 & echo $! > .pids/bullmq.pid ;;
+            media-router) env $(grep -v '^#' .env.local | xargs) node dist/apps/api-media-router/main.js > logs/media-router.log 2>&1 & echo $! > .pids/media-router.pid ;;
         esac
         
         sleep 3

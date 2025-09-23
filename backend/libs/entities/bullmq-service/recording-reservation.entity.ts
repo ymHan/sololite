@@ -1,14 +1,11 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
   OneToMany,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum ReservationStatus {
   WAITING = 'waiting',
@@ -21,11 +18,8 @@ export enum ReservationStatus {
 }
 
 @Entity('recording_reservations')
-export class RecordingReservation {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'partner_id', type: 'uuid' })
+export class RecordingReservation extends BaseEntity {
+    @Column({ name: 'partner_id', type: 'uuid' })
   partnerId: string;
 
   @Column({ name: 'channel_key', type: 'varchar', length: 100 })
@@ -58,16 +52,7 @@ export class RecordingReservation {
   @Column({ name: 'updated_by', type: 'uuid', nullable: true })
   updatedBy: string | null;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  // Relations
+        // Relations
   @ManyToOne('Channel', 'reservations', { nullable: false })
   @JoinColumn({ name: 'channel_key', referencedColumnName: 'channelKey' })
   channel: any;

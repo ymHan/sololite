@@ -1,16 +1,11 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
+  Column
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('audit_logs')
-export class AuditLog {
-  @PrimaryGeneratedColumn()
-  id: number;
+export class AuditLog extends BaseEntity {
 
   @Column({ name: 'actor_type', type: 'text' })
   actorType: string;
@@ -30,12 +25,4 @@ export class AuditLog {
   @Column({ type: 'jsonb', nullable: true })
   meta: Record<string, any> | null;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-}
+      }

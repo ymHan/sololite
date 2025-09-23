@@ -1,21 +1,15 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Admin } from './admin.entity';
 
 @Entity('admin_api_keys')
-export class AdminApiKey {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'admin_id', type: 'uuid' })
+export class AdminApiKey extends BaseEntity {
+    @Column({ name: 'admin_id', type: 'uuid' })
   adminId: string;
 
   @Column({ type: 'varchar', length: 100 })
@@ -45,16 +39,7 @@ export class AdminApiKey {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  // Relations
+        // Relations
   @ManyToOne(() => Admin, (admin) => admin.apiKeys)
   @JoinColumn({ name: 'admin_id' })
   admin: Admin;

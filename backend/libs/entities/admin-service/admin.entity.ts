@@ -1,14 +1,11 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
   JoinColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum AdminStatus {
   PENDING = 'pending',
@@ -19,14 +16,11 @@ export enum AdminStatus {
 }
 
 @Entity('admins')
-@Index(['email'], { where: 'deleted_at IS NULL' })
-@Index(['status'], { where: 'deleted_at IS NULL' })
-@Index(['lastLoginAt'], { where: 'deleted_at IS NULL' })
-export class Admin {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'citext', unique: true })
+@Index(['email'], { where: 'deletedAt IS NULL' })
+@Index(['status'], { where: 'deletedAt IS NULL' })
+@Index(['lastLoginAt'], { where: 'deletedAt IS NULL' })
+export class Admin extends BaseEntity {
+    @Column({ type: 'citext', unique: true })
   email: string;
 
   @Column({ type: 'varchar', length: 100 })
@@ -81,16 +75,7 @@ export class Admin {
   @Column({ type: 'timestamptz', nullable: true })
   approvedAt: Date;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne(() => Admin, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'createdBy' })
   creator: Admin;

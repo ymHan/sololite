@@ -1,18 +1,12 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
+  Column
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('queue_settings')
-export class QueueSettings {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'queue_name', type: 'varchar', length: 100, unique: true })
+export class QueueSettings extends BaseEntity {
+    @Column({ name: 'queue_name', type: 'varchar', length: 100, unique: true })
   queueName: string;
 
   @Column({ name: 'max_concurrency', type: 'integer', default: 1 })
@@ -33,12 +27,4 @@ export class QueueSettings {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-}
+      }

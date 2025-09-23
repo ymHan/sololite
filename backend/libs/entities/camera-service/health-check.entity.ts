@@ -1,13 +1,10 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
   ManyToOne,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 // import { Device } from './device.entity';
 
 export enum HealthCheckType {
@@ -21,13 +18,9 @@ export enum HealthCheckType {
 }
 
 @Entity('health_checks')
-export class HealthCheck {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'device_id' })
-  @Index()
-  deviceId: string;
+export class HealthCheck extends BaseEntity {
+    @Column({ name: 'device_id' })
+    deviceId: string;
 
   @Column({ name: 'check_type', type: 'enum', enum: HealthCheckType })
   checkType: HealthCheckType;
@@ -62,16 +55,7 @@ export class HealthCheck {
   @Column({ name: 'is_enabled', default: true })
   isEnabled: boolean;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne('Device', 'healthChecks', {
     nullable: false,
     onDelete: 'CASCADE',

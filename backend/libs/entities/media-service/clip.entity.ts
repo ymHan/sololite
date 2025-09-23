@@ -1,25 +1,19 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
   OneToMany,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Video } from './video.entity';
 import { Thumbnail } from './thumbnail.entity';
 import { SpriteIndex } from './sprite-index.entity';
 import { VideoStatus } from './video.entity';
 
 @Entity('clips')
-export class Clip {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'video_id', type: 'uuid' })
+export class Clip extends BaseEntity {
+    @Column({ name: 'video_id', type: 'uuid' })
   videoId: string;
 
   @Column({ name: 'start_time_seconds', type: 'integer' })
@@ -37,16 +31,7 @@ export class Clip {
   @Column({ type: 'enum', enum: VideoStatus, default: VideoStatus.PROCESSING })
   status: VideoStatus;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  @Column({ name: 'created_by', type: 'uuid', nullable: true })
+        @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdBy: string | null;
 
   @Column({ name: 'updated_by', type: 'uuid', nullable: true })

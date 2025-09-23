@@ -192,7 +192,7 @@ export class PartnerService {
 
     const [settings, total] = await this.settingReadRepository.findAndCount({
       where: { partner_id: partnerId },
-      order: { created_at: 'DESC' },
+      order: { createdAt: 'DESC' },
       skip: (page - 1) * limit,
       take: limit,
     });
@@ -217,7 +217,7 @@ export class PartnerService {
 
     const [permissions, total] = await this.permissionReadRepository.findAndCount({
       where: { partner_id: partnerId },
-      order: { created_at: 'DESC' },
+      order: { createdAt: 'DESC' },
       skip: (page - 1) * limit,
       take: limit,
     });

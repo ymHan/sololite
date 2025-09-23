@@ -1,22 +1,16 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   Index,
-  OneToMany,
+  OneToMany
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('channels')
-@Index(['partnerId'], { where: 'deleted_at IS NULL' })
-@Index(['channelKey'], { where: 'deleted_at IS NULL' })
-export class Channel {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'partner_id', type: 'uuid' })
+@Index(['partnerId'], { where: 'deletedAt IS NULL' })
+@Index(['channelKey'], { where: 'deletedAt IS NULL' })
+export class Channel extends BaseEntity {
+    @Column({ name: 'partner_id', type: 'uuid' })
   partnerId: string;
 
   @Column({ name: 'channel_key', type: 'varchar', length: 100, unique: true })
@@ -28,16 +22,7 @@ export class Channel {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @OneToMany('RecordingReservation', 'channel')
   reservations: any[];
 }

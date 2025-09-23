@@ -1,13 +1,10 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
   ManyToOne,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
-  Index,
+  Index
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 // import { Device } from './device.entity';
 
 export enum NetIfType {
@@ -17,13 +14,9 @@ export enum NetIfType {
 }
 
 @Entity('network_interfaces')
-export class NetworkInterface {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'device_id' })
-  @Index()
-  deviceId: string;
+export class NetworkInterface extends BaseEntity {
+    @Column({ name: 'device_id' })
+    deviceId: string;
 
   @Column({ name: 'interface_name' })
   interfaceName: string;
@@ -61,16 +54,7 @@ export class NetworkInterface {
   @Column({ name: 'last_seen_at', nullable: true })
   lastSeenAt: Date;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne('Device', 'networkInterfaces', {
     nullable: false,
     onDelete: 'CASCADE',

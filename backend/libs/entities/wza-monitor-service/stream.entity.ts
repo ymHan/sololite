@@ -1,15 +1,12 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   Index,
   ManyToOne,
   OneToMany,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum StreamStatus {
   ACTIVE = 'active',
@@ -22,11 +19,8 @@ export enum StreamStatus {
 @Index(['serverId'])
 @Index(['status'])
 @Index(['createdAt'])
-export class Stream {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'server_id', type: 'uuid' })
+export class Stream extends BaseEntity {
+    @Column({ name: 'server_id', type: 'uuid' })
   serverId: string;
 
   @Column({ type: 'varchar', length: 255 })
@@ -72,16 +66,7 @@ export class Stream {
   @Column({ name: 'is_recording', type: 'boolean', default: false })
   isRecording: boolean;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
-
-  // Relations
+        // Relations
   @ManyToOne('WowzaServer', 'streams')
   @JoinColumn({ name: 'server_id' })
   server: any;

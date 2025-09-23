@@ -18,9 +18,9 @@ export interface ApiKeyValidationResult {
 @Injectable()
 export class ApiKeyService {
   constructor(
-    @InjectRepository(ApiKey)
+    @InjectRepository(ApiKey, 'write')
     private readonly apiKeyRepository: Repository<ApiKey>,
-    @InjectRepository(Partner)
+    @InjectRepository(Partner, 'write')
     private readonly partnerRepository: Repository<Partner>,
   ) {}
 

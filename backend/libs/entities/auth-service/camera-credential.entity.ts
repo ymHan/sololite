@@ -1,13 +1,10 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Camera } from './camera.entity';
 
 export enum CredentialStatus {
@@ -17,11 +14,8 @@ export enum CredentialStatus {
 }
 
 @Entity('camera_credentials')
-export class CameraCredential {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'camera_id', type: 'uuid' })
+export class CameraCredential extends BaseEntity {
+    @Column({ name: 'camera_id', type: 'uuid' })
   cameraId: string;
 
   @Column({ type: 'text' })
@@ -42,16 +36,7 @@ export class CameraCredential {
   @Column({ name: 'wowza_synced_at', type: 'timestamptz', nullable: true })
   wowzaSyncedAt: Date | null;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  // Relations
+        // Relations
   @ManyToOne(() => Camera, (camera) => camera.credentials)
   @JoinColumn({ name: 'camera_id' })
   camera: Camera;

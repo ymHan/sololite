@@ -1,27 +1,21 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   Index,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('stream_metrics')
 @Index(['streamId'])
 @Index(['timestamp'])
-export class StreamMetric {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'stream_id', type: 'uuid' })
-  @Index()
-  streamId: string;
+export class StreamMetric extends BaseEntity {
+    @Column({ name: 'stream_id', type: 'uuid' })
+    streamId: string;
 
   @Column({ name: 'timestamp', type: 'timestamp' })
-  @Index()
-  timestamp: Date;
+    timestamp: Date;
 
   @Column({ name: 'bitrate', type: 'integer' })
   bitrate: number;
@@ -44,10 +38,7 @@ export class StreamMetric {
   @Column({ name: 'last_activity', type: 'timestamp' })
   lastActivity: Date;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  // Relations
+    // Relations
   @ManyToOne('MediaStream', 'metrics')
   @JoinColumn({ name: 'stream_id' })
   stream: any;

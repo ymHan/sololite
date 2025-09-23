@@ -1,12 +1,11 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   Index,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum LogLevel {
   INFO = 'info',
@@ -19,36 +18,27 @@ export enum LogLevel {
 @Index(['routeId'])
 @Index(['level'])
 @Index(['timestamp'])
-export class RouteLog {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'route_id', type: 'uuid' })
-  @Index()
-  routeId: string;
+export class RouteLog extends BaseEntity {
+    @Column({ name: 'route_id', type: 'uuid' })
+    routeId: string;
 
   @Column({ 
     name: 'level', 
     type: 'enum', 
     enum: LogLevel 
   })
-  @Index()
-  level: LogLevel;
+    level: LogLevel;
 
   @Column({ name: 'message', type: 'text' })
   message: string;
 
   @Column({ name: 'timestamp', type: 'timestamp' })
-  @Index()
-  timestamp: Date;
+    timestamp: Date;
 
   @Column({ name: 'metadata', type: 'jsonb', nullable: true })
   metadata?: Record<string, any>;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  // Relations
+    // Relations
   @ManyToOne('MediaRoute', 'logs')
   @JoinColumn({ name: 'route_id' })
   route: any;

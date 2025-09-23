@@ -1,8 +1,11 @@
-import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity, PrimaryColumn, Column, ManyToOne, JoinColumn
+} from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { WowzaNode } from './wowza-node.entity';
 
 @Entity('wowza_metric_latest')
-export class WowzaMetricLatest {
+export class WowzaMetricLatest extends BaseEntity {
   @PrimaryColumn({ type: 'bigint' })
   node_id: number;
 
@@ -43,7 +46,7 @@ export class WowzaMetricLatest {
   router_score: number;
 
   @Column({ type: 'timestamp with time zone', default: () => 'now()' })
-  updated_at: Date;
+  updatedAt: Date;
 
   // 확장된 메트릭 필드들
   @Column({ type: 'numeric', precision: 5, scale: 2, nullable: true })

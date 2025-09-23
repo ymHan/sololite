@@ -1,15 +1,12 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   Index,
   ManyToOne,
   OneToMany,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 export enum StreamStatus {
   CREATED = 'created',
@@ -32,23 +29,18 @@ export enum StreamType {
 @Index(['status'])
 @Index(['type'])
 @Index(['createdAt'])
-export class MediaStream {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'name', type: 'varchar', length: 255 })
+export class MediaStream extends BaseEntity {
+    @Column({ name: 'name', type: 'varchar', length: 255 })
   name: string;
 
   @Column({ name: 'description', type: 'text', nullable: true })
   description?: string;
 
   @Column({ name: 'camera_id', type: 'uuid' })
-  @Index()
-  cameraId: string;
+    cameraId: string;
 
   @Column({ name: 'route_id', type: 'uuid', nullable: true })
-  @Index()
-  routeId?: string;
+    routeId?: string;
 
   @Column({ 
     name: 'type', 
@@ -97,15 +89,6 @@ export class MediaStream {
 
   @Column({ name: 'tags', type: 'text', array: true, nullable: true })
   tags?: string[];
-
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at', nullable: true })
-  deletedAt?: Date;
 
   // Relations
   @ManyToOne('MediaRoute', 'streams')

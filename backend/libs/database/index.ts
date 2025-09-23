@@ -8,4 +8,3 @@ export * from './bullmq-database.module';
 export * from './camera-database.module';
 export * from './wza-monitor-database.module';
 export * from './repositories';
-export * from './migrations';

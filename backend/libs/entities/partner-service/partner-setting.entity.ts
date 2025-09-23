@@ -1,16 +1,13 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
   JoinColumn,
   Index,
   Unique,
-  BeforeUpdate,
+  BeforeUpdate
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Partner } from './partner.entity';
 
 /**
@@ -24,17 +21,14 @@ import { Partner } from './partner.entity';
 @Entity('partner_settings')
 @Index(['partner_id']) // 파트너별 설정 조회 최적화
 @Index(['setting_key']) // 설정 키별 조회 최적화
-@Index(['deleted_at']) // soft delete 조회 최적화
+@Index(['deletedAt']) // soft delete 조회 최적화
 @Unique(['partner_id', 'setting_key']) // 파트너별 설정 키는 유일해야 함
-export class PartnerSetting {
+export class PartnerSetting extends BaseEntity {
   /**
    * 설정 고유 식별자 (UUID)
    * @example "550e8400-e29b-41d4-a716-446655440000"
    */
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  /**
+    /**
    * 파트너 ID (FK)
    * @example "550e8400-e29b-41d4-a716-446655440001"
    */
@@ -59,24 +53,15 @@ export class PartnerSetting {
    * 생성 시각
    * @example "2024-01-01T00:00:00.000Z"
    */
-  @CreateDateColumn({ type: 'timestamptz' })
-  created_at: Date;
-
-  /**
+    /**
    * 수정 시각 (트리거로 자동 갱신)
    * @example "2024-01-01T00:00:00.000Z"
    */
-  @UpdateDateColumn({ type: 'timestamptz' })
-  updated_at: Date;
-
-  /**
+    /**
    * soft delete 시각 (NULL=유효, 값 있음=삭제됨)
    * @example "2024-01-01T00:00:00.000Z"
    */
-  @DeleteDateColumn({ type: 'timestamptz' })
-  deleted_at: Date | null;
-
-  // =====================================================================
+    // =====================================================================
   // 관계 정의
   // =====================================================================
 
@@ -176,6 +161,6 @@ export class PartnerSetting {
    */
   @BeforeUpdate()
   updateTimestamp(): void {
-    this.updated_at = new Date();
+    this.updatedAt = new Date();
   }
 }

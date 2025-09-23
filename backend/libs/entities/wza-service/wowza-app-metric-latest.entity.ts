@@ -1,11 +1,12 @@
 import {
   Entity,
   PrimaryColumn,
-  Column,
+  Column
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 
 @Entity('wowza_app_metric_latest')
-export class WowzaAppMetricLatestEntity {
+export class WowzaAppMetricLatestEntity extends BaseEntity {
   @PrimaryColumn({ type: 'bigint' })
   nodeId: number;
 

@@ -1,21 +1,15 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  DeleteDateColumn,
   ManyToOne,
-  JoinColumn,
+  JoinColumn
 } from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Admin } from './admin.entity';
 
 @Entity('admin_sessions')
-export class AdminSession {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ name: 'admin_id', type: 'uuid' })
+export class AdminSession extends BaseEntity {
+    @Column({ name: 'admin_id', type: 'uuid' })
   adminId: string;
 
   @Column({ name: 'session_token_hash', type: 'text' })
@@ -24,10 +18,7 @@ export class AdminSession {
   @Column({ name: 'refresh_token_hash', type: 'text', nullable: true })
   refreshTokenHash?: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
-
-  @Column({ name: 'last_seen_at', type: 'timestamptz' })
+    @Column({ name: 'last_seen_at', type: 'timestamptz' })
   lastSeenAt: Date;
 
   @Column({ name: 'expires_at', type: 'timestamptz' })
@@ -54,13 +45,7 @@ export class AdminSession {
   @Column({ name: 'device_fingerprint', type: 'text', nullable: true })
   deviceFingerprint?: string;
 
-  @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date | null;
-
-  // Relations
+      // Relations
   @ManyToOne(() => Admin, (admin) => admin.sessions)
   @JoinColumn({ name: 'admin_id' })
   admin: Admin;

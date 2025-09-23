@@ -5,10 +5,10 @@ import {
   UseGuards,
   HttpStatus,
 } from '@nestjs/common';
-import { ApiKeyService } from '../../../libs/shared/services/api-key.service';
-import { ApiKeyGuard } from '../../../libs/shared/guards/api-key.guard';
-import { RequireApiKey, RequireSystemApiKey } from '../../../libs/shared/decorators/api-key.decorator';
-import { OwnerType } from '../../../libs/entities/auth-service/api-key.entity';
+import { ApiKeyService } from '@libs/shared';
+import { ApiKeyGuard } from '@libs/shared';
+import { RequireApiKey, RequireSystemApiKey } from '@libs/shared';
+import { OwnerType } from '@libs/entities/auth-service';
 
 export interface ApiKeyStatsQuery {
   ownerType?: OwnerType;

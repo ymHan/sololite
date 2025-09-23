@@ -1,4 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity, Column, ManyToOne, JoinColumn
+} from 'typeorm';
+import { BaseEntity } from '../../shared/entities/base.entity';
 import { Admin } from './admin.entity';
 
 export enum AccessType {
@@ -7,11 +10,8 @@ export enum AccessType {
 }
 
 @Entity('ip_access_control')
-export class IpAccessControl {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column({ type: 'inet' })
+export class IpAccessControl extends BaseEntity {
+    @Column({ type: 'inet' })
   ipAddress: string;
 
   @Column({ type: 'cidr', nullable: true })
@@ -36,13 +36,7 @@ export class IpAccessControl {
   @Column({ type: 'uuid', nullable: true })
   createdById?: string;
 
-  @CreateDateColumn({ type: 'timestamptz' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: 'timestamptz' })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ type: 'timestamptz', nullable: true })
+      @DeleteDateColumn({ type: 'timestamptz', nullable: true })
   deletedAt?: Date;
 
   // Relations
