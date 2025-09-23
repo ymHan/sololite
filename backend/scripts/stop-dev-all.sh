@@ -1,7 +1,7 @@
 #!/bin/bash
 # 개발용 모든 서비스 중지
 
-echo "🛑 SoliLite API 서비스들을 중지합니다..."
+echo "🛑 SoloLite API 서비스들을 중지합니다..."
 
 # nx 프로세스 중지
 echo "🧹 nx 프로세스 중지 중..."

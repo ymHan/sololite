@@ -1,7 +1,7 @@
 #!/bin/bash
 # 개발용 모든 서비스 중지 (개별 터미널 방식)
 
-echo "🛑 SoliLite API 서비스들을 중지합니다..."
+echo "🛑 SoloLite API 서비스들을 중지합니다..."
 echo ""
 echo "🎯 개별 터미널에서 실행 중인 서비스들을 중지하세요:"
 echo ""

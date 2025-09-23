@@ -1,7 +1,7 @@
 #!/bin/bash
 # 개발용 모든 서비스 한번에 시작 (실제 실행)
 
-echo "🚀 SoliLite API 서비스들을 개발 모드로 시작합니다..."
+echo "🚀 SoloLite API 서비스들을 개발 모드로 시작합니다..."
 echo "📋 환경: ${NODE_ENV:-development}"
 echo "💡 Hot Reload 활성화됨"
 echo ""

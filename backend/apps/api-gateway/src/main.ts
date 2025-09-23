@@ -22,8 +22,8 @@ async function bootstrap() {
 
   // Swagger 설정
   const config = new DocumentBuilder()
-    .setTitle('SoliLite API Gateway')
-    .setDescription('SoliLite 마이크로서비스 API Gateway 문서')
+    .setTitle('SoloLite API Gateway')
+    .setDescription('SoloLite 마이크로서비스 API Gateway 문서')
     .setVersion('1.0')
     .addTag('auth', '인증 관련 API')
     .addTag('health', '헬스체크 API')

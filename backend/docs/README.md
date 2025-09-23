@@ -1,6 +1,6 @@
-# SoliLite Documentation
+# SoloLite Documentation
 
-이 디렉토리는 SoliLite 프로젝트의 모든 문서를 포함합니다.
+이 디렉토리는 SoloLite 프로젝트의 모든 문서를 포함합니다.
 
 ## 📚 문서 목록
 

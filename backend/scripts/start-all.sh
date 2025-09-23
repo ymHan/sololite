@@ -1,7 +1,7 @@
 #!/bin/bash
 # 모든 서비스 시작 (PM2 방식)
 
-echo "🚀 SoliLite API 서비스들을 시작합니다..."
+echo "🚀 SoloLite API 서비스들을 시작합니다..."
 echo "📋 환경: ${NODE_ENV:-development}"
 
 # PM2로 시작

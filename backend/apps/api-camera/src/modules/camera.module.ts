@@ -18,6 +18,7 @@ import {
 import { CameraDatabaseModule } from '@libs/database';
 import { GrpcModule, GrpcServerModule } from '@libs/grpc';
 import { SagaModule } from '@libs/saga';
+import { ApiKeyModule } from '@libs/shared';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { SagaModule } from '@libs/saga';
     SagaModule,
     GrpcModule,
     GrpcServerModule,
+    ApiKeyModule,
     TypeOrmModule.forFeature([
       Model,
       Device,

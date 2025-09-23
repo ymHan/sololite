@@ -1,7 +1,7 @@
 #!/bin/bash
 # 모든 서비스 시작 (간단한 방식 - PM2 없음)
 
-echo "🚀 SoliLite API 서비스들을 시작합니다..."
+echo "🚀 SoloLite API 서비스들을 시작합니다..."
 echo "📋 환경: ${NODE_ENV:-development}"
 
 # 기존 프로세스 정리 함수

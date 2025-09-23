@@ -1,4 +1,4 @@
-# SoliLite 프로덕션 배포 가이드
+# SoloLite 프로덕션 배포 가이드
 
 ## 🚀 서버 정보
 - **서버명**: sl-v20-gateway-prd-01

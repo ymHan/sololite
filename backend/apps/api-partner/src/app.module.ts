@@ -7,7 +7,7 @@ import {
   jwtConfig,
   envValidation 
 } from '@libs/config';
-import { LoggerModule } from '@libs/shared';
+import { LoggerModule, ApiKeyModule } from '@libs/shared';
 import { GrpcModule, GrpcServerModule } from '@libs/grpc';
 import { PartnerDatabaseModule } from '@libs/database';
 import { SagaModule, SagaOrchestrator, ReadWriteSplitService } from '@libs/saga';
@@ -30,6 +30,7 @@ import { PartnerModule } from './modules/partner.module';
     GrpcServerModule,   // gRPC 서버 설정
     PartnerDatabaseModule, // partner_service 데이터베이스 연결
     SagaModule,         // Saga 패턴 (읽기/쓰기 분리)
+    ApiKeyModule,       // API 키 인증 모듈
     
     // 비즈니스 모듈들
     PartnerModule,      // Partner 비즈니스 로직

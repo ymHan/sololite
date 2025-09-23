@@ -1,6 +1,6 @@
-# SoliLite Scripts
+# SoloLite Scripts
 
-이 디렉토리는 SoliLite 프로젝트의 실행 스크립트들을 포함합니다.
+이 디렉토리는 SoloLite 프로젝트의 실행 스크립트들을 포함합니다.
 
 ## 📁 스크립트 목록
 

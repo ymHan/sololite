@@ -19,11 +19,13 @@ import {
   SagaOrchestrator,
   ReadWriteSplitService as SagaReadWriteSplit
 } from '@libs/saga';
-import { LoggerModule } from '@libs/shared';
+import { LoggerModule, ApiKeyModule } from '@libs/shared';
 import { GrpcModule, GrpcServerModule } from '@libs/grpc';
 
 // 로컬 모듈들
 import { AuthController } from './controllers/auth.controller';
+import { ApiKeyController } from './controllers/api-key.controller';
+import { ApiKeyMonitoringController } from './controllers/api-key-monitoring.controller';
 import { AuthService } from './services/auth.service';
 import { UserService } from './services/user.service';
 import { SessionService } from './services/session.service';
@@ -44,8 +46,9 @@ import { SessionService } from './services/session.service';
     AuthDatabaseModule, // auth_service 데이터베이스 연결
     LibAuthModule,      // JWT 인증 모듈
     SagaModule,         // Saga 패턴 (읽기/쓰기 분리)
+    ApiKeyModule,       // API 키 인증 모듈
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, ApiKeyController, ApiKeyMonitoringController],
   providers: [
     AuthService,
     UserService,

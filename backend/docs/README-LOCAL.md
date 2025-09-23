@@ -1,4 +1,4 @@
-# SoliLite Backend - 로컬 개발 가이드
+# SoloLite Backend - 로컬 개발 가이드
 
 ## 🚀 빠른 시작
 

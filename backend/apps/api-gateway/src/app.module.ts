@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ApiKeyModule } from '@libs/shared';
 
 // 로컬 모듈들
 import { AuthProxyController } from './controllers/auth-proxy.controller';
@@ -17,6 +18,7 @@ import { GatewayService } from './services/gateway.service';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ApiKeyModule, // API 키 인증 모듈
   ],
   controllers: [AuthProxyController, PartnerProxyController, AdminProxyController, BullMQProxyController, CameraProxyController, WzaMonitorProxyController, HealthController],
   providers: [

@@ -1,7 +1,7 @@
 #!/bin/bash
 # 모든 서비스 중지 (간단한 방식 - PM2 없음)
 
-echo "🛑 SoliLite API 서비스들을 중지합니다..."
+echo "🛑 SoloLite API 서비스들을 중지합니다..."
 
 # PID 파일이 있으면 해당 프로세스 종료
 if [ -f ".pids/gateway.pid" ]; then

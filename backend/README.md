@@ -1,4 +1,4 @@
-# SoliLite Backend
+# SoloLite Backend
 
 NestJS 기반의 마이크로서비스 아키텍처 백엔드 프로젝트입니다.
 
