@@ -1,0 +1,319 @@
+import { Injectable, UnauthorizedException, ForbiddenException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { ApiKey, OwnerType } from '../../entities/auth-service/api-key.entity';
+import { Partner } from '../../entities/partner-service/partner.entity';
+import * as crypto from 'crypto';
+
+export interface ApiKeyValidationResult {
+  isValid: boolean;
+  apiKey?: ApiKey;
+  partner?: Partner;
+  ownerType: OwnerType;
+  ownerId?: string;
+  scopes: string[];
+  error?: string;
+}
+
+@Injectable()
+export class ApiKeyService {
+  constructor(
+    @InjectRepository(ApiKey)
+    private readonly apiKeyRepository: Repository<ApiKey>,
+    @InjectRepository(Partner)
+    private readonly partnerRepository: Repository<Partner>,
+  ) {}
+
+  /**
+   * API 키 검증
+   * @param apiKeyValue - 검증할 API 키 값
+   * @param requiredScopes - 필요한 스코프 목록
+   * @param clientIp - 클라이언트 IP 주소
+   * @returns 검증 결과
+   */
+  async validateApiKey(
+    apiKeyValue: string,
+    requiredScopes: string[] = [],
+    clientIp?: string,
+  ): Promise<ApiKeyValidationResult> {
+    try {
+      // API 키 형식 검증
+      if (!this.isValidApiKeyFormat(apiKeyValue)) {
+        return {
+          isValid: false,
+          ownerType: OwnerType.USER,
+          scopes: [],
+          error: 'Invalid API key format',
+        };
+      }
+
+      // API 키에서 keyId 추출
+      const keyId = this.extractKeyId(apiKeyValue);
+      const keySecret = this.extractKeySecret(apiKeyValue);
+
+      if (!keyId || !keySecret) {
+        return {
+          isValid: false,
+          ownerType: OwnerType.USER,
+          scopes: [],
+          error: 'Invalid API key format',
+        };
+      }
+
+      // 데이터베이스에서 API 키 조회
+      const apiKey = await this.apiKeyRepository.findOne({
+        where: { keyId },
+        relations: [],
+      });
+
+      if (!apiKey) {
+        return {
+          isValid: false,
+          ownerType: OwnerType.USER,
+          scopes: [],
+          error: 'API key not found',
+        };
+      }
+
+      // 비밀 키 검증
+      if (!this.verifyKeySecret(keySecret, apiKey.keySecretHash)) {
+        return {
+          isValid: false,
+          ownerType: OwnerType.USER,
+          scopes: [],
+          error: 'Invalid API key',
+        };
+      }
+
+      // 활성 상태 및 만료 검증
+      if (!apiKey.isActiveAndNotExpired()) {
+        return {
+          isValid: false,
+          ownerType: apiKey.ownerType,
+          scopes: apiKey.scopes,
+          error: apiKey.isExpired() ? 'API key expired' : 'API key is inactive',
+        };
+      }
+
+      // 스코프 검증
+      if (requiredScopes.length > 0) {
+        const hasRequiredScopes = requiredScopes.every(scope =>
+          apiKey.hasScope(scope),
+        );
+        if (!hasRequiredScopes) {
+          return {
+            isValid: false,
+            apiKey,
+            ownerType: apiKey.ownerType,
+            ownerId: apiKey.ownerId,
+            scopes: apiKey.scopes,
+            error: 'Insufficient permissions',
+          };
+        }
+      }
+
+      // 사용량 업데이트 (비동기로 처리)
+      this.updateUsageStats(apiKey, clientIp).catch(console.error);
+
+      // 파트너 정보 조회 (파트너 타입인 경우)
+      let partner: Partner | undefined;
+      if (apiKey.ownerType === OwnerType.PARTNER && apiKey.ownerId) {
+        partner = await this.partnerRepository.findOne({
+          where: { id: apiKey.ownerId },
+        });
+      }
+
+      return {
+        isValid: true,
+        apiKey,
+        partner,
+        ownerType: apiKey.ownerType,
+        ownerId: apiKey.ownerId,
+        scopes: apiKey.scopes,
+      };
+    } catch (error) {
+      console.error('API key validation error:', error);
+      return {
+        isValid: false,
+        ownerType: OwnerType.USER,
+        scopes: [],
+        error: 'Internal validation error',
+      };
+    }
+  }
+
+  /**
+   * 파트너 API 키 검증 (레거시 지원)
+   * @param apiKey - 파트너 API 키
+   * @returns 파트너 정보
+   */
+  async validatePartnerApiKey(apiKey: string): Promise<Partner | null> {
+    try {
+      const partner = await this.partnerRepository.findOne({
+        where: { apiKey },
+      });
+
+      if (!partner || !partner.isActive) {
+        return null;
+      }
+
+      // API 키 만료 검증
+      if (partner.apiKeyExpiresAt && partner.apiKeyExpiresAt < new Date()) {
+        return null;
+      }
+
+      return partner;
+    } catch (error) {
+      console.error('Partner API key validation error:', error);
+      return null;
+    }
+  }
+
+  /**
+   * API 키 생성
+   * @param ownerType - 소유자 타입
+   * @param ownerId - 소유자 ID
+   * @param scopes - 스코프 목록
+   * @param name - API 키 이름
+   * @param expiresAt - 만료 시각
+   * @returns 생성된 API 키 정보
+   */
+  async createApiKey(
+    ownerType: OwnerType,
+    ownerId: string | null,
+    scopes: string[] = ['*'],
+    name?: string,
+    expiresAt?: Date,
+  ): Promise<{ apiKey: ApiKey; keyValue: string }> {
+    const keyId = this.generateKeyId();
+    const keySecret = this.generateKeySecret();
+    const keySecretHash = this.hashKeySecret(keySecret);
+
+    const apiKey = this.apiKeyRepository.create({
+      ownerType,
+      ownerId,
+      keyId,
+      keySecretHash,
+      name,
+      scopes,
+      expiresAt,
+    });
+
+    const savedApiKey = await this.apiKeyRepository.save(apiKey);
+
+    const keyValue = `${keyId}.${keySecret}`;
+
+    return {
+      apiKey: savedApiKey,
+      keyValue,
+    };
+  }
+
+  /**
+   * API 키 비활성화
+   * @param keyId - API 키 ID
+   */
+  async revokeApiKey(keyId: string): Promise<void> {
+    await this.apiKeyRepository.update(
+      { keyId },
+      { isActive: false, updatedAt: new Date() },
+    );
+  }
+
+  /**
+   * API 키 삭제
+   * @param keyId - API 키 ID
+   */
+  async deleteApiKey(keyId: string): Promise<void> {
+    await this.apiKeyRepository.softDelete({ keyId });
+  }
+
+  /**
+   * API 키 형식 검증
+   * @param apiKey - 검증할 API 키
+   * @returns 유효한 형식인지 여부
+   */
+  private isValidApiKeyFormat(apiKey: string): boolean {
+    // 형식: sk_live_xxxxxxxxxxxx.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    const pattern = /^sk_(live|test)_[A-Za-z0-9_-]{12}\.[A-Za-z0-9_-]{48}$/;
+    return pattern.test(apiKey);
+  }
+
+  /**
+   * API 키에서 keyId 추출
+   * @param apiKey - API 키
+   * @returns keyId
+   */
+  private extractKeyId(apiKey: string): string | null {
+    const parts = apiKey.split('.');
+    return parts.length === 2 ? parts[0] : null;
+  }
+
+  /**
+   * API 키에서 keySecret 추출
+   * @param apiKey - API 키
+   * @returns keySecret
+   */
+  private extractKeySecret(apiKey: string): string | null {
+    const parts = apiKey.split('.');
+    return parts.length === 2 ? parts[1] : null;
+  }
+
+  /**
+   * keyId 생성
+   * @returns 생성된 keyId
+   */
+  private generateKeyId(): string {
+    const prefix = 'sk_live_';
+    const randomPart = crypto.randomBytes(9).toString('base64url');
+    return `${prefix}${randomPart}`;
+  }
+
+  /**
+   * keySecret 생성
+   * @returns 생성된 keySecret
+   */
+  private generateKeySecret(): string {
+    return crypto.randomBytes(36).toString('base64url');
+  }
+
+  /**
+   * keySecret 해시화
+   * @param keySecret - 원본 keySecret
+   * @returns 해시된 keySecret
+   */
+  private hashKeySecret(keySecret: string): string {
+    return crypto.createHash('sha256').update(keySecret).digest('hex');
+  }
+
+  /**
+   * keySecret 검증
+   * @param keySecret - 검증할 keySecret
+   * @param hash - 저장된 해시
+   * @returns 일치하는지 여부
+   */
+  private verifyKeySecret(keySecret: string, hash: string): boolean {
+    const computedHash = this.hashKeySecret(keySecret);
+    return computedHash === hash;
+  }
+
+  /**
+   * 사용량 통계 업데이트
+   * @param apiKey - API 키 엔티티
+   * @param clientIp - 클라이언트 IP
+   */
+  private async updateUsageStats(apiKey: ApiKey, clientIp?: string): Promise<void> {
+    try {
+      await this.apiKeyRepository.update(
+        { id: apiKey.id },
+        {
+          usageCount: apiKey.usageCount + 1,
+          lastUsedAt: new Date(),
+          lastUsedIp: clientIp,
+        },
+      );
+    } catch (error) {
+      console.error('Failed to update API key usage stats:', error);
+    }
+  }
+}

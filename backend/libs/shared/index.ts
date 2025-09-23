@@ -1,10 +1,20 @@
-// Shared utilities and common functionality
-export * from './interfaces';
-export * from './constants';
-export * from './utils';
-export * from './decorators';
-export * from './guards';
-export * from './interceptors';
-export * from './filters';
-export * from './logger';
-export * from './pipes';
+// Guards
+export * from './guards/api-key.guard';
+
+// Services
+export * from './services/api-key.service';
+
+// Decorators
+export * from './decorators/api-key.decorator';
+
+// Modules
+export * from './modules/api-key.module';
+
+// Types and Interfaces
+export interface ApiKeyRequest extends Request {
+  apiKey?: any;
+  partner?: any;
+  ownerType?: string;
+  ownerId?: string;
+  scopes?: string[];
+}
