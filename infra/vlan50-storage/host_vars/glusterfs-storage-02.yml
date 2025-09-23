@@ -1,5 +1,0 @@
-ansible_host: 10.50.1.12
-glusterfs_role: storage
-brick_device: /dev/sdb
-brick_lv_name: glusterfs_lv
-brick_vg_name: glusterfs_vg

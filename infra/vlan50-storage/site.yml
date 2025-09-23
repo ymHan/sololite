@@ -1,7 +1,0 @@
-# infra/vlan50-storage/site.yml
-- name: Configure VLAN50 Storage - GlusterFS Cluster
-  hosts: glusterfs
-  become: true
-  roles:
-    - tls
-    - glusterfs

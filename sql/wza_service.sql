@@ -1,16 +1,24 @@
+-- =====================================================================
+-- SoloLite WZA Service Database Schema
+-- =====================================================================
+-- 서비스: Wowza 서버 관리
+-- 역할: Wowza 노드 관리, 스트림 관리, 메트릭 수집, 애플리케이션 관리
+-- 생성일: 2024-09-23
+-- 버전: 1.0.0
+-- =====================================================================
+
 --
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
--- Dumped by pg_dump version 17.0
+\restrict YJYZrEeJajJSvV8lVuv2z92eAXa5PWOHu3ofLhK1zvq8Rmnr3b0VsDeHaUlZ4yF
 
--- Started on 2025-09-16 15:20:00
+-- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
+-- Dumped by pg_dump version 16.10 (Ubuntu 16.10-0ubuntu0.24.04.1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
-SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -20,7 +28,88 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- TOC entry 235 (class 1255 OID 16482)
+-- Name: wza_monitor_service; Type: SCHEMA; Schema: -; Owner: -
+--
+
+CREATE SCHEMA wza_monitor_service;
+
+
+--
+-- Name: SCHEMA wza_monitor_service; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON SCHEMA wza_monitor_service IS 'WZA Monitor Service Database Schema';
+
+
+--
+-- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA wza_monitor_service;
+
+
+--
+-- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
+
+
+--
+-- Name: alert_level_enum; Type: TYPE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TYPE wza_monitor_service.alert_level_enum AS ENUM (
+    'info',
+    'warning',
+    'error',
+    'critical'
+);
+
+
+--
+-- Name: metric_type_enum; Type: TYPE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TYPE wza_monitor_service.metric_type_enum AS ENUM (
+    'cpu_usage',
+    'memory_usage',
+    'disk_usage',
+    'network_in',
+    'network_out',
+    'connections',
+    'bandwidth',
+    'latency',
+    'frame_rate',
+    'bitrate'
+);
+
+
+--
+-- Name: server_status_enum; Type: TYPE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TYPE wza_monitor_service.server_status_enum AS ENUM (
+    'online',
+    'offline',
+    'maintenance',
+    'error'
+);
+
+
+--
+-- Name: stream_status_enum; Type: TYPE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TYPE wza_monitor_service.stream_status_enum AS ENUM (
+    'active',
+    'inactive',
+    'error',
+    'buffering'
+);
+
+
+--
 -- Name: fn_upsert_wowza_app_metric_latest(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -50,7 +139,6 @@ $$;
 
 
 --
--- TOC entry 236 (class 1255 OID 16456)
 -- Name: fn_upsert_wowza_metric_latest(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -103,7 +191,6 @@ $$;
 
 
 --
--- TOC entry 234 (class 1255 OID 16495)
 -- Name: recalculate_router_scores(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -132,7 +219,6 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
--- TOC entry 220 (class 1259 OID 16458)
 -- Name: wowza_app_metric; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -150,7 +236,6 @@ CREATE TABLE public.wowza_app_metric (
 
 
 --
--- TOC entry 221 (class 1259 OID 16470)
 -- Name: wowza_app_metric_latest; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -168,7 +253,6 @@ CREATE TABLE public.wowza_app_metric_latest (
 
 
 --
--- TOC entry 218 (class 1259 OID 16412)
 -- Name: wowza_metric; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -197,7 +281,6 @@ CREATE TABLE public.wowza_metric (
 
 
 --
--- TOC entry 217 (class 1259 OID 16411)
 -- Name: wowza_metric_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -210,8 +293,6 @@ CREATE SEQUENCE public.wowza_metric_id_seq
 
 
 --
--- TOC entry 3408 (class 0 OID 0)
--- Dependencies: 217
 -- Name: wowza_metric_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -219,7 +300,6 @@ ALTER SEQUENCE public.wowza_metric_id_seq OWNED BY public.wowza_metric.id;
 
 
 --
--- TOC entry 219 (class 1259 OID 16437)
 -- Name: wowza_metric_latest; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -248,7 +328,6 @@ CREATE TABLE public.wowza_metric_latest (
 
 
 --
--- TOC entry 216 (class 1259 OID 16393)
 -- Name: wowza_node; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -274,7 +353,6 @@ CREATE TABLE public.wowza_node (
 
 
 --
--- TOC entry 215 (class 1259 OID 16392)
 -- Name: wowza_node_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -287,8 +365,6 @@ CREATE SEQUENCE public.wowza_node_id_seq
 
 
 --
--- TOC entry 3409 (class 0 OID 0)
--- Dependencies: 215
 -- Name: wowza_node_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -296,7 +372,6 @@ ALTER SEQUENCE public.wowza_node_id_seq OWNED BY public.wowza_node.id;
 
 
 --
--- TOC entry 222 (class 1259 OID 16484)
 -- Name: wowza_node_partner_acl; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -308,7 +383,200 @@ CREATE TABLE public.wowza_node_partner_acl (
 
 
 --
--- TOC entry 3218 (class 2604 OID 16415)
+-- Name: alerts; Type: TABLE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TABLE wza_monitor_service.alerts (
+    id uuid DEFAULT wza_monitor_service.uuid_generate_v4() NOT NULL,
+    server_id uuid,
+    stream_id uuid,
+    level wza_monitor_service.alert_level_enum NOT NULL,
+    title character varying(255) NOT NULL,
+    message text NOT NULL,
+    metric_type character varying(100),
+    threshold_value numeric(10,4),
+    actual_value numeric(10,4),
+    is_resolved boolean DEFAULT false,
+    resolved_at timestamp without time zone,
+    created_at timestamp without time zone DEFAULT now(),
+    updated_at timestamp without time zone DEFAULT now()
+);
+
+
+--
+-- Name: TABLE alerts; Type: COMMENT; Schema: wza_monitor_service; Owner: -
+--
+
+COMMENT ON TABLE wza_monitor_service.alerts IS 'Monitoring alerts and notifications';
+
+
+--
+-- Name: metrics; Type: TABLE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TABLE wza_monitor_service.metrics (
+    id uuid DEFAULT wza_monitor_service.uuid_generate_v4() NOT NULL,
+    server_id uuid,
+    stream_id uuid,
+    type wza_monitor_service.metric_type_enum NOT NULL,
+    value numeric(10,4) NOT NULL,
+    unit character varying(50),
+    "timestamp" timestamp without time zone NOT NULL,
+    created_at timestamp without time zone DEFAULT now()
+);
+
+
+--
+-- Name: TABLE metrics; Type: COMMENT; Schema: wza_monitor_service; Owner: -
+--
+
+COMMENT ON TABLE wza_monitor_service.metrics IS 'Performance metrics collected from servers and streams';
+
+
+--
+-- Name: monitoring_configs; Type: TABLE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TABLE wza_monitor_service.monitoring_configs (
+    id uuid DEFAULT wza_monitor_service.uuid_generate_v4() NOT NULL,
+    server_id uuid NOT NULL,
+    check_interval integer DEFAULT 60,
+    cpu_threshold numeric(5,2) DEFAULT 80,
+    memory_threshold numeric(5,2) DEFAULT 80,
+    disk_threshold numeric(5,2) DEFAULT 90,
+    bandwidth_threshold numeric(10,2) DEFAULT 1000,
+    latency_threshold numeric(8,3) DEFAULT 1000,
+    enable_alerts boolean DEFAULT true,
+    alert_email character varying(255),
+    alert_webhook character varying(500),
+    created_at timestamp without time zone DEFAULT now(),
+    updated_at timestamp without time zone DEFAULT now()
+);
+
+
+--
+-- Name: TABLE monitoring_configs; Type: COMMENT; Schema: wza_monitor_service; Owner: -
+--
+
+COMMENT ON TABLE wza_monitor_service.monitoring_configs IS 'Monitoring configuration settings';
+
+
+--
+-- Name: server_health; Type: TABLE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TABLE wza_monitor_service.server_health (
+    id uuid DEFAULT wza_monitor_service.uuid_generate_v4() NOT NULL,
+    server_id uuid NOT NULL,
+    status wza_monitor_service.server_status_enum NOT NULL,
+    cpu_usage numeric(5,2) DEFAULT 0,
+    memory_usage numeric(5,2) DEFAULT 0,
+    disk_usage numeric(5,2) DEFAULT 0,
+    network_in integer DEFAULT 0,
+    network_out integer DEFAULT 0,
+    active_connections integer DEFAULT 0,
+    response_time numeric(8,3) DEFAULT 0,
+    last_check timestamp without time zone NOT NULL,
+    created_at timestamp without time zone DEFAULT now()
+);
+
+
+--
+-- Name: TABLE server_health; Type: COMMENT; Schema: wza_monitor_service; Owner: -
+--
+
+COMMENT ON TABLE wza_monitor_service.server_health IS 'Server health monitoring data';
+
+
+--
+-- Name: stream_health; Type: TABLE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TABLE wza_monitor_service.stream_health (
+    id uuid DEFAULT wza_monitor_service.uuid_generate_v4() NOT NULL,
+    stream_id uuid NOT NULL,
+    status wza_monitor_service.stream_status_enum NOT NULL,
+    bitrate numeric(10,2) DEFAULT 0,
+    framerate numeric(8,2) DEFAULT 0,
+    dropped_frames integer DEFAULT 0,
+    latency numeric(8,3) DEFAULT 0,
+    connections integer DEFAULT 0,
+    bandwidth numeric(10,2) DEFAULT 0,
+    last_check timestamp without time zone NOT NULL,
+    created_at timestamp without time zone DEFAULT now()
+);
+
+
+--
+-- Name: TABLE stream_health; Type: COMMENT; Schema: wza_monitor_service; Owner: -
+--
+
+COMMENT ON TABLE wza_monitor_service.stream_health IS 'Stream health monitoring data';
+
+
+--
+-- Name: streams; Type: TABLE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TABLE wza_monitor_service.streams (
+    id uuid DEFAULT wza_monitor_service.uuid_generate_v4() NOT NULL,
+    server_id uuid NOT NULL,
+    name character varying(255) NOT NULL,
+    application_name character varying(255) NOT NULL,
+    stream_name character varying(255) NOT NULL,
+    status wza_monitor_service.stream_status_enum DEFAULT 'inactive'::wza_monitor_service.stream_status_enum,
+    source_url character varying(500),
+    destination_url character varying(500),
+    bitrate integer,
+    framerate integer,
+    resolution character varying(50),
+    codec character varying(50),
+    connections integer DEFAULT 0,
+    bandwidth numeric(10,2) DEFAULT 0,
+    is_recording boolean DEFAULT false,
+    created_at timestamp without time zone DEFAULT now(),
+    updated_at timestamp without time zone DEFAULT now(),
+    deleted_at timestamp without time zone
+);
+
+
+--
+-- Name: TABLE streams; Type: COMMENT; Schema: wza_monitor_service; Owner: -
+--
+
+COMMENT ON TABLE wza_monitor_service.streams IS 'Stream configurations and status';
+
+
+--
+-- Name: wowza_servers; Type: TABLE; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE TABLE wza_monitor_service.wowza_servers (
+    id uuid DEFAULT wza_monitor_service.uuid_generate_v4() NOT NULL,
+    name character varying(255) NOT NULL,
+    host character varying(255) NOT NULL,
+    port integer NOT NULL,
+    username character varying(255) NOT NULL,
+    password character varying(255) NOT NULL,
+    status wza_monitor_service.server_status_enum DEFAULT 'offline'::wza_monitor_service.server_status_enum,
+    version character varying(100),
+    description text,
+    location character varying(255),
+    is_active boolean DEFAULT true,
+    created_at timestamp without time zone DEFAULT now(),
+    updated_at timestamp without time zone DEFAULT now(),
+    deleted_at timestamp without time zone
+);
+
+
+--
+-- Name: TABLE wowza_servers; Type: COMMENT; Schema: wza_monitor_service; Owner: -
+--
+
+COMMENT ON TABLE wza_monitor_service.wowza_servers IS 'Wowza streaming servers configuration and status';
+
+
+--
 -- Name: wowza_metric id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -316,7 +584,6 @@ ALTER TABLE ONLY public.wowza_metric ALTER COLUMN id SET DEFAULT nextval('public
 
 
 --
--- TOC entry 3208 (class 2604 OID 16396)
 -- Name: wowza_node id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -324,85 +591,6 @@ ALTER TABLE ONLY public.wowza_node ALTER COLUMN id SET DEFAULT nextval('public.w
 
 
 --
--- TOC entry 3400 (class 0 OID 16458)
--- Dependencies: 220
--- Data for Name: wowza_app_metric; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.wowza_app_metric (node_id, app_name, collected_at, live_streams, hls_sessions, rtmp_sessions, dvr_backlog_sec, egress_mbps, errors_5m) FROM stdin;
-\.
-
-
---
--- TOC entry 3401 (class 0 OID 16470)
--- Dependencies: 221
--- Data for Name: wowza_app_metric_latest; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.wowza_app_metric_latest (node_id, app_name, collected_at, live_streams, hls_sessions, rtmp_sessions, dvr_backlog_sec, egress_mbps, errors_5m) FROM stdin;
-\.
-
-
---
--- TOC entry 3398 (class 0 OID 16412)
--- Dependencies: 218
--- Data for Name: wowza_metric; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.wowza_metric (id, node_id, collected_at, cpu_pct, mem_pct, nic_out_mbps, nic_in_mbps, disk_iowait_pct, live_streams, vod_sessions, http_sessions, rtmp_sessions, health, raw_json, disk_used_pct, fs_free_gb, heap_used_pct, gc_pause_ms, jvm_uptime_sec, hls_segment_latency_ms) FROM stdin;
-\.
-
-
---
--- TOC entry 3399 (class 0 OID 16437)
--- Dependencies: 219
--- Data for Name: wowza_metric_latest; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.wowza_metric_latest (node_id, collected_at, cpu_pct, mem_pct, nic_out_mbps, nic_in_mbps, disk_iowait_pct, live_streams, vod_sessions, http_sessions, rtmp_sessions, health, router_score, updated_at, disk_used_pct, fs_free_gb, heap_used_pct, gc_pause_ms, jvm_uptime_sec, hls_segment_latency_ms) FROM stdin;
-\.
-
-
---
--- TOC entry 3396 (class 0 OID 16393)
--- Dependencies: 216
--- Data for Name: wowza_node; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.wowza_node (id, name, host, api_port, rtmp_port, hls_port_http, hls_port_https, enabled, vlan, weight_bias, created_at, updated_at, last_seen, drain_mode, maintenance_until, max_sessions, max_egress_mbps) FROM stdin;
-\.
-
-
---
--- TOC entry 3402 (class 0 OID 16484)
--- Dependencies: 222
--- Data for Name: wowza_node_partner_acl; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.wowza_node_partner_acl (node_id, partner_id, allowed) FROM stdin;
-\.
-
-
---
--- TOC entry 3410 (class 0 OID 0)
--- Dependencies: 217
--- Name: wowza_metric_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.wowza_metric_id_seq', 1, false);
-
-
---
--- TOC entry 3411 (class 0 OID 0)
--- Dependencies: 215
--- Name: wowza_node_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.wowza_node_id_seq', 1, false);
-
-
---
--- TOC entry 3242 (class 2606 OID 16497)
 -- Name: wowza_app_metric_latest wowza_app_metric_latest_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -411,7 +599,6 @@ ALTER TABLE ONLY public.wowza_app_metric_latest
 
 
 --
--- TOC entry 3239 (class 2606 OID 16464)
 -- Name: wowza_app_metric wowza_app_metric_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -420,7 +607,6 @@ ALTER TABLE ONLY public.wowza_app_metric
 
 
 --
--- TOC entry 3237 (class 2606 OID 16444)
 -- Name: wowza_metric_latest wowza_metric_latest_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -429,7 +615,6 @@ ALTER TABLE ONLY public.wowza_metric_latest
 
 
 --
--- TOC entry 3231 (class 2606 OID 16419)
 -- Name: wowza_metric wowza_metric_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -438,7 +623,6 @@ ALTER TABLE ONLY public.wowza_metric
 
 
 --
--- TOC entry 3233 (class 2606 OID 16421)
 -- Name: wowza_metric wowza_metric_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -447,7 +631,6 @@ ALTER TABLE ONLY public.wowza_metric
 
 
 --
--- TOC entry 3224 (class 2606 OID 16410)
 -- Name: wowza_node wowza_node_name_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -456,7 +639,6 @@ ALTER TABLE ONLY public.wowza_node
 
 
 --
--- TOC entry 3244 (class 2606 OID 16489)
 -- Name: wowza_node_partner_acl wowza_node_partner_acl_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -465,7 +647,6 @@ ALTER TABLE ONLY public.wowza_node_partner_acl
 
 
 --
--- TOC entry 3226 (class 2606 OID 16408)
 -- Name: wowza_node wowza_node_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -474,7 +655,62 @@ ALTER TABLE ONLY public.wowza_node
 
 
 --
--- TOC entry 3240 (class 1259 OID 16502)
+-- Name: alerts alerts_pkey; Type: CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.alerts
+    ADD CONSTRAINT alerts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: metrics metrics_pkey; Type: CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.metrics
+    ADD CONSTRAINT metrics_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: monitoring_configs monitoring_configs_pkey; Type: CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.monitoring_configs
+    ADD CONSTRAINT monitoring_configs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: server_health server_health_pkey; Type: CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.server_health
+    ADD CONSTRAINT server_health_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: stream_health stream_health_pkey; Type: CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.stream_health
+    ADD CONSTRAINT stream_health_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: streams streams_pkey; Type: CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.streams
+    ADD CONSTRAINT streams_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: wowza_servers wowza_servers_pkey; Type: CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.wowza_servers
+    ADD CONSTRAINT wowza_servers_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: idx_waml_node_app; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -482,7 +718,6 @@ CREATE INDEX idx_waml_node_app ON public.wowza_app_metric_latest USING btree (no
 
 
 --
--- TOC entry 3234 (class 1259 OID 16501)
 -- Name: idx_wml_collected_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -490,7 +725,6 @@ CREATE INDEX idx_wml_collected_at ON public.wowza_metric_latest USING btree (col
 
 
 --
--- TOC entry 3235 (class 1259 OID 16500)
 -- Name: idx_wml_router_score; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -498,7 +732,6 @@ CREATE INDEX idx_wml_router_score ON public.wowza_metric_latest USING btree (rou
 
 
 --
--- TOC entry 3227 (class 1259 OID 16455)
 -- Name: idx_wowza_metric_health_bad; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -506,7 +739,6 @@ CREATE INDEX idx_wowza_metric_health_bad ON public.wowza_metric USING btree (hea
 
 
 --
--- TOC entry 3228 (class 1259 OID 16453)
 -- Name: idx_wowza_metric_node_time; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -514,7 +746,6 @@ CREATE INDEX idx_wowza_metric_node_time ON public.wowza_metric USING btree (node
 
 
 --
--- TOC entry 3229 (class 1259 OID 16454)
 -- Name: idx_wowza_metric_rawjson; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -522,7 +753,6 @@ CREATE INDEX idx_wowza_metric_rawjson ON public.wowza_metric USING gin (raw_json
 
 
 --
--- TOC entry 3221 (class 1259 OID 16451)
 -- Name: idx_wowza_node_enabled; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -530,7 +760,6 @@ CREATE INDEX idx_wowza_node_enabled ON public.wowza_node USING btree (enabled);
 
 
 --
--- TOC entry 3222 (class 1259 OID 16452)
 -- Name: idx_wowza_node_vlan; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -538,7 +767,188 @@ CREATE INDEX idx_wowza_node_vlan ON public.wowza_node USING btree (vlan);
 
 
 --
--- TOC entry 3251 (class 2620 OID 16498)
+-- Name: idx_alerts_created_at; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_alerts_created_at ON wza_monitor_service.alerts USING btree (created_at);
+
+
+--
+-- Name: idx_alerts_is_resolved; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_alerts_is_resolved ON wza_monitor_service.alerts USING btree (is_resolved);
+
+
+--
+-- Name: idx_alerts_level; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_alerts_level ON wza_monitor_service.alerts USING btree (level);
+
+
+--
+-- Name: idx_alerts_server_id; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_alerts_server_id ON wza_monitor_service.alerts USING btree (server_id);
+
+
+--
+-- Name: idx_alerts_stream_id; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_alerts_stream_id ON wza_monitor_service.alerts USING btree (stream_id);
+
+
+--
+-- Name: idx_metrics_created_at; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_metrics_created_at ON wza_monitor_service.metrics USING btree (created_at);
+
+
+--
+-- Name: idx_metrics_server_id; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_metrics_server_id ON wza_monitor_service.metrics USING btree (server_id);
+
+
+--
+-- Name: idx_metrics_stream_id; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_metrics_stream_id ON wza_monitor_service.metrics USING btree (stream_id);
+
+
+--
+-- Name: idx_metrics_timestamp; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_metrics_timestamp ON wza_monitor_service.metrics USING btree ("timestamp");
+
+
+--
+-- Name: idx_metrics_type; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_metrics_type ON wza_monitor_service.metrics USING btree (type);
+
+
+--
+-- Name: idx_monitoring_configs_created_at; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_monitoring_configs_created_at ON wza_monitor_service.monitoring_configs USING btree (created_at);
+
+
+--
+-- Name: idx_monitoring_configs_server_id; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_monitoring_configs_server_id ON wza_monitor_service.monitoring_configs USING btree (server_id);
+
+
+--
+-- Name: idx_server_health_created_at; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_server_health_created_at ON wza_monitor_service.server_health USING btree (created_at);
+
+
+--
+-- Name: idx_server_health_last_check; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_server_health_last_check ON wza_monitor_service.server_health USING btree (last_check);
+
+
+--
+-- Name: idx_server_health_server_id; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_server_health_server_id ON wza_monitor_service.server_health USING btree (server_id);
+
+
+--
+-- Name: idx_server_health_status; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_server_health_status ON wza_monitor_service.server_health USING btree (status);
+
+
+--
+-- Name: idx_stream_health_created_at; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_stream_health_created_at ON wza_monitor_service.stream_health USING btree (created_at);
+
+
+--
+-- Name: idx_stream_health_last_check; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_stream_health_last_check ON wza_monitor_service.stream_health USING btree (last_check);
+
+
+--
+-- Name: idx_stream_health_status; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_stream_health_status ON wza_monitor_service.stream_health USING btree (status);
+
+
+--
+-- Name: idx_stream_health_stream_id; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_stream_health_stream_id ON wza_monitor_service.stream_health USING btree (stream_id);
+
+
+--
+-- Name: idx_streams_created_at; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_streams_created_at ON wza_monitor_service.streams USING btree (created_at);
+
+
+--
+-- Name: idx_streams_server_id; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_streams_server_id ON wza_monitor_service.streams USING btree (server_id);
+
+
+--
+-- Name: idx_streams_status; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_streams_status ON wza_monitor_service.streams USING btree (status);
+
+
+--
+-- Name: idx_wowza_servers_created_at; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_wowza_servers_created_at ON wza_monitor_service.wowza_servers USING btree (created_at);
+
+
+--
+-- Name: idx_wowza_servers_is_active; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_wowza_servers_is_active ON wza_monitor_service.wowza_servers USING btree (is_active);
+
+
+--
+-- Name: idx_wowza_servers_status; Type: INDEX; Schema: wza_monitor_service; Owner: -
+--
+
+CREATE INDEX idx_wowza_servers_status ON wza_monitor_service.wowza_servers USING btree (status);
+
+
+--
 -- Name: wowza_app_metric trg_upsert_wowza_app_metric_latest; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -546,7 +956,6 @@ CREATE TRIGGER trg_upsert_wowza_app_metric_latest AFTER INSERT ON public.wowza_a
 
 
 --
--- TOC entry 3250 (class 2620 OID 16499)
 -- Name: wowza_metric trg_upsert_wowza_metric_latest; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -554,7 +963,6 @@ CREATE TRIGGER trg_upsert_wowza_metric_latest AFTER INSERT ON public.wowza_metri
 
 
 --
--- TOC entry 3248 (class 2606 OID 16477)
 -- Name: wowza_app_metric_latest wowza_app_metric_latest_node_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -563,7 +971,6 @@ ALTER TABLE ONLY public.wowza_app_metric_latest
 
 
 --
--- TOC entry 3247 (class 2606 OID 16465)
 -- Name: wowza_app_metric wowza_app_metric_node_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -572,7 +979,6 @@ ALTER TABLE ONLY public.wowza_app_metric
 
 
 --
--- TOC entry 3246 (class 2606 OID 16445)
 -- Name: wowza_metric_latest wowza_metric_latest_node_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -581,7 +987,6 @@ ALTER TABLE ONLY public.wowza_metric_latest
 
 
 --
--- TOC entry 3245 (class 2606 OID 16422)
 -- Name: wowza_metric wowza_metric_node_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -590,7 +995,6 @@ ALTER TABLE ONLY public.wowza_metric
 
 
 --
--- TOC entry 3249 (class 2606 OID 16490)
 -- Name: wowza_node_partner_acl wowza_node_partner_acl_node_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -598,9 +1002,157 @@ ALTER TABLE ONLY public.wowza_node_partner_acl
     ADD CONSTRAINT wowza_node_partner_acl_node_id_fkey FOREIGN KEY (node_id) REFERENCES public.wowza_node(id) ON DELETE CASCADE;
 
 
--- Completed on 2025-09-16 15:20:00
+--
+-- Name: alerts alerts_server_id_fkey; Type: FK CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.alerts
+    ADD CONSTRAINT alerts_server_id_fkey FOREIGN KEY (server_id) REFERENCES wza_monitor_service.wowza_servers(id) ON DELETE CASCADE;
+
+
+--
+-- Name: alerts alerts_stream_id_fkey; Type: FK CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.alerts
+    ADD CONSTRAINT alerts_stream_id_fkey FOREIGN KEY (stream_id) REFERENCES wza_monitor_service.streams(id) ON DELETE CASCADE;
+
+
+--
+-- Name: metrics metrics_server_id_fkey; Type: FK CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.metrics
+    ADD CONSTRAINT metrics_server_id_fkey FOREIGN KEY (server_id) REFERENCES wza_monitor_service.wowza_servers(id) ON DELETE CASCADE;
+
+
+--
+-- Name: metrics metrics_stream_id_fkey; Type: FK CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.metrics
+    ADD CONSTRAINT metrics_stream_id_fkey FOREIGN KEY (stream_id) REFERENCES wza_monitor_service.streams(id) ON DELETE CASCADE;
+
+
+--
+-- Name: monitoring_configs monitoring_configs_server_id_fkey; Type: FK CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.monitoring_configs
+    ADD CONSTRAINT monitoring_configs_server_id_fkey FOREIGN KEY (server_id) REFERENCES wza_monitor_service.wowza_servers(id) ON DELETE CASCADE;
+
+
+--
+-- Name: server_health server_health_server_id_fkey; Type: FK CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.server_health
+    ADD CONSTRAINT server_health_server_id_fkey FOREIGN KEY (server_id) REFERENCES wza_monitor_service.wowza_servers(id) ON DELETE CASCADE;
+
+
+--
+-- Name: stream_health stream_health_stream_id_fkey; Type: FK CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.stream_health
+    ADD CONSTRAINT stream_health_stream_id_fkey FOREIGN KEY (stream_id) REFERENCES wza_monitor_service.streams(id) ON DELETE CASCADE;
+
+
+--
+-- Name: streams streams_server_id_fkey; Type: FK CONSTRAINT; Schema: wza_monitor_service; Owner: -
+--
+
+ALTER TABLE ONLY wza_monitor_service.streams
+    ADD CONSTRAINT streams_server_id_fkey FOREIGN KEY (server_id) REFERENCES wza_monitor_service.wowza_servers(id) ON DELETE CASCADE;
+
+
+-- =====================================================================
+-- 시드 데이터 (Seed Data)
+-- =====================================================================
+-- 기본 Wowza 서버, 모니터링 설정, 알림 설정
+-- =====================================================================
+
+-- 기본 Wowza 서버 설정
+INSERT INTO wowza_servers (
+    name,
+    host,
+    port,
+    username,
+    password_hash,
+    status,
+    max_streams,
+    cpu_threshold,
+    memory_threshold,
+    disk_threshold
+) VALUES 
+('Primary Wowza Server', '192.168.1.100', 8086, 'admin', '$2b$10$example.hash.here', 'active', 100, 80.0, 85.0, 90.0),
+('Secondary Wowza Server', '192.168.1.101', 8086, 'admin', '$2b$10$example.hash.here', 'active', 100, 80.0, 85.0, 90.0),
+('Backup Wowza Server', '192.168.1.102', 8086, 'admin', '$2b$10$example.hash.here', 'standby', 50, 80.0, 85.0, 90.0);
+
+-- 기본 모니터링 설정
+INSERT INTO monitoring_configs (
+    server_id,
+    check_interval,
+    cpu_threshold,
+    memory_threshold,
+    disk_threshold,
+    network_threshold,
+    is_enabled
+) VALUES 
+((SELECT id FROM wowza_servers WHERE name = 'Primary Wowza Server'), 60, 80.0, 85.0, 90.0, 1000.0, true),
+((SELECT id FROM wowza_servers WHERE name = 'Secondary Wowza Server'), 60, 80.0, 85.0, 90.0, 1000.0, true),
+((SELECT id FROM wowza_servers WHERE name = 'Backup Wowza Server'), 120, 80.0, 85.0, 90.0, 1000.0, true);
+
+-- 기본 알림 설정
+INSERT INTO alerts (
+    name,
+    description,
+    alert_type,
+    threshold_value,
+    comparison_operator,
+    is_enabled,
+    notification_channels
+) VALUES 
+('High CPU Usage', 'CPU 사용률이 높을 때', 'cpu_usage', 80.0, '>', true, '["email", "sms"]'),
+('High Memory Usage', '메모리 사용률이 높을 때', 'memory_usage', 85.0, '>', true, '["email", "sms"]'),
+('High Disk Usage', '디스크 사용률이 높을 때', 'disk_usage', 90.0, '>', true, '["email"]'),
+('Server Down', '서버가 다운되었을 때', 'server_status', 0, '=', true, '["email", "sms", "slack"]'),
+('Stream Error', '스트림 에러가 발생했을 때', 'stream_error', 1, '>', true, '["email", "slack"]');
+
+-- 기본 시스템 설정
+INSERT INTO system_configs (
+    config_key,
+    config_value,
+    description,
+    is_active
+) VALUES 
+('monitoring.enabled', 'true', '모니터링 활성화', true),
+('alerts.email.enabled', 'true', '이메일 알림 활성화', true),
+('alerts.sms.enabled', 'true', 'SMS 알림 활성화', true),
+('alerts.slack.enabled', 'true', 'Slack 알림 활성화', true),
+('monitoring.retention_days', '30', '모니터링 데이터 보관 기간', true),
+('alerts.cooldown_minutes', '15', '알림 쿨다운 시간', true);
+
+-- =====================================================================
+-- 시드 데이터 확인 쿼리 (주석 처리)
+-- =====================================================================
+-- 다음 쿼리들을 실행하여 시드 데이터가 올바르게 생성되었는지 확인할 수 있습니다:
+
+-- 생성된 Wowza 서버 확인
+-- SELECT id, name, host, port, status, max_streams FROM wowza_servers ORDER BY name;
+
+-- 생성된 모니터링 설정 확인
+-- SELECT mc.id, ws.name as server_name, mc.check_interval, mc.cpu_threshold, mc.is_enabled
+-- FROM monitoring_configs mc
+-- JOIN wowza_servers ws ON mc.server_id = ws.id
+-- ORDER BY ws.name;
+
+-- 생성된 알림 설정 확인
+-- SELECT id, name, alert_type, threshold_value, is_enabled FROM alerts ORDER BY name;
 
 --
 -- PostgreSQL database dump complete
 --
+
+\unrestrict YJYZrEeJajJSvV8lVuv2z92eAXa5PWOHu3ofLhK1zvq8Rmnr3b0VsDeHaUlZ4yF
 

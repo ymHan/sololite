@@ -1,6 +1,0 @@
-infra/
-frontend/
-tmp/
-
-!infra/shell/
-!infra/shell/generate_tls.sh

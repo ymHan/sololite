@@ -1,9 +1,0 @@
-hostname: live-wowza-media-01
-role: wowza
-
-stream_type: live
-hls_port: "{{ wowza_hls_port }}"
-stream_port: "{{ wowza_stream_port }}"
-admin_port: "{{ wowza_admin_port }}"
-transcode_enabled: "{{ wowza_transcode_enabled }}"
-volume_path: "{{ wowza_volume_path }}"

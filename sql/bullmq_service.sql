@@ -1,134 +1,145 @@
--- queue_service_improved.sql
--- Solo Lite - Queue Service (녹화 예약 관리)
--- 개선 사항: 서비스 공통 권장사항(soft delete, updated_at 갱신 등) 적용 + 상세 주석
+-- =====================================================================
+-- SoloLite BullMQ Service Database Schema
+-- =====================================================================
+-- 서비스: 백그라운드 작업 큐 관리
+-- 역할: 작업 스케줄링, 큐 모니터링, 실패 처리, 작업 로그
+-- 생성일: 2024-09-23
+-- 버전: 1.0.0
+-- =====================================================================
 
--- =====================================================================
--- 확장 및 스키마 생성
--- =====================================================================
-CREATE EXTENSION IF NOT EXISTS pgcrypto;   -- UUID 생성용
-CREATE EXTENSION IF NOT EXISTS btree_gist; -- time range 중복 체크를 위한 GiST 인덱스
+--
+-- PostgreSQL database dump
+--
 
--- =====================================================================
--- ENUM 정의
--- =====================================================================
-DO $$
-BEGIN
-  -- 예약 상태 ENUM
-  -- waiting: 예약만 등록된 상태
-  -- queued: 큐에 작업이 들어간 상태
-  -- processing: 실제 녹화 중
-  -- completed: 녹화 완료
-  -- failed: 오류로 실패
-  -- cancelled: 취소됨
-  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'reservation_status') THEN
-    CREATE TYPE reservation_status AS ENUM ('waiting','queued','processing','completed','failed','cancelled');
-  END IF;
-END$$;
+\restrict hqkBgzhgz9JOCcqoUZxcuTljubAtXqH8m4noGz2i20kpL9JtyuvOZYAsNW7PBL2
 
--- =====================================================================
--- updated_at 자동 갱신 함수
--- =====================================================================
-CREATE OR REPLACE FUNCTION set_updated_at()
-RETURNS TRIGGER AS $$
-BEGIN
-  NEW.updated_at = CURRENT_TIMESTAMP;
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
+-- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
+-- Dumped by pg_dump version 16.10 (Ubuntu 16.10-0ubuntu0.24.04.1)
 
--- =====================================================================
--- 채널 테이블 (채널 단위로 예약 관리)
--- =====================================================================
-CREATE TABLE IF NOT EXISTS channels (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),             -- 채널 PK
-  partner_id UUID NOT NULL,                                  -- 소속 파트너 UUID
-  channel_key VARCHAR(100) NOT NULL UNIQUE,                  -- 채널 고유 키
-  name VARCHAR(255) NOT NULL,                                -- 채널 이름(예: "경기장 1번 카메라")
-  is_active BOOLEAN NOT NULL DEFAULT true,                   -- 활성화 여부
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, -- 생성 시각
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, -- 수정 시각
-  deleted_at TIMESTAMPTZ                                     -- soft delete 시각
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+--
+-- Name: bullmq_service; Type: SCHEMA; Schema: -; Owner: -
+--
+
+CREATE SCHEMA bullmq_service;
+
+
+--
+-- Name: btree_gist; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
+
+
+--
+-- Name: EXTENSION btree_gist; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION btree_gist IS 'support for indexing common datatypes in GiST';
+
+
+--
+-- Name: pgcrypto; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
+
+
+--
+-- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
+
+
+--
+-- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
+
+
+--
+-- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
+
+
+--
+-- Name: job_metadata_job_type_enum; Type: TYPE; Schema: bullmq_service; Owner: -
+--
+
+CREATE TYPE bullmq_service.job_metadata_job_type_enum AS ENUM (
+    'recording',
+    'processing',
+    'cleanup',
+    'upload',
+    'notification'
 );
-COMMENT ON TABLE channels IS '녹화 예약이 발생하는 채널(파트너 소속)';
-CREATE TRIGGER trg_queue_channels_update
-BEFORE UPDATE ON channels
-FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE INDEX IF NOT EXISTS idx_queue_channels_partner_id ON channels(partner_id);
-CREATE INDEX IF NOT EXISTS idx_queue_channels_deleted ON channels(deleted_at);
 
--- =====================================================================
--- 녹화 예약 테이블 (예약 단위 관리)
--- =====================================================================
-CREATE TABLE IF NOT EXISTS recording_reservations (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),             -- 예약 PK
-  partner_id UUID NOT NULL,                                  -- 소속 파트너
-  channel_key VARCHAR(100) NOT NULL,                         -- 채널 키(FK)
-  start_time TIMESTAMPTZ NOT NULL,                           -- 녹화 시작 시각
-  end_time TIMESTAMPTZ NOT NULL,                             -- 녹화 종료 시각
-  job_id VARCHAR(100),                                       -- BullMQ 등 큐 잡 ID
-  status reservation_status NOT NULL DEFAULT 'waiting',-- 예약 상태
-  overlay_required BOOLEAN NOT NULL DEFAULT false,           -- 오버레이 필요 여부
-  cancel_reason TEXT,                                        -- 취소 사유(취소 시만)
-  created_by UUID,                                           -- 생성 주체 ID
-  created_by_type VARCHAR(20),                               -- 생성 주체 타입(user/system 등)
-  updated_by UUID,                                           -- 마지막 수정 주체
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  deleted_at TIMESTAMPTZ,
-  UNIQUE(channel_key, start_time),                           -- 동일 채널, 동일 시작 시각 예약 불가
-  CONSTRAINT chk_time_order CHECK (start_time < end_time),   -- 시작 < 종료 제약
-  CONSTRAINT no_time_overlap EXCLUDE USING gist (            -- 동일 채널 중복 시간 예약 금지
-    channel_key WITH =,
-    tstzrange(start_time, end_time) WITH &&
-  )
+
+--
+-- Name: recording_reservations_status_enum; Type: TYPE; Schema: bullmq_service; Owner: -
+--
+
+CREATE TYPE bullmq_service.recording_reservations_status_enum AS ENUM (
+    'waiting',
+    'queued',
+    'recording',
+    'processing',
+    'completed',
+    'failed',
+    'cancelled'
 );
-COMMENT ON TABLE recording_reservations IS '녹화 예약(시작/종료/상태/오버레이)';
-CREATE TRIGGER trg_queue_reservations_update
-BEFORE UPDATE ON recording_reservations
-FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- 내부 FK: 채널 키 참조
-ALTER TABLE recording_reservations
-ADD CONSTRAINT fk_queue_reservations_channel_key
-FOREIGN KEY (channel_key) REFERENCES channels(channel_key) ON DELETE CASCADE;
 
--- 인덱스 최적화
-CREATE INDEX IF NOT EXISTS idx_queue_reservations_partner_id ON recording_reservations(partner_id);
-CREATE INDEX IF NOT EXISTS idx_queue_reservations_status ON recording_reservations(status);
-CREATE INDEX IF NOT EXISTS idx_queue_reservations_time ON recording_reservations(start_time DESC, end_time DESC);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_queue_reservations_job_id_unique
-  ON recording_reservations(job_id) WHERE job_id IS NOT NULL;
-CREATE INDEX IF NOT EXISTS idx_queue_reservations_partner_status_time
-  ON recording_reservations(partner_id, status, start_time DESC);
-CREATE INDEX IF NOT EXISTS idx_queue_reservations_deleted ON recording_reservations(deleted_at);
+--
+-- Name: reservation_logs_status_enum; Type: TYPE; Schema: bullmq_service; Owner: -
+--
 
--- =====================================================================
--- 예약 로그 (상태 변경 이력)
--- =====================================================================
-CREATE TABLE IF NOT EXISTS reservation_logs (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),             -- 로그 PK
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, -- 로그 생성 시각
-  reservation_id UUID NOT NULL,                              -- 예약 FK
-  status reservation_status NOT NULL,                  -- 상태 값
-  message TEXT,                                              -- 상태 변경 메시지
-  error_code VARCHAR(50),                                    -- 오류 코드(실패 시)
-  metadata JSONB,                                            -- 추가 메타데이터(JSON)
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  deleted_at TIMESTAMPTZ
+CREATE TYPE bullmq_service.reservation_logs_status_enum AS ENUM (
+    'waiting',
+    'queued',
+    'recording',
+    'processing',
+    'completed',
+    'failed',
+    'cancelled'
 );
-COMMENT ON TABLE reservation_logs IS '예약 상태 변경 로그(이력 추적)';
-CREATE TRIGGER trg_queue_res_logs_update
-BEFORE UPDATE ON reservation_logs
-FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE INDEX IF NOT EXISTS idx_queue_logs_reservation_id ON reservation_logs(reservation_id);
-CREATE INDEX IF NOT EXISTS idx_queue_logs_status ON reservation_logs(status);
-CREATE INDEX IF NOT EXISTS idx_queue_logs_deleted ON reservation_logs(deleted_at);
 
--- =====================================================================
--- 상태 변경 시 자동 로그 기록 트리거
--- =====================================================================
-CREATE OR REPLACE FUNCTION log_reservation_status_change()
-RETURNS TRIGGER AS $$
+
+--
+-- Name: reservation_status; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.reservation_status AS ENUM (
+    'waiting',
+    'queued',
+    'processing',
+    'completed',
+    'failed',
+    'cancelled'
+);
+
+
+--
+-- Name: log_reservation_status_change(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.log_reservation_status_change() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
 BEGIN
   -- 상태가 변경되었을 때만 로그 삽입
   IF NEW.status IS DISTINCT FROM OLD.status THEN
@@ -142,150 +153,30 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
-DROP TRIGGER IF EXISTS trg_queue_log_status_change ON recording_reservations;
-CREATE TRIGGER trg_queue_log_status_change
-AFTER UPDATE ON recording_reservations
-FOR EACH ROW
-EXECUTE FUNCTION log_reservation_status_change();
 
--- =====================================================================
--- 큐 설정 테이블 (BullMQ 설정 관리)
--- =====================================================================
-CREATE TABLE IF NOT EXISTS queue_settings (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),             -- 설정 PK
-  queue_name VARCHAR(100) NOT NULL UNIQUE,                   -- 큐 이름 (예: 'recording')
-  max_concurrency INTEGER NOT NULL DEFAULT 1,                -- 최대 동시 작업 수
-  retry_attempts INTEGER NOT NULL DEFAULT 3,                 -- 재시도 횟수
-  retry_delay_ms INTEGER NOT NULL DEFAULT 2000,              -- 재시도 지연 시간(ms)
-  remove_on_complete INTEGER NOT NULL DEFAULT 100,           -- 완료된 작업 보관 개수
-  remove_on_fail INTEGER NOT NULL DEFAULT 50,                -- 실패한 작업 보관 개수
-  is_active BOOLEAN NOT NULL DEFAULT true,                   -- 활성화 여부
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  deleted_at TIMESTAMPTZ
-);
-COMMENT ON TABLE queue_settings IS 'BullMQ 큐별 설정 관리';
-CREATE TRIGGER trg_queue_settings_update
-BEFORE UPDATE ON queue_settings
-FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE INDEX IF NOT EXISTS idx_queue_settings_queue_name ON queue_settings(queue_name);
-CREATE INDEX IF NOT EXISTS idx_queue_settings_deleted ON queue_settings(deleted_at);
+--
+-- Name: set_updated_at(); Type: FUNCTION; Schema: public; Owner: -
+--
 
--- 기본 큐 설정 삽입
-INSERT INTO queue_settings (queue_name, max_concurrency, retry_attempts, retry_delay_ms, remove_on_complete, remove_on_fail)
-VALUES ('recording', 5, 3, 2000, 100, 50)
-ON CONFLICT (queue_name) DO NOTHING;
-
--- =====================================================================
--- 작업 메타데이터 테이블 (BullMQ Job 확장 정보)
--- =====================================================================
-CREATE TABLE IF NOT EXISTS job_metadata (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),             -- 메타데이터 PK
-  job_id VARCHAR(100) NOT NULL UNIQUE,                       -- BullMQ Job ID
-  reservation_id UUID NOT NULL,                              -- 예약 FK
-  queue_name VARCHAR(100) NOT NULL,                          -- 큐 이름
-  job_type VARCHAR(50) NOT NULL DEFAULT 'recording',         -- 작업 타입
-  priority INTEGER NOT NULL DEFAULT 0,                       -- 우선순위 (높을수록 우선)
-  delay_ms INTEGER NOT NULL DEFAULT 0,                       -- 지연 시간(ms)
-  job_data JSONB NOT NULL DEFAULT '{}',                      -- 작업 데이터
-  progress INTEGER NOT NULL DEFAULT 0,                       -- 진행률 (0-100)
-  result_data JSONB,                                          -- 결과 데이터
-  error_data JSONB,                                           -- 오류 데이터
-  started_at TIMESTAMPTZ,                                    -- 시작 시각
-  completed_at TIMESTAMPTZ,                                   -- 완료 시각
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  deleted_at TIMESTAMPTZ
-);
-COMMENT ON TABLE job_metadata IS 'BullMQ 작업 메타데이터 및 확장 정보';
-CREATE TRIGGER trg_job_metadata_update
-BEFORE UPDATE ON job_metadata
-FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-
--- FK 제약조건
-ALTER TABLE job_metadata
-ADD CONSTRAINT fk_job_metadata_reservation_id
-FOREIGN KEY (reservation_id) REFERENCES recording_reservations(id) ON DELETE CASCADE;
-
--- 인덱스 최적화
-CREATE INDEX IF NOT EXISTS idx_job_metadata_job_id ON job_metadata(job_id);
-CREATE INDEX IF NOT EXISTS idx_job_metadata_reservation_id ON job_metadata(reservation_id);
-CREATE INDEX IF NOT EXISTS idx_job_metadata_queue_name ON job_metadata(queue_name);
-CREATE INDEX IF NOT EXISTS idx_job_metadata_job_type ON job_metadata(job_type);
-CREATE INDEX IF NOT EXISTS idx_job_metadata_priority ON job_metadata(priority DESC);
-CREATE INDEX IF NOT EXISTS idx_job_metadata_deleted ON job_metadata(deleted_at);
-
--- =====================================================================
--- 큐 통계 테이블 (성능 모니터링)
--- =====================================================================
-CREATE TABLE IF NOT EXISTS queue_statistics (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),             -- 통계 PK
-  queue_name VARCHAR(100) NOT NULL,                          -- 큐 이름
-  date DATE NOT NULL DEFAULT CURRENT_DATE,                   -- 통계 날짜
-  total_jobs INTEGER NOT NULL DEFAULT 0,                     -- 총 작업 수
-  completed_jobs INTEGER NOT NULL DEFAULT 0,                  -- 완료된 작업 수
-  failed_jobs INTEGER NOT NULL DEFAULT 0,                    -- 실패한 작업 수
-  cancelled_jobs INTEGER NOT NULL DEFAULT 0,                  -- 취소된 작업 수
-  avg_processing_time_ms INTEGER NOT NULL DEFAULT 0,          -- 평균 처리 시간(ms)
-  max_processing_time_ms INTEGER NOT NULL DEFAULT 0,          -- 최대 처리 시간(ms)
-  min_processing_time_ms INTEGER NOT NULL DEFAULT 0,          -- 최소 처리 시간(ms)
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE(queue_name, date)
-);
-COMMENT ON TABLE queue_statistics IS '큐별 일일 통계 (성능 모니터링)';
-CREATE TRIGGER trg_queue_statistics_update
-BEFORE UPDATE ON queue_statistics
-FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE INDEX IF NOT EXISTS idx_queue_statistics_queue_date ON queue_statistics(queue_name, date DESC);
-CREATE INDEX IF NOT EXISTS idx_queue_statistics_date ON queue_statistics(date DESC);
-
--- =====================================================================
--- 작업 진행률 업데이트 함수
--- =====================================================================
-CREATE OR REPLACE FUNCTION update_job_progress()
-RETURNS TRIGGER AS $$
+CREATE FUNCTION public.set_updated_at() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
 BEGIN
-  -- 작업 메타데이터의 진행률 업데이트
-  IF NEW.job_id IS NOT NULL THEN
-    UPDATE job_metadata 
-    SET progress = CASE 
-      WHEN NEW.status = 'waiting' THEN 0
-      WHEN NEW.status = 'queued' THEN 10
-      WHEN NEW.status = 'processing' THEN 50
-      WHEN NEW.status = 'completed' THEN 100
-      WHEN NEW.status = 'failed' THEN 0
-      WHEN NEW.status = 'cancelled' THEN 0
-      ELSE progress
-    END,
-    started_at = CASE 
-      WHEN NEW.status = 'processing' AND OLD.status != 'processing' THEN CURRENT_TIMESTAMP
-      ELSE started_at
-    END,
-    completed_at = CASE 
-      WHEN NEW.status IN ('completed', 'failed', 'cancelled') AND OLD.status NOT IN ('completed', 'failed', 'cancelled') THEN CURRENT_TIMESTAMP
-      ELSE completed_at
-    END
-    WHERE job_id = NEW.job_id;
-  END IF;
-  
+  NEW.updated_at = CURRENT_TIMESTAMP;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
-DROP TRIGGER IF EXISTS trg_update_job_progress ON recording_reservations;
-CREATE TRIGGER trg_update_job_progress
-AFTER UPDATE ON recording_reservations
-FOR EACH ROW
-EXECUTE FUNCTION update_job_progress();
 
--- =====================================================================
--- 통계 집계 함수 (일일 통계 업데이트)
--- =====================================================================
-CREATE OR REPLACE FUNCTION update_daily_queue_statistics()
-RETURNS TRIGGER AS $$
+--
+-- Name: update_daily_queue_statistics(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.update_daily_queue_statistics() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
 DECLARE
   stat_date DATE := CURRENT_DATE;
 BEGIN
@@ -312,10 +203,772 @@ BEGIN
     
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
-DROP TRIGGER IF EXISTS trg_update_daily_stats ON recording_reservations;
-CREATE TRIGGER trg_update_daily_stats
-AFTER UPDATE ON recording_reservations
-FOR EACH ROW
-EXECUTE FUNCTION update_daily_queue_statistics();
+
+--
+-- Name: update_job_progress(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.update_job_progress() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  -- 작업 메타데이터의 진행률 업데이트
+  IF NEW.job_id IS NOT NULL THEN
+    UPDATE job_metadata 
+    SET progress = CASE 
+      WHEN NEW.status = 'waiting' THEN 0
+      WHEN NEW.status = 'queued' THEN 10
+      WHEN NEW.status = 'processing' THEN 50
+      WHEN NEW.status = 'completed' THEN 100
+      WHEN NEW.status = 'failed' THEN 0
+      WHEN NEW.status = 'cancelled' THEN 0
+      ELSE progress
+    END,
+    started_at = CASE 
+      WHEN NEW.status = 'processing' AND OLD.status != 'processing' THEN CURRENT_TIMESTAMP
+      ELSE started_at
+    END,
+    completed_at = CASE 
+      WHEN NEW.status IN ('completed', 'failed', 'cancelled') AND OLD.status NOT IN ('completed', 'failed', 'cancelled') THEN CURRENT_TIMESTAMP
+      ELSE completed_at
+    END
+    WHERE job_id = NEW.job_id;
+  END IF;
+  
+  RETURN NEW;
+END;
+$$;
+
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- Name: channels; Type: TABLE; Schema: bullmq_service; Owner: -
+--
+
+CREATE TABLE bullmq_service.channels (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    partner_id uuid NOT NULL,
+    channel_key character varying(100) NOT NULL,
+    name character varying(255) NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone
+);
+
+
+--
+-- Name: job_metadata; Type: TABLE; Schema: bullmq_service; Owner: -
+--
+
+CREATE TABLE bullmq_service.job_metadata (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    job_id character varying(100) NOT NULL,
+    reservation_id uuid NOT NULL,
+    queue_name character varying(100) NOT NULL,
+    job_type bullmq_service.job_metadata_job_type_enum DEFAULT 'recording'::bullmq_service.job_metadata_job_type_enum NOT NULL,
+    priority integer DEFAULT 0 NOT NULL,
+    delay_ms integer DEFAULT 0 NOT NULL,
+    job_data jsonb DEFAULT '{}'::jsonb NOT NULL,
+    progress integer DEFAULT 0 NOT NULL,
+    result_data jsonb,
+    error_data jsonb,
+    started_at timestamp with time zone,
+    completed_at timestamp with time zone,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone
+);
+
+
+--
+-- Name: queue_settings; Type: TABLE; Schema: bullmq_service; Owner: -
+--
+
+CREATE TABLE bullmq_service.queue_settings (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    queue_name character varying(100) NOT NULL,
+    max_concurrency integer DEFAULT 1 NOT NULL,
+    retry_attempts integer DEFAULT 3 NOT NULL,
+    retry_delay_ms integer DEFAULT 2000 NOT NULL,
+    remove_on_complete integer DEFAULT 100 NOT NULL,
+    remove_on_fail integer DEFAULT 50 NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone
+);
+
+
+--
+-- Name: queue_statistics; Type: TABLE; Schema: bullmq_service; Owner: -
+--
+
+CREATE TABLE bullmq_service.queue_statistics (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    queue_name character varying(100) NOT NULL,
+    date date DEFAULT ('now'::text)::date NOT NULL,
+    total_jobs integer DEFAULT 0 NOT NULL,
+    completed_jobs integer DEFAULT 0 NOT NULL,
+    failed_jobs integer DEFAULT 0 NOT NULL,
+    cancelled_jobs integer DEFAULT 0 NOT NULL,
+    avg_processing_time_ms integer DEFAULT 0 NOT NULL,
+    max_processing_time_ms integer DEFAULT 0 NOT NULL,
+    min_processing_time_ms integer DEFAULT 0 NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: recording_reservations; Type: TABLE; Schema: bullmq_service; Owner: -
+--
+
+CREATE TABLE bullmq_service.recording_reservations (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    partner_id uuid NOT NULL,
+    channel_key character varying(100) NOT NULL,
+    start_time timestamp with time zone NOT NULL,
+    end_time timestamp with time zone NOT NULL,
+    job_id character varying(100),
+    status bullmq_service.recording_reservations_status_enum DEFAULT 'waiting'::bullmq_service.recording_reservations_status_enum NOT NULL,
+    overlay_required boolean DEFAULT false NOT NULL,
+    cancel_reason text,
+    created_by uuid,
+    created_by_type character varying(20),
+    updated_by uuid,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone
+);
+
+
+--
+-- Name: reservation_logs; Type: TABLE; Schema: bullmq_service; Owner: -
+--
+
+CREATE TABLE bullmq_service.reservation_logs (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    reservation_id uuid NOT NULL,
+    status bullmq_service.reservation_logs_status_enum NOT NULL,
+    message text,
+    error_code character varying(50),
+    metadata jsonb,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone
+);
+
+
+--
+-- Name: channels; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.channels (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    partner_id uuid NOT NULL,
+    channel_key character varying(100) NOT NULL,
+    name character varying(255) NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    deleted_at timestamp with time zone
+);
+
+
+--
+-- Name: TABLE channels; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.channels IS '녹화 예약이 발생하는 채널(파트너 소속)';
+
+
+--
+-- Name: job_metadata; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.job_metadata (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    job_id character varying(100) NOT NULL,
+    reservation_id uuid NOT NULL,
+    queue_name character varying(100) NOT NULL,
+    job_type character varying(50) DEFAULT 'recording'::character varying NOT NULL,
+    priority integer DEFAULT 0 NOT NULL,
+    delay_ms integer DEFAULT 0 NOT NULL,
+    job_data jsonb DEFAULT '{}'::jsonb NOT NULL,
+    progress integer DEFAULT 0 NOT NULL,
+    result_data jsonb,
+    error_data jsonb,
+    started_at timestamp with time zone,
+    completed_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    deleted_at timestamp with time zone
+);
+
+
+--
+-- Name: TABLE job_metadata; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.job_metadata IS 'BullMQ 작업 메타데이터 및 확장 정보';
+
+
+--
+-- Name: queue_settings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.queue_settings (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    queue_name character varying(100) NOT NULL,
+    max_concurrency integer DEFAULT 1 NOT NULL,
+    retry_attempts integer DEFAULT 3 NOT NULL,
+    retry_delay_ms integer DEFAULT 2000 NOT NULL,
+    remove_on_complete integer DEFAULT 100 NOT NULL,
+    remove_on_fail integer DEFAULT 50 NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    deleted_at timestamp with time zone
+);
+
+
+--
+-- Name: TABLE queue_settings; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.queue_settings IS 'BullMQ 큐별 설정 관리';
+
+
+--
+-- Name: queue_statistics; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.queue_statistics (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    queue_name character varying(100) NOT NULL,
+    date date DEFAULT CURRENT_DATE NOT NULL,
+    total_jobs integer DEFAULT 0 NOT NULL,
+    completed_jobs integer DEFAULT 0 NOT NULL,
+    failed_jobs integer DEFAULT 0 NOT NULL,
+    cancelled_jobs integer DEFAULT 0 NOT NULL,
+    avg_processing_time_ms integer DEFAULT 0 NOT NULL,
+    max_processing_time_ms integer DEFAULT 0 NOT NULL,
+    min_processing_time_ms integer DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
+-- Name: TABLE queue_statistics; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.queue_statistics IS '큐별 일일 통계 (성능 모니터링)';
+
+
+--
+-- Name: recording_reservations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.recording_reservations (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    partner_id uuid NOT NULL,
+    channel_key character varying(100) NOT NULL,
+    start_time timestamp with time zone NOT NULL,
+    end_time timestamp with time zone NOT NULL,
+    job_id character varying(100),
+    status public.reservation_status DEFAULT 'waiting'::public.reservation_status NOT NULL,
+    overlay_required boolean DEFAULT false NOT NULL,
+    cancel_reason text,
+    created_by uuid,
+    created_by_type character varying(20),
+    updated_by uuid,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    deleted_at timestamp with time zone,
+    CONSTRAINT chk_time_order CHECK ((start_time < end_time))
+);
+
+
+--
+-- Name: TABLE recording_reservations; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.recording_reservations IS '녹화 예약(시작/종료/상태/오버레이)';
+
+
+--
+-- Name: reservation_logs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.reservation_logs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    reservation_id uuid NOT NULL,
+    status public.reservation_status NOT NULL,
+    message text,
+    error_code character varying(50),
+    metadata jsonb,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    deleted_at timestamp with time zone
+);
+
+
+--
+-- Name: TABLE reservation_logs; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.reservation_logs IS '예약 상태 변경 로그(이력 추적)';
+
+
+--
+-- Name: recording_reservations PK_324160b596857950958e6f483af; Type: CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.recording_reservations
+    ADD CONSTRAINT "PK_324160b596857950958e6f483af" PRIMARY KEY (id);
+
+
+--
+-- Name: queue_settings PK_5a76adf1c7617fc5514f65826f4; Type: CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.queue_settings
+    ADD CONSTRAINT "PK_5a76adf1c7617fc5514f65826f4" PRIMARY KEY (id);
+
+
+--
+-- Name: reservation_logs PK_74871dcf9ed2c7df8d0519d6645; Type: CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.reservation_logs
+    ADD CONSTRAINT "PK_74871dcf9ed2c7df8d0519d6645" PRIMARY KEY (id);
+
+
+--
+-- Name: channels PK_bc603823f3f741359c2339389f9; Type: CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.channels
+    ADD CONSTRAINT "PK_bc603823f3f741359c2339389f9" PRIMARY KEY (id);
+
+
+--
+-- Name: queue_statistics PK_c4e33069cddec1ee737a8c41b27; Type: CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.queue_statistics
+    ADD CONSTRAINT "PK_c4e33069cddec1ee737a8c41b27" PRIMARY KEY (id);
+
+
+--
+-- Name: job_metadata PK_e4909c5a361015cc634b9dd3db4; Type: CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.job_metadata
+    ADD CONSTRAINT "PK_e4909c5a361015cc634b9dd3db4" PRIMARY KEY (id);
+
+
+--
+-- Name: queue_settings UQ_f6cee40a6f70802e6a05d83c8cc; Type: CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.queue_settings
+    ADD CONSTRAINT "UQ_f6cee40a6f70802e6a05d83c8cc" UNIQUE (queue_name);
+
+
+--
+-- Name: job_metadata UQ_f8d87287134645aa1035b7ab021; Type: CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.job_metadata
+    ADD CONSTRAINT "UQ_f8d87287134645aa1035b7ab021" UNIQUE (job_id);
+
+
+--
+-- Name: channels UQ_fc17c26457c3c35b56ef41b89d4; Type: CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.channels
+    ADD CONSTRAINT "UQ_fc17c26457c3c35b56ef41b89d4" UNIQUE (channel_key);
+
+
+--
+-- Name: channels channels_channel_key_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.channels
+    ADD CONSTRAINT channels_channel_key_key UNIQUE (channel_key);
+
+
+--
+-- Name: channels channels_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.channels
+    ADD CONSTRAINT channels_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: job_metadata job_metadata_job_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.job_metadata
+    ADD CONSTRAINT job_metadata_job_id_key UNIQUE (job_id);
+
+
+--
+-- Name: job_metadata job_metadata_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.job_metadata
+    ADD CONSTRAINT job_metadata_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: recording_reservations no_time_overlap; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_reservations
+    ADD CONSTRAINT no_time_overlap EXCLUDE USING gist (channel_key WITH =, tstzrange(start_time, end_time) WITH &&);
+
+
+--
+-- Name: queue_settings queue_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.queue_settings
+    ADD CONSTRAINT queue_settings_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: queue_settings queue_settings_queue_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.queue_settings
+    ADD CONSTRAINT queue_settings_queue_name_key UNIQUE (queue_name);
+
+
+--
+-- Name: queue_statistics queue_statistics_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.queue_statistics
+    ADD CONSTRAINT queue_statistics_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: queue_statistics queue_statistics_queue_name_date_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.queue_statistics
+    ADD CONSTRAINT queue_statistics_queue_name_date_key UNIQUE (queue_name, date);
+
+
+--
+-- Name: recording_reservations recording_reservations_channel_key_start_time_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_reservations
+    ADD CONSTRAINT recording_reservations_channel_key_start_time_key UNIQUE (channel_key, start_time);
+
+
+--
+-- Name: recording_reservations recording_reservations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_reservations
+    ADD CONSTRAINT recording_reservations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: reservation_logs reservation_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.reservation_logs
+    ADD CONSTRAINT reservation_logs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: IDX_37e0b0893f778a55cff2ffc0bc; Type: INDEX; Schema: bullmq_service; Owner: -
+--
+
+CREATE INDEX "IDX_37e0b0893f778a55cff2ffc0bc" ON bullmq_service.channels USING btree (channel_key) WHERE (deleted_at IS NULL);
+
+
+--
+-- Name: IDX_b3ccddbda68157705c8c7f9921; Type: INDEX; Schema: bullmq_service; Owner: -
+--
+
+CREATE INDEX "IDX_b3ccddbda68157705c8c7f9921" ON bullmq_service.channels USING btree (partner_id) WHERE (deleted_at IS NULL);
+
+
+--
+-- Name: IDX_b982ee6c776207c7dd18347ffe; Type: INDEX; Schema: bullmq_service; Owner: -
+--
+
+CREATE UNIQUE INDEX "IDX_b982ee6c776207c7dd18347ffe" ON bullmq_service.queue_statistics USING btree (queue_name, date);
+
+
+--
+-- Name: idx_job_metadata_deleted; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_job_metadata_deleted ON public.job_metadata USING btree (deleted_at);
+
+
+--
+-- Name: idx_job_metadata_job_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_job_metadata_job_id ON public.job_metadata USING btree (job_id);
+
+
+--
+-- Name: idx_job_metadata_job_type; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_job_metadata_job_type ON public.job_metadata USING btree (job_type);
+
+
+--
+-- Name: idx_job_metadata_priority; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_job_metadata_priority ON public.job_metadata USING btree (priority DESC);
+
+
+--
+-- Name: idx_job_metadata_queue_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_job_metadata_queue_name ON public.job_metadata USING btree (queue_name);
+
+
+--
+-- Name: idx_job_metadata_reservation_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_job_metadata_reservation_id ON public.job_metadata USING btree (reservation_id);
+
+
+--
+-- Name: idx_queue_channels_deleted; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_channels_deleted ON public.channels USING btree (deleted_at);
+
+
+--
+-- Name: idx_queue_channels_partner_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_channels_partner_id ON public.channels USING btree (partner_id);
+
+
+--
+-- Name: idx_queue_logs_deleted; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_logs_deleted ON public.reservation_logs USING btree (deleted_at);
+
+
+--
+-- Name: idx_queue_logs_reservation_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_logs_reservation_id ON public.reservation_logs USING btree (reservation_id);
+
+
+--
+-- Name: idx_queue_logs_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_logs_status ON public.reservation_logs USING btree (status);
+
+
+--
+-- Name: idx_queue_reservations_deleted; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_reservations_deleted ON public.recording_reservations USING btree (deleted_at);
+
+
+--
+-- Name: idx_queue_reservations_job_id_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX idx_queue_reservations_job_id_unique ON public.recording_reservations USING btree (job_id) WHERE (job_id IS NOT NULL);
+
+
+--
+-- Name: idx_queue_reservations_partner_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_reservations_partner_id ON public.recording_reservations USING btree (partner_id);
+
+
+--
+-- Name: idx_queue_reservations_partner_status_time; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_reservations_partner_status_time ON public.recording_reservations USING btree (partner_id, status, start_time DESC);
+
+
+--
+-- Name: idx_queue_reservations_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_reservations_status ON public.recording_reservations USING btree (status);
+
+
+--
+-- Name: idx_queue_reservations_time; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_reservations_time ON public.recording_reservations USING btree (start_time DESC, end_time DESC);
+
+
+--
+-- Name: idx_queue_settings_deleted; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_settings_deleted ON public.queue_settings USING btree (deleted_at);
+
+
+--
+-- Name: idx_queue_settings_queue_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_settings_queue_name ON public.queue_settings USING btree (queue_name);
+
+
+--
+-- Name: idx_queue_statistics_date; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_statistics_date ON public.queue_statistics USING btree (date DESC);
+
+
+--
+-- Name: idx_queue_statistics_queue_date; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_queue_statistics_queue_date ON public.queue_statistics USING btree (queue_name, date DESC);
+
+
+--
+-- Name: job_metadata trg_job_metadata_update; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_job_metadata_update BEFORE UPDATE ON public.job_metadata FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: channels trg_queue_channels_update; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_queue_channels_update BEFORE UPDATE ON public.channels FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: recording_reservations trg_queue_log_status_change; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_queue_log_status_change AFTER UPDATE ON public.recording_reservations FOR EACH ROW EXECUTE FUNCTION public.log_reservation_status_change();
+
+
+--
+-- Name: reservation_logs trg_queue_res_logs_update; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_queue_res_logs_update BEFORE UPDATE ON public.reservation_logs FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: recording_reservations trg_queue_reservations_update; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_queue_reservations_update BEFORE UPDATE ON public.recording_reservations FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: queue_settings trg_queue_settings_update; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_queue_settings_update BEFORE UPDATE ON public.queue_settings FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: queue_statistics trg_queue_statistics_update; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_queue_statistics_update BEFORE UPDATE ON public.queue_statistics FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: recording_reservations trg_update_daily_stats; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_update_daily_stats AFTER UPDATE ON public.recording_reservations FOR EACH ROW EXECUTE FUNCTION public.update_daily_queue_statistics();
+
+
+--
+-- Name: recording_reservations trg_update_job_progress; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_update_job_progress AFTER UPDATE ON public.recording_reservations FOR EACH ROW EXECUTE FUNCTION public.update_job_progress();
+
+
+--
+-- Name: job_metadata FK_17fb806315ded42e634f3f849f8; Type: FK CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.job_metadata
+    ADD CONSTRAINT "FK_17fb806315ded42e634f3f849f8" FOREIGN KEY (reservation_id) REFERENCES bullmq_service.recording_reservations(id);
+
+
+--
+-- Name: reservation_logs FK_4194cbece7719eaae50784de32e; Type: FK CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.reservation_logs
+    ADD CONSTRAINT "FK_4194cbece7719eaae50784de32e" FOREIGN KEY (reservation_id) REFERENCES bullmq_service.recording_reservations(id);
+
+
+--
+-- Name: recording_reservations FK_e7abde43184ce081cc510851245; Type: FK CONSTRAINT; Schema: bullmq_service; Owner: -
+--
+
+ALTER TABLE ONLY bullmq_service.recording_reservations
+    ADD CONSTRAINT "FK_e7abde43184ce081cc510851245" FOREIGN KEY (channel_key) REFERENCES bullmq_service.channels(channel_key);
+
+
+--
+-- Name: job_metadata fk_job_metadata_reservation_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.job_metadata
+    ADD CONSTRAINT fk_job_metadata_reservation_id FOREIGN KEY (reservation_id) REFERENCES public.recording_reservations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: recording_reservations fk_queue_reservations_channel_key; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_reservations
+    ADD CONSTRAINT fk_queue_reservations_channel_key FOREIGN KEY (channel_key) REFERENCES public.channels(channel_key) ON DELETE CASCADE;
+
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict hqkBgzhgz9JOCcqoUZxcuTljubAtXqH8m4noGz2i20kpL9JtyuvOZYAsNW7PBL2
+

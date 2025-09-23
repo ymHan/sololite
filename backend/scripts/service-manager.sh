@@ -1,0 +1,281 @@
+#!/bin/bash
+# SoloLite 서비스 관리 스크립트
+# 사용법: ./service-manager.sh [start|stop|restart|status] [dev|prod]
+
+set -e
+
+# 색상 정의
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# 함수 정의
+show_usage() {
+    echo -e "${BLUE}SoloLite 서비스 관리 스크립트${NC}"
+    echo ""
+    echo "사용법: $0 [명령] [모드]"
+    echo ""
+    echo "명령:"
+    echo "  start   - 서비스 시작"
+    echo "  stop    - 서비스 중지"
+    echo "  restart - 서비스 재시작"
+    echo "  status  - 서비스 상태 확인"
+    echo ""
+    echo "모드:"
+    echo "  dev     - 개발 모드 (Hot Reload, nx serve)"
+    echo "  prod    - 프로덕션 모드 (PID 파일 관리)"
+    echo ""
+    echo "예시:"
+    echo "  $0 start dev    # 개발 모드로 시작"
+    echo "  $0 stop prod    # 프로덕션 모드로 중지"
+    echo "  $0 restart dev  # 개발 모드로 재시작"
+    echo "  $0 status       # 서비스 상태 확인"
+}
+
+# PID 파일 디렉토리 생성
+create_pid_dir() {
+    if [ ! -d ".pids" ]; then
+        mkdir -p .pids
+        echo -e "${YELLOW}📁 PID 디렉토리 생성: .pids${NC}"
+    fi
+}
+
+# 로그 디렉토리 생성
+create_log_dir() {
+    if [ ! -d "logs" ]; then
+        mkdir -p logs
+        echo -e "${YELLOW}📁 로그 디렉토리 생성: logs${NC}"
+    fi
+}
+
+# 기존 프로세스 정리
+cleanup_processes() {
+    echo -e "${YELLOW}🧹 기존 프로세스 정리 중...${NC}"
+    
+    # PID 파일 방식 정리
+    for service in gateway auth admin camera partner wza-monitor bullmq; do
+        if [ -f ".pids/${service}.pid" ]; then
+            PID=$(cat .pids/${service}.pid)
+            if kill -0 $PID 2>/dev/null; then
+                echo -e "   - ${service} 프로세스 종료 중... (PID: $PID)"
+                kill -TERM $PID 2>/dev/null || kill -9 $PID 2>/dev/null
+            fi
+            rm -f .pids/${service}.pid
+        fi
+    done
+    
+    # nx 프로세스 정리
+    pkill -f "nx serve api-" 2>/dev/null && echo -e "   - nx 프로세스 정리 완료" || true
+    
+    # 기타 node 프로세스 정리
+    pkill -f "node.*dist/apps" 2>/dev/null || true
+}
+
+# 개발 모드 시작
+start_dev() {
+    echo -e "${GREEN}🚀 SoloLite API 서비스들을 개발 모드로 시작합니다...${NC}"
+    echo -e "${BLUE}📋 환경: ${NODE_ENV:-development}${NC}"
+    echo -e "${YELLOW}💡 Hot Reload 활성화됨${NC}"
+    echo ""
+    
+    # 기존 프로세스 정리
+    cleanup_processes
+    sleep 2
+    
+    # 각 서비스를 백그라운드에서 시작
+    services=("gateway:3000" "auth:3001" "admin:3002" "camera:3003" "partner:3004" "wza-monitor:3005" "bullmq:3006")
+    
+    for service_info in "${services[@]}"; do
+        IFS=':' read -r service port <<< "$service_info"
+        echo -e "${BLUE}🔧 API ${service^} Service 시작 중... (포트: $port)${NC}"
+        
+        case $service in
+            gateway) NODE_OPTIONS="--no-inspect" pnpm run start:gateway > logs/gateway-dev.log 2>&1 & ;;
+            auth) NODE_OPTIONS="--no-inspect" pnpm run start:auth > logs/auth-dev.log 2>&1 & ;;
+            admin) NODE_OPTIONS="--no-inspect" pnpm run start:admin > logs/admin-dev.log 2>&1 & ;;
+            camera) NODE_OPTIONS="--no-inspect" pnpm run start:camera > logs/camera-dev.log 2>&1 & ;;
+            partner) NODE_OPTIONS="--no-inspect" pnpm run start:partner > logs/partner-dev.log 2>&1 & ;;
+            wza-monitor) NODE_OPTIONS="--no-inspect" pnpm run start:wza-monitor > logs/wza-monitor-dev.log 2>&1 & ;;
+            bullmq) NODE_OPTIONS="--no-inspect" pnpm run start:bullmq > logs/bullmq-dev.log 2>&1 & ;;
+        esac
+        
+        sleep 3
+    done
+    
+    echo ""
+    echo -e "${GREEN}✅ 모든 개발 서비스가 시작되었습니다!${NC}"
+    echo -e "${BLUE}📊 상태 확인: $0 status${NC}"
+    echo -e "${BLUE}🛑 중지: $0 stop dev${NC}"
+    echo -e "${BLUE}📋 로그 확인: tail -f logs/*-dev.log${NC}"
+}
+
+# 프로덕션 모드 시작
+start_prod() {
+    echo -e "${GREEN}🚀 SoloLite API 서비스들을 프로덕션 모드로 시작합니다...${NC}"
+    echo -e "${BLUE}📋 환경: ${NODE_ENV:-production}${NC}"
+    
+    create_pid_dir
+    create_log_dir
+    
+    # 기존 프로세스 정리
+    cleanup_processes
+    sleep 2
+    
+    # 각 서비스를 백그라운드에서 시작하고 PID 저장
+    services=("gateway:3000" "auth:3001" "admin:3002" "camera:3003" "partner:3004" "wza-monitor:3005" "bullmq:3006")
+    
+    for service_info in "${services[@]}"; do
+        IFS=':' read -r service port <<< "$service_info"
+        echo -e "${BLUE}🔧 API ${service^} Service 시작 중... (포트: $port)${NC}"
+        
+        case $service in
+            gateway) pnpm run start:gateway > logs/gateway.log 2>&1 & echo $! > .pids/gateway.pid ;;
+            auth) pnpm run start:auth > logs/auth.log 2>&1 & echo $! > .pids/auth.pid ;;
+            admin) pnpm run start:admin > logs/admin.log 2>&1 & echo $! > .pids/admin.pid ;;
+            camera) pnpm run start:camera > logs/camera.log 2>&1 & echo $! > .pids/camera.pid ;;
+            partner) pnpm run start:partner > logs/partner.log 2>&1 & echo $! > .pids/partner.pid ;;
+            wza-monitor) pnpm run start:wza-monitor > logs/wza-monitor.log 2>&1 & echo $! > .pids/wza-monitor.pid ;;
+            bullmq) pnpm run start:bullmq > logs/bullmq.log 2>&1 & echo $! > .pids/bullmq.pid ;;
+        esac
+        
+        sleep 3
+    done
+    
+    echo ""
+    echo -e "${GREEN}✅ 모든 프로덕션 서비스가 시작되었습니다!${NC}"
+    echo -e "${BLUE}📊 상태 확인: $0 status${NC}"
+    echo -e "${BLUE}🛑 중지: $0 stop prod${NC}"
+    echo -e "${BLUE}📋 로그 확인: tail -f logs/*.log${NC}"
+}
+
+# 개발 모드 중지
+stop_dev() {
+    echo -e "${RED}🛑 SoloLite API 서비스들을 중지합니다...${NC}"
+    
+    # nx 프로세스 중지
+    echo -e "${YELLOW}🧹 nx 프로세스 중지 중...${NC}"
+    pkill -f "nx serve api-" 2>/dev/null && echo -e "${GREEN}✅ nx 프로세스 중지 완료${NC}" || echo -e "${YELLOW}⚠️  실행 중인 nx 프로세스가 없습니다${NC}"
+    
+    # 추가 정리
+    echo -e "${YELLOW}🧹 남은 프로세스 정리 중...${NC}"
+    pkill -f "node.*dist/apps" 2>/dev/null || true
+    
+    echo -e "${GREEN}✅ 모든 개발 서비스가 중지되었습니다!${NC}"
+}
+
+# 프로덕션 모드 중지
+stop_prod() {
+    echo -e "${RED}🛑 SoloLite API 서비스들을 중지합니다...${NC}"
+    
+    # PID 파일 방식으로 중지
+    services=("gateway" "auth" "admin" "camera" "partner" "wza-monitor" "bullmq")
+    
+    for service in "${services[@]}"; do
+        if [ -f ".pids/${service}.pid" ]; then
+            PID=$(cat .pids/${service}.pid)
+            if ps -p $PID > /dev/null 2>&1; then
+                echo -e "${BLUE}🔧 API ${service^} Service 중지 중... (PID: $PID)${NC}"
+                kill -TERM $PID 2>/dev/null || kill -9 $PID 2>/dev/null
+                echo -e "${GREEN}✅ API ${service^} Service 중지 완료${NC}"
+            else
+                echo -e "${YELLOW}⚠️  API ${service^} Service 프로세스를 찾을 수 없습니다${NC}"
+            fi
+            rm -f .pids/${service}.pid
+        fi
+    done
+    
+    echo -e "${GREEN}✅ 모든 프로덕션 서비스가 중지되었습니다!${NC}"
+}
+
+# 상태 확인
+show_status() {
+    echo -e "${BLUE}📊 SoloLite 서비스 상태${NC}"
+    echo ""
+    
+    # PID 파일 방식 상태 확인
+    echo -e "${YELLOW}📁 프로덕션 모드 (PID 파일):${NC}"
+    services=("gateway" "auth" "admin" "camera" "partner" "wza-monitor" "bullmq")
+    
+    for service in "${services[@]}"; do
+        if [ -f ".pids/${service}.pid" ]; then
+            PID=$(cat .pids/${service}.pid)
+            if ps -p $PID > /dev/null 2>&1; then
+                echo -e "  ✅ ${service}: 실행 중 (PID: $PID)"
+            else
+                echo -e "  ❌ ${service}: 중지됨 (PID 파일만 존재)"
+            fi
+        else
+            echo -e "  ⚪ ${service}: 중지됨"
+        fi
+    done
+    
+    echo ""
+    
+    # 개발 모드 (nx) 상태 확인
+    echo -e "${YELLOW}🔧 개발 모드 (nx):${NC}"
+    if pgrep -f "nx serve api-" > /dev/null; then
+        echo -e "  ✅ nx 프로세스 실행 중"
+        pgrep -f "nx serve api-" | while read pid; do
+            echo -e "    - PID: $pid"
+        done
+    else
+        echo -e "  ⚪ nx 프로세스 없음"
+    fi
+    
+    echo ""
+    
+    # 포트 사용 현황
+    echo -e "${YELLOW}🌐 포트 사용 현황:${NC}"
+    ports=(3000 3001 3002 3003 3004 3005 3006)
+    for port in "${ports[@]}"; do
+        if lsof -i :$port > /dev/null 2>&1; then
+            echo -e "  ✅ 포트 $port: 사용 중"
+        else
+            echo -e "  ⚪ 포트 $port: 사용 안함"
+        fi
+    done
+    
+    echo ""
+    
+    # 로그 파일 현황
+    if [ -d "logs" ]; then
+        echo -e "${YELLOW}📋 로그 파일 현황:${NC}"
+        ls -la logs/*.log 2>/dev/null | while read line; do
+            echo -e "  📄 $line"
+        done || echo -e "  ⚪ 로그 파일 없음"
+    fi
+}
+
+# 메인 로직
+case "${1:-}" in
+    start)
+        case "${2:-dev}" in
+            dev) start_dev ;;
+            prod) start_prod ;;
+            *) echo -e "${RED}❌ 잘못된 모드입니다. dev|prod 중 선택하세요${NC}"; exit 1 ;;
+        esac
+        ;;
+    stop)
+        case "${2:-dev}" in
+            dev) stop_dev ;;
+            prod) stop_prod ;;
+            *) echo -e "${RED}❌ 잘못된 모드입니다. dev|prod 중 선택하세요${NC}"; exit 1 ;;
+        esac
+        ;;
+    restart)
+        case "${2:-dev}" in
+            dev) stop_dev && sleep 3 && start_dev ;;
+            prod) stop_prod && sleep 3 && start_prod ;;
+            *) echo -e "${RED}❌ 잘못된 모드입니다. dev|prod 중 선택하세요${NC}"; exit 1 ;;
+        esac
+        ;;
+    status)
+        show_status
+        ;;
+    *)
+        show_usage
+        exit 1
+        ;;
+esac

@@ -302,15 +302,8 @@ pnpm test:coverage
 # 프로덕션 빌드
 pnpm build
 
-# Docker 이미지 빌드 (Dockerfile이 있는 경우)
-docker build -t sololite-backend .
-
-# 개별 서비스 배포
-docker build -f apps/api-gateway/Dockerfile -t sololite-gateway .
-docker build -f apps/api-bullmq/Dockerfile -t sololite-bullmq .
-docker build -f apps/api-partner/Dockerfile -t sololite-partner .
-docker build -f apps/api-wza-monitor/Dockerfile -t sololite-wza-monitor .
-docker build -f apps/api-media-router/Dockerfile -t sololite-media-router .
+# 서비스 시작
+./scripts/service-manager.sh start prod
 ```
 
 ## 🔄 서비스 간 통신

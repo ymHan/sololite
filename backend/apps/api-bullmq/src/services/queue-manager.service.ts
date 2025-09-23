@@ -74,11 +74,11 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
         maxRetriesPerRequest: null, // BullMQ 요구사항
       };
     } else {
-      // Development 환경에서는 Docker Redis 사용
+      // Development 환경에서는 로컬 Redis 사용
       redisConfig = {
         host: this.configService.get('REDIS_HOST', 'localhost'),
         port: this.configService.get('REDIS_PORT', 6379),
-        password: this.configService.get('REDIS_PASSWORD'), // Docker Redis 비밀번호 사용
+        password: this.configService.get('REDIS_PASSWORD'),
         db: this.configService.get('REDIS_DB', 0),
         retryDelayOnFailover: 100,
         maxRetriesPerRequest: null, // BullMQ 요구사항
