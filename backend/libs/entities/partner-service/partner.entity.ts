@@ -5,26 +5,42 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '../../shared/entities/base.entity';
 
+/**
+ * 파트너 엔티티
+ * 
+ * 시스템의 파트너 조직 정보를 관리하는 엔티티입니다.
+ * API 키, 활성화 상태 등을 저장하여
+ * 파트너별 서비스 접근을 제어합니다.
+ * 
+ * @Entity partners
+ * @extends BaseEntity
+ */
 @Entity('partners')
 @Index(['apiKey'])
 @Index(['isActive'])
 export class Partner extends BaseEntity {
 
+  /** 파트너 이름 */
   @Column({ type: 'varchar', length: 255 })
   name: string;
 
+  /** API 키 */
   @Column({ type: 'char', length: 64, unique: true, name: 'api_key' })
   apiKey: string;
 
+  /** API 키 만료 시간 */
   @Column({ type: 'timestamptz', nullable: true, name: 'api_key_expires_at' })
   apiKeyExpiresAt: Date;
 
+  /** 활성화 상태 */
   @Column({ type: 'boolean', default: true, name: 'is_active' })
   isActive: boolean;
 
+  /** 생성자 ID */
   @Column({ type: 'uuid', nullable: true, name: 'created_by' })
   createdBy: string;
 
+  /** 수정자 ID */
   @Column({ type: 'uuid', nullable: true, name: 'updated_by' })
   updatedBy: string;
 }

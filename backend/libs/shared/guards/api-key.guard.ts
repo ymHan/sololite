@@ -3,19 +3,69 @@ import { Reflector } from '@nestjs/core';
 import { ApiKeyService } from '../services/api-key.service';
 import { OwnerType } from '../../entities/auth-service/api-key.entity';
 
+/**
+ * API 키 메타데이터 인터페이스
+ * 
+ * @interface ApiKeyMetadata
+ */
 export interface ApiKeyMetadata {
+  /** 필요한 스코프 목록 */
   scopes?: string[];
+  /** 허용된 소유자 타입 목록 */
   ownerTypes?: OwnerType[];
+  /** API 키 필수 여부 */
   required?: boolean;
 }
 
+/**
+ * API 키 인증 가드
+ * 
+ * HTTP 요청에서 API 키를 검증하는 NestJS 가드입니다.
+ * 요청 헤더에서 API 키를 추출하고, 메타데이터에 따라
+ * 선택적 또는 필수 인증을 수행합니다.
+ * 
+ * @Injectable
+ * @implements CanActivate
+ * 
+ * @example
+ * ```typescript
+ * @Controller('api')
+ * @UseGuards(ApiKeyGuard)
+ * export class ApiController {
+ *   @Get('public')
+ *   @OptionalApiKey(['read'])
+ *   getPublicData() { ... }
+ * 
+ *   @Post('private')
+ *   @RequireApiKey(['write'], [OwnerType.PARTNER])
+ *   createData() { ... }
+ * }
+ * ```
+ */
 @Injectable()
 export class ApiKeyGuard implements CanActivate {
+  /**
+   * 생성자
+   * 
+   * @param apiKeyService API 키 검증 서비스
+   * @param reflector 메타데이터 리플렉터
+   */
   constructor(
     private readonly apiKeyService: ApiKeyService,
     private readonly reflector: Reflector,
   ) {}
 
+  /**
+   * 가드 실행 메서드
+   * 
+   * 요청의 API 키를 검증하고 인증을 수행합니다.
+   * 메타데이터에 따라 선택적 또는 필수 인증을 결정합니다.
+   * 
+   * @param context 실행 컨텍스트
+   * @returns {Promise<boolean>} 인증 성공 여부
+   * @throws {UnauthorizedException} API 키가 없거나 유효하지 않은 경우
+   * @throws {ForbiddenException} 권한이 부족한 경우
+   */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
     const apiKey = request.headers['x-api-key'] || request.headers['authorization']?.replace('Bearer ', '');
@@ -75,8 +125,17 @@ export class ApiKeyGuard implements CanActivate {
 
   /**
    * 클라이언트 IP 주소 추출
-   * @param request - HTTP 요청 객체
-   * @returns 클라이언트 IP 주소
+   * 
+   * 프록시나 로드 밸런서를 고려하여 실제 클라이언트 IP를 추출합니다.
+   * 다양한 헤더를 순차적으로 확인하여 가장 신뢰할 수 있는 IP를 반환합니다.
+   * 
+   * @param request HTTP 요청 객체
+   * @returns {string} 클라이언트 IP 주소
+   * 
+   * @security
+   * - X-Forwarded-For 헤더는 첫 번째 IP만 사용 (프록시 체인 고려)
+   * - X-Real-IP 헤더는 단일 프록시 환경에서 사용
+   * - 연결 정보는 직접 연결 시 사용
    */
   private getClientIp(request: any): string {
     return (

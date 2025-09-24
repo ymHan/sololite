@@ -10,6 +10,30 @@ import {
   PartnerAuditLog,
 } from '@libs/entities/partner-service';
 
+/**
+ * 인증 서비스 데이터베이스 모듈
+ * 
+ * 인증 서비스에서 사용하는 데이터베이스 연결을 설정하는 모듈입니다.
+ * 읽기/쓰기 분리를 통해 성능을 최적화하고, 인증 관련 엔티티들을 관리합니다.
+ * 
+ * 주요 기능:
+ * - 사용자 인증 및 권한 관리
+ * - API 키 관리
+ * - 세션 관리
+ * - 감사 로그
+ * - 파트너 조직 관리
+ * 
+ * @Module
+ * 
+ * @example
+ * ```typescript
+ * @Module({
+ *   imports: [AuthDatabaseModule],
+ *   // ...
+ * })
+ * export class AuthModule {}
+ * ```
+ */
 @Module({
   imports: [
     ConfigModule.forFeature(databaseConfig),
