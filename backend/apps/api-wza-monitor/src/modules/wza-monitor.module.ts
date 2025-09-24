@@ -21,24 +21,14 @@ import {
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     WzaMonitorDatabaseModule,
-    TypeOrmModule.forFeature([
-      WowzaServer,
-      Stream,
-      Metric,
-      Alert,
-      ServerHealth,
-      StreamHealth,
-      MonitoringConfig,
-    ], 'write'),
-    TypeOrmModule.forFeature([
-      WowzaServer,
-      Stream,
-      Metric,
-      Alert,
-      ServerHealth,
-      StreamHealth,
-      MonitoringConfig,
-    ], 'read'),
+    TypeOrmModule.forFeature(
+      [WowzaServer, Stream, Metric, Alert, ServerHealth, StreamHealth, MonitoringConfig],
+      'write',
+    ),
+    TypeOrmModule.forFeature(
+      [WowzaServer, Stream, Metric, Alert, ServerHealth, StreamHealth, MonitoringConfig],
+      'read',
+    ),
     SagaModule,
     GrpcModule,
     GrpcServerModule,

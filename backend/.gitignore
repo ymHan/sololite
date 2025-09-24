@@ -68,10 +68,8 @@ apps/*/.env.local
 apps/*/.env.development
 apps/*/.env.production
 
-# Keep example files for reference
-!env.example
-!env.services.example
-!apps/*/env.example
+# Keep encrypted environment files for deployment
+!.env.*.enc
 
 # Encryption keys (Security - Never commit these!)
 .env.key

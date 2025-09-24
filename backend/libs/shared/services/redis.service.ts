@@ -100,7 +100,7 @@ export class RedisService implements IRedisService, OnModuleInit, OnModuleDestro
         }
       }
     } catch (error) {
-      throw new Error(`Failed to set Redis key: ${error.message}`);
+      throw new Error(`Failed to set Redis key: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -125,7 +125,7 @@ export class RedisService implements IRedisService, OnModuleInit, OnModuleDestro
         return value || null;
       }
     } catch (error) {
-      throw new Error(`Failed to get Redis key: ${error.message}`);
+      throw new Error(`Failed to get Redis key: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -148,7 +148,7 @@ export class RedisService implements IRedisService, OnModuleInit, OnModuleDestro
         await this.redisClient.del(key);
       }
     } catch (error) {
-      throw new Error(`Failed to delete Redis key: ${error.message}`);
+      throw new Error(`Failed to delete Redis key: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -173,7 +173,7 @@ export class RedisService implements IRedisService, OnModuleInit, OnModuleDestro
         return result === 1;
       }
     } catch (error) {
-      throw new Error(`Failed to check Redis key existence: ${error.message}`);
+      throw new Error(`Failed to check Redis key existence: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -197,7 +197,7 @@ export class RedisService implements IRedisService, OnModuleInit, OnModuleDestro
         await this.redisClient.expire(key, ttlSeconds);
       }
     } catch (error) {
-      throw new Error(`Failed to set Redis key TTL: ${error.message}`);
+      throw new Error(`Failed to set Redis key TTL: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -222,7 +222,7 @@ export class RedisService implements IRedisService, OnModuleInit, OnModuleDestro
         return await this.redisClient.keys(pattern);
       }
     } catch (error) {
-      throw new Error(`Failed to get Redis keys: ${error.message}`);
+      throw new Error(`Failed to get Redis keys: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -260,7 +260,7 @@ export class RedisService implements IRedisService, OnModuleInit, OnModuleDestro
         await this.set(key, 'blacklisted', ttlSeconds);
       }
     } catch (error) {
-      throw new Error(`Failed to add token to blacklist: ${error.message}`);
+      throw new Error(`Failed to add token to blacklist: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -275,7 +275,7 @@ export class RedisService implements IRedisService, OnModuleInit, OnModuleDestro
       const key = this.getBlacklistKey(token);
       return await this.exists(key);
     } catch (error) {
-      throw new Error(`Failed to check token blacklist: ${error.message}`);
+      throw new Error(`Failed to check token blacklist: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -289,7 +289,7 @@ export class RedisService implements IRedisService, OnModuleInit, OnModuleDestro
       const key = this.getBlacklistKey(token);
       await this.del(key);
     } catch (error) {
-      throw new Error(`Failed to remove token from blacklist: ${error.message}`);
+      throw new Error(`Failed to remove token from blacklist: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 }

@@ -30,15 +30,7 @@ import { MediaRouterSagaService } from '../services/media-router-saga.service';
     HealthController,
     MediaRouterGrpcController,
   ],
-  providers: [
-    MediaRouterService,
-    StreamService,
-    MediaRouterSagaService,
-  ],
-  exports: [
-    MediaRouterService,
-    StreamService,
-    MediaRouterSagaService,
-  ],
+  providers: [MediaRouterService, StreamService, MediaRouterSagaService],
+  exports: [MediaRouterService, StreamService, MediaRouterSagaService],
 })
 export class AppModule {}

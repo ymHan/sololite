@@ -20,11 +20,11 @@ async function bootstrap() {
 
   // 모든 마이크로서비스 시작
   await app.startAllMicroservices();
-  
+
   // Winston 로거 사용
   const logger = app.get(WinstonLoggerService);
   const grpcPort = process.env['ADMIN_SERVICE_PORT'] || 50052;
-  
+
   logger.log(`🚀 Admin Service is running on gRPC port ${grpcPort}`, 'Bootstrap');
 }
 

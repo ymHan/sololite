@@ -5,7 +5,8 @@
 ### 1. 개발 단계 (로컬)
 ```bash
 # 1. 환경변수 파일 작성
-cp env.example .env.local
+# 암호화된 환경변수 파일 복호화
+./scripts/decrypt-env.sh
 # .env.local 파일에 민감한 정보 입력
 
 # 2. 암호화

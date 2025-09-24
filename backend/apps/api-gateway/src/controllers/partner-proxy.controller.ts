@@ -1,38 +1,24 @@
-import { 
-  Controller, 
-  Post, 
-  Get, 
+import {
+  Controller,
+  Post,
+  Get,
   Put,
   Delete,
-  Body, 
-  Headers, 
-  HttpCode, 
+  Body,
+  Headers,
+  HttpCode,
   HttpStatus,
   Param,
-  Query
+  Query,
 } from '@nestjs/common';
-import { 
-  ApiTags, 
-  ApiOperation, 
-  ApiResponse, 
-  ApiBearerAuth,
-  ApiBody,
-  ApiParam,
-  ApiQuery
-} from '@nestjs/swagger';
+import { URLSearchParams } from 'url';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { GatewayService } from '../services/gateway.service';
-import {
-  CreatePartnerRequest,
-  UpdatePartnerRequest,
-  CreatePartnerSettingRequest,
-  CreatePartnerPermissionRequest,
-  ValidateApiKeyRequest,
-} from '../types/partner.types';
 
 @ApiTags('partner')
 @Controller('api/partner')
 export class PartnerProxyController {
-  constructor(private gatewayService: GatewayService) {}
+  constructor(private readonly gatewayService: GatewayService) {}
 
   @Get('health')
   @HttpCode(HttpStatus.OK)
@@ -59,15 +45,12 @@ export class PartnerProxyController {
         address: { type: 'string', example: 'Seoul, Korea' },
         website: { type: 'string', example: 'https://partner.com' },
         settings: { type: 'string', example: '{}' },
-        created_by: { type: 'string', example: 'user-uuid' }
+        created_by: { type: 'string', example: 'user-uuid' },
       },
-      required: ['name', 'type', 'created_by']
-    }
+      required: ['name', 'type', 'created_by'],
+    },
   })
-  async createPartner(
-    @Body() body: any,
-    @Headers() headers: Record<string, string>
-  ) {
+  async createPartner(@Body() body: any, @Headers() headers: Record<string, string>) {
     return this.gatewayService.proxyPartnerRequest('/partner', 'POST', body, headers);
   }
 
@@ -77,10 +60,7 @@ export class PartnerProxyController {
   @ApiResponse({ status: 200, description: '파트너 조회 성공' })
   @ApiResponse({ status: 404, description: '파트너를 찾을 수 없음' })
   @ApiParam({ name: 'id', description: '파트너 ID' })
-  async getPartner(
-    @Param('id') id: string,
-    @Headers() headers: Record<string, string>
-  ) {
+  async getPartner(@Param('id') id: string, @Headers() headers: Record<string, string>) {
     return this.gatewayService.proxyPartnerRequest(`/partner/${id}`, 'GET', undefined, headers);
   }
 
@@ -99,7 +79,7 @@ export class PartnerProxyController {
     @Query('limit') limit?: number,
     @Query('search') search?: string,
     @Query('status') status?: number,
-    @Query('type') type?: number
+    @Query('type') type?: number,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
@@ -107,7 +87,7 @@ export class PartnerProxyController {
     if (search) queryParams.append('search', search);
     if (status) queryParams.append('status', status.toString());
     if (type) queryParams.append('type', type.toString());
-    
+
     const path = `/partner${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
     return this.gatewayService.proxyPartnerRequest(path, 'GET', undefined, headers);
   }
@@ -129,14 +109,14 @@ export class PartnerProxyController {
         contact_phone: { type: 'string', example: '010-9876-5432' },
         address: { type: 'string', example: 'Updated Address' },
         website: { type: 'string', example: 'https://updated.com' },
-        settings: { type: 'string', example: '{}' }
-      }
-    }
+        settings: { type: 'string', example: '{}' },
+      },
+    },
   })
   async updatePartner(
     @Param('id') id: string,
     @Body() body: any,
-    @Headers() headers: Record<string, string>
+    @Headers() headers: Record<string, string>,
   ) {
     return this.gatewayService.proxyPartnerRequest(`/partner/${id}`, 'PUT', body, headers);
   }
@@ -147,10 +127,7 @@ export class PartnerProxyController {
   @ApiResponse({ status: 200, description: '파트너 삭제 성공' })
   @ApiResponse({ status: 404, description: '파트너를 찾을 수 없음' })
   @ApiParam({ name: 'id', description: '파트너 ID' })
-  async deletePartner(
-    @Param('id') id: string,
-    @Headers() headers: Record<string, string>
-  ) {
+  async deletePartner(@Param('id') id: string, @Headers() headers: Record<string, string>) {
     return this.gatewayService.proxyPartnerRequest(`/partner/${id}`, 'DELETE', undefined, headers);
   }
 
@@ -166,17 +143,22 @@ export class PartnerProxyController {
       properties: {
         key: { type: 'string', example: 'max_requests' },
         value: { type: 'string', example: '1000' },
-        description: { type: 'string', example: 'Maximum requests per day' }
+        description: { type: 'string', example: 'Maximum requests per day' },
       },
-      required: ['key', 'value']
-    }
+      required: ['key', 'value'],
+    },
   })
   async createPartnerSetting(
     @Param('id') id: string,
     @Body() body: any,
-    @Headers() headers: Record<string, string>
+    @Headers() headers: Record<string, string>,
   ) {
-    return this.gatewayService.proxyPartnerRequest(`/partner/${id}/settings`, 'POST', body, headers);
+    return this.gatewayService.proxyPartnerRequest(
+      `/partner/${id}/settings`,
+      'POST',
+      body,
+      headers,
+    );
   }
 
   @Get(':id/settings')
@@ -190,12 +172,12 @@ export class PartnerProxyController {
     @Param('id') id: string,
     @Headers() headers: Record<string, string>,
     @Query('page') page?: number,
-    @Query('limit') limit?: number
+    @Query('limit') limit?: number,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
     if (limit) queryParams.append('limit', limit.toString());
-    
+
     const path = `/partner/${id}/settings${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
     return this.gatewayService.proxyPartnerRequest(path, 'GET', undefined, headers);
   }
@@ -212,17 +194,22 @@ export class PartnerProxyController {
       properties: {
         resource: { type: 'string', example: 'api' },
         action: { type: 'string', example: 'read' },
-        conditions: { type: 'string', example: '{"time": "business_hours"}' }
+        conditions: { type: 'string', example: '{"time": "business_hours"}' },
       },
-      required: ['resource', 'action']
-    }
+      required: ['resource', 'action'],
+    },
   })
   async createPartnerPermission(
     @Param('id') id: string,
     @Body() body: any,
-    @Headers() headers: Record<string, string>
+    @Headers() headers: Record<string, string>,
   ) {
-    return this.gatewayService.proxyPartnerRequest(`/partner/${id}/permissions`, 'POST', body, headers);
+    return this.gatewayService.proxyPartnerRequest(
+      `/partner/${id}/permissions`,
+      'POST',
+      body,
+      headers,
+    );
   }
 
   @Get(':id/permissions')
@@ -236,12 +223,12 @@ export class PartnerProxyController {
     @Param('id') id: string,
     @Headers() headers: Record<string, string>,
     @Query('page') page?: number,
-    @Query('limit') limit?: number
+    @Query('limit') limit?: number,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
     if (limit) queryParams.append('limit', limit.toString());
-    
+
     const path = `/partner/${id}/permissions${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
     return this.gatewayService.proxyPartnerRequest(path, 'GET', undefined, headers);
   }
@@ -258,12 +245,12 @@ export class PartnerProxyController {
     @Param('id') id: string,
     @Headers() headers: Record<string, string>,
     @Query('resource') resource?: string,
-    @Query('period') period?: string
+    @Query('period') period?: string,
   ) {
     const queryParams = new URLSearchParams();
     if (resource) queryParams.append('resource', resource);
     if (period) queryParams.append('period', period);
-    
+
     const path = `/partner/${id}/usage${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
     return this.gatewayService.proxyPartnerRequest(path, 'GET', undefined, headers);
   }
@@ -278,16 +265,18 @@ export class PartnerProxyController {
     schema: {
       type: 'object',
       properties: {
-        api_key: { type: 'string', example: 'partner-api-key-12345' }
+        api_key: { type: 'string', example: 'partner-api-key-12345' },
       },
-      required: ['api_key']
-    }
+      required: ['api_key'],
+    },
   })
-  async validateApiKey(
-    @Body() body: any,
-    @Headers() headers: Record<string, string>
-  ) {
-    return this.gatewayService.proxyPartnerRequest('/partner/validate-api-key', 'POST', body, headers);
+  async validateApiKey(@Body() body: any, @Headers() headers: Record<string, string>) {
+    return this.gatewayService.proxyPartnerRequest(
+      '/partner/validate-api-key',
+      'POST',
+      body,
+      headers,
+    );
   }
 
   // Audit Logs
@@ -308,7 +297,7 @@ export class PartnerProxyController {
     @Query('limit') limit?: number,
     @Query('action') action?: string,
     @Query('start_date') startDate?: string,
-    @Query('end_date') endDate?: string
+    @Query('end_date') endDate?: string,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
@@ -316,7 +305,7 @@ export class PartnerProxyController {
     if (action) queryParams.append('action', action);
     if (startDate) queryParams.append('start_date', startDate);
     if (endDate) queryParams.append('end_date', endDate);
-    
+
     const path = `/partner/${id}/audit-logs${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
     return this.gatewayService.proxyPartnerRequest(path, 'GET', undefined, headers);
   }

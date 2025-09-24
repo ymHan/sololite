@@ -1,4 +1,17 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus, Logger } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
+import { URLSearchParams } from 'url';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { GatewayService } from '../services/gateway.service';
 
@@ -53,7 +66,7 @@ export class WzaMonitorProxyController {
     if (limit) queryParams.append('limit', limit);
     if (search) queryParams.append('search', search);
     if (status) queryParams.append('status', status);
-    
+
     const queryString = queryParams.toString();
     const path = queryString ? `/wza-monitor/servers?${queryString}` : '/wza-monitor/servers';
     return this.gatewayService.proxyRequest('wza-monitor', path, 'GET');
@@ -74,7 +87,12 @@ export class WzaMonitorProxyController {
   @ApiResponse({ status: 200, description: '서버가 성공적으로 업데이트됨' })
   async updateServer(@Param('id') id: string, @Body() data: any) {
     this.logger.debug(`Proxying PUT request to wza-monitor service: /servers/${id}`);
-    return this.gatewayService.proxyRequest('wza-monitor', `/wza-monitor/servers/${id}`, 'PUT', data);
+    return this.gatewayService.proxyRequest(
+      'wza-monitor',
+      `/wza-monitor/servers/${id}`,
+      'PUT',
+      data,
+    );
   }
 
   @Delete('servers/:id')
@@ -121,7 +139,7 @@ export class WzaMonitorProxyController {
     if (search) queryParams.append('search', search);
     if (serverId) queryParams.append('serverId', serverId);
     if (status) queryParams.append('status', status);
-    
+
     const queryString = queryParams.toString();
     const path = queryString ? `/wza-monitor/streams?${queryString}` : '/wza-monitor/streams';
     return this.gatewayService.proxyRequest('wza-monitor', path, 'GET');
@@ -142,7 +160,12 @@ export class WzaMonitorProxyController {
   @ApiResponse({ status: 200, description: '스트림이 성공적으로 업데이트됨' })
   async updateStream(@Param('id') id: string, @Body() data: any) {
     this.logger.debug(`Proxying PUT request to wza-monitor service: /streams/${id}`);
-    return this.gatewayService.proxyRequest('wza-monitor', `/wza-monitor/streams/${id}`, 'PUT', data);
+    return this.gatewayService.proxyRequest(
+      'wza-monitor',
+      `/wza-monitor/streams/${id}`,
+      'PUT',
+      data,
+    );
   }
 
   @Delete('streams/:id')
@@ -164,7 +187,11 @@ export class WzaMonitorProxyController {
   @ApiResponse({ status: 200, description: '서버 상태 정보' })
   async getServerHealth(@Param('serverId') serverId: string) {
     this.logger.debug(`Proxying GET request to wza-monitor service: /servers/${serverId}/health`);
-    return this.gatewayService.proxyRequest('wza-monitor', `/wza-monitor/servers/${serverId}/health`, 'GET');
+    return this.gatewayService.proxyRequest(
+      'wza-monitor',
+      `/wza-monitor/servers/${serverId}/health`,
+      'GET',
+    );
   }
 
   @Get('servers/:serverId/health/history')
@@ -178,13 +205,17 @@ export class WzaMonitorProxyController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    this.logger.debug(`Proxying GET request to wza-monitor service: /servers/${serverId}/health/history`);
+    this.logger.debug(
+      `Proxying GET request to wza-monitor service: /servers/${serverId}/health/history`,
+    );
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page);
     if (limit) queryParams.append('limit', limit);
-    
+
     const queryString = queryParams.toString();
-    const path = queryString ? `/wza-monitor/servers/${serverId}/health/history?${queryString}` : `/wza-monitor/servers/${serverId}/health/history`;
+    const path = queryString
+      ? `/wza-monitor/servers/${serverId}/health/history?${queryString}`
+      : `/wza-monitor/servers/${serverId}/health/history`;
     return this.gatewayService.proxyRequest('wza-monitor', path, 'GET');
   }
 
@@ -194,7 +225,11 @@ export class WzaMonitorProxyController {
   @ApiResponse({ status: 200, description: '스트림 상태 정보' })
   async getStreamHealth(@Param('streamId') streamId: string) {
     this.logger.debug(`Proxying GET request to wza-monitor service: /streams/${streamId}/health`);
-    return this.gatewayService.proxyRequest('wza-monitor', `/wza-monitor/streams/${streamId}/health`, 'GET');
+    return this.gatewayService.proxyRequest(
+      'wza-monitor',
+      `/wza-monitor/streams/${streamId}/health`,
+      'GET',
+    );
   }
 
   @Get('streams/:streamId/health/history')
@@ -208,13 +243,17 @@ export class WzaMonitorProxyController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    this.logger.debug(`Proxying GET request to wza-monitor service: /streams/${streamId}/health/history`);
+    this.logger.debug(
+      `Proxying GET request to wza-monitor service: /streams/${streamId}/health/history`,
+    );
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page);
     if (limit) queryParams.append('limit', limit);
-    
+
     const queryString = queryParams.toString();
-    const path = queryString ? `/wza-monitor/streams/${streamId}/health/history?${queryString}` : `/wza-monitor/streams/${streamId}/health/history`;
+    const path = queryString
+      ? `/wza-monitor/streams/${streamId}/health/history?${queryString}`
+      : `/wza-monitor/streams/${streamId}/health/history`;
     return this.gatewayService.proxyRequest('wza-monitor', path, 'GET');
   }
 
@@ -247,7 +286,7 @@ export class WzaMonitorProxyController {
     if (startTime) queryParams.append('startTime', startTime);
     if (endTime) queryParams.append('endTime', endTime);
     if (limit) queryParams.append('limit', limit);
-    
+
     const queryString = queryParams.toString();
     const path = queryString ? `/wza-monitor/metrics?${queryString}` : '/wza-monitor/metrics';
     return this.gatewayService.proxyRequest('wza-monitor', path, 'GET');
@@ -282,7 +321,7 @@ export class WzaMonitorProxyController {
     if (streamId) queryParams.append('streamId', streamId);
     if (level) queryParams.append('level', level);
     if (isResolved) queryParams.append('isResolved', isResolved);
-    
+
     const queryString = queryParams.toString();
     const path = queryString ? `/wza-monitor/alerts?${queryString}` : '/wza-monitor/alerts';
     return this.gatewayService.proxyRequest('wza-monitor', path, 'GET');
@@ -294,7 +333,11 @@ export class WzaMonitorProxyController {
   @ApiResponse({ status: 200, description: '알림이 성공적으로 해결됨' })
   async resolveAlert(@Param('id') id: string) {
     this.logger.debug(`Proxying PUT request to wza-monitor service: /alerts/${id}/resolve`);
-    return this.gatewayService.proxyRequest('wza-monitor', `/wza-monitor/alerts/${id}/resolve`, 'PUT');
+    return this.gatewayService.proxyRequest(
+      'wza-monitor',
+      `/wza-monitor/alerts/${id}/resolve`,
+      'PUT',
+    );
   }
 
   // =====================================================================
@@ -307,7 +350,11 @@ export class WzaMonitorProxyController {
   @ApiResponse({ status: 200, description: '모니터링 설정' })
   async getMonitoringConfig(@Param('serverId') serverId: string) {
     this.logger.debug(`Proxying GET request to wza-monitor service: /servers/${serverId}/config`);
-    return this.gatewayService.proxyRequest('wza-monitor', `/wza-monitor/servers/${serverId}/config`, 'GET');
+    return this.gatewayService.proxyRequest(
+      'wza-monitor',
+      `/wza-monitor/servers/${serverId}/config`,
+      'GET',
+    );
   }
 
   @Put('servers/:serverId/config')
@@ -316,6 +363,11 @@ export class WzaMonitorProxyController {
   @ApiResponse({ status: 200, description: '모니터링 설정이 성공적으로 업데이트됨' })
   async updateMonitoringConfig(@Param('serverId') serverId: string, @Body() data: any) {
     this.logger.debug(`Proxying PUT request to wza-monitor service: /servers/${serverId}/config`);
-    return this.gatewayService.proxyRequest('wza-monitor', `/wza-monitor/servers/${serverId}/config`, 'PUT', data);
+    return this.gatewayService.proxyRequest(
+      'wza-monitor',
+      `/wza-monitor/servers/${serverId}/config`,
+      'PUT',
+      data,
+    );
   }
 }

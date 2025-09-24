@@ -1,6 +1,24 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { WzaMonitorService } from '../services/wza-monitor.service';
-import { WowzaServer, Stream, ServerHealth, StreamHealth, Alert, MonitoringConfig } from '@libs/entities/wza-monitor-service';
+import {
+  WowzaServer,
+  Stream,
+  ServerHealth,
+  StreamHealth,
+  Alert,
+  MonitoringConfig,
+} from '@libs/entities/wza-monitor-service';
 import { Logger } from '@nestjs/common';
 
 @Controller('wza-monitor')

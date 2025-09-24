@@ -70,7 +70,7 @@
     "class-validator": "^0.14.2",
     "express": "^5.1.0",
     "google-protobuf": "^4.0.0",
-    "ioredis": "^5.7.0",
+    "ioredis": "^5.8.0",
     "joi": "^18.0.1",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
@@ -104,7 +104,6 @@
     "@types/passport-jwt": "^4.0.1",
     "@types/passport-local": "^1.0.38",
     "@types/pg": "^8.15.5",
-    "@types/uuid": "^11.0.0",
     "@typescript-eslint/eslint-plugin": "^8.44.1",
     "@typescript-eslint/parser": "^8.44.1",
     "copy-webpack-plugin": "^13.0.1",
@@ -132,7 +131,7 @@
     "webpack-cli": "^6.0.1",
     "winston": "^3.17.0"
   },
-  "packageManager": "pnpm@10.16.1+sha512.0e155aa2629db8672b49e8475da6226aa4bdea85fdcdfdc15350874946d4f3c91faaf64cbdc4a5d1ab8002f473d5c3fcedcd197989cf0390f9badd3c04678706",
+  "packageManager": "pnpm@10.17.1+sha512.17c560fca4867ae9473a3899ad84a88334914f379be46d455cbf92e5cf4b39d34985d452d2583baf19967fa76cb5c17bc9e245529d0b98745721aa7200ecaf7a",
   "engines": {
     "node": ">=18.0.0",
     "pnpm": ">=8.0.0"
@@ -157,5 +156,11 @@
   "bugs": {
     "url": "https://github.com/sololite/backend/issues"
   },
-  "homepage": "https://github.com/sololite/backend#readme"
+  "homepage": "https://github.com/sololite/backend#readme",
+  "pnpm": {
+    "overrides": {
+      "glob": "^10.4.5",
+      "inflight": "^1.0.6"
+    }
+  }
 }

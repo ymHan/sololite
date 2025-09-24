@@ -1,12 +1,12 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { 
-  PartnerEntity, 
-  PartnerSettingEntity, 
-  PartnerPermissionEntity, 
-  PartnerUsageEntity, 
-  PartnerAuditLogEntity 
+import {
+  PartnerEntity,
+  PartnerSettingEntity,
+  PartnerPermissionEntity,
+  PartnerUsageEntity,
+  PartnerAuditLogEntity,
 } from '@libs/entities/partner-service';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -49,7 +49,7 @@ export class PartnerService {
 
   async createPartner(dto: CreatePartnerDto): Promise<PartnerEntity> {
     this.logger.log(`Creating partner: ${dto.name}`);
-    
+
     const partner = this.writeRepository.create({
       name: dto.name,
       apiKey: this.generateApiKey(),
@@ -58,7 +58,7 @@ export class PartnerService {
     });
 
     const savedPartner = await this.writeRepository.save(partner);
-    
+
     // Create audit log
     await this.createAuditLog({
       partnerId: savedPartner.id,
@@ -96,7 +96,7 @@ export class PartnerService {
     if (search) {
       queryBuilder.andWhere(
         '(partner.name ILIKE :search OR partner.description ILIKE :search OR partner.contactEmail ILIKE :search)',
-        { search: `%${search}%` }
+        { search: `%${search}%` },
       );
     }
 
@@ -119,14 +119,14 @@ export class PartnerService {
 
   async updatePartner(id: string, dto: UpdatePartnerDto): Promise<PartnerEntity> {
     const partner = await this.getPartner(id);
-    
+
     Object.assign(partner, {
       ...dto,
       updatedAt: new Date(),
     });
 
     const updatedPartner = await this.writeRepository.save(partner);
-    
+
     // Create audit log
     await this.createAuditLog({
       partnerId: updatedPartner.id,
@@ -143,10 +143,10 @@ export class PartnerService {
 
   async deletePartner(id: string): Promise<void> {
     const partner = await this.getPartner(id);
-    
+
     partner.deletedAt = new Date();
     await this.writeRepository.save(partner);
-    
+
     // Create audit log
     await this.createAuditLog({
       partnerId: partner.id,
@@ -159,7 +159,9 @@ export class PartnerService {
     });
   }
 
-  async validateApiKey(apiKey: string): Promise<{ partner: PartnerEntity; permissions: PartnerPermissionEntity[] }> {
+  async validateApiKey(
+    apiKey: string,
+  ): Promise<{ partner: PartnerEntity; permissions: PartnerPermissionEntity[] }> {
     const partner = await this.readRepository.findOne({
       where: { apiKey, isActive: true, deletedAt: null },
     });
@@ -175,7 +177,12 @@ export class PartnerService {
     return { partner, permissions };
   }
 
-  async createPartnerSetting(partnerId: string, key: string, value: string, description?: string): Promise<PartnerSettingEntity> {
+  async createPartnerSetting(
+    partnerId: string,
+    key: string,
+    value: string,
+    description?: string,
+  ): Promise<PartnerSettingEntity> {
     await this.getPartner(partnerId); // Validate partner exists
 
     const setting = this.settingWriteRepository.create({
@@ -184,10 +191,14 @@ export class PartnerService {
       setting_value: value,
     });
 
-    return await this.settingWriteRepository.save(setting) as PartnerSettingEntity;
+    return (await this.settingWriteRepository.save(setting)) as PartnerSettingEntity;
   }
 
-  async listPartnerSettings(partnerId: string, page = 1, limit = 10): Promise<{ settings: PartnerSettingEntity[]; total: number }> {
+  async listPartnerSettings(
+    partnerId: string,
+    page = 1,
+    limit = 10,
+  ): Promise<{ settings: PartnerSettingEntity[]; total: number }> {
     await this.getPartner(partnerId); // Validate partner exists
 
     const [settings, total] = await this.settingReadRepository.findAndCount({
@@ -200,7 +211,12 @@ export class PartnerService {
     return { settings, total };
   }
 
-  async createPartnerPermission(partnerId: string, resource: string, action: string, conditions?: string): Promise<PartnerPermissionEntity> {
+  async createPartnerPermission(
+    partnerId: string,
+    resource: string,
+    action: string,
+    conditions?: string,
+  ): Promise<PartnerPermissionEntity> {
     await this.getPartner(partnerId); // Validate partner exists
 
     const permission = this.permissionWriteRepository.create({
@@ -209,10 +225,14 @@ export class PartnerService {
       is_granted: true,
     });
 
-    return await this.permissionWriteRepository.save(permission) as PartnerPermissionEntity;
+    return (await this.permissionWriteRepository.save(permission)) as PartnerPermissionEntity;
   }
 
-  async listPartnerPermissions(partnerId: string, page = 1, limit = 10): Promise<{ permissions: PartnerPermissionEntity[]; total: number }> {
+  async listPartnerPermissions(
+    partnerId: string,
+    page = 1,
+    limit = 10,
+  ): Promise<{ permissions: PartnerPermissionEntity[]; total: number }> {
     await this.getPartner(partnerId); // Validate partner exists
 
     const [permissions, total] = await this.permissionReadRepository.findAndCount({
@@ -225,7 +245,11 @@ export class PartnerService {
     return { permissions, total };
   }
 
-  async getPartnerUsage(partnerId: string, resource?: string, period = 'daily'): Promise<PartnerUsageEntity | null> {
+  async getPartnerUsage(
+    partnerId: string,
+    resource?: string,
+    period = 'daily',
+  ): Promise<PartnerUsageEntity | null> {
     await this.getPartner(partnerId); // Validate partner exists
 
     const queryBuilder = this.usageReadRepository
@@ -240,7 +264,14 @@ export class PartnerService {
     return await queryBuilder.getOne();
   }
 
-  async listAuditLogs(partnerId: string, page = 1, limit = 10, action?: string, startDate?: string, endDate?: string): Promise<{ logs: PartnerAuditLogEntity[]; total: number }> {
+  async listAuditLogs(
+    partnerId: string,
+    page = 1,
+    limit = 10,
+    action?: string,
+    startDate?: string,
+    endDate?: string,
+  ): Promise<{ logs: PartnerAuditLogEntity[]; total: number }> {
     await this.getPartner(partnerId); // Validate partner exists
 
     const queryBuilder = this.auditReadRepository

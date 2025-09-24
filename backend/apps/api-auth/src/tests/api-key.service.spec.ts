@@ -1,9 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ApiKeyService } from '../../../libs/shared/services/api-key.service';
-import { ApiKey, OwnerType } from '../../../libs/entities/auth-service/api-key.entity';
-import { Partner } from '../../../libs/entities/partner-service/partner.entity';
+import { ApiKeyService } from '@libs/shared/services/api-key.service';
+import { ApiKey, OwnerType } from '@libs/entities/auth-service/api-key.entity';
+import { Partner } from '@libs/entities/partner-service/partner.entity';
 
 describe('ApiKeyService', () => {
   let service: ApiKeyService;
@@ -182,7 +182,8 @@ describe('ApiKeyService', () => {
     });
 
     it('should return null for non-existent partner API key', async () => {
-      const nonExistentApiKey = 'nonexistentapikey123456789012345678901234567890123456789012345678901234';
+      const nonExistentApiKey =
+        'nonexistentapikey123456789012345678901234567890123456789012345678901234';
       mockPartnerRepository.findOne.mockResolvedValue(null);
 
       const result = await service.validatePartnerApiKey(nonExistentApiKey);
@@ -202,9 +203,9 @@ describe('ApiKeyService', () => {
 
     it('should return null for expired partner API key', async () => {
       const partnerApiKey = '64charapikey123456789012345678901234567890123456789012345678901234';
-      const expiredPartner = { 
-        ...mockPartner, 
-        apiKeyExpiresAt: new Date('2020-01-01') 
+      const expiredPartner = {
+        ...mockPartner,
+        apiKeyExpiresAt: new Date('2020-01-01'),
       };
       mockPartnerRepository.findOne.mockResolvedValue(expiredPartner);
 
@@ -249,7 +250,7 @@ describe('ApiKeyService', () => {
         OwnerType.PARTNER,
         '456e7890-e89b-12d3-a456-426614174000',
         ['camera:read'],
-        'New API Key'
+        'New API Key',
       );
 
       expect(result.apiKey).toEqual(mockCreatedApiKey);
@@ -268,7 +269,7 @@ describe('ApiKeyService', () => {
 
       expect(mockApiKeyRepository.update).toHaveBeenCalledWith(
         { keyId },
-        { isActive: false, updatedAt: expect.any(Date) }
+        { isActive: false, updatedAt: expect.any(Date) },
       );
     });
   });

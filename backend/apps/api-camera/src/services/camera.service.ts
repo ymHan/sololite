@@ -1,17 +1,17 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { 
-  Model, 
-  Device, 
-  NetworkInterface, 
-  StreamProfile, 
-  PublishTarget, 
-  ModelCapabilities, 
-  Firmware, 
-  HealthCheck, 
-  AuditLog, 
-  DeviceStatusHistory 
+import {
+  Model,
+  Device,
+  NetworkInterface,
+  StreamProfile,
+  PublishTarget,
+  ModelCapabilities,
+  Firmware,
+  HealthCheck,
+  AuditLog,
+  DeviceStatusHistory,
 } from '@libs/entities/camera-service';
 
 @Injectable()
@@ -22,55 +22,55 @@ export class CameraService {
     private readonly modelRepository: Repository<Model>,
     @InjectRepository(Model, 'read')
     private readonly modelReadRepository: Repository<Model>,
-    
+
     // Device repositories
     @InjectRepository(Device, 'write')
     private readonly deviceRepository: Repository<Device>,
     @InjectRepository(Device, 'read')
     private readonly deviceReadRepository: Repository<Device>,
-    
+
     // NetworkInterface repositories
     @InjectRepository(NetworkInterface, 'write')
     private readonly networkInterfaceRepository: Repository<NetworkInterface>,
     @InjectRepository(NetworkInterface, 'read')
     private readonly networkInterfaceReadRepository: Repository<NetworkInterface>,
-    
+
     // StreamProfile repositories
     @InjectRepository(StreamProfile, 'write')
     private readonly streamProfileRepository: Repository<StreamProfile>,
     @InjectRepository(StreamProfile, 'read')
     private readonly streamProfileReadRepository: Repository<StreamProfile>,
-    
+
     // PublishTarget repositories
     @InjectRepository(PublishTarget, 'write')
     private readonly publishTargetRepository: Repository<PublishTarget>,
     @InjectRepository(PublishTarget, 'read')
     private readonly publishTargetReadRepository: Repository<PublishTarget>,
-    
+
     // ModelCapabilities repositories
     @InjectRepository(ModelCapabilities, 'write')
     private readonly modelCapabilitiesRepository: Repository<ModelCapabilities>,
     @InjectRepository(ModelCapabilities, 'read')
     private readonly modelCapabilitiesReadRepository: Repository<ModelCapabilities>,
-    
+
     // Firmware repositories
     @InjectRepository(Firmware, 'write')
     private readonly firmwareRepository: Repository<Firmware>,
     @InjectRepository(Firmware, 'read')
     private readonly firmwareReadRepository: Repository<Firmware>,
-    
+
     // HealthCheck repositories
     @InjectRepository(HealthCheck, 'write')
     private readonly healthCheckRepository: Repository<HealthCheck>,
     @InjectRepository(HealthCheck, 'read')
     private readonly healthCheckReadRepository: Repository<HealthCheck>,
-    
+
     // AuditLog repositories
     @InjectRepository(AuditLog, 'write')
     private readonly auditLogRepository: Repository<AuditLog>,
     @InjectRepository(AuditLog, 'read')
     private readonly auditLogReadRepository: Repository<AuditLog>,
-    
+
     // DeviceStatusHistory repositories
     @InjectRepository(DeviceStatusHistory, 'write')
     private readonly deviceStatusHistoryRepository: Repository<DeviceStatusHistory>,
@@ -99,13 +99,17 @@ export class CameraService {
     return model;
   }
 
-  async listModels(page: number = 1, limit: number = 10, search?: string): Promise<{ models: Model[]; total: number }> {
+  async listModels(
+    page: number = 1,
+    limit: number = 10,
+    search?: string,
+  ): Promise<{ models: Model[]; total: number }> {
     const queryBuilder = this.modelReadRepository.createQueryBuilder('model');
 
     if (search) {
       queryBuilder.where(
         '(model.vendor ILIKE :search OR model.modelCode ILIKE :search OR model.family ILIKE :search)',
-        { search: `%${search}%` }
+        { search: `%${search}%` },
       );
     }
 
@@ -155,7 +159,7 @@ export class CameraService {
     limit: number = 10,
     search?: string,
     status?: string,
-    partnerId?: string
+    partnerId?: string,
   ): Promise<{ devices: Device[]; total: number }> {
     const queryBuilder = this.deviceReadRepository
       .createQueryBuilder('device')
@@ -164,7 +168,7 @@ export class CameraService {
     if (search) {
       queryBuilder.where(
         '(device.name ILIKE :search OR device.cameraKey ILIKE :search OR device.locationLabel ILIKE :search)',
-        { search: `%${search}%` }
+        { search: `%${search}%` },
       );
     }
 
@@ -199,10 +203,10 @@ export class CameraService {
     const device = await this.getDevice(id);
     const oldStatus = device.status;
     device.status = status as any;
-    
+
     // 상태 변경 히스토리 기록
     await this.createDeviceStatusHistory(id, oldStatus, status, reason);
-    
+
     return await this.deviceRepository.save(device);
   }
 
@@ -231,7 +235,7 @@ export class CameraService {
   async listNetworkInterfaces(
     deviceId: string,
     page: number = 1,
-    limit: number = 10
+    limit: number = 10,
   ): Promise<{ networkInterfaces: NetworkInterface[]; total: number }> {
     const queryBuilder = this.networkInterfaceReadRepository
       .createQueryBuilder('networkInterface')
@@ -245,7 +249,10 @@ export class CameraService {
     return { networkInterfaces, total };
   }
 
-  async updateNetworkInterface(id: string, data: Partial<NetworkInterface>): Promise<NetworkInterface> {
+  async updateNetworkInterface(
+    id: string,
+    data: Partial<NetworkInterface>,
+  ): Promise<NetworkInterface> {
     const networkInterface = await this.getNetworkInterface(id);
     Object.assign(networkInterface, data);
     return await this.networkInterfaceRepository.save(networkInterface);
@@ -281,7 +288,7 @@ export class CameraService {
   async listStreamProfiles(
     deviceId: string,
     page: number = 1,
-    limit: number = 10
+    limit: number = 10,
   ): Promise<{ streamProfiles: StreamProfile[]; total: number }> {
     const queryBuilder = this.streamProfileReadRepository
       .createQueryBuilder('streamProfile')
@@ -331,7 +338,7 @@ export class CameraService {
   async listPublishTargets(
     deviceId: string,
     page: number = 1,
-    limit: number = 10
+    limit: number = 10,
   ): Promise<{ publishTargets: PublishTarget[]; total: number }> {
     const queryBuilder = this.publishTargetReadRepository
       .createQueryBuilder('publishTarget')
@@ -371,7 +378,7 @@ export class CameraService {
     limit: number = 10,
     type?: string,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ): Promise<{ healthChecks: HealthCheck[]; total: number }> {
     const queryBuilder = this.healthCheckReadRepository
       .createQueryBuilder('healthCheck')
@@ -413,7 +420,7 @@ export class CameraService {
     limit: number = 10,
     action?: string,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ): Promise<{ auditLogs: AuditLog[]; total: number }> {
     const queryBuilder = this.auditLogReadRepository.createQueryBuilder('auditLog');
 
@@ -454,7 +461,7 @@ export class CameraService {
     oldStatus: string,
     newStatus: string,
     reason?: string,
-    message?: string
+    message?: string,
   ): Promise<DeviceStatusHistory> {
     const deviceStatusHistory = this.deviceStatusHistoryRepository.create({
       deviceId,
@@ -472,7 +479,7 @@ export class CameraService {
     page: number = 1,
     limit: number = 10,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ): Promise<{ history: DeviceStatusHistory[]; total: number }> {
     const queryBuilder = this.deviceStatusHistoryReadRepository
       .createQueryBuilder('deviceStatusHistory')

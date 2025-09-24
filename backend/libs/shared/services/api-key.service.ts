@@ -382,3 +382,28 @@ export class ApiKeyService {
       throw error;
     }
   }
+
+  /**
+   * API 키 사용량 통계 업데이트
+   * @param apiKey - API 키 엔티티
+   * @param clientIp - 클라이언트 IP 주소
+   */
+  private async updateUsageStats(apiKey: ApiKey, clientIp?: string): Promise<void> {
+    try {
+      // 사용량 증가
+      apiKey.usageCount = (apiKey.usageCount || 0) + 1;
+      apiKey.lastUsedAt = new Date();
+      
+      if (clientIp) {
+        apiKey.lastUsedIp = clientIp;
+      }
+
+      // 비동기로 저장 (성능을 위해 await 하지 않음)
+      this.apiKeyRepository.save(apiKey).catch(error => {
+        console.error('Failed to update API key usage stats:', error);
+      });
+    } catch (error) {
+      console.error('Failed to update usage stats:', error);
+    }
+  }
+}

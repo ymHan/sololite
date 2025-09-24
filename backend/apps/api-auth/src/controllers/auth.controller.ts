@@ -70,7 +70,7 @@ export class AuthController {
         data.ipAddress,
         data.userAgent,
       );
-      
+
       return {
         success: true,
         accessToken: result.accessToken,
@@ -97,7 +97,7 @@ export class AuthController {
         data.ipAddress,
         data.userAgent,
       );
-      
+
       return {
         success: true,
         user,
@@ -113,11 +113,8 @@ export class AuthController {
   @GrpcMethod('AuthService', 'RefreshToken')
   async refreshToken(data: RefreshTokenRequest): Promise<RefreshTokenResponse> {
     try {
-      const result = await this.authService.refreshToken(
-        data.refreshToken,
-        data.deviceFingerprint,
-      );
-      
+      const result = await this.authService.refreshToken(data.refreshToken, data.deviceFingerprint);
+
       return {
         success: true,
         accessToken: result.accessToken,
@@ -145,7 +142,9 @@ export class AuthController {
   }
 
   @GrpcMethod('AuthService', 'ValidateToken')
-  async validateToken(data: { token: string }): Promise<{ valid: boolean; user?: any; message?: string }> {
+  async validateToken(data: {
+    token: string;
+  }): Promise<{ valid: boolean; user?: any; message?: string }> {
     try {
       const user = await this.authService.validateToken(data.token);
       return {
@@ -178,12 +177,16 @@ export class AuthController {
 
   @Post('logout')
   @UseGuards(JwtAuthGuard)
-  async httpLogout(@Body() logoutData: { refreshToken: string }): Promise<{ success: boolean; message?: string }> {
+  async httpLogout(
+    @Body() logoutData: { refreshToken: string },
+  ): Promise<{ success: boolean; message?: string }> {
     return this.logout(logoutData);
   }
 
   @Get('validate/:token')
-  async httpValidateToken(@Param('token') token: string): Promise<{ valid: boolean; user?: any; message?: string }> {
+  async httpValidateToken(
+    @Param('token') token: string,
+  ): Promise<{ valid: boolean; user?: any; message?: string }> {
     return this.validateToken({ token });
   }
 

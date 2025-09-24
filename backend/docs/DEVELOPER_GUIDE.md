@@ -22,7 +22,8 @@ cd sololite/backend
 pnpm install
 
 # 환경변수 설정
-cp .env.example .env.local
+# 암호화된 환경변수 파일 복호화
+./scripts/decrypt-env.sh
 ```
 
 #### 환경변수 설정
@@ -149,7 +150,9 @@ apps/api-auth/
 │   ├── entities/          # 데이터베이스 엔티티
 │   ├── tests/             # 테스트 파일
 │   └── app.module.ts      # 메인 모듈
-├── env.example            # 환경변수 예시
+├── .env.local.enc         # 암호화된 로컬 환경변수
+├── .env.production.enc    # 암호화된 프로덕션 환경변수
+├── .env.key               # 암호화 키
 └── package.json           # 패키지 설정
 ```
 

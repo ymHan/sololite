@@ -5,7 +5,7 @@ import { GatewayService } from '../services/gateway.service';
 @ApiTags('health')
 @Controller('health')
 export class HealthController {
-  constructor(private gatewayService: GatewayService) {}
+  constructor(private readonly gatewayService: GatewayService) {}
 
   @Get()
   @ApiOperation({ summary: 'Gateway 헬스체크' })

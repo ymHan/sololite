@@ -84,9 +84,9 @@ export interface ApiKeyPerformance {
 
 /**
  * API 키 모니터링 서비스
- * 
+ *
  * API 키의 사용량, 통계, 성능 메트릭을 관리하는 서비스입니다.
- * 
+ *
  * @Injectable ApiKeyMonitoringService
  */
 @Injectable()
@@ -98,7 +98,7 @@ export class ApiKeyMonitoringService {
 
   /**
    * API 키 통계를 조회합니다.
-   * 
+   *
    * @param ownerType 소유자 타입 필터
    * @param ownerId 소유자 ID 필터
    * @param startDate 시작 날짜
@@ -115,52 +115,49 @@ export class ApiKeyMonitoringService {
   ): Promise<ApiKeyStats> {
     try {
       const whereConditions: any = {};
-      
+
       if (ownerType) {
         whereConditions.ownerType = ownerType;
       }
-      
+
       if (ownerId) {
         whereConditions.ownerId = ownerId;
       }
-      
+
       if (!includeInactive) {
         whereConditions.isActive = true;
       }
-      
+
       if (startDate && endDate) {
         whereConditions.createdAt = Between(startDate, endDate);
       }
 
       // 전체 키 수 조회
       const totalKeys = await this.apiKeyRepository.count({ where: whereConditions });
-      
+
       // 활성 키 수 조회
       const activeKeys = await this.apiKeyRepository.count({
         where: { ...whereConditions, isActive: true },
       });
-      
+
       // 만료된 키 수 조회
       const expiredKeys = await this.apiKeyRepository.count({
-        where: { 
-          ...whereConditions, 
-          expiresAt: Between(new Date(0), new Date()) 
+        where: {
+          ...whereConditions,
+          expiresAt: Between(new Date(0), new Date()),
         },
       });
-      
+
       // 사용량 통계 조회
       const usageStats = await this.apiKeyRepository
         .createQueryBuilder('apiKey')
-        .select([
-          'SUM(apiKey.usageCount) as totalUsage',
-          'AVG(apiKey.usageCount) as avgUsage',
-        ])
+        .select(['SUM(apiKey.usageCount) as totalUsage', 'AVG(apiKey.usageCount) as avgUsage'])
         .where(whereConditions)
         .getRawOne();
-      
+
       const totalUsage = parseInt(usageStats.totalUsage) || 0;
       const avgUsagePerKey = parseFloat(usageStats.avgUsage) || 0;
-      
+
       // 상위 사용 키 조회
       const topUsedKeys = await this.apiKeyRepository.find({
         where: whereConditions,
@@ -168,8 +165,8 @@ export class ApiKeyMonitoringService {
         take: 10,
         select: ['keyId', 'name', 'usageCount', 'lastUsedAt'],
       });
-      
-      const formattedTopKeys = topUsedKeys.map(key => ({
+
+      const formattedTopKeys = topUsedKeys.map((key) => ({
         keyId: key.keyId,
         name: key.name,
         usageCount: key.usageCount,
@@ -191,7 +188,7 @@ export class ApiKeyMonitoringService {
 
   /**
    * API 키 사용량을 조회합니다.
-   * 
+   *
    * @param keyId 특정 키 ID
    * @param ownerType 소유자 타입 필터
    * @param ownerId 소유자 ID 필터
@@ -208,15 +205,15 @@ export class ApiKeyMonitoringService {
   ): Promise<{ usage: ApiKeyUsage[]; total: number }> {
     try {
       const whereConditions: any = {};
-      
+
       if (keyId) {
         whereConditions.apiKeyPrefix = keyId;
       }
-      
+
       if (ownerType) {
         whereConditions.ownerType = ownerType;
       }
-      
+
       if (ownerId) {
         whereConditions.ownerId = ownerId;
       }
@@ -228,19 +225,21 @@ export class ApiKeyMonitoringService {
         skip: offset,
       });
 
-      const usage = await Promise.all(apiKeys.map(async key => ({
-        keyId: key.keyId,
-        name: key.name,
-        ownerType: key.ownerType,
-        ownerId: key.ownerId,
-        usageCount: key.usageCount,
-        lastUsedAt: key.lastUsedAt?.toISOString() || new Date().toISOString(),
-        lastUsedIp: key.lastUsedIp || '',
-        rateLimitPerHour: await this.getApiKeyRateLimit(key.keyId),
-        currentHourUsage: await this.getCurrentHourUsage(key.keyId),
-        isActive: key.isActive,
-        expiresAt: key.expiresAt?.toISOString() || null,
-      })));
+      const usage = await Promise.all(
+        apiKeys.map(async (key) => ({
+          keyId: key.keyId,
+          name: key.name,
+          ownerType: key.ownerType,
+          ownerId: key.ownerId,
+          usageCount: key.usageCount,
+          lastUsedAt: key.lastUsedAt?.toISOString() || new Date().toISOString(),
+          lastUsedIp: key.lastUsedIp || '',
+          rateLimitPerHour: await this.getApiKeyRateLimit(key.keyId),
+          currentHourUsage: await this.getCurrentHourUsage(key.keyId),
+          isActive: key.isActive,
+          expiresAt: key.expiresAt?.toISOString() || null,
+        })),
+      );
 
       return { usage, total };
     } catch (error) {
@@ -250,12 +249,15 @@ export class ApiKeyMonitoringService {
 
   /**
    * API 키 사용량 트렌드를 조회합니다.
-   * 
+   *
    * @param days 조회할 일수
    * @param keyId 특정 키 ID
    * @returns API 키 사용량 트렌드
    */
-  async getApiKeyUsageTrends(days: number = 7, keyId?: string): Promise<{
+  async getApiKeyUsageTrends(
+    days: number = 7,
+    keyId?: string,
+  ): Promise<{
     trends: ApiKeyTrend[];
     summary: {
       totalRequests: number;
@@ -268,13 +270,13 @@ export class ApiKeyMonitoringService {
     try {
       // 실제 시간별 사용량 데이터 조회 구현
       const trends = await this.getHourlyUsageData(days, keyId);
-      
+
       const totalRequests = trends.reduce((sum, trend) => sum + trend.totalRequests, 0);
       const avgRequestsPerDay = totalRequests / days;
-      const peakDay = trends.reduce((max, trend) => 
-        trend.totalRequests > max.totalRequests ? trend : max
+      const peakDay = trends.reduce((max, trend) =>
+        trend.totalRequests > max.totalRequests ? trend : max,
       );
-      
+
       return {
         trends,
         summary: {
@@ -282,7 +284,7 @@ export class ApiKeyMonitoringService {
           avgRequestsPerDay: Math.round(avgRequestsPerDay * 100) / 100,
           peakDay: peakDay.date,
           peakRequests: peakDay.totalRequests,
-          totalUniqueKeys: Math.max(...trends.map(t => t.uniqueKeys)),
+          totalUniqueKeys: Math.max(...trends.map((t) => t.uniqueKeys)),
         },
       };
     } catch (error) {
@@ -292,7 +294,7 @@ export class ApiKeyMonitoringService {
 
   /**
    * API 키 알림을 조회합니다.
-   * 
+   *
    * @param severity 심각도 필터
    * @returns API 키 알림 목록
    */
@@ -307,16 +309,16 @@ export class ApiKeyMonitoringService {
     try {
       // 실제 알림 시스템 구현
       const alerts = await this.getSystemAlerts(severity);
-      
+
       const summary = {
         total: alerts.length,
         bySeverity: {
-          critical: alerts.filter(a => a.severity === 'critical').length,
-          high: alerts.filter(a => a.severity === 'high').length,
-          medium: alerts.filter(a => a.severity === 'medium').length,
-          low: alerts.filter(a => a.severity === 'low').length,
+          critical: alerts.filter((a) => a.severity === 'critical').length,
+          high: alerts.filter((a) => a.severity === 'high').length,
+          medium: alerts.filter((a) => a.severity === 'medium').length,
+          low: alerts.filter((a) => a.severity === 'low').length,
         },
-        unresolved: alerts.filter(a => !a.resolved).length,
+        unresolved: alerts.filter((a) => !a.resolved).length,
       };
 
       return { alerts, summary };
@@ -327,7 +329,7 @@ export class ApiKeyMonitoringService {
 
   /**
    * API 키 성능 메트릭을 조회합니다.
-   * 
+   *
    * @param timeWindow 시간 윈도우
    * @returns API 키 성능 메트릭
    */
@@ -350,7 +352,7 @@ export class ApiKeyMonitoringService {
     try {
       // 실제 성능 메트릭 조회 구현
       const performanceData = await this.getPerformanceMetrics(timeWindow);
-      
+
       return performanceData;
     } catch (error) {
       throw new Error(`Failed to get API key performance: ${error.message}`);
@@ -393,15 +395,15 @@ export class ApiKeyMonitoringService {
       const trends: ApiKeyTrend[] = [];
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - days);
-      
+
       // 실제 구현에서는 시간별 집계 테이블에서 조회
       for (let i = 0; i < days; i++) {
         const date = new Date(startDate);
         date.setDate(date.getDate() + i);
-        
+
         const totalRequests = Math.floor(Math.random() * 2000) + 500;
         const uniqueKeys = Math.floor(Math.random() * 50) + 20;
-        
+
         trends.push({
           date: date.toISOString().split('T')[0],
           totalRequests,
@@ -412,7 +414,7 @@ export class ApiKeyMonitoringService {
           },
         });
       }
-      
+
       return trends;
     } catch (error) {
       console.error(`Failed to get hourly usage data: ${error.message}`);
@@ -423,7 +425,9 @@ export class ApiKeyMonitoringService {
   /**
    * 시스템 알림 조회
    */
-  private async getSystemAlerts(severity?: 'low' | 'medium' | 'high' | 'critical'): Promise<ApiKeyAlert[]> {
+  private async getSystemAlerts(
+    severity?: 'low' | 'medium' | 'high' | 'critical',
+  ): Promise<ApiKeyAlert[]> {
     try {
       // 실제 구현에서는 알림 테이블에서 조회
       const mockAlerts: ApiKeyAlert[] = [
@@ -465,7 +469,7 @@ export class ApiKeyMonitoringService {
       ];
 
       if (severity) {
-        return mockAlerts.filter(alert => alert.severity === severity);
+        return mockAlerts.filter((alert) => alert.severity === severity);
       }
 
       return mockAlerts;

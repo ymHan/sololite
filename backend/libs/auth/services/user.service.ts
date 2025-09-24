@@ -5,6 +5,23 @@ import { User, UserStatus } from '@libs/entities/auth-service/user.entity';
 import { hashPassword, comparePassword } from '@libs/shared/utils/password.utils';
 
 /**
+ * 사용자 생성/수정을 위한 인터페이스
+ */
+export interface CreateUserData {
+  email: string;
+  password: string;
+  status?: UserStatus;
+  partnerId?: string;
+}
+
+export interface UpdateUserData {
+  email?: string;
+  password?: string;
+  status?: UserStatus;
+  partnerId?: string;
+}
+
+/**
  * 사용자 서비스 인터페이스
  * 
  * 사용자 관련 비즈니스 로직을 정의하는 인터페이스입니다.
@@ -96,7 +113,7 @@ export class UserService implements IUserService {
    * @param userData 사용자 데이터
    * @returns 생성된 사용자 엔티티
    */
-  async createUser(userData: Partial<User>): Promise<User> {
+  async createUser(userData: CreateUserData): Promise<User> {
     try {
       if (!userData.email || !userData.password) {
         throw new BadRequestException('Email and password are required');
@@ -113,10 +130,10 @@ export class UserService implements IUserService {
 
       // 사용자 엔티티 생성
       const user = this.userRepository.create({
-        ...userData,
         email: userData.email.toLowerCase(),
         passwordHash: hashedPassword,
         status: userData.status || UserStatus.PENDING,
+        partnerId: userData.partnerId,
       });
 
       const savedUser = await this.userRepository.save(user);
@@ -136,7 +153,7 @@ export class UserService implements IUserService {
    * @param userData 업데이트할 사용자 데이터
    * @returns 업데이트된 사용자 엔티티
    */
-  async updateUser(id: string, userData: Partial<User>): Promise<User> {
+  async updateUser(id: string, userData: UpdateUserData): Promise<User> {
     try {
       if (!id) {
         throw new BadRequestException('User ID is required');
@@ -149,8 +166,8 @@ export class UserService implements IUserService {
 
       // 비밀번호가 포함된 경우 해시 처리
       if (userData.password) {
-        userData.passwordHash = await this.hashPassword(userData.password);
-        delete userData.password;
+        user.passwordHash = await this.hashPassword(userData.password);
+        user.passwordChangedAt = new Date();
       }
 
       // 이메일이 변경된 경우 중복 확인
@@ -159,10 +176,13 @@ export class UserService implements IUserService {
         if (existingUser) {
           throw new BadRequestException('User with this email already exists');
         }
-        userData.email = userData.email.toLowerCase();
+        user.email = userData.email.toLowerCase();
       }
 
-      Object.assign(user, userData);
+      // 다른 필드들 업데이트
+      if (userData.status !== undefined) user.status = userData.status;
+      if (userData.partnerId !== undefined) user.partnerId = userData.partnerId;
+
       const updatedUser = await this.userRepository.save(user);
       return updatedUser;
     } catch (error) {

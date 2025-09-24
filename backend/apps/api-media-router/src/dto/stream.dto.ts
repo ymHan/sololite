@@ -1,19 +1,34 @@
-import { IsString, IsOptional, IsEnum, IsNumber, IsBoolean, IsObject, IsArray, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsNumber,
+  IsBoolean,
+  IsObject,
+  IsArray,
+  Min,
+  Max,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export enum StreamType {
+  RTMP = 'rtmp',
+  HLS = 'hls',
+  DASH = 'dash',
+  WEBRTC = 'webrtc',
+  SRT = 'srt',
+}
 
 export enum StreamStatus {
   CREATED = 'created',
-  STARTING = 'starting',
   ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  STARTING = 'starting',
   STOPPING = 'stopping',
   STOPPED = 'stopped',
   ERROR = 'error',
-}
-
-export enum StreamType {
-  LIVE = 'live',
-  RECORDED = 'recorded',
-  VOD = 'vod',
+  CONNECTING = 'connecting',
+  DISCONNECTED = 'disconnected',
 }
 
 export class CreateStreamDto {
@@ -79,7 +94,7 @@ export class CreateStreamDto {
   @ApiPropertyOptional({ description: '추가 설정' })
   @IsOptional()
   @IsObject()
-  settings?: Record<string, any>;
+  settings?: Record<string, unknown>;
 
   @ApiPropertyOptional({ description: '태그' })
   @IsOptional()
@@ -151,7 +166,7 @@ export class UpdateStreamDto {
   @ApiPropertyOptional({ description: '추가 설정' })
   @IsOptional()
   @IsObject()
-  settings?: Record<string, any>;
+  settings?: Record<string, unknown>;
 
   @ApiPropertyOptional({ description: '태그' })
   @IsOptional()

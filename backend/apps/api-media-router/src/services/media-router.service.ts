@@ -17,7 +17,7 @@ export interface MediaRoute {
   codec: string;
   quality: string;
   status: RouteStatus;
-  settings?: Record<string, any>;
+  settings?: Record<string, unknown>;
   tags?: string[];
   createdAt: Date;
   updatedAt: Date;
@@ -35,11 +35,10 @@ export interface PaginatedResult<T> {
 export class MediaRouterService {
   private readonly logger = new Logger(MediaRouterService.name);
   private routes: Map<string, MediaRoute> = new Map();
+  private readonly dataSource: DataSource;
 
-  constructor(
-    private readonly configService: ConfigService,
-    private readonly dataSource: DataSource,
-  ) {
+  constructor(private readonly configService: ConfigService, dataSource: DataSource) {
+    this.dataSource = dataSource;
     this.initializeDefaultRoutes();
   }
 
@@ -101,27 +100,37 @@ export class MediaRouterService {
     }
   }
 
-  async listRoutes(query: RouteQueryDto): Promise<{ routes: MediaRoute[]; pagination: any }> {
+  async listRoutes(query: RouteQueryDto): Promise<{ routes: MediaRoute[]; pagination: Record<string, unknown> }> {
     try {
-      const { page = 1, limit = 10, status, type, sourceCameraId, search, sortBy = 'createdAt', sortOrder = 'desc' } = query;
-      
+      const {
+        page = 1,
+        limit = 10,
+        status,
+        type,
+        sourceCameraId,
+        search,
+        sortBy = 'createdAt',
+        sortOrder = 'desc',
+      } = query;
+
       let filteredRoutes = Array.from(this.routes.values());
 
       // 필터링
       if (status) {
-        filteredRoutes = filteredRoutes.filter(route => route.status === status);
+        filteredRoutes = filteredRoutes.filter((route) => route.status === status);
       }
       if (type) {
-        filteredRoutes = filteredRoutes.filter(route => route.type === type);
+        filteredRoutes = filteredRoutes.filter((route) => route.type === type);
       }
       if (sourceCameraId) {
-        filteredRoutes = filteredRoutes.filter(route => route.sourceCameraId === sourceCameraId);
+        filteredRoutes = filteredRoutes.filter((route) => route.sourceCameraId === sourceCameraId);
       }
       if (search) {
         const searchLower = search.toLowerCase();
-        filteredRoutes = filteredRoutes.filter(route => 
-          route.name.toLowerCase().includes(searchLower) ||
-          route.description?.toLowerCase().includes(searchLower)
+        filteredRoutes = filteredRoutes.filter(
+          (route) =>
+            route.name.toLowerCase().includes(searchLower) ||
+            route.description?.toLowerCase().includes(searchLower),
         );
       }
 
@@ -129,7 +138,7 @@ export class MediaRouterService {
       filteredRoutes.sort((a, b) => {
         const aValue = a[sortBy as keyof MediaRoute];
         const bValue = b[sortBy as keyof MediaRoute];
-        
+
         if (sortOrder === 'asc') {
           return aValue > bValue ? 1 : -1;
         } else {
@@ -212,7 +221,6 @@ export class MediaRouterService {
 
   async activateRoute(id: string): Promise<MediaRoute> {
     try {
-      const route = await this.getRoute(id);
       const updatedRoute = await this.updateRoute(id, { status: RouteStatus.ACTIVE });
       this.logger.log(`Activated route: ${id}`);
       return updatedRoute;
@@ -224,7 +232,6 @@ export class MediaRouterService {
 
   async deactivateRoute(id: string): Promise<MediaRoute> {
     try {
-      const route = await this.getRoute(id);
       const updatedRoute = await this.updateRoute(id, { status: RouteStatus.INACTIVE });
       this.logger.log(`Deactivated route: ${id}`);
       return updatedRoute;
@@ -234,13 +241,15 @@ export class MediaRouterService {
     }
   }
 
-  async getRouteStatus(id: string): Promise<{ id: string; status: RouteStatus; lastChecked: Date; metrics?: any }> {
+  async getRouteStatus(
+    id: string,
+  ): Promise<{ id: string; status: RouteStatus; lastChecked: Date; metrics?: Record<string, unknown> }> {
     try {
       const route = await this.getRoute(id);
-      
+
       // 실제 라우트 상태 확인 로직 구현
       const status = await this.checkRouteHealth(route);
-      
+
       return {
         id: route.id,
         status: status.status,
@@ -281,7 +290,7 @@ export class MediaRouterService {
       // 여기서는 임시 구현으로 라우트의 기본 상태를 반환
       const now = new Date();
       const uptime = now.getTime() - route.createdAt.getTime();
-      
+
       return {
         status: route.status,
         bitrate: route.bitrate,

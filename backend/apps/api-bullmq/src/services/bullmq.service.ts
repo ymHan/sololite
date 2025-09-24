@@ -1,15 +1,15 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { 
-  Channel, 
-  RecordingReservation, 
-  ReservationLog, 
-  QueueSettings, 
-  QueueStatistics, 
+import {
+  Channel,
+  RecordingReservation,
+  ReservationLog,
+  QueueSettings,
+  QueueStatistics,
   JobMetadata,
   ReservationStatus,
-  JobType 
+  JobType,
 } from '@libs/entities/bullmq-service';
 import { SagaOrchestrator } from '@libs/saga';
 import { Logger } from '@nestjs/common';
@@ -62,7 +62,7 @@ export class BullMQService {
     try {
       // 채널 키 중복 확인
       const existingChannel = await this.channelReadRepo.findOne({
-        where: { channelKey: data.channelKey, deletedAt: null }
+        where: { channelKey: data.channelKey, deletedAt: null },
       });
 
       if (existingChannel) {
@@ -105,9 +105,7 @@ export class BullMQService {
       const total = await queryBuilder.getCount();
 
       if (filters.page && filters.limit) {
-        queryBuilder
-          .skip((filters.page - 1) * filters.limit)
-          .take(filters.limit);
+        queryBuilder.skip((filters.page - 1) * filters.limit).take(filters.limit);
       }
 
       queryBuilder.orderBy('channel.createdAt', 'DESC');
@@ -137,7 +135,7 @@ export class BullMQService {
     try {
       // 채널 존재 확인
       const channel = await this.channelReadRepo.findOne({
-        where: { channelKey: data.channelKey, deletedAt: null }
+        where: { channelKey: data.channelKey, deletedAt: null },
       });
 
       if (!channel) {
@@ -149,13 +147,13 @@ export class BullMQService {
         .createQueryBuilder('reservation')
         .where('reservation.channelKey = :channelKey', { channelKey: data.channelKey })
         .andWhere('reservation.deletedAt IS NULL')
-        .andWhere('reservation.status NOT IN (:...statuses)', { 
-          statuses: [ReservationStatus.CANCELLED, ReservationStatus.FAILED] 
+        .andWhere('reservation.status NOT IN (:...statuses)', {
+          statuses: [ReservationStatus.CANCELLED, ReservationStatus.FAILED],
         })
-        .andWhere(
-          '(reservation.startTime < :endTime AND reservation.endTime > :startTime)',
-          { startTime: data.startTime, endTime: data.endTime }
-        )
+        .andWhere('(reservation.startTime < :endTime AND reservation.endTime > :startTime)', {
+          startTime: data.startTime,
+          endTime: data.endTime,
+        })
         .getOne();
 
       if (overlappingReservation) {
@@ -180,7 +178,7 @@ export class BullMQService {
         reservationId: savedReservation.id,
         status: ReservationStatus.WAITING,
         message: 'Reservation created',
-        metadata: { createdBy: data.createdBy, createdByType: data.createdByType }
+        metadata: { createdBy: data.createdBy, createdByType: data.createdByType },
       });
 
       return savedReservation;
@@ -206,11 +204,15 @@ export class BullMQService {
         .where('reservation.deletedAt IS NULL');
 
       if (filters.partnerId) {
-        queryBuilder.andWhere('reservation.partnerId = :partnerId', { partnerId: filters.partnerId });
+        queryBuilder.andWhere('reservation.partnerId = :partnerId', {
+          partnerId: filters.partnerId,
+        });
       }
 
       if (filters.channelKey) {
-        queryBuilder.andWhere('reservation.channelKey = :channelKey', { channelKey: filters.channelKey });
+        queryBuilder.andWhere('reservation.channelKey = :channelKey', {
+          channelKey: filters.channelKey,
+        });
       }
 
       if (filters.status) {
@@ -218,7 +220,9 @@ export class BullMQService {
       }
 
       if (filters.startDate) {
-        queryBuilder.andWhere('reservation.startTime >= :startDate', { startDate: filters.startDate });
+        queryBuilder.andWhere('reservation.startTime >= :startDate', {
+          startDate: filters.startDate,
+        });
       }
 
       if (filters.endDate) {
@@ -228,9 +232,7 @@ export class BullMQService {
       const total = await queryBuilder.getCount();
 
       if (filters.page && filters.limit) {
-        queryBuilder
-          .skip((filters.page - 1) * filters.limit)
-          .take(filters.limit);
+        queryBuilder.skip((filters.page - 1) * filters.limit).take(filters.limit);
       }
 
       queryBuilder.orderBy('reservation.startTime', 'ASC');
@@ -245,13 +247,13 @@ export class BullMQService {
   }
 
   async updateReservationStatus(
-    reservationId: string, 
-    status: ReservationStatus, 
-    updatedBy?: string
+    reservationId: string,
+    status: ReservationStatus,
+    updatedBy?: string,
   ): Promise<RecordingReservation> {
     try {
       const reservation = await this.reservationReadRepo.findOne({
-        where: { id: reservationId, deletedAt: null }
+        where: { id: reservationId, deletedAt: null },
       });
 
       if (!reservation) {
@@ -269,7 +271,7 @@ export class BullMQService {
         reservationId: reservationId,
         status: status,
         message: `Status changed from ${oldStatus} to ${status}`,
-        metadata: { updatedBy, oldStatus, newStatus: status }
+        metadata: { updatedBy, oldStatus, newStatus: status },
       });
 
       return updatedReservation;
@@ -280,13 +282,13 @@ export class BullMQService {
   }
 
   async cancelReservation(
-    reservationId: string, 
-    reason: string, 
-    cancelledBy?: string
+    reservationId: string,
+    reason: string,
+    cancelledBy?: string,
   ): Promise<RecordingReservation> {
     try {
       const reservation = await this.reservationReadRepo.findOne({
-        where: { id: reservationId, deletedAt: null }
+        where: { id: reservationId, deletedAt: null },
       });
 
       if (!reservation) {
@@ -308,7 +310,7 @@ export class BullMQService {
         reservationId: reservationId,
         status: ReservationStatus.CANCELLED,
         message: `Reservation cancelled: ${reason}`,
-        metadata: { cancelledBy, reason }
+        metadata: { cancelledBy, reason },
       });
 
       return cancelledReservation;
@@ -348,7 +350,7 @@ export class BullMQService {
   async listReservationLogs(
     reservationId: string,
     page?: number,
-    limit?: number
+    limit?: number,
   ): Promise<{ logs: ReservationLog[]; total: number }> {
     try {
       const queryBuilder = this.logReadRepo
@@ -359,9 +361,7 @@ export class BullMQService {
       const total = await queryBuilder.getCount();
 
       if (page && limit) {
-        queryBuilder
-          .skip((page - 1) * limit)
-          .take(limit);
+        queryBuilder.skip((page - 1) * limit).take(limit);
       }
 
       queryBuilder.orderBy('log.createdAt', 'DESC');
@@ -382,7 +382,7 @@ export class BullMQService {
   async getQueueSettings(queueName: string): Promise<QueueSettings> {
     try {
       const settings = await this.queueSettingsReadRepo.findOne({
-        where: { queueName, deletedAt: null }
+        where: { queueName, deletedAt: null },
       });
 
       if (!settings) {
@@ -397,12 +397,12 @@ export class BullMQService {
   }
 
   async updateQueueSettings(
-    queueName: string, 
-    updates: Partial<QueueSettings>
+    queueName: string,
+    updates: Partial<QueueSettings>,
   ): Promise<QueueSettings> {
     try {
       const settings = await this.queueSettingsReadRepo.findOne({
-        where: { queueName, deletedAt: null }
+        where: { queueName, deletedAt: null },
       });
 
       if (!settings) {
@@ -450,14 +450,14 @@ export class BullMQService {
   }
 
   async updateJobProgress(
-    jobId: string, 
-    progress: number, 
+    jobId: string,
+    progress: number,
     resultData?: Record<string, any>,
-    errorData?: Record<string, any>
+    errorData?: Record<string, any>,
   ): Promise<JobMetadata> {
     try {
       const jobMetadata = await this.jobMetadataReadRepo.findOne({
-        where: { jobId, deletedAt: null }
+        where: { jobId, deletedAt: null },
       });
 
       if (!jobMetadata) {
@@ -465,11 +465,11 @@ export class BullMQService {
       }
 
       jobMetadata.progress = progress;
-      
+
       if (resultData) {
         jobMetadata.resultData = resultData;
       }
-      
+
       if (errorData) {
         jobMetadata.errorData = errorData;
       }
@@ -494,7 +494,7 @@ export class BullMQService {
   async getQueueStatistics(
     queueName: string,
     startDate?: Date,
-    endDate?: Date
+    endDate?: Date,
   ): Promise<QueueStatistics[]> {
     try {
       const queryBuilder = this.statisticsReadRepo

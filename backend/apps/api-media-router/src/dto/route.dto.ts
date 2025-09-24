@@ -1,19 +1,28 @@
-import { IsString, IsOptional, IsEnum, IsNumber, IsBoolean, IsObject, IsArray, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsNumber,
+  IsObject,
+  IsArray,
+  Min,
+  Max,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export enum RouteType {
+  LIVE = 'live',
+  RECORDING = 'recording',
+  ARCHIVE = 'archive',
+  PREVIEW = 'preview',
+}
 
 export enum RouteStatus {
   ACTIVE = 'active',
   INACTIVE = 'inactive',
-  MAINTENANCE = 'maintenance',
+  PENDING = 'pending',
   ERROR = 'error',
-}
-
-export enum RouteType {
-  RTMP = 'rtmp',
-  HLS = 'hls',
-  DASH = 'dash',
-  WEBRTC = 'webrtc',
-  RTSP = 'rtsp',
+  MAINTENANCE = 'maintenance',
 }
 
 export class CreateRouteDto {
@@ -69,7 +78,7 @@ export class CreateRouteDto {
   @ApiPropertyOptional({ description: '추가 설정' })
   @IsOptional()
   @IsObject()
-  settings?: Record<string, any>;
+  settings?: Record<string, unknown>;
 
   @ApiPropertyOptional({ description: '태그' })
   @IsOptional()
@@ -136,7 +145,7 @@ export class UpdateRouteDto {
   @ApiPropertyOptional({ description: '추가 설정' })
   @IsOptional()
   @IsObject()
-  settings?: Record<string, any>;
+  settings?: Record<string, unknown>;
 
   @ApiPropertyOptional({ description: '태그' })
   @IsOptional()

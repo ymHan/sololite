@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { CameraService } from '../services/camera.service';
 import { Model, Device } from '@libs/entities/camera-service';
 import { Logger } from '@nestjs/common';
@@ -59,11 +70,7 @@ export class CameraController {
     try {
       this.logger.log('Listing camera models');
 
-      const result = await this.cameraService.listModels(
-        parseInt(page),
-        parseInt(limit),
-        search,
-      );
+      const result = await this.cameraService.listModels(parseInt(page), parseInt(limit), search);
 
       return {
         success: true,
@@ -283,11 +290,7 @@ export class CameraController {
     try {
       this.logger.log(`Updating device status: ${id} to ${data.status}`);
 
-      const device = await this.cameraService.updateDeviceStatus(
-        id,
-        data.status,
-        data.reason,
-      );
+      const device = await this.cameraService.updateDeviceStatus(id, data.status, data.reason);
 
       return {
         success: true,
@@ -325,5 +328,4 @@ export class CameraController {
       };
     }
   }
-
 }

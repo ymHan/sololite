@@ -2,11 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
 // libs 공통 라이브러리 import
-import { 
-  redisConfig, 
-  jwtConfig,
-  envValidation 
-} from '@libs/config';
+import { redisConfig, jwtConfig, envValidation } from '@libs/config';
 import { LoggerModule, ApiKeyModule } from '@libs/shared';
 import { GrpcModule, GrpcServerModule } from '@libs/grpc';
 import { PartnerDatabaseModule } from '@libs/database';
@@ -23,17 +19,17 @@ import { PartnerModule } from './modules/partner.module';
       load: [redisConfig, jwtConfig],
       validationSchema: envValidation,
     }),
-    
+
     // 공통 라이브러리 모듈들 (libs 활용)
-    LoggerModule,       // Winston 로거
-    GrpcModule,         // gRPC 클라이언트 설정
-    GrpcServerModule,   // gRPC 서버 설정
+    LoggerModule, // Winston 로거
+    GrpcModule, // gRPC 클라이언트 설정
+    GrpcServerModule, // gRPC 서버 설정
     PartnerDatabaseModule, // partner_service 데이터베이스 연결
-    SagaModule,         // Saga 패턴 (읽기/쓰기 분리)
-    ApiKeyModule,       // API 키 인증 모듈
-    
+    SagaModule, // Saga 패턴 (읽기/쓰기 분리)
+    ApiKeyModule, // API 키 인증 모듈
+
     // 비즈니스 모듈들
-    PartnerModule,      // Partner 비즈니스 로직
+    PartnerModule, // Partner 비즈니스 로직
   ],
 })
 export class AppModule {}

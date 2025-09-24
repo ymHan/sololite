@@ -1,31 +1,24 @@
-import { 
-  Controller, 
-  Post, 
-  Get, 
+import {
+  Controller,
+  Post,
+  Get,
   Put,
   Delete,
-  Body, 
-  Headers, 
-  HttpCode, 
+  Body,
+  Headers,
+  HttpCode,
   HttpStatus,
   Param,
-  Query
+  Query,
 } from '@nestjs/common';
-import { 
-  ApiTags, 
-  ApiOperation, 
-  ApiResponse, 
-  ApiBearerAuth,
-  ApiBody,
-  ApiParam,
-  ApiQuery
-} from '@nestjs/swagger';
+import { URLSearchParams } from 'url';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { GatewayService } from '../services/gateway.service';
 
 @ApiTags('camera')
 @Controller('camera')
 export class CameraProxyController {
-  constructor(private gatewayService: GatewayService) {}
+  constructor(private readonly gatewayService: GatewayService) {}
 
   // Health Check
   @Get('health')
@@ -57,7 +50,7 @@ export class CameraProxyController {
     @Headers() headers: any,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
-    @Query('search') search?: string
+    @Query('search') search?: string,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
@@ -66,7 +59,7 @@ export class CameraProxyController {
 
     const queryString = queryParams.toString();
     const url = queryString ? `/camera/models?${queryString}` : '/camera/models';
-    
+
     return this.gatewayService.proxyRequest('camera', url, 'GET', null, headers);
   }
 
@@ -123,7 +116,7 @@ export class CameraProxyController {
     @Query('limit') limit?: number,
     @Query('search') search?: string,
     @Query('status') status?: string,
-    @Query('partnerId') partnerId?: string
+    @Query('partnerId') partnerId?: string,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
@@ -134,7 +127,7 @@ export class CameraProxyController {
 
     const queryString = queryParams.toString();
     const url = queryString ? `/camera/devices?${queryString}` : '/camera/devices';
-    
+
     return this.gatewayService.proxyRequest('camera', url, 'GET', null, headers);
   }
 
@@ -184,7 +177,12 @@ export class CameraProxyController {
   @ApiBody({ type: Object })
   @ApiResponse({ status: 201, description: 'Network interface created successfully' })
   async createNetworkInterface(@Param('deviceId') deviceId: string, @Body() body: any) {
-    return this.gatewayService.proxyRequest('camera', `/camera/devices/${deviceId}/network-interfaces`, 'POST', body);
+    return this.gatewayService.proxyRequest(
+      'camera',
+      `/camera/devices/${deviceId}/network-interfaces`,
+      'POST',
+      body,
+    );
   }
 
   @Get('devices/:deviceId/network-interfaces')
@@ -193,7 +191,11 @@ export class CameraProxyController {
   @ApiParam({ name: 'deviceId', description: 'Device ID' })
   @ApiResponse({ status: 200, description: 'Network interfaces retrieved successfully' })
   async listNetworkInterfaces(@Param('deviceId') deviceId: string) {
-    return this.gatewayService.proxyRequest('camera', `/camera/devices/${deviceId}/network-interfaces`, 'GET');
+    return this.gatewayService.proxyRequest(
+      'camera',
+      `/camera/devices/${deviceId}/network-interfaces`,
+      'GET',
+    );
   }
 
   // Stream Profile Management
@@ -204,7 +206,12 @@ export class CameraProxyController {
   @ApiBody({ type: Object })
   @ApiResponse({ status: 201, description: 'Stream profile created successfully' })
   async createStreamProfile(@Param('deviceId') deviceId: string, @Body() body: any) {
-    return this.gatewayService.proxyRequest('camera', `/camera/devices/${deviceId}/stream-profiles`, 'POST', body);
+    return this.gatewayService.proxyRequest(
+      'camera',
+      `/camera/devices/${deviceId}/stream-profiles`,
+      'POST',
+      body,
+    );
   }
 
   @Get('devices/:deviceId/stream-profiles')
@@ -213,7 +220,11 @@ export class CameraProxyController {
   @ApiParam({ name: 'deviceId', description: 'Device ID' })
   @ApiResponse({ status: 200, description: 'Stream profiles retrieved successfully' })
   async listStreamProfiles(@Param('deviceId') deviceId: string) {
-    return this.gatewayService.proxyRequest('camera', `/camera/devices/${deviceId}/stream-profiles`, 'GET');
+    return this.gatewayService.proxyRequest(
+      'camera',
+      `/camera/devices/${deviceId}/stream-profiles`,
+      'GET',
+    );
   }
 
   // Publish Target Management
@@ -224,7 +235,12 @@ export class CameraProxyController {
   @ApiBody({ type: Object })
   @ApiResponse({ status: 201, description: 'Publish target created successfully' })
   async createPublishTarget(@Param('deviceId') deviceId: string, @Body() body: any) {
-    return this.gatewayService.proxyRequest('camera', `/camera/devices/${deviceId}/publish-targets`, 'POST', body);
+    return this.gatewayService.proxyRequest(
+      'camera',
+      `/camera/devices/${deviceId}/publish-targets`,
+      'POST',
+      body,
+    );
   }
 
   @Get('devices/:deviceId/publish-targets')
@@ -233,7 +249,11 @@ export class CameraProxyController {
   @ApiParam({ name: 'deviceId', description: 'Device ID' })
   @ApiResponse({ status: 200, description: 'Publish targets retrieved successfully' })
   async listPublishTargets(@Param('deviceId') deviceId: string) {
-    return this.gatewayService.proxyRequest('camera', `/camera/devices/${deviceId}/publish-targets`, 'GET');
+    return this.gatewayService.proxyRequest(
+      'camera',
+      `/camera/devices/${deviceId}/publish-targets`,
+      'GET',
+    );
   }
 
   // Health Check Management
@@ -243,7 +263,11 @@ export class CameraProxyController {
   @ApiParam({ name: 'deviceId', description: 'Device ID' })
   @ApiResponse({ status: 200, description: 'Health checks retrieved successfully' })
   async listHealthChecks(@Param('deviceId') deviceId: string) {
-    return this.gatewayService.proxyRequest('camera', `/camera/devices/${deviceId}/health-checks`, 'GET');
+    return this.gatewayService.proxyRequest(
+      'camera',
+      `/camera/devices/${deviceId}/health-checks`,
+      'GET',
+    );
   }
 
   // Audit Log Management
@@ -262,7 +286,7 @@ export class CameraProxyController {
     @Query('limit') limit?: number,
     @Query('entityType') entityType?: string,
     @Query('entityId') entityId?: string,
-    @Query('action') action?: string
+    @Query('action') action?: string,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
@@ -273,7 +297,7 @@ export class CameraProxyController {
 
     const queryString = queryParams.toString();
     const url = queryString ? `/camera/audit-logs?${queryString}` : '/camera/audit-logs';
-    
+
     return this.gatewayService.proxyRequest('camera', url, 'GET', null, headers);
   }
 
@@ -289,15 +313,17 @@ export class CameraProxyController {
     @Param('deviceId') deviceId: string,
     @Headers() headers: any,
     @Query('page') page?: number,
-    @Query('limit') limit?: number
+    @Query('limit') limit?: number,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
     if (limit) queryParams.append('limit', limit.toString());
 
     const queryString = queryParams.toString();
-    const url = queryString ? `/camera/devices/${deviceId}/status-history?${queryString}` : `/camera/devices/${deviceId}/status-history`;
-    
+    const url = queryString
+      ? `/camera/devices/${deviceId}/status-history?${queryString}`
+      : `/camera/devices/${deviceId}/status-history`;
+
     return this.gatewayService.proxyRequest('camera', url, 'GET', null, headers);
   }
 }

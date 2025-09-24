@@ -1,4 +1,3 @@
-/* eslint-disable */
 export default {
   displayName: 'api-partner',
   preset: '../../jest.preset.js',

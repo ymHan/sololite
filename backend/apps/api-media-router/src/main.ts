@@ -7,20 +7,22 @@ import { AppModule } from './app/app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  
+
   // gRPC 서버 설정
   const grpcServerService = app.get(GrpcServerService);
   const grpcOptions = grpcServerService.createMediaRouterServerOptions();
-  
+
   // gRPC 마이크로서비스 연결
   app.connectMicroservice(grpcOptions);
-  
+
   // 글로벌 설정
-  app.useGlobalPipes(new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true,
-    transform: true,
-  }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   // CORS 설정
   app.enableCors({
@@ -39,7 +41,7 @@ async function bootstrap() {
     .addTag('Health Check', '헬스 체크')
     .addApiKey({ type: 'apiKey', name: 'X-API-Key', in: 'header' }, 'api-key')
     .build();
-  
+
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 
@@ -54,7 +56,7 @@ async function bootstrap() {
   const port = process.env.MEDIA_ROUTER_PORT || 3007;
   const grpcPort = process.env.MEDIA_ROUTER_GRPC_PORT || 50057;
   await app.listen(port);
-  
+
   Logger.log(`🚀 Media Router service is running on: http://localhost:${port}/${globalPrefix}`);
   Logger.log(`📚 API Documentation: http://localhost:${port}/api/docs`);
   Logger.log(`🔗 gRPC Server: localhost:${grpcPort}`);

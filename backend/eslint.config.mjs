@@ -20,9 +20,9 @@ export default [
     languageOptions: {
       parser: tsParser,
       parserOptions: {
-        // 타입체크 기반 규칙을 쓰려면 다음 두 줄을 활성황
-        // project: ['./tsconfig.json'],
-        // tsconfigRootDir: new URL('.', import.meta.url),
+        // 타입체크 기반 규칙을 쓰려면 다음 두 줄을 활성화
+        project: ['./tsconfig.json'],
+        tsconfigRootDir: process.cwd(),
         sourceType: 'module',
         ecmaVersion: 'latest',
       },
@@ -41,6 +41,15 @@ export default [
         setTimeout: 'readonly',
         clearInterval: 'readonly',
         clearTimeout: 'readonly',
+        // Node.js 18+ 내장 fetch API
+        fetch: 'readonly',
+        Request: 'readonly',
+        Response: 'readonly',
+        RequestInit: 'readonly',
+        RequestInfo: 'readonly',
+        Headers: 'readonly',
+        URL: 'readonly',
+        URLSearchParams: 'readonly',
       },
     },
     plugins: {
@@ -79,6 +88,15 @@ export default [
         setTimeout: 'readonly',
         clearInterval: 'readonly',
         clearTimeout: 'readonly',
+        // Node.js 18+ 내장 fetch API
+        fetch: 'readonly',
+        Request: 'readonly',
+        Response: 'readonly',
+        RequestInit: 'readonly',
+        RequestInfo: 'readonly',
+        Headers: 'readonly',
+        URL: 'readonly',
+        URLSearchParams: 'readonly',
       },
     },
     rules: {

@@ -7,6 +7,7 @@ export interface Stream {
   name: string;
   description?: string;
   cameraId: string;
+  routeId?: string;
   type: string;
   streamUrl: string;
   streamKey: string;
@@ -18,7 +19,7 @@ export interface Stream {
   status: StreamStatus;
   autoStart: boolean;
   recording: boolean;
-  settings?: Record<string, any>;
+  settings?: Record<string, unknown>;
   tags?: string[];
   createdAt: Date;
   updatedAt: Date;
@@ -40,7 +41,7 @@ export class StreamService {
   private readonly logger = new Logger(StreamService.name);
   private streams: Map<string, Stream> = new Map();
 
-  constructor(private readonly configService: ConfigService) {
+  constructor() {
     this.initializeDefaultStreams();
   }
 
@@ -106,27 +107,37 @@ export class StreamService {
     }
   }
 
-  async listStreams(query: StreamQueryDto): Promise<{ streams: Stream[]; pagination: any }> {
+  async listStreams(query: StreamQueryDto): Promise<{ streams: Stream[]; pagination: Record<string, unknown> }> {
     try {
-      const { page = 1, limit = 10, status, type, cameraId, search, sortBy = 'createdAt', sortOrder = 'desc' } = query;
-      
+      const {
+        page = 1,
+        limit = 10,
+        status,
+        type,
+        cameraId,
+        search,
+        sortBy = 'createdAt',
+        sortOrder = 'desc',
+      } = query;
+
       let filteredStreams = Array.from(this.streams.values());
 
       // 필터링
       if (status) {
-        filteredStreams = filteredStreams.filter(stream => stream.status === status);
+        filteredStreams = filteredStreams.filter((stream) => stream.status === status);
       }
       if (type) {
-        filteredStreams = filteredStreams.filter(stream => stream.type === type);
+        filteredStreams = filteredStreams.filter((stream) => stream.type === type);
       }
       if (cameraId) {
-        filteredStreams = filteredStreams.filter(stream => stream.cameraId === cameraId);
+        filteredStreams = filteredStreams.filter((stream) => stream.cameraId === cameraId);
       }
       if (search) {
         const searchLower = search.toLowerCase();
-        filteredStreams = filteredStreams.filter(stream => 
-          stream.name.toLowerCase().includes(searchLower) ||
-          stream.description?.toLowerCase().includes(searchLower)
+        filteredStreams = filteredStreams.filter(
+          (stream) =>
+            stream.name.toLowerCase().includes(searchLower) ||
+            stream.description?.toLowerCase().includes(searchLower),
         );
       }
 
@@ -134,7 +145,7 @@ export class StreamService {
       filteredStreams.sort((a, b) => {
         const aValue = a[sortBy as keyof Stream];
         const bValue = b[sortBy as keyof Stream];
-        
+
         if (sortOrder === 'asc') {
           return aValue > bValue ? 1 : -1;
         } else {
@@ -217,7 +228,6 @@ export class StreamService {
 
   async startStream(id: string): Promise<Stream> {
     try {
-      const stream = await this.getStream(id);
       const updatedStream = await this.updateStream(id, { status: StreamStatus.ACTIVE });
       this.logger.log(`Started stream: ${id}`);
       return updatedStream;
@@ -229,7 +239,6 @@ export class StreamService {
 
   async stopStream(id: string): Promise<Stream> {
     try {
-      const stream = await this.getStream(id);
       const updatedStream = await this.updateStream(id, { status: StreamStatus.STOPPED });
       this.logger.log(`Stopped stream: ${id}`);
       return updatedStream;
@@ -239,13 +248,15 @@ export class StreamService {
     }
   }
 
-  async getStreamStatus(id: string): Promise<{ id: string; status: StreamStatus; lastChecked: Date; metrics?: any }> {
+  async getStreamStatus(
+    id: string,
+  ): Promise<{ id: string; status: StreamStatus; lastChecked: Date; metrics?: Record<string, unknown> }> {
     try {
       const stream = await this.getStream(id);
-      
+
       // 실제 스트림 상태 확인 로직 구현
       const status = await this.checkStreamHealth(stream);
-      
+
       return {
         id: stream.id,
         status: status.status,
@@ -270,10 +281,10 @@ export class StreamService {
   async getStreamMetrics(id: string, period?: string): Promise<StreamMetrics> {
     try {
       const stream = await this.getStream(id);
-      
+
       // 실제 메트릭 데이터 조회 로직 구현
       const metrics = await this.collectStreamMetrics(stream, period);
-      
+
       return {
         id: stream.id,
         bitrate: metrics.bitrate,
@@ -309,7 +320,7 @@ export class StreamService {
       // 여기서는 임시 구현으로 스트림의 기본 상태를 반환
       const now = new Date();
       const uptime = now.getTime() - stream.createdAt.getTime();
-      
+
       return {
         status: stream.status,
         bitrate: stream.bitrate,
@@ -330,7 +341,10 @@ export class StreamService {
   /**
    * 스트림 메트릭 수집 헬퍼 메서드
    */
-  private async collectStreamMetrics(stream: Stream, period?: string): Promise<{
+  private async collectStreamMetrics(
+    stream: Stream,
+    _period?: string,
+  ): Promise<{
     bitrate: number;
     framerate: number;
     resolution: string;
@@ -344,7 +358,7 @@ export class StreamService {
       // 여기서는 임시 구현으로 기본 메트릭을 반환
       const now = new Date();
       const uptime = now.getTime() - stream.createdAt.getTime();
-      
+
       return {
         bitrate: stream.bitrate,
         framerate: stream.framerate,

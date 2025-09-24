@@ -1,15 +1,28 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
+import { URLSearchParams } from 'url';
 import { ServiceRegistryService } from '../services/service-registry.service';
 
 @Controller('bullmq')
 export class BullMQProxyController {
   private readonly logger = new Logger(BullMQProxyController.name);
 
-  constructor(private serviceRegistry: ServiceRegistryService) {}
+  constructor(private readonly serviceRegistry: ServiceRegistryService) {}
 
   private async proxyRequest(method: string, endpoint: string, body?: any): Promise<any> {
     const bullmqService = this.serviceRegistry.getService('bullmq');
-    
+
     if (!bullmqService) {
       throw new HttpException('BullMQ Service not available', HttpStatus.SERVICE_UNAVAILABLE);
     }
@@ -25,20 +38,25 @@ export class BullMQProxyController {
       const url = `${bullmqService.url}${endpoint}`;
       this.logger.debug(`Proxying ${method} request to: ${url}`);
 
-      const response = await fetch(url, {
+      const requestInit: RequestInit = {
         method,
         headers: {
           'Content-Type': 'application/json',
         },
-        body: body ? JSON.stringify(body) : undefined,
-      });
+      };
+
+      if (body) {
+        requestInit.body = JSON.stringify(body);
+      }
+
+      const response = await fetch(url, requestInit);
 
       if (!response.ok) {
         const errorText = await response.text();
         this.logger.error(`BullMQ Service error: ${response.status} - ${errorText}`);
         throw new HttpException(
           `BullMQ Service error: ${response.status}`,
-          response.status as HttpStatus
+          response.status as HttpStatus,
         );
       }
 
@@ -99,7 +117,7 @@ export class BullMQProxyController {
     if (channelId) params.append('channelId', channelId);
     if (status) params.append('status', status);
     if (params.toString()) endpoint += `?${params.toString()}`;
-    
+
     return this.proxyRequest('GET', endpoint);
   }
 
@@ -136,7 +154,9 @@ export class BullMQProxyController {
 
   @Get('queues/:name/jobs')
   async getJobs(@Param('name') name: string, @Query('status') status?: string) {
-    const endpoint = status ? `/bullmq/queues/${name}/jobs?status=${status}` : `/bullmq/queues/${name}/jobs`;
+    const endpoint = status
+      ? `/bullmq/queues/${name}/jobs?status=${status}`
+      : `/bullmq/queues/${name}/jobs`;
     return this.proxyRequest('GET', endpoint);
   }
 

@@ -1,10 +1,18 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { BullMQService } from '../services/bullmq.service';
 import { QueueManagerService } from '../services/queue-manager.service';
-import { 
-  ReservationStatus, 
-  JobType 
-} from '@libs/entities/bullmq-service';
+import { ReservationStatus, JobType } from '@libs/entities/bullmq-service';
 import { Logger } from '@nestjs/common';
 
 @Controller('bullmq')
@@ -22,15 +30,11 @@ export class BullMQController {
 
   @Post('channels')
   @HttpCode(HttpStatus.CREATED)
-  async createChannel(@Body() data: {
-    partnerId: string;
-    channelKey: string;
-    name: string;
-  }) {
+  async createChannel(@Body() data: { partnerId: string; channelKey: string; name: string }) {
     try {
       this.logger.log(`Creating channel: ${data.channelKey}`);
       const channel = await this.bullMQService.createChannel(data);
-      
+
       return {
         success: true,
         message: 'Channel created successfully',
@@ -47,12 +51,9 @@ export class BullMQController {
   }
 
   @Get('channels')
-  async listChannels(@Query() query: {
-    partnerId?: string;
-    isActive?: string;
-    page?: string;
-    limit?: string;
-  }) {
+  async listChannels(
+    @Query() query: { partnerId?: string; isActive?: string; page?: string; limit?: string },
+  ) {
     try {
       const filters = {
         partnerId: query.partnerId,
@@ -62,7 +63,7 @@ export class BullMQController {
       };
 
       const result = await this.bullMQService.listChannels(filters);
-      
+
       return {
         success: true,
         message: 'Channels retrieved successfully',
@@ -86,18 +87,21 @@ export class BullMQController {
 
   @Post('reservations')
   @HttpCode(HttpStatus.CREATED)
-  async createReservation(@Body() data: {
-    partnerId: string;
-    channelKey: string;
-    startTime: string;
-    endTime: string;
-    overlayRequired?: boolean;
-    createdBy?: string;
-    createdByType?: string;
-  }) {
+  async createReservation(
+    @Body()
+    data: {
+      partnerId: string;
+      channelKey: string;
+      startTime: string;
+      endTime: string;
+      overlayRequired?: boolean;
+      createdBy?: string;
+      createdByType?: string;
+    },
+  ) {
     try {
       this.logger.log(`Creating reservation for channel: ${data.channelKey}`);
-      
+
       const reservation = await this.bullMQService.createReservation({
         partnerId: data.partnerId,
         channelKey: data.channelKey,
@@ -107,7 +111,7 @@ export class BullMQController {
         createdBy: data.createdBy,
         createdByType: data.createdByType,
       });
-      
+
       return {
         success: true,
         message: 'Reservation created successfully',
@@ -124,15 +128,18 @@ export class BullMQController {
   }
 
   @Get('reservations')
-  async listReservations(@Query() query: {
-    partnerId?: string;
-    channelKey?: string;
-    status?: string;
-    startDate?: string;
-    endDate?: string;
-    page?: string;
-    limit?: string;
-  }) {
+  async listReservations(
+    @Query()
+    query: {
+      partnerId?: string;
+      channelKey?: string;
+      status?: string;
+      startDate?: string;
+      endDate?: string;
+      page?: string;
+      limit?: string;
+    },
+  ) {
     try {
       const filters = {
         partnerId: query.partnerId,
@@ -145,7 +152,7 @@ export class BullMQController {
       };
 
       const result = await this.bullMQService.listReservations(filters);
-      
+
       return {
         success: true,
         message: 'Reservations retrieved successfully',
@@ -166,20 +173,21 @@ export class BullMQController {
   @Put('reservations/:id/status')
   async updateReservationStatus(
     @Param('id') reservationId: string,
-    @Body() data: {
+    @Body()
+    data: {
       status: ReservationStatus;
       updatedBy?: string;
-    }
+    },
   ) {
     try {
       this.logger.log(`Updating reservation status: ${reservationId} -> ${data.status}`);
-      
+
       const reservation = await this.bullMQService.updateReservationStatus(
         reservationId,
         data.status,
-        data.updatedBy
+        data.updatedBy,
       );
-      
+
       return {
         success: true,
         message: 'Reservation status updated successfully',
@@ -198,20 +206,21 @@ export class BullMQController {
   @Put('reservations/:id/cancel')
   async cancelReservation(
     @Param('id') reservationId: string,
-    @Body() data: {
+    @Body()
+    data: {
       reason: string;
       cancelledBy?: string;
-    }
+    },
   ) {
     try {
       this.logger.log(`Cancelling reservation: ${reservationId}`);
-      
+
       const reservation = await this.bullMQService.cancelReservation(
         reservationId,
         data.reason,
-        data.cancelledBy
+        data.cancelledBy,
       );
-      
+
       return {
         success: true,
         message: 'Reservation cancelled successfully',
@@ -234,17 +243,18 @@ export class BullMQController {
   @Get('reservations/:id/logs')
   async listReservationLogs(
     @Param('id') reservationId: string,
-    @Query() query: {
+    @Query()
+    query: {
       page?: string;
       limit?: string;
-    }
+    },
   ) {
     try {
       const page = query.page ? parseInt(query.page) : undefined;
       const limit = query.limit ? parseInt(query.limit) : undefined;
 
       const result = await this.bullMQService.listReservationLogs(reservationId, page, limit);
-      
+
       return {
         success: true,
         message: 'Reservation logs retrieved successfully',
@@ -266,16 +276,17 @@ export class BullMQController {
   @HttpCode(HttpStatus.CREATED)
   async addReservationLog(
     @Param('id') reservationId: string,
-    @Body() data: {
+    @Body()
+    data: {
       status: ReservationStatus;
       message?: string;
       errorCode?: string;
       metadata?: Record<string, any>;
-    }
+    },
   ) {
     try {
       this.logger.log(`Adding log for reservation: ${reservationId}`);
-      
+
       const log = await this.bullMQService.addReservationLog({
         reservationId,
         status: data.status,
@@ -283,7 +294,7 @@ export class BullMQController {
         errorCode: data.errorCode,
         metadata: data.metadata,
       });
-      
+
       return {
         success: true,
         message: 'Reservation log added successfully',
@@ -307,7 +318,7 @@ export class BullMQController {
   async getQueueSettings(@Param('queueName') queueName: string) {
     try {
       const settings = await this.bullMQService.getQueueSettings(queueName);
-      
+
       return {
         success: true,
         message: 'Queue settings retrieved successfully',
@@ -326,20 +337,21 @@ export class BullMQController {
   @Put('queues/:queueName/settings')
   async updateQueueSettings(
     @Param('queueName') queueName: string,
-    @Body() updates: {
+    @Body()
+    updates: {
       maxConcurrency?: number;
       retryAttempts?: number;
       retryDelayMs?: number;
       removeOnComplete?: number;
       removeOnFail?: number;
       isActive?: boolean;
-    }
+    },
   ) {
     try {
       this.logger.log(`Updating queue settings: ${queueName}`);
-      
+
       const settings = await this.bullMQService.updateQueueSettings(queueName, updates);
-      
+
       return {
         success: true,
         message: 'Queue settings updated successfully',
@@ -361,20 +373,23 @@ export class BullMQController {
 
   @Post('jobs/metadata')
   @HttpCode(HttpStatus.CREATED)
-  async createJobMetadata(@Body() data: {
-    jobId: string;
-    reservationId: string;
-    queueName: string;
-    jobType?: JobType;
-    priority?: number;
-    delayMs?: number;
-    jobData?: Record<string, any>;
-  }) {
+  async createJobMetadata(
+    @Body()
+    data: {
+      jobId: string;
+      reservationId: string;
+      queueName: string;
+      jobType?: JobType;
+      priority?: number;
+      delayMs?: number;
+      jobData?: Record<string, any>;
+    },
+  ) {
     try {
       this.logger.log(`Creating job metadata: ${data.jobId}`);
-      
+
       const jobMetadata = await this.bullMQService.createJobMetadata(data);
-      
+
       return {
         success: true,
         message: 'Job metadata created successfully',
@@ -393,22 +408,23 @@ export class BullMQController {
   @Put('jobs/:jobId/progress')
   async updateJobProgress(
     @Param('jobId') jobId: string,
-    @Body() data: {
+    @Body()
+    data: {
       progress: number;
       resultData?: Record<string, any>;
       errorData?: Record<string, any>;
-    }
+    },
   ) {
     try {
       this.logger.log(`Updating job progress: ${jobId} -> ${data.progress}%`);
-      
+
       const jobMetadata = await this.bullMQService.updateJobProgress(
         jobId,
         data.progress,
         data.resultData,
-        data.errorData
+        data.errorData,
       );
-      
+
       return {
         success: true,
         message: 'Job progress updated successfully',
@@ -431,21 +447,18 @@ export class BullMQController {
   @Get('queues/:queueName/statistics')
   async getQueueStatistics(
     @Param('queueName') queueName: string,
-    @Query() query: {
+    @Query()
+    query: {
       startDate?: string;
       endDate?: string;
-    }
+    },
   ) {
     try {
       const startDate = query.startDate ? new Date(query.startDate) : undefined;
       const endDate = query.endDate ? new Date(query.endDate) : undefined;
 
-      const statistics = await this.bullMQService.getQueueStatistics(
-        queueName,
-        startDate,
-        endDate
-      );
-      
+      const statistics = await this.bullMQService.getQueueStatistics(queueName, startDate, endDate);
+
       return {
         success: true,
         message: 'Queue statistics retrieved successfully',
@@ -469,7 +482,7 @@ export class BullMQController {
   async getAllQueues() {
     try {
       const stats = await this.queueManagerService.getAllQueueStats();
-      
+
       return {
         success: true,
         message: 'Queue statistics retrieved successfully',
@@ -489,7 +502,7 @@ export class BullMQController {
   async getQueueStats(@Param('queueName') queueName: string) {
     try {
       const stats = await this.queueManagerService.getQueueStats(queueName);
-      
+
       return {
         success: true,
         message: 'Queue statistics retrieved successfully',
@@ -509,7 +522,8 @@ export class BullMQController {
   @HttpCode(HttpStatus.CREATED)
   async addJob(
     @Param('queueName') queueName: string,
-    @Body() data: {
+    @Body()
+    data: {
       reservationId: string;
       channelKey?: string;
       startTime?: string;
@@ -518,13 +532,13 @@ export class BullMQController {
       cleanupType?: string;
       priority?: number;
       delay?: number;
-    }
+    },
   ) {
     try {
       this.logger.log(`Adding job to queue: ${queueName}`);
-      
+
       let job;
-      
+
       switch (queueName) {
         case 'recording':
           if (!data.channelKey || !data.startTime || !data.endTime) {
@@ -539,7 +553,7 @@ export class BullMQController {
             delay: data.delay,
           });
           break;
-          
+
         case 'processing':
           if (!data.processingType) {
             throw new Error('Missing processingType for processing job');
@@ -551,7 +565,7 @@ export class BullMQController {
             delay: data.delay,
           });
           break;
-          
+
         case 'cleanup':
           if (!data.cleanupType) {
             throw new Error('Missing cleanupType for cleanup job');
@@ -563,11 +577,11 @@ export class BullMQController {
             delay: data.delay,
           });
           break;
-          
+
         default:
           throw new Error(`Unknown queue: ${queueName}`);
       }
-      
+
       return {
         success: true,
         message: 'Job added successfully',
@@ -590,18 +604,19 @@ export class BullMQController {
   @Get('queues/:queueName/jobs')
   async getJobs(
     @Param('queueName') queueName: string,
-    @Query() query: {
+    @Query()
+    query: {
       status?: string;
       limit?: string;
-    }
+    },
   ) {
     try {
       const stats = await this.queueManagerService.getQueueStats(queueName);
-      
+
       let jobs = [];
       const status = query.status;
       const limit = query.limit ? parseInt(query.limit) : 10;
-      
+
       if (status) {
         jobs = stats.jobs[status] || [];
       } else {
@@ -614,10 +629,10 @@ export class BullMQController {
           ...(stats.jobs.delayed || []),
         ];
       }
-      
+
       // 제한된 수만큼만 반환
       jobs = jobs.slice(0, limit);
-      
+
       return {
         success: true,
         message: 'Jobs retrieved successfully',
@@ -638,15 +653,12 @@ export class BullMQController {
   }
 
   @Delete('queues/:queueName/jobs/:jobId')
-  async removeJob(
-    @Param('queueName') queueName: string,
-    @Param('jobId') jobId: string
-  ) {
+  async removeJob(@Param('queueName') queueName: string, @Param('jobId') jobId: string) {
     try {
       this.logger.log(`Removing job ${jobId} from queue ${queueName}`);
-      
+
       await this.queueManagerService.removeJob(queueName, jobId);
-      
+
       return {
         success: true,
         message: 'Job removed successfully',
@@ -666,9 +678,9 @@ export class BullMQController {
   async pauseQueue(@Param('queueName') queueName: string) {
     try {
       this.logger.log(`Pausing queue: ${queueName}`);
-      
+
       await this.queueManagerService.pauseQueue(queueName);
-      
+
       return {
         success: true,
         message: 'Queue paused successfully',
@@ -688,9 +700,9 @@ export class BullMQController {
   async resumeQueue(@Param('queueName') queueName: string) {
     try {
       this.logger.log(`Resuming queue: ${queueName}`);
-      
+
       await this.queueManagerService.resumeQueue(queueName);
-      
+
       return {
         success: true,
         message: 'Queue resumed successfully',

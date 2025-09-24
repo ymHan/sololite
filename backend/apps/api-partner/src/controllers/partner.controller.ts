@@ -43,7 +43,7 @@ export class PartnerController {
       status: 'ok',
       service: 'partner-service',
       timestamp: new Date().toISOString(),
-      version: '1.0.0'
+      version: '1.0.0',
     };
   }
 
@@ -64,14 +64,14 @@ export class PartnerController {
     @Query('limit') limit?: number,
     @Query('search') search?: string,
     @Query('status') status?: number,
-    @Query('type') type?: number
+    @Query('type') type?: number,
   ) {
     return this.listPartners({
       page,
       limit,
       search,
       status,
-      type
+      type,
     });
   }
 
@@ -88,11 +88,11 @@ export class PartnerController {
   @Post(':id/settings')
   async createPartnerSettingHttp(
     @Param('id') partnerId: string,
-    @Body() body: CreatePartnerSettingRequest
+    @Body() body: CreatePartnerSettingRequest,
   ) {
     return this.createPartnerSetting({
       partner_id: partnerId,
-      ...body
+      ...body,
     });
   }
 
@@ -100,23 +100,23 @@ export class PartnerController {
   async listPartnerSettingsHttp(
     @Param('id') partnerId: string,
     @Query('page') page?: number,
-    @Query('limit') limit?: number
+    @Query('limit') limit?: number,
   ) {
     return this.listPartnerSettings({
       partner_id: partnerId,
       page,
-      limit
+      limit,
     });
   }
 
   @Post(':id/permissions')
   async createPartnerPermissionHttp(
     @Param('id') partnerId: string,
-    @Body() body: CreatePartnerPermissionRequest
+    @Body() body: CreatePartnerPermissionRequest,
   ) {
     return this.createPartnerPermission({
       partner_id: partnerId,
-      ...body
+      ...body,
     });
   }
 
@@ -124,12 +124,12 @@ export class PartnerController {
   async listPartnerPermissionsHttp(
     @Param('id') partnerId: string,
     @Query('page') page?: number,
-    @Query('limit') limit?: number
+    @Query('limit') limit?: number,
   ) {
     return this.listPartnerPermissions({
       partner_id: partnerId,
       page,
-      limit
+      limit,
     });
   }
 
@@ -137,12 +137,12 @@ export class PartnerController {
   async getPartnerUsageHttp(
     @Param('id') partnerId: string,
     @Query('resource') resource?: string,
-    @Query('period') period?: string
+    @Query('period') period?: string,
   ) {
     return this.getPartnerUsage({
       partner_id: partnerId,
       resource,
-      period
+      period,
     });
   }
 
@@ -158,7 +158,7 @@ export class PartnerController {
     @Query('limit') limit?: number,
     @Query('action') action?: string,
     @Query('start_date') startDate?: string,
-    @Query('end_date') endDate?: string
+    @Query('end_date') endDate?: string,
   ) {
     return this.listAuditLogs({
       partner_id: partnerId,
@@ -166,7 +166,7 @@ export class PartnerController {
       limit,
       action,
       start_date: startDate,
-      end_date: endDate
+      end_date: endDate,
     });
   }
 
@@ -175,7 +175,7 @@ export class PartnerController {
   async createPartner(request: CreatePartnerRequest): Promise<CreatePartnerResponse> {
     try {
       this.logger.log(`Creating partner: ${request.name}`);
-      
+
       const dto: CreatePartnerDto = {
         name: request.name,
         description: request.description,
@@ -189,7 +189,7 @@ export class PartnerController {
       };
 
       const partner = await this.partnerService.createPartner(dto);
-      
+
       return {
         success: true,
         message: 'Partner created successfully',
@@ -209,7 +209,7 @@ export class PartnerController {
   async getPartner(request: GetPartnerRequest): Promise<GetPartnerResponse> {
     try {
       const partner = await this.partnerService.getPartner(request.id);
-      
+
       return {
         success: true,
         message: 'Partner retrieved successfully',
@@ -237,11 +237,11 @@ export class PartnerController {
       };
 
       const { partners, total } = await this.partnerService.listPartners(dto);
-      
+
       return {
         success: true,
         message: 'Partners retrieved successfully',
-        partners: partners.map(p => this.mapEntityToProto(p)),
+        partners: partners.map((p) => this.mapEntityToProto(p)),
         total,
       };
     } catch (error) {
@@ -270,7 +270,7 @@ export class PartnerController {
       };
 
       const partner = await this.partnerService.updatePartner(request.id, dto);
-      
+
       return {
         success: true,
         message: 'Partner updated successfully',
@@ -290,7 +290,7 @@ export class PartnerController {
   async deletePartner(request: DeletePartnerRequest): Promise<DeletePartnerResponse> {
     try {
       await this.partnerService.deletePartner(request.id);
-      
+
       return {
         success: true,
         message: 'Partner deleted successfully',
@@ -305,7 +305,9 @@ export class PartnerController {
   }
 
   @GrpcMethod('PartnerService', 'CreatePartnerSetting')
-  async createPartnerSetting(request: CreatePartnerSettingRequest): Promise<CreatePartnerSettingResponse> {
+  async createPartnerSetting(
+    request: CreatePartnerSettingRequest,
+  ): Promise<CreatePartnerSettingResponse> {
     try {
       const setting = await this.partnerService.createPartnerSetting(
         request.partner_id,
@@ -313,7 +315,7 @@ export class PartnerController {
         request.value,
         request.description,
       );
-      
+
       return {
         success: true,
         message: 'Partner setting created successfully',
@@ -330,18 +332,20 @@ export class PartnerController {
   }
 
   @GrpcMethod('PartnerService', 'ListPartnerSettings')
-  async listPartnerSettings(request: ListPartnerSettingsRequest): Promise<ListPartnerSettingsResponse> {
+  async listPartnerSettings(
+    request: ListPartnerSettingsRequest,
+  ): Promise<ListPartnerSettingsResponse> {
     try {
       const { settings, total } = await this.partnerService.listPartnerSettings(
         request.partner_id,
         request.page,
         request.limit,
       );
-      
+
       return {
         success: true,
         message: 'Partner settings retrieved successfully',
-        settings: settings.map(s => this.mapSettingEntityToProto(s)),
+        settings: settings.map((s) => this.mapSettingEntityToProto(s)),
         total,
       };
     } catch (error) {
@@ -356,7 +360,9 @@ export class PartnerController {
   }
 
   @GrpcMethod('PartnerService', 'CreatePartnerPermission')
-  async createPartnerPermission(request: CreatePartnerPermissionRequest): Promise<CreatePartnerPermissionResponse> {
+  async createPartnerPermission(
+    request: CreatePartnerPermissionRequest,
+  ): Promise<CreatePartnerPermissionResponse> {
     try {
       const permission = await this.partnerService.createPartnerPermission(
         request.partner_id,
@@ -364,7 +370,7 @@ export class PartnerController {
         request.action,
         request.conditions,
       );
-      
+
       return {
         success: true,
         message: 'Partner permission created successfully',
@@ -381,18 +387,20 @@ export class PartnerController {
   }
 
   @GrpcMethod('PartnerService', 'ListPartnerPermissions')
-  async listPartnerPermissions(request: ListPartnerPermissionsRequest): Promise<ListPartnerPermissionsResponse> {
+  async listPartnerPermissions(
+    request: ListPartnerPermissionsRequest,
+  ): Promise<ListPartnerPermissionsResponse> {
     try {
       const { permissions, total } = await this.partnerService.listPartnerPermissions(
         request.partner_id,
         request.page,
         request.limit,
       );
-      
+
       return {
         success: true,
         message: 'Partner permissions retrieved successfully',
-        permissions: permissions.map(p => this.mapPermissionEntityToProto(p)),
+        permissions: permissions.map((p) => this.mapPermissionEntityToProto(p)),
         total,
       };
     } catch (error) {
@@ -414,7 +422,7 @@ export class PartnerController {
         request.resource,
         request.period,
       );
-      
+
       return {
         success: true,
         message: 'Partner usage retrieved successfully',
@@ -434,12 +442,12 @@ export class PartnerController {
   async validateApiKey(request: ValidateApiKeyRequest): Promise<ValidateApiKeyResponse> {
     try {
       const { partner, permissions } = await this.partnerService.validateApiKey(request.api_key);
-      
+
       return {
         success: true,
         message: 'API key validated successfully',
         partner: this.mapEntityToProto(partner),
-        permissions: permissions.map(p => this.mapPermissionEntityToProto(p)),
+        permissions: permissions.map((p) => this.mapPermissionEntityToProto(p)),
       };
     } catch (error) {
       this.logger.error(`Failed to validate API key: ${(error as Error).message}`);
@@ -463,11 +471,11 @@ export class PartnerController {
         request.start_date,
         request.end_date,
       );
-      
+
       return {
         success: true,
         message: 'Audit logs retrieved successfully',
-        logs: logs.map(l => this.mapAuditLogEntityToProto(l)),
+        logs: logs.map((l) => this.mapAuditLogEntityToProto(l)),
         total,
       };
     } catch (error) {
@@ -480,7 +488,6 @@ export class PartnerController {
       };
     }
   }
-
 
   // Helper methods to map entities to proto messages
   private mapEntityToProto(entity: any): any {

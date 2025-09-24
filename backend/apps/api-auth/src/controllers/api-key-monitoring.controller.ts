@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  Query,
-  UseGuards,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Query, UseGuards, HttpStatus } from '@nestjs/common';
 import { ApiKeyService } from '@libs/shared';
 import { ApiKeyGuard } from '@libs/shared';
 import { RequireApiKey, RequireSystemApiKey } from '@libs/shared';
@@ -15,7 +9,7 @@ export interface ApiKeyStatsQuery {
   ownerType?: OwnerType;
   ownerId?: string;
   startDate?: string; // ISO date string
-  endDate?: string;   // ISO date string
+  endDate?: string; // ISO date string
   includeInactive?: boolean;
 }
 
@@ -116,7 +110,7 @@ export class ApiKeyMonitoringController {
   async getApiKeyUsageTrends(@Query() query: { days?: number; keyId?: string }) {
     try {
       const days = query.days || 7;
-      
+
       // 실제 트렌드 데이터 조회 구현
       const { trends, summary } = await this.apiKeyMonitoringService.getApiKeyUsageTrends(
         days,
@@ -179,9 +173,9 @@ export class ApiKeyMonitoringController {
   async getApiKeyPerformance(@Query() query: { timeWindow?: '1h' | '24h' | '7d' | '30d' }) {
     try {
       const timeWindow = query.timeWindow || '24h';
-      
+
       // 실제 성능 메트릭 조회 구현
-      const { performance, topSlowestKeys, errorBreakdown, hourlyBreakdown } = 
+      const { performance, topSlowestKeys, errorBreakdown, hourlyBreakdown } =
         await this.apiKeyMonitoringService.getApiKeyPerformance(timeWindow);
 
       return {

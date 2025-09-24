@@ -43,7 +43,7 @@ export class AdminController {
       status: 'ok',
       service: 'admin-service',
       timestamp: new Date().toISOString(),
-      version: '1.0.0'
+      version: '1.0.0',
     };
   }
 
@@ -64,14 +64,14 @@ export class AdminController {
     @Query('limit') limit?: number,
     @Query('search') search?: string,
     @Query('role') role?: string,
-    @Query('is_active') isActive?: boolean
+    @Query('is_active') isActive?: boolean,
   ) {
     return this.listAdminUsers({
       page,
       limit,
       search,
       role,
-      is_active: isActive
+      is_active: isActive,
     });
   }
 
@@ -100,18 +100,21 @@ export class AdminController {
     @Query('page') page?: number,
     @Query('limit') limit?: number,
     @Query('category') category?: string,
-    @Query('search') search?: string
+    @Query('search') search?: string,
   ) {
     return this.listSystemConfigs({
       page,
       limit,
       category,
-      search
+      search,
     });
   }
 
   @Put('configs/:configKey')
-  async updateSystemConfigHttp(@Param('configKey') configKey: string, @Body() body: UpdateSystemConfigRequest) {
+  async updateSystemConfigHttp(
+    @Param('configKey') configKey: string,
+    @Body() body: UpdateSystemConfigRequest,
+  ) {
     return this.updateSystemConfig({ config_key: configKey, ...body });
   }
 
@@ -123,7 +126,7 @@ export class AdminController {
     @Query('action') action?: string,
     @Query('resource_type') resourceType?: string,
     @Query('start_date') startDate?: string,
-    @Query('end_date') endDate?: string
+    @Query('end_date') endDate?: string,
   ) {
     return this.listAuditLogs({
       page,
@@ -132,7 +135,7 @@ export class AdminController {
       action,
       resource_type: resourceType,
       start_date: startDate,
-      end_date: endDate
+      end_date: endDate,
     });
   }
 
@@ -175,7 +178,7 @@ export class AdminController {
     try {
       this.logger.log(`Getting admin user with ID: ${request.id}`);
       const user = await this.adminService.getAdminUser(request.id);
-      
+
       return {
         success: true,
         message: 'Admin user retrieved successfully',
@@ -195,7 +198,7 @@ export class AdminController {
   async listAdminUsers(request: ListAdminUsersRequest): Promise<ListAdminUsersResponse> {
     try {
       this.logger.log(`Listing admin users with query: ${JSON.stringify(request)}`);
-      
+
       const dto: ListAdminUsersDto = {
         page: request.page,
         limit: request.limit,
@@ -203,13 +206,13 @@ export class AdminController {
         role: request.role,
         isActive: request.is_active,
       };
-      
+
       const { users, total } = await this.adminService.listAdminUsers(dto);
-      
+
       return {
         success: true,
         message: 'Admin users retrieved successfully',
-        users: users.map(u => this.mapUserEntityToProto(u)),
+        users: users.map((u) => this.mapUserEntityToProto(u)),
         total,
       };
     } catch (error) {
@@ -227,7 +230,7 @@ export class AdminController {
   async updateAdminUser(request: UpdateAdminUserRequest): Promise<UpdateAdminUserResponse> {
     try {
       this.logger.log(`Updating admin user with ID: ${request.id}`);
-      
+
       const dto: UpdateAdminUserDto = {
         username: request.username,
         email: request.email,
@@ -237,9 +240,9 @@ export class AdminController {
         permissions: request.permissions ? JSON.parse(request.permissions) : undefined,
         isActive: request.is_active,
       };
-      
+
       const user = await this.adminService.updateAdminUser(request.id, dto);
-      
+
       return {
         success: true,
         message: 'Admin user updated successfully',
@@ -260,7 +263,7 @@ export class AdminController {
     try {
       this.logger.log(`Deleting admin user with ID: ${request.id}`);
       await this.adminService.deleteAdminUser(request.id);
-      
+
       return {
         success: true,
         message: 'Admin user deleted successfully',
@@ -275,10 +278,12 @@ export class AdminController {
   }
 
   @GrpcMethod('AdminService', 'CreateSystemConfig')
-  async createSystemConfig(request: CreateSystemConfigRequest): Promise<CreateSystemConfigResponse> {
+  async createSystemConfig(
+    request: CreateSystemConfigRequest,
+  ): Promise<CreateSystemConfigResponse> {
     try {
       this.logger.log(`Creating system config: ${request.config_key}`);
-      
+
       const dto: CreateSystemConfigDto = {
         configKey: request.config_key,
         category: request.category,
@@ -287,9 +292,9 @@ export class AdminController {
         valueType: request.value_type as any,
         isEncrypted: request.is_encrypted,
       };
-      
+
       const config = await this.adminService.createSystemConfig(dto);
-      
+
       return {
         success: true,
         message: 'System config created successfully',
@@ -310,7 +315,7 @@ export class AdminController {
     try {
       this.logger.log(`Getting system config: ${request.config_key}`);
       const config = await this.adminService.getSystemConfig(request.config_key);
-      
+
       return {
         success: true,
         message: 'System config retrieved successfully',
@@ -330,20 +335,20 @@ export class AdminController {
   async listSystemConfigs(request: ListSystemConfigsRequest): Promise<ListSystemConfigsResponse> {
     try {
       this.logger.log(`Listing system configs with query: ${JSON.stringify(request)}`);
-      
+
       const dto: ListSystemConfigsDto = {
         page: request.page,
         limit: request.limit,
         category: request.category,
         search: request.search,
       };
-      
+
       const { configs, total } = await this.adminService.listSystemConfigs(dto);
-      
+
       return {
         success: true,
         message: 'System configs retrieved successfully',
-        configs: configs.map(c => this.mapConfigEntityToProto(c)),
+        configs: configs.map((c) => this.mapConfigEntityToProto(c)),
         total,
       };
     } catch (error) {
@@ -358,18 +363,20 @@ export class AdminController {
   }
 
   @GrpcMethod('AdminService', 'UpdateSystemConfig')
-  async updateSystemConfig(request: UpdateSystemConfigRequest): Promise<UpdateSystemConfigResponse> {
+  async updateSystemConfig(
+    request: UpdateSystemConfigRequest,
+  ): Promise<UpdateSystemConfigResponse> {
     try {
       this.logger.log(`Updating system config: ${request.config_key}`);
-      
+
       const dto: UpdateSystemConfigDto = {
         configValue: request.config_value,
         description: request.description,
         isActive: request.is_active,
       };
-      
+
       const config = await this.adminService.updateSystemConfig(request.config_key, dto);
-      
+
       return {
         success: true,
         message: 'System config updated successfully',
@@ -389,7 +396,7 @@ export class AdminController {
   async listAuditLogs(request: ListAuditLogsRequest): Promise<ListAuditLogsResponse> {
     try {
       this.logger.log(`Listing audit logs with query: ${JSON.stringify(request)}`);
-      
+
       const dto: ListAuditLogsDto = {
         page: request.page,
         limit: request.limit,
@@ -399,13 +406,13 @@ export class AdminController {
         startDate: request.start_date,
         endDate: request.end_date,
       };
-      
+
       const { logs, total } = await this.adminService.listAuditLogs(dto);
-      
+
       return {
         success: true,
         message: 'Audit logs retrieved successfully',
-        logs: logs.map(l => this.mapAuditLogEntityToProto(l)),
+        logs: logs.map((l) => this.mapAuditLogEntityToProto(l)),
         total,
       };
     } catch (error) {

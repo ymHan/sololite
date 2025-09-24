@@ -6,9 +6,7 @@ import { ReadWriteSplitService } from '@libs/saga';
 export class UserService {
   private readonly logger = new Logger(UserService.name);
 
-  constructor(
-    private readonly readWriteSplit: ReadWriteSplitService,
-  ) {}
+  constructor(private readonly readWriteSplit: ReadWriteSplitService) {}
 
   async findByEmail(email: string): Promise<UserEntity | null> {
     try {

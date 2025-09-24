@@ -7,13 +7,13 @@ import { StreamService } from './stream.service';
 export interface CreateRouteStepData {
   routeId: string;
   cameraId: string;
-  routeData: any;
+  routeData: Record<string, unknown>;
 }
 
 export interface CreateStreamStepData {
   streamId: string;
   routeId: string;
-  streamData: any;
+  streamData: Record<string, unknown>;
 }
 
 @Injectable()
@@ -21,24 +21,21 @@ export class MediaRouterSagaService {
   private readonly logger = new Logger(MediaRouterSagaService.name);
 
   constructor(
-    private readonly sagaOrchestrator: SagaOrchestrator,
     private readonly mediaRouterService: MediaRouterService,
     private readonly streamService: StreamService,
+    private readonly sagaOrchestrator: SagaOrchestrator,
   ) {}
 
-  async createRouteWithStream(routeData: any, streamData: any): Promise<any> {
+  async createRouteWithStream(routeData: Record<string, unknown>, streamData: Record<string, unknown>): Promise<Record<string, unknown>> {
     const sagaId = `create-route-stream-${Date.now()}`;
-    
+
     const steps: SagaStep[] = [
       {
         name: 'Create Media Route',
         execute: async (data: CreateRouteStepData) => {
           this.logger.log(`Creating route: ${data.routeId}`);
           // 실제 라우트 생성 로직
-          const route = await this.mediaRouterService.createRoute({
-            ...data.routeData,
-            id: data.routeId,
-          });
+          const route = await this.mediaRouterService.createRoute(data.routeData as any);
           return { routeId: data.routeId, route, success: true };
         },
         compensate: async (data: CreateRouteStepData) => {
@@ -58,9 +55,8 @@ export class MediaRouterSagaService {
           // 실제 스트림 생성 로직
           const stream = await this.streamService.createStream({
             ...data.streamData,
-            id: data.streamId,
             routeId: data.routeId,
-          });
+          } as any);
           return { streamId: data.streamId, stream, success: true };
         },
         compensate: async (data: CreateStreamStepData) => {
@@ -101,7 +97,7 @@ export class MediaRouterSagaService {
         retryable: true,
         maxRetries: 3,
       };
-      
+
       const initialData = {
         routeId: `route-${Date.now()}`,
         cameraId: routeData.cameraId,
@@ -109,19 +105,19 @@ export class MediaRouterSagaService {
         streamId: `stream-${Date.now()}`,
         streamData,
       };
-      
+
       const result = await this.sagaOrchestrator.executeSaga(sagaDefinition, initialData);
       this.logger.log(`Saga ${sagaId} completed successfully`);
-      return result;
+      return result as unknown as Record<string, unknown>;
     } catch (error) {
       this.logger.error(`Saga ${sagaId} failed:`, error);
       throw error;
     }
   }
 
-  async deleteRouteWithStream(routeId: string, streamId: string): Promise<any> {
+  async deleteRouteWithStream(routeId: string, streamId: string): Promise<Record<string, unknown>> {
     const sagaId = `delete-route-stream-${Date.now()}`;
-    
+
     const steps: SagaStep[] = [
       {
         name: 'Deactivate Route',
@@ -154,7 +150,9 @@ export class MediaRouterSagaService {
           // 스트림 삭제 롤백 로직
           try {
             // 스트림을 다시 생성하는 것은 복잡하므로 로그만 남김
-            this.logger.warn(`Stream ${data.streamId} deletion cannot be compensated - manual intervention required`);
+            this.logger.warn(
+              `Stream ${data.streamId} deletion cannot be compensated - manual intervention required`,
+            );
           } catch (error) {
             this.logger.error(`Failed to compensate stream deletion: ${error.message}`);
           }
@@ -173,7 +171,9 @@ export class MediaRouterSagaService {
           // 라우트 삭제 롤백 로직
           try {
             // 라우트를 다시 생성하는 것은 복잡하므로 로그만 남김
-            this.logger.warn(`Route ${data.routeId} deletion cannot be compensated - manual intervention required`);
+            this.logger.warn(
+              `Route ${data.routeId} deletion cannot be compensated - manual intervention required`,
+            );
           } catch (error) {
             this.logger.error(`Failed to compensate route deletion: ${error.message}`);
           }
@@ -189,12 +189,12 @@ export class MediaRouterSagaService {
         retryable: true,
         maxRetries: 3,
       };
-      
+
       const initialData = { routeId, streamId };
-      
+
       const result = await this.sagaOrchestrator.executeSaga(sagaDefinition, initialData);
       this.logger.log(`Saga ${sagaId} completed successfully`);
-      return result;
+      return result as unknown as Record<string, unknown>;
     } catch (error) {
       this.logger.error(`Saga ${sagaId} failed:`, error);
       throw error;

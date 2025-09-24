@@ -6,13 +6,15 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const logger = new Logger('Bootstrap');
-  
+
   // 글로벌 파이프 설정
-  app.useGlobalPipes(new ValidationPipe({
-    transform: true,
-    whitelist: true,
-    forbidNonWhitelisted: true,
-  }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
 
   // CORS 설정
   app.enableCors({
@@ -31,7 +33,7 @@ async function bootstrap() {
     .addTag('wza-monitor', 'WZA 모니터링 API')
     .addBearerAuth()
     .build();
-  
+
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document, {
     swaggerOptions: {
@@ -40,14 +42,14 @@ async function bootstrap() {
   });
 
   const port = parseInt(process.env.GATEWAY_PORT || '3000', 10);
-  
+
   // 포트 충돌 방지
   try {
     await app.listen(port);
     logger.log(`🚀 API Gateway is running on port ${port}`);
     logger.log(`📚 Swagger UI available at http://localhost:${port}/api/docs`);
-  } catch (error: any) {
-    if (error.code === 'EADDRINUSE') {
+  } catch (error: unknown) {
+    if (error instanceof Error && 'code' in error && error.code === 'EADDRINUSE') {
       const nextPort = port + 1;
       logger.error(`Port ${port} is already in use. Trying port ${nextPort}`);
       await app.listen(nextPort);

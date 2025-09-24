@@ -168,9 +168,8 @@ backend/
 pnpm install
 
 # 환경변수 설정
-cp env.example .env
-cp env.services.example .env.services
-# .env 파일을 편집하여 실제 값으로 설정
+cp .env.local .env.local.backup
+# .env.local 파일을 편집하여 실제 값으로 설정
 ```
 
 ### 개발 서버 실행
@@ -246,7 +245,7 @@ protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto \
 
 ## 📝 환경변수
 
-### 공통 환경변수 (`env.example`)
+### 공통 환경변수 (`.env.local`)
 
 ```bash
 # Database (HAProxy를 통한 PostgreSQL 클러스터)

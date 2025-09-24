@@ -353,7 +353,7 @@ pg_dump -h localhost -U postgres -d auth_service | gzip > backup_auth_service_$(
 cp .env.local .env.local.backup.$(date +%Y%m%d)
 
 # 설정 파일 백업
-tar -czf config_backup_$(date +%Y%m%d).tar.gz apps/*/env.example libs/config/
+tar -czf config_backup_$(date +%Y%m%d).tar.gz .env.* libs/config/
 ```
 
 ## 📞 지원 및 문의

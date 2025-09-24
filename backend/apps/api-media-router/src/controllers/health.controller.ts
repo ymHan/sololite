@@ -47,7 +47,7 @@ export class HealthController {
   async checkReady() {
     try {
       this.logger.log('Readiness check requested');
-      
+
       // 실제 준비 상태 확인 로직 구현
       const checks = await Promise.allSettled([
         this.checkDatabaseConnection(),
@@ -55,13 +55,13 @@ export class HealthController {
         this.checkStreamService(),
       ]);
 
-      const failedChecks = checks.filter(check => check.status === 'rejected');
-      
+      const failedChecks = checks.filter((check) => check.status === 'rejected');
+
       if (failedChecks.length > 0) {
-        const errors = failedChecks.map(check => 
-          check.status === 'rejected' ? check.reason.message : 'Unknown error'
+        const errors = failedChecks.map((check) =>
+          check.status === 'rejected' ? check.reason.message : 'Unknown error',
         );
-        
+
         return {
           success: false,
           message: 'Media Router service is not ready',
@@ -111,10 +111,10 @@ export class HealthController {
       if (!dataSource.isInitialized) {
         throw new Error('Database not initialized');
       }
-      
+
       // 간단한 쿼리로 연결 상태 확인
       await dataSource.query('SELECT 1');
-      
+
       this.logger.log('Database connection check passed');
       return Promise.resolve();
     } catch (error) {

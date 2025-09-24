@@ -61,7 +61,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
 
   private async initializeRedis() {
     const nodeEnv = this.configService.get('NODE_ENV', 'development');
-    
+
     // 환경별 Redis 설정
     let redisConfig;
     if (nodeEnv === 'production') {
@@ -85,10 +85,12 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
       };
     }
 
-    this.logger.log(`Connecting to Redis at ${redisConfig.host}:${redisConfig.port} (${nodeEnv} environment)`);
-    
+    this.logger.log(
+      `Connecting to Redis at ${redisConfig.host}:${redisConfig.port} (${nodeEnv} environment)`,
+    );
+
     this.redis = new Redis(redisConfig);
-    
+
     this.redis.on('error', (error) => {
       this.logger.error('Redis connection error:', error);
     });
@@ -171,17 +173,25 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
   }
 
   private setupQueueEventListeners(queueEvents: QueueEvents, queueName: string) {
-    queueEvents.on('completed', async (args: { jobId: string; returnvalue: string; prev?: string }) => {
-      this.logger.log(`Job ${args.jobId} completed in queue ${queueName}`);
-      await this.bullmqService.updateJobProgress(args.jobId, 100, { returnvalue: args.returnvalue });
-    });
+    queueEvents.on(
+      'completed',
+      async (args: { jobId: string; returnvalue: string; prev?: string }) => {
+        this.logger.log(`Job ${args.jobId} completed in queue ${queueName}`);
+        await this.bullmqService.updateJobProgress(args.jobId, 100, {
+          returnvalue: args.returnvalue,
+        });
+      },
+    );
 
-    queueEvents.on('failed', async (args: { jobId: string; failedReason: string; prev?: string }) => {
-      this.logger.error(`Job ${args.jobId} failed in queue ${queueName}:`, args.failedReason);
-      await this.bullmqService.updateJobProgress(args.jobId, -1, null, {
-        message: args.failedReason,
-      });
-    });
+    queueEvents.on(
+      'failed',
+      async (args: { jobId: string; failedReason: string; prev?: string }) => {
+        this.logger.error(`Job ${args.jobId} failed in queue ${queueName}:`, args.failedReason);
+        await this.bullmqService.updateJobProgress(args.jobId, -1, null, {
+          message: args.failedReason,
+        });
+      },
+    );
 
     queueEvents.on('progress', async (args: { jobId: string; data: any }) => {
       this.logger.debug(`Job ${args.jobId} progress: ${args.data}% in queue ${queueName}`);
@@ -204,7 +214,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
       {
         connection: this.redis,
         concurrency: 5,
-      }
+      },
     );
 
     // Processing Worker
@@ -216,7 +226,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
       {
         connection: this.redis,
         concurrency: 3,
-      }
+      },
     );
 
     // Cleanup Worker
@@ -228,7 +238,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
       {
         connection: this.redis,
         concurrency: 2,
-      }
+      },
     );
 
     this.workers.set('recording', recordingWorker);
@@ -263,7 +273,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
 
   private async processRecordingJob(job: Job): Promise<any> {
     const { reservationId, channelKey, startTime, endTime } = job.data;
-    
+
     this.logger.log(`Processing recording job for reservation ${reservationId}`);
 
     try {
@@ -271,7 +281,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
       await this.bullmqService.updateReservationStatus(
         reservationId,
         ReservationStatus.RECORDING,
-        'recording-worker'
+        'recording-worker',
       );
 
       // 실제 녹화 로직 시뮬레이션
@@ -281,7 +291,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
       await this.bullmqService.updateReservationStatus(
         reservationId,
         ReservationStatus.COMPLETED,
-        'recording-worker'
+        'recording-worker',
       );
 
       return {
@@ -295,7 +305,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
       await this.bullmqService.updateReservationStatus(
         reservationId,
         ReservationStatus.FAILED,
-        'recording-worker'
+        'recording-worker',
       );
 
       throw error;
@@ -304,7 +314,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
 
   private async processProcessingJob(job: Job): Promise<any> {
     const { reservationId, processingType } = job.data;
-    
+
     this.logger.log(`Processing ${processingType} job for reservation ${reservationId}`);
 
     // 처리 로직 시뮬레이션
@@ -320,7 +330,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
 
   private async processCleanupJob(job: Job): Promise<any> {
     const { reservationId, cleanupType } = job.data;
-    
+
     this.logger.log(`Processing ${cleanupType} cleanup job for reservation ${reservationId}`);
 
     // 정리 로직 시뮬레이션
@@ -344,7 +354,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
     const stepDuration = duration / steps;
 
     for (let i = 1; i <= steps; i++) {
-      await new Promise(resolve => setTimeout(resolve, stepDuration));
+      await new Promise((resolve) => setTimeout(resolve, stepDuration));
       const progress = Math.round((i / steps) * 100);
       await job.updateProgress(progress);
     }
@@ -355,7 +365,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
     const stepDuration = 1000;
 
     for (let i = 1; i <= steps; i++) {
-      await new Promise(resolve => setTimeout(resolve, stepDuration));
+      await new Promise((resolve) => setTimeout(resolve, stepDuration));
       const progress = Math.round((i / steps) * 100);
       await job.updateProgress(progress);
     }
@@ -366,7 +376,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
     const stepDuration = 500;
 
     for (let i = 1; i <= steps; i++) {
-      await new Promise(resolve => setTimeout(resolve, stepDuration));
+      await new Promise((resolve) => setTimeout(resolve, stepDuration));
       const progress = Math.round((i / steps) * 100);
       await job.updateProgress(progress);
     }
@@ -406,7 +416,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
         priority: data.priority || 0,
         delay: data.delay || 0,
         jobId: `recording-${data.reservationId}`,
-      }
+      },
     );
 
     // Job 메타데이터 생성
@@ -449,7 +459,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
         priority: data.priority || 0,
         delay: data.delay || 0,
         jobId: `processing-${data.reservationId}-${data.processingType}`,
-      }
+      },
     );
 
     // Job 메타데이터 생성
@@ -492,7 +502,7 @@ export class QueueManagerService implements OnModuleInit, OnModuleDestroy {
         priority: data.priority || 0,
         delay: data.delay || 0,
         jobId: `cleanup-${data.reservationId}-${data.cleanupType}`,
-      }
+      },
     );
 
     // Job 메타데이터 생성

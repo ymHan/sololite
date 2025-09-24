@@ -1,10 +1,10 @@
 import { Injectable, Logger, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { 
-  AdminUserEntity, 
-  SystemConfigEntity, 
-  AdminAuditLogEntity 
+import {
+  AdminUserEntity,
+  SystemConfigEntity,
+  AdminAuditLogEntity,
 } from '@libs/entities/admin-service';
 import { hashPassword } from '@libs/shared';
 import {
@@ -27,13 +27,13 @@ export class AdminService {
     private userWriteRepository: Repository<AdminUserEntity>,
     @InjectRepository(AdminUserEntity, 'read')
     private userReadRepository: Repository<AdminUserEntity>,
-    
+
     // System Configs
     @InjectRepository(SystemConfigEntity, 'write')
     private configWriteRepository: Repository<SystemConfigEntity>,
     @InjectRepository(SystemConfigEntity, 'read')
     private configReadRepository: Repository<SystemConfigEntity>,
-    
+
     // Audit Logs
     @InjectRepository(AdminAuditLogEntity, 'write')
     private auditWriteRepository: Repository<AdminAuditLogEntity>,
@@ -47,10 +47,7 @@ export class AdminService {
 
     // Check if username or email already exists
     const existingUser = await this.userReadRepository.findOne({
-      where: [
-        { username: dto.username },
-        { email: dto.email }
-      ]
+      where: [{ username: dto.username }, { email: dto.email }],
     });
 
     if (existingUser) {
@@ -91,7 +88,7 @@ export class AdminService {
 
   async getAdminUser(id: string): Promise<AdminUserEntity> {
     this.logger.log(`Getting admin user with ID: ${id}`);
-    
+
     const user = await this.userReadRepository.findOne({
       where: { id, deletedAt: null },
     });
@@ -103,9 +100,11 @@ export class AdminService {
     return user;
   }
 
-  async listAdminUsers(dto: ListAdminUsersDto): Promise<{ users: AdminUserEntity[]; total: number }> {
+  async listAdminUsers(
+    dto: ListAdminUsersDto,
+  ): Promise<{ users: AdminUserEntity[]; total: number }> {
     this.logger.log(`Listing admin users with query: ${JSON.stringify(dto)}`);
-    
+
     const { page = 1, limit = 10, search, role, isActive } = dto;
     const skip = (page - 1) * limit;
 
@@ -116,7 +115,7 @@ export class AdminService {
     if (search) {
       queryBuilder.andWhere(
         '(user.username ILIKE :search OR user.email ILIKE :search OR user.firstName ILIKE :search OR user.lastName ILIKE :search)',
-        { search: `%${search}%` }
+        { search: `%${search}%` },
       );
     }
 
@@ -139,7 +138,7 @@ export class AdminService {
 
   async updateAdminUser(id: string, dto: UpdateAdminUserDto): Promise<AdminUserEntity> {
     this.logger.log(`Updating admin user with ID: ${id}`);
-    
+
     const user = await this.getAdminUser(id);
     const oldValues = JSON.stringify({
       username: user.username,
@@ -177,9 +176,9 @@ export class AdminService {
 
   async deleteAdminUser(id: string): Promise<void> {
     this.logger.log(`Deleting admin user with ID: ${id}`);
-    
+
     const user = await this.getAdminUser(id);
-    
+
     user.deletedAt = new Date();
     await this.userWriteRepository.save(user);
 
@@ -216,7 +215,7 @@ export class AdminService {
 
   async getSystemConfig(configKey: string): Promise<SystemConfigEntity> {
     this.logger.log(`Getting system config: ${configKey}`);
-    
+
     const config = await this.configReadRepository.findOne({
       where: { configKey, isActive: true },
     });
@@ -228,9 +227,11 @@ export class AdminService {
     return config;
   }
 
-  async listSystemConfigs(dto: ListSystemConfigsDto): Promise<{ configs: SystemConfigEntity[]; total: number }> {
+  async listSystemConfigs(
+    dto: ListSystemConfigsDto,
+  ): Promise<{ configs: SystemConfigEntity[]; total: number }> {
     this.logger.log(`Listing system configs with query: ${JSON.stringify(dto)}`);
-    
+
     const { page = 1, limit = 10, category, search } = dto;
     const skip = (page - 1) * limit;
 
@@ -245,7 +246,7 @@ export class AdminService {
     if (search) {
       queryBuilder.andWhere(
         '(config.configKey ILIKE :search OR config.description ILIKE :search)',
-        { search: `%${search}%` }
+        { search: `%${search}%` },
       );
     }
 
@@ -258,9 +259,12 @@ export class AdminService {
     return { configs, total };
   }
 
-  async updateSystemConfig(configKey: string, dto: UpdateSystemConfigDto): Promise<SystemConfigEntity> {
+  async updateSystemConfig(
+    configKey: string,
+    dto: UpdateSystemConfigDto,
+  ): Promise<SystemConfigEntity> {
     this.logger.log(`Updating system config: ${configKey}`);
-    
+
     const config = await this.getSystemConfig(configKey);
 
     Object.assign(config, {
@@ -273,14 +277,15 @@ export class AdminService {
   }
 
   // Audit Log Management
-  async listAuditLogs(dto: ListAuditLogsDto): Promise<{ logs: AdminAuditLogEntity[]; total: number }> {
+  async listAuditLogs(
+    dto: ListAuditLogsDto,
+  ): Promise<{ logs: AdminAuditLogEntity[]; total: number }> {
     this.logger.log(`Listing audit logs with query: ${JSON.stringify(dto)}`);
-    
+
     const { page = 1, limit = 10, userId, action, resourceType, startDate, endDate } = dto;
     const skip = (page - 1) * limit;
 
-    const queryBuilder = this.auditReadRepository
-      .createQueryBuilder('log');
+    const queryBuilder = this.auditReadRepository.createQueryBuilder('log');
 
     if (userId) {
       queryBuilder.andWhere('log.userId = :userId', { userId });

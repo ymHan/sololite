@@ -22,19 +22,16 @@ import { GatewayService } from './services/gateway.service';
     GrpcModule, // gRPC 클라이언트 모듈
   ],
   controllers: [
-    AuthProxyController, 
-    PartnerProxyController, 
-    AdminProxyController, 
-    BullMQProxyController, 
-    CameraProxyController, 
+    AuthProxyController,
+    PartnerProxyController,
+    AdminProxyController,
+    BullMQProxyController,
+    CameraProxyController,
     WzaMonitorProxyController,
     MediaRouterProxyController,
-    HealthController
+    HealthController,
   ],
-  providers: [
-    ServiceRegistryService,
-    GatewayService,
-  ],
+  providers: [ServiceRegistryService, GatewayService],
   exports: [ServiceRegistryService, GatewayService],
 })
 export class AppModule {}

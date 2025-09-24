@@ -104,7 +104,7 @@ export class ApiKeyController {
       return {
         success: true,
         data: {
-          apiKeys: apiKeys.map(apiKey => ({
+          apiKeys: apiKeys.map((apiKey) => ({
             id: apiKey.id,
             keyId: apiKey.keyId,
             name: apiKey.name,
@@ -144,7 +144,7 @@ export class ApiKeyController {
   async getApiKey(@Param('keyId') keyId: string) {
     try {
       const apiKey = await this.apiKeyService.getApiKeyById(keyId);
-      
+
       if (!apiKey) {
         return {
           success: false,
@@ -186,10 +186,7 @@ export class ApiKeyController {
    */
   @Put(':keyId')
   @RequireApiKey(['api_key:update'], [OwnerType.ADMIN, OwnerType.SYSTEM])
-  async updateApiKey(
-    @Param('keyId') keyId: string,
-    @Body() updateApiKeyDto: UpdateApiKeyDto,
-  ) {
+  async updateApiKey(@Param('keyId') keyId: string, @Body() updateApiKeyDto: UpdateApiKeyDto) {
     try {
       const updatedApiKey = await this.apiKeyService.updateApiKey(keyId, {
         name: updateApiKeyDto.name,
@@ -294,12 +291,14 @@ export class ApiKeyController {
       success: true,
       data: {
         isValid: !!partner,
-        partner: partner ? {
-          id: partner.id,
-          name: partner.name,
-          isActive: partner.isActive,
-          apiKeyExpiresAt: partner.apiKeyExpiresAt,
-        } : null,
+        partner: partner
+          ? {
+              id: partner.id,
+              name: partner.name,
+              isActive: partner.isActive,
+              apiKeyExpiresAt: partner.apiKeyExpiresAt,
+            }
+          : null,
       },
     };
   }
@@ -332,7 +331,7 @@ export class ApiKeyController {
       return {
         success: true,
         data: {
-          apiKeys: apiKeys.map(apiKey => ({
+          apiKeys: apiKeys.map((apiKey) => ({
             id: apiKey.id,
             keyId: apiKey.keyId,
             name: apiKey.name,
@@ -361,7 +360,10 @@ export class ApiKeyController {
   @Post('partner')
   @RequirePartnerApiKey(['api_key:create'])
   @HttpCode(HttpStatus.CREATED)
-  async createPartnerApiKey(@Body() body: { name?: string; scopes?: string[] }, @Request() req: any) {
+  async createPartnerApiKey(
+    @Body() body: { name?: string; scopes?: string[] },
+    @Request() req: any,
+  ) {
     try {
       // 현재 요청의 API 키 메타데이터에서 파트너 정보 추출
       const apiKeyMetadata = req.apiKeyMetadata;
@@ -405,5 +407,4 @@ export class ApiKeyController {
       };
     }
   }
-
 }

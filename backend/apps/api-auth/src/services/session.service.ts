@@ -7,9 +7,7 @@ import { ReadWriteSplitService } from '@libs/saga';
 export class SessionService {
   private readonly logger = new Logger(SessionService.name);
 
-  constructor(
-    private readonly readWriteSplit: ReadWriteSplitService,
-  ) {}
+  constructor(private readonly readWriteSplit: ReadWriteSplitService) {}
 
   async createSession(
     userId: string,
@@ -39,12 +37,15 @@ export class SessionService {
     }
   }
 
-  async validateSession(sessionId: string, deviceFingerprint?: string): Promise<UserSession | null> {
+  async validateSession(
+    sessionId: string,
+    deviceFingerprint?: string,
+  ): Promise<UserSession | null> {
     try {
       return await this.readWriteSplit.runReadQuery(async (manager) => {
         const session = await manager.findOne(UserSession, {
-          where: { 
-            id: sessionId, 
+          where: {
+            id: sessionId,
             deletedAt: null,
           },
         });
@@ -60,8 +61,11 @@ export class SessionService {
         }
 
         // 디바이스 핑거프린트 검증 (선택적)
-        if (deviceFingerprint && session.deviceFingerprint && 
-            session.deviceFingerprint !== deviceFingerprint) {
+        if (
+          deviceFingerprint &&
+          session.deviceFingerprint &&
+          session.deviceFingerprint !== deviceFingerprint
+        ) {
           this.logger.warn(`Device fingerprint mismatch for session ${sessionId}`);
         }
 
@@ -127,7 +131,9 @@ export class SessionService {
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to update last activity for session ${sessionId}: ${error.message}`);
+      this.logger.error(
+        `Failed to update last activity for session ${sessionId}: ${error.message}`,
+      );
     }
   }
 
@@ -135,8 +141,8 @@ export class SessionService {
     try {
       return await this.readWriteSplit.runReadQuery(async (manager) => {
         return await manager.find(UserSession, {
-          where: { 
-            userId, 
+          where: {
+            userId,
             deletedAt: null,
           },
           take: limit,
@@ -165,7 +171,7 @@ export class SessionService {
 
         const cleanedCount = result.affected || 0;
         this.logger.log(`Cleaned up ${cleanedCount} expired sessions`);
-        
+
         return cleanedCount;
       });
     } catch (error) {
@@ -192,7 +198,7 @@ export class SessionService {
             .where('session.expiresAt < :now', { now: new Date() })
             .andWhere('session.deletedAt IS NULL')
             .getRawOne()
-            .then(result => parseInt(result.count) || 0),
+            .then((result) => parseInt(result.count) || 0),
           manager.count(UserSession, {
             where: { deletedAt: Not(null) },
           }),

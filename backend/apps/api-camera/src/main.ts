@@ -6,7 +6,7 @@ import { CameraModule } from './modules/camera.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(CameraModule);
-  
+
   // CORS 설정
   app.enableCors({
     origin: true,
@@ -16,7 +16,7 @@ async function bootstrap() {
   // gRPC 서버 설정
   const grpcServerService = app.get(GrpcServerService);
   const grpcOptions = grpcServerService.createCameraServerOptions();
-  
+
   app.connectMicroservice(grpcOptions);
   await app.startAllMicroservices();
 
@@ -32,10 +32,12 @@ async function bootstrap() {
   // HTTP 서버 시작
   const configService = app.get(ConfigService);
   const httpPort = configService.get('CAMERA_HTTP_PORT', 3006);
-  
+
   await app.listen(httpPort);
-  
-  console.log(`🚀 Camera Service is running on gRPC port ${configService.get('CAMERA_SERVICE_PORT', 50056)} and HTTP port ${httpPort}`);
+
+  console.log(
+    `🚀 Camera Service is running on gRPC port ${configService.get('CAMERA_SERVICE_PORT', 50056)} and HTTP port ${httpPort}`,
+  );
 }
 
 bootstrap().catch((error) => {

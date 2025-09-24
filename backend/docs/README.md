@@ -143,7 +143,8 @@ cd sololite/backend
 pnpm install
 
 # 환경변수 설정
-cp .env.example .env.local
+# 암호화된 환경변수 파일 복호화
+./scripts/decrypt-env.sh
 
 # PostgreSQL 서비스 시작
 sudo systemctl start postgresql

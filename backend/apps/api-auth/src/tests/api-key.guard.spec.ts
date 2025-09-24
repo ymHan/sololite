@@ -1,9 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ExecutionContext, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ApiKeyGuard, ApiKeyMetadata } from '../../../libs/shared/guards/api-key.guard';
-import { ApiKeyService } from '../../../libs/shared/services/api-key.service';
-import { OwnerType } from '../../../libs/entities/auth-service/api-key.entity';
+import { ApiKeyGuard, ApiKeyMetadata } from '@libs/shared/guards/api-key.guard';
+import { ApiKeyService } from '@libs/shared/services/api-key.service';
+import { OwnerType } from '@libs/entities/auth-service/api-key.entity';
 
 describe('ApiKeyGuard', () => {
   let guard: ApiKeyGuard;
@@ -90,7 +90,7 @@ describe('ApiKeyGuard', () => {
     it('should validate API key when provided in x-api-key header', async () => {
       const apiKey = 'sk_live_test123456.valid_secret_here';
       const metadata: ApiKeyMetadata = { required: true, scopes: ['camera:read'] };
-      
+
       mockReflector.get.mockReturnValue(metadata);
       mockApiKeyService.validateApiKey.mockResolvedValue({
         isValid: true,
@@ -116,14 +116,14 @@ describe('ApiKeyGuard', () => {
       expect(mockApiKeyService.validateApiKey).toHaveBeenCalledWith(
         apiKey,
         ['camera:read'],
-        '192.168.1.1'
+        '192.168.1.1',
       );
     });
 
     it('should validate API key when provided in Authorization header', async () => {
       const apiKey = 'sk_live_test123456.valid_secret_here';
       const metadata: ApiKeyMetadata = { required: true, scopes: ['camera:read'] };
-      
+
       mockReflector.get.mockReturnValue(metadata);
       mockApiKeyService.validateApiKey.mockResolvedValue({
         isValid: true,
@@ -137,7 +137,7 @@ describe('ApiKeyGuard', () => {
         ...mockExecutionContext,
         switchToHttp: () => ({
           getRequest: () => ({
-            headers: { 'authorization': `Bearer ${apiKey}` },
+            headers: { authorization: `Bearer ${apiKey}` },
             connection: { remoteAddress: '192.168.1.1' },
           }),
         }),
@@ -149,14 +149,14 @@ describe('ApiKeyGuard', () => {
       expect(mockApiKeyService.validateApiKey).toHaveBeenCalledWith(
         apiKey,
         ['camera:read'],
-        '192.168.1.1'
+        '192.168.1.1',
       );
     });
 
     it('should throw UnauthorizedException when API key validation fails', async () => {
       const apiKey = 'sk_live_test123456.invalid_secret';
       const metadata: ApiKeyMetadata = { required: true, scopes: ['camera:read'] };
-      
+
       mockReflector.get.mockReturnValue(metadata);
       mockApiKeyService.validateApiKey.mockResolvedValue({
         isValid: false,
@@ -180,12 +180,12 @@ describe('ApiKeyGuard', () => {
 
     it('should throw ForbiddenException when owner type is not allowed', async () => {
       const apiKey = 'sk_live_test123456.valid_secret_here';
-      const metadata: ApiKeyMetadata = { 
-        required: true, 
+      const metadata: ApiKeyMetadata = {
+        required: true,
         scopes: ['camera:read'],
-        ownerTypes: [OwnerType.PARTNER]
+        ownerTypes: [OwnerType.PARTNER],
       };
-      
+
       mockReflector.get.mockReturnValue(metadata);
       mockApiKeyService.validateApiKey.mockResolvedValue({
         isValid: true,
@@ -215,7 +215,7 @@ describe('ApiKeyGuard', () => {
         headers: { 'x-api-key': apiKey },
         connection: { remoteAddress: '192.168.1.1' },
       };
-      
+
       mockReflector.get.mockReturnValue(metadata);
       mockApiKeyService.validateApiKey.mockResolvedValue({
         isValid: true,
@@ -245,7 +245,7 @@ describe('ApiKeyGuard', () => {
     it('should handle IP extraction from x-forwarded-for header', async () => {
       const apiKey = 'sk_live_test123456.valid_secret_here';
       const metadata: ApiKeyMetadata = { required: true };
-      
+
       mockReflector.get.mockReturnValue(metadata);
       mockApiKeyService.validateApiKey.mockResolvedValue({
         isValid: true,
@@ -259,9 +259,9 @@ describe('ApiKeyGuard', () => {
         ...mockExecutionContext,
         switchToHttp: () => ({
           getRequest: () => ({
-            headers: { 
+            headers: {
               'x-api-key': apiKey,
-              'x-forwarded-for': '203.0.113.195, 70.41.3.18, 150.172.238.178'
+              'x-forwarded-for': '203.0.113.195, 70.41.3.18, 150.172.238.178',
             },
             connection: { remoteAddress: '192.168.1.1' },
           }),
@@ -270,17 +270,13 @@ describe('ApiKeyGuard', () => {
 
       await guard.canActivate(context);
 
-      expect(mockApiKeyService.validateApiKey).toHaveBeenCalledWith(
-        apiKey,
-        [],
-        '203.0.113.195'
-      );
+      expect(mockApiKeyService.validateApiKey).toHaveBeenCalledWith(apiKey, [], '203.0.113.195');
     });
 
     it('should handle IP extraction from x-real-ip header', async () => {
       const apiKey = 'sk_live_test123456.valid_secret_here';
       const metadata: ApiKeyMetadata = { required: true };
-      
+
       mockReflector.get.mockReturnValue(metadata);
       mockApiKeyService.validateApiKey.mockResolvedValue({
         isValid: true,
@@ -294,9 +290,9 @@ describe('ApiKeyGuard', () => {
         ...mockExecutionContext,
         switchToHttp: () => ({
           getRequest: () => ({
-            headers: { 
+            headers: {
               'x-api-key': apiKey,
-              'x-real-ip': '203.0.113.195'
+              'x-real-ip': '203.0.113.195',
             },
             connection: { remoteAddress: '192.168.1.1' },
           }),
@@ -305,11 +301,7 @@ describe('ApiKeyGuard', () => {
 
       await guard.canActivate(context);
 
-      expect(mockApiKeyService.validateApiKey).toHaveBeenCalledWith(
-        apiKey,
-        [],
-        '203.0.113.195'
-      );
+      expect(mockApiKeyService.validateApiKey).toHaveBeenCalledWith(apiKey, [], '203.0.113.195');
     });
   });
 });

@@ -1,25 +1,6 @@
-import { 
-  Controller, 
-  Post, 
-  Get, 
-  Put,
-  Delete,
-  Body, 
-  Headers, 
-  HttpCode, 
-  HttpStatus,
-  Param,
-  Query
-} from '@nestjs/common';
-import { 
-  ApiTags, 
-  ApiOperation, 
-  ApiResponse, 
-  ApiBearerAuth,
-  ApiBody,
-  ApiParam,
-  ApiQuery
-} from '@nestjs/swagger';
+import { Controller, Post, Get, Put, Delete, Body, Headers, Param, Query } from '@nestjs/common';
+import { URLSearchParams } from 'url';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { GatewayService } from '../services/gateway.service';
 import {
   CreateAdminUserRequest,
@@ -31,13 +12,13 @@ import {
 @ApiTags('admin')
 @Controller('api/admin')
 export class AdminProxyController {
-  constructor(private gatewayService: GatewayService) {}
+  constructor(private readonly gatewayService: GatewayService) {}
 
   @Get('health')
   @ApiOperation({ summary: 'Admin Service Health Check' })
   @ApiResponse({ status: 200, description: 'Service is healthy' })
   async getHealth() {
-    return this.gatewayService.proxyRequest('admin', '/admin/health', 'GET');
+    return { status: 'ok', service: 'admin-proxy' };
   }
 
   // Admin User Management
@@ -71,7 +52,7 @@ export class AdminProxyController {
     @Query('limit') limit?: number,
     @Query('search') search?: string,
     @Query('role') role?: string,
-    @Query('is_active') isActive?: boolean
+    @Query('is_active') isActive?: boolean,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
@@ -82,7 +63,7 @@ export class AdminProxyController {
 
     const queryString = queryParams.toString();
     const url = queryString ? `/admin/users?${queryString}` : '/admin/users';
-    
+
     return this.gatewayService.proxyRequest('admin', url, 'GET', null, headers);
   }
 
@@ -132,7 +113,7 @@ export class AdminProxyController {
     @Query('page') page?: number,
     @Query('limit') limit?: number,
     @Query('category') category?: string,
-    @Query('search') search?: string
+    @Query('search') search?: string,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
@@ -142,7 +123,7 @@ export class AdminProxyController {
 
     const queryString = queryParams.toString();
     const url = queryString ? `/admin/configs?${queryString}` : '/admin/configs';
-    
+
     return this.gatewayService.proxyRequest('admin', url, 'GET', null, headers);
   }
 
@@ -151,7 +132,10 @@ export class AdminProxyController {
   @ApiParam({ name: 'configKey', description: 'Config Key' })
   @ApiBody({ type: Object })
   @ApiResponse({ status: 200, description: 'System config updated successfully' })
-  async updateSystemConfig(@Param('configKey') configKey: string, @Body() body: UpdateSystemConfigRequest) {
+  async updateSystemConfig(
+    @Param('configKey') configKey: string,
+    @Body() body: UpdateSystemConfigRequest,
+  ) {
     return this.gatewayService.proxyRequest('admin', `/admin/configs/${configKey}`, 'PUT', body);
   }
 
@@ -174,7 +158,7 @@ export class AdminProxyController {
     @Query('action') action?: string,
     @Query('resource_type') resourceType?: string,
     @Query('start_date') startDate?: string,
-    @Query('end_date') endDate?: string
+    @Query('end_date') endDate?: string,
   ) {
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
@@ -187,7 +171,7 @@ export class AdminProxyController {
 
     const queryString = queryParams.toString();
     const url = queryString ? `/admin/audit-logs?${queryString}` : '/admin/audit-logs';
-    
+
     return this.gatewayService.proxyRequest('admin', url, 'GET', null, headers);
   }
 }

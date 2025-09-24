@@ -1,14 +1,14 @@
 import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UserEntity, UserSessionEntity, UserLoginAttemptEntity, LoginAttempt } from '@libs/entities/auth-service';
+import {
+  UserEntity,
+  UserSessionEntity,
+  UserLoginAttemptEntity,
+  LoginAttempt,
+} from '@libs/entities/auth-service';
 import { UserService } from './user.service';
 import { SessionService } from './session.service';
-import { 
-  SagaOrchestrator, 
-  ReadWriteSplitService,
-  SagaDefinition,
-  SagaStep 
-} from '@libs/saga';
+import { SagaOrchestrator, ReadWriteSplitService, SagaDefinition, SagaStep } from '@libs/saga';
 import { WinstonLoggerService } from '@libs/shared';
 import * as bcrypt from 'bcrypt';
 
@@ -103,7 +103,7 @@ export class AuthService {
             const accessToken = this.jwtService.sign(payload, { expiresIn: '15m' });
             const refreshToken = this.jwtService.sign(
               { sub: data.user.id, sessionId: data.session.id },
-              { expiresIn: '7d' }
+              { expiresIn: '7d' },
             );
             return { accessToken, refreshToken };
           },
@@ -126,11 +126,15 @@ export class AuthService {
 
     try {
       const result = await this.sagaOrchestrator.executeSaga(loginSaga, {});
-      
-      this.logger.logBusinessEvent('USER_LOGIN_SUCCESS', { 
-        email, 
-        userId: result.data?.user?.id 
-      }, 'AuthService');
+
+      this.logger.logBusinessEvent(
+        'USER_LOGIN_SUCCESS',
+        {
+          email,
+          userId: result.data?.user?.id,
+        },
+        'AuthService',
+      );
 
       return {
         accessToken: result.data?.accessToken,
@@ -194,10 +198,14 @@ export class AuthService {
       return await manager.save(newUser);
     });
 
-    this.logger.logBusinessEvent('USER_REGISTRATION_SUCCESS', { 
-      email, 
-      userId: user.id 
-    }, 'AuthService');
+    this.logger.logBusinessEvent(
+      'USER_REGISTRATION_SUCCESS',
+      {
+        email,
+        userId: user.id,
+      },
+      'AuthService',
+    );
 
     return {
       id: user.id,
@@ -238,7 +246,7 @@ export class AuthService {
       const newAccessToken = this.jwtService.sign(newPayload, { expiresIn: '15m' });
       const newRefreshToken = this.jwtService.sign(
         { sub: user.id, sessionId: session.id },
-        { expiresIn: '7d' }
+        { expiresIn: '7d' },
       );
 
       return {

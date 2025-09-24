@@ -1,4 +1,5 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, Logger } from '@nestjs/common';
+import { URLSearchParams } from 'url';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { GatewayService } from '../services/gateway.service';
 import { GrpcClientService } from '../../../../libs/grpc/client';
@@ -46,7 +47,7 @@ export class MediaRouterProxyController {
     @Query('sortOrder') sortOrder?: string,
   ) {
     this.logger.debug('Proxying GET request to media-router service: /routes');
-    
+
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
     if (limit) queryParams.append('limit', limit.toString());
@@ -59,7 +60,7 @@ export class MediaRouterProxyController {
 
     const queryString = queryParams.toString();
     const path = queryString ? `/media-router/routes?${queryString}` : '/media-router/routes';
-    
+
     return this.gatewayService.proxyRequest('media-router', path, 'GET');
   }
 
@@ -78,7 +79,12 @@ export class MediaRouterProxyController {
   @ApiResponse({ status: 200, description: '라우트 수정 성공' })
   async updateRoute(@Param('id') id: string, @Body() data: any) {
     this.logger.debug(`Proxying PUT request to media-router service: /routes/${id}`);
-    return this.gatewayService.proxyRequest('media-router', `/media-router/routes/${id}`, 'PUT', data);
+    return this.gatewayService.proxyRequest(
+      'media-router',
+      `/media-router/routes/${id}`,
+      'PUT',
+      data,
+    );
   }
 
   @Delete('routes/:id')
@@ -96,7 +102,11 @@ export class MediaRouterProxyController {
   @ApiResponse({ status: 200, description: '라우트 활성화 성공' })
   async activateRoute(@Param('id') id: string) {
     this.logger.debug(`Proxying POST request to media-router service: /routes/${id}/activate`);
-    return this.gatewayService.proxyRequest('media-router', `/media-router/routes/${id}/activate`, 'POST');
+    return this.gatewayService.proxyRequest(
+      'media-router',
+      `/media-router/routes/${id}/activate`,
+      'POST',
+    );
   }
 
   @Post('routes/:id/deactivate')
@@ -105,7 +115,11 @@ export class MediaRouterProxyController {
   @ApiResponse({ status: 200, description: '라우트 비활성화 성공' })
   async deactivateRoute(@Param('id') id: string) {
     this.logger.debug(`Proxying POST request to media-router service: /routes/${id}/deactivate`);
-    return this.gatewayService.proxyRequest('media-router', `/media-router/routes/${id}/deactivate`, 'POST');
+    return this.gatewayService.proxyRequest(
+      'media-router',
+      `/media-router/routes/${id}/deactivate`,
+      'POST',
+    );
   }
 
   @Get('routes/:id/status')
@@ -114,7 +128,11 @@ export class MediaRouterProxyController {
   @ApiResponse({ status: 200, description: '라우트 상태 조회 성공' })
   async getRouteStatus(@Param('id') id: string) {
     this.logger.debug(`Proxying GET request to media-router service: /routes/${id}/status`);
-    return this.gatewayService.proxyRequest('media-router', `/media-router/routes/${id}/status`, 'GET');
+    return this.gatewayService.proxyRequest(
+      'media-router',
+      `/media-router/routes/${id}/status`,
+      'GET',
+    );
   }
 
   // Stream Management
@@ -144,7 +162,7 @@ export class MediaRouterProxyController {
     @Query('sortOrder') sortOrder?: string,
   ) {
     this.logger.debug('Proxying GET request to media-router service: /streams');
-    
+
     const queryParams = new URLSearchParams();
     if (page) queryParams.append('page', page.toString());
     if (limit) queryParams.append('limit', limit.toString());
@@ -157,7 +175,7 @@ export class MediaRouterProxyController {
 
     const queryString = queryParams.toString();
     const path = queryString ? `/media-router/streams?${queryString}` : '/media-router/streams';
-    
+
     return this.gatewayService.proxyRequest('media-router', path, 'GET');
   }
 
@@ -176,7 +194,12 @@ export class MediaRouterProxyController {
   @ApiResponse({ status: 200, description: '스트림 수정 성공' })
   async updateStream(@Param('id') id: string, @Body() data: any) {
     this.logger.debug(`Proxying PUT request to media-router service: /streams/${id}`);
-    return this.gatewayService.proxyRequest('media-router', `/media-router/streams/${id}`, 'PUT', data);
+    return this.gatewayService.proxyRequest(
+      'media-router',
+      `/media-router/streams/${id}`,
+      'PUT',
+      data,
+    );
   }
 
   @Delete('streams/:id')
@@ -185,7 +208,11 @@ export class MediaRouterProxyController {
   @ApiResponse({ status: 200, description: '스트림 삭제 성공' })
   async deleteStream(@Param('id') id: string) {
     this.logger.debug(`Proxying DELETE request to media-router service: /streams/${id}`);
-    return this.gatewayService.proxyRequest('media-router', `/media-router/streams/${id}`, 'DELETE');
+    return this.gatewayService.proxyRequest(
+      'media-router',
+      `/media-router/streams/${id}`,
+      'DELETE',
+    );
   }
 
   @Post('streams/:id/start')
@@ -194,7 +221,11 @@ export class MediaRouterProxyController {
   @ApiResponse({ status: 200, description: '스트림 시작 성공' })
   async startStream(@Param('id') id: string) {
     this.logger.debug(`Proxying POST request to media-router service: /streams/${id}/start`);
-    return this.gatewayService.proxyRequest('media-router', `/media-router/streams/${id}/start`, 'POST');
+    return this.gatewayService.proxyRequest(
+      'media-router',
+      `/media-router/streams/${id}/start`,
+      'POST',
+    );
   }
 
   @Post('streams/:id/stop')
@@ -203,7 +234,11 @@ export class MediaRouterProxyController {
   @ApiResponse({ status: 200, description: '스트림 중지 성공' })
   async stopStream(@Param('id') id: string) {
     this.logger.debug(`Proxying POST request to media-router service: /streams/${id}/stop`);
-    return this.gatewayService.proxyRequest('media-router', `/media-router/streams/${id}/stop`, 'POST');
+    return this.gatewayService.proxyRequest(
+      'media-router',
+      `/media-router/streams/${id}/stop`,
+      'POST',
+    );
   }
 
   @Get('streams/:id/status')
@@ -212,7 +247,11 @@ export class MediaRouterProxyController {
   @ApiResponse({ status: 200, description: '스트림 상태 조회 성공' })
   async getStreamStatus(@Param('id') id: string) {
     this.logger.debug(`Proxying GET request to media-router service: /streams/${id}/status`);
-    return this.gatewayService.proxyRequest('media-router', `/media-router/streams/${id}/status`, 'GET');
+    return this.gatewayService.proxyRequest(
+      'media-router',
+      `/media-router/streams/${id}/status`,
+      'GET',
+    );
   }
 
   @Get('streams/:id/metrics')
@@ -222,13 +261,15 @@ export class MediaRouterProxyController {
   @ApiResponse({ status: 200, description: '스트림 메트릭 조회 성공' })
   async getStreamMetrics(@Param('id') id: string, @Query('period') period?: string) {
     this.logger.debug(`Proxying GET request to media-router service: /streams/${id}/metrics`);
-    
+
     const queryParams = new URLSearchParams();
     if (period) queryParams.append('period', period);
-    
+
     const queryString = queryParams.toString();
-    const path = queryString ? `/media-router/streams/${id}/metrics?${queryString}` : `/media-router/streams/${id}/metrics`;
-    
+    const path = queryString
+      ? `/media-router/streams/${id}/metrics?${queryString}`
+      : `/media-router/streams/${id}/metrics`;
+
     return this.gatewayService.proxyRequest('media-router', path, 'GET');
   }
 }

@@ -15,7 +15,7 @@ export class ServiceRegistryService {
   private readonly logger = new Logger(ServiceRegistryService.name);
   private services: Map<string, ServiceConfig> = new Map();
 
-  constructor(private configService: ConfigService) {
+  constructor(private readonly configService: ConfigService) {
     this.initializeServices();
   }
 
@@ -90,7 +90,10 @@ export class ServiceRegistryService {
       lastCheck: new Date(),
     });
 
-    this.logger.debug('Service registry initialized with services:', Array.from(this.services.keys()));
+    this.logger.debug(
+      'Service registry initialized with services:',
+      Array.from(this.services.keys()),
+    );
   }
 
   getService(serviceName: string): ServiceConfig | undefined {
@@ -111,7 +114,7 @@ export class ServiceRegistryService {
   }
 
   getHealthyServices(): ServiceConfig[] {
-    return Array.from(this.services.values()).filter(service => service.status === 'healthy');
+    return Array.from(this.services.values()).filter((service) => service.status === 'healthy');
   }
 
   async checkServiceHealth(serviceName: string): Promise<boolean> {
@@ -124,22 +127,25 @@ export class ServiceRegistryService {
       const response = await fetch(`${service.url}${service.healthCheck}`, {
         method: 'GET',
       });
-      
+
       const isHealthy = response.ok;
       this.updateServiceStatus(serviceName, isHealthy ? 'healthy' : 'unhealthy');
       return isHealthy;
     } catch (error) {
-      this.logger.warn(`Health check failed for service ${serviceName}:`, error instanceof Error ? error.message : String(error));
+      this.logger.warn(
+        `Health check failed for service ${serviceName}:`,
+        error instanceof Error ? error.message : String(error),
+      );
       this.updateServiceStatus(serviceName, 'unhealthy');
       return false;
     }
   }
 
   async checkAllServicesHealth(): Promise<void> {
-    const promises = Array.from(this.services.keys()).map(serviceName => 
-      this.checkServiceHealth(serviceName)
+    const promises = Array.from(this.services.keys()).map((serviceName) =>
+      this.checkServiceHealth(serviceName),
     );
-    
+
     await Promise.allSettled(promises);
     this.logger.log('Health check completed for all services');
   }

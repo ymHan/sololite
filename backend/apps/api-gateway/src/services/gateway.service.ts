@@ -5,11 +5,17 @@ import { ServiceRegistryService } from './service-registry.service';
 export class GatewayService {
   private readonly logger = new Logger(GatewayService.name);
 
-  constructor(private serviceRegistry: ServiceRegistryService) {}
+  constructor(private readonly serviceRegistry: ServiceRegistryService) {}
 
-  async proxyRequest(serviceName: string, path: string, method: string, body?: any, headers?: Record<string, string>): Promise<any> {
+  async proxyRequest(
+    serviceName: string,
+    path: string,
+    method: string,
+    body?: unknown,
+    headers?: Record<string, string>,
+  ): Promise<unknown> {
     const service = this.serviceRegistry.getService(serviceName);
-    
+
     if (!service) {
       throw new HttpException(`Service ${serviceName} not found`, HttpStatus.NOT_FOUND);
     }
@@ -35,45 +41,68 @@ export class GatewayService {
       }
 
       const response = await fetch(url, requestOptions);
-      
+
       if (!response.ok) {
         throw new HttpException(
           `Service ${serviceName} returned ${response.status}`,
-          response.status as HttpStatus
+          response.status as HttpStatus,
         );
       }
 
       const responseData = await response.json();
       this.logger.debug(`Successfully proxied request to ${serviceName}`);
-      
+
       return responseData;
     } catch (error) {
-      this.logger.error(`Failed to proxy request to ${serviceName}:`, error instanceof Error ? error.message : String(error));
-      
+      this.logger.error(
+        `Failed to proxy request to ${serviceName}:`,
+        error instanceof Error ? error.message : String(error),
+      );
+
       if (error instanceof HttpException) {
         throw error;
       }
-      
+
       throw new HttpException(
         `Failed to communicate with ${serviceName} service`,
-        HttpStatus.SERVICE_UNAVAILABLE
+        HttpStatus.SERVICE_UNAVAILABLE,
       );
     }
   }
 
-  async proxyAuthRequest(path: string, method: string, body?: any, headers?: Record<string, string>): Promise<any> {
+  async proxyAuthRequest(
+    path: string,
+    method: string,
+    body?: any,
+    headers?: Record<string, string>,
+  ): Promise<any> {
     return this.proxyRequest('auth', path, method, body, headers);
   }
 
-  async proxyAdminRequest(path: string, method: string, body?: any, headers?: Record<string, string>): Promise<any> {
+  async proxyAdminRequest(
+    path: string,
+    method: string,
+    body?: any,
+    headers?: Record<string, string>,
+  ): Promise<any> {
     return this.proxyRequest('admin', path, method, body, headers);
   }
 
-  async proxyCameraRequest(path: string, method: string, body?: any, headers?: Record<string, string>): Promise<any> {
+  async proxyCameraRequest(
+    path: string,
+    method: string,
+    body?: any,
+    headers?: Record<string, string>,
+  ): Promise<any> {
     return this.proxyRequest('camera', path, method, body, headers);
   }
 
-  async proxyPartnerRequest(path: string, method: string, body?: any, headers?: Record<string, string>): Promise<any> {
+  async proxyPartnerRequest(
+    path: string,
+    method: string,
+    body?: any,
+    headers?: Record<string, string>,
+  ): Promise<any> {
     return this.proxyRequest('partner', path, method, body, headers);
   }
 
@@ -93,7 +122,7 @@ export class GatewayService {
   }
 
   getAllServicesStatus(): any[] {
-    return this.serviceRegistry.getAllServices().map(service => ({
+    return this.serviceRegistry.getAllServices().map((service) => ({
       name: service.name,
       url: service.url,
       port: service.port,

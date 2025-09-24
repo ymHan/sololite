@@ -2,7 +2,210 @@ import { Injectable, Logger } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
 import { MediaRouterService } from '../services/media-router.service';
 import { StreamService } from '../services/stream.service';
-import * as media_router from '../../../../libs/generated/typescript/media-router-service';
+import { RouteType, RouteStatus } from '../dto/route.dto';
+import { StreamType, StreamStatus } from '../dto/stream.dto';
+
+// gRPC 요청/응답 타입 정의
+interface GrpcCreateRouteRequest {
+  name: string;
+  description?: string;
+  source_camera_id: string;
+  type: string;
+  target_url: string;
+  stream_key: string;
+  bitrate: number;
+  resolution: string;
+  framerate: number;
+  codec: string;
+  quality: string;
+  auto_start: boolean;
+  recording: boolean;
+  settings?: Record<string, unknown>;
+  tags?: string[];
+}
+
+interface GrpcCreateRouteResponse {
+  success: boolean;
+  message: string;
+  route_id?: string;
+  route?: {
+    id: string;
+    name: string;
+    description?: string;
+    sourceCameraId: string;
+    type: string;
+    targetUrl: string;
+    streamKey: string;
+    bitrate: number;
+    resolution: string;
+    framerate: number;
+    codec: string;
+    quality: string;
+    status: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
+interface GrpcCreateStreamRequest {
+  name: string;
+  description?: string;
+  camera_id: string;
+  route_id?: string;
+  type: string;
+  stream_url: string;
+  stream_key: string;
+  bitrate: number;
+  resolution: string;
+  framerate: number;
+  codec: string;
+  quality: string;
+  auto_start: boolean;
+  recording: boolean;
+  settings?: Record<string, unknown>;
+  tags?: string[];
+}
+
+interface GrpcCreateStreamResponse {
+  success: boolean;
+  message: string;
+  stream_id?: string;
+  stream?: {
+    id: string;
+    name: string;
+    description?: string;
+    cameraId: string;
+    routeId?: string;
+    type: string;
+    streamUrl: string;
+    streamKey: string;
+    bitrate: number;
+    resolution: string;
+    framerate: number;
+    codec: string;
+    quality: string;
+    status: string;
+    recording: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
+interface GrpcListRoutesRequest {
+  page: number;
+  limit: number;
+  search?: string;
+  status?: string;
+  type?: string;
+  source_camera_id?: string;
+  sort_by?: string;
+  sort_order?: string;
+}
+
+interface GrpcListStreamsRequest {
+  page: number;
+  limit: number;
+  search?: string;
+  status?: string;
+  type?: string;
+  camera_id?: string;
+  route_id?: string;
+}
+
+interface GrpcGetRouteRequest {
+  route_id: string;
+}
+
+interface GrpcGetStreamRequest {
+  stream_id: string;
+}
+
+interface GrpcUpdateRouteRequest {
+  route_id: string;
+  name?: string;
+  description?: string;
+  status?: string;
+  settings?: Record<string, unknown>;
+}
+
+interface GrpcUpdateStreamRequest {
+  stream_id: string;
+  name?: string;
+  description?: string;
+  status?: string;
+  settings?: Record<string, unknown>;
+}
+
+interface GrpcDeleteRouteRequest {
+  route_id: string;
+}
+
+interface GrpcDeleteStreamRequest {
+  stream_id: string;
+}
+
+interface GrpcStartRouteRequest {
+  route_id: string;
+}
+
+interface GrpcStopRouteRequest {
+  route_id: string;
+}
+
+interface GrpcStartStreamRequest {
+  stream_id: string;
+}
+
+interface GrpcStopStreamRequest {
+  stream_id: string;
+}
+
+interface GrpcGetRouteStatusRequest {
+  route_id: string;
+}
+
+interface GrpcGetStreamStatusRequest {
+  stream_id: string;
+}
+
+interface GrpcGetRouteMetricsRequest {
+  route_id: string;
+  period?: string;
+}
+
+interface GrpcGetStreamMetricsRequest {
+  stream_id: string;
+  period?: string;
+}
+
+interface GrpcGenericResponse {
+  success: boolean;
+  message: string;
+  data?: Record<string, unknown>;
+  routes?: Array<{
+    id: string;
+    name: string;
+    description?: string;
+    sourceCameraId: string;
+    type: string;
+    targetUrl: string;
+    streamKey: string;
+    bitrate: number;
+    resolution: string;
+    framerate: number;
+    codec: string;
+    quality: string;
+    status: string;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
 
 @Injectable()
 export class MediaRouterGrpcController {
@@ -15,14 +218,14 @@ export class MediaRouterGrpcController {
 
   // 라우트 관리
   @GrpcMethod('MediaRouterService', 'CreateRoute')
-  async createRoute(data: any): Promise<any> {
+  async createRoute(data: GrpcCreateRouteRequest): Promise<GrpcCreateRouteResponse> {
     try {
       this.logger.log(`gRPC: Creating route: ${data.name}`);
       const route = await this.mediaRouterService.createRoute({
         name: data.name,
         description: data.description,
         sourceCameraId: data.source_camera_id,
-        type: data.type,
+        type: data.type as RouteType,
         targetUrl: data.target_url,
         streamKey: data.stream_key,
         bitrate: data.bitrate,
@@ -41,20 +244,18 @@ export class MediaRouterGrpcController {
           id: route.id,
           name: route.name,
           description: route.description || '',
-          source_camera_id: route.sourceCameraId,
+          sourceCameraId: route.sourceCameraId,
           type: route.type,
-          target_url: route.targetUrl,
-          stream_key: route.streamKey,
+          targetUrl: route.targetUrl,
+          streamKey: route.streamKey,
           bitrate: route.bitrate,
           resolution: route.resolution,
           framerate: route.framerate,
           codec: route.codec,
           quality: route.quality,
           status: route.status,
-          settings: route.settings || {},
-          tags: route.tags || [],
-          created_at: route.createdAt.toISOString(),
-          updated_at: route.updatedAt.toISOString(),
+          createdAt: route.createdAt.toISOString(),
+          updatedAt: route.updatedAt.toISOString(),
         },
       };
     } catch (error) {
@@ -107,47 +308,45 @@ export class MediaRouterGrpcController {
   }
 
   @GrpcMethod('MediaRouterService', 'ListRoutes')
-  async listRoutes(data: any): Promise<any> {
+  async listRoutes(data: GrpcListRoutesRequest): Promise<GrpcGenericResponse> {
     try {
       this.logger.log('gRPC: Listing routes');
       const result = await this.mediaRouterService.listRoutes({
         page: data.page,
         limit: data.limit,
-        status: data.status,
-        type: data.type,
+        status: data.status as RouteStatus,
+        type: data.type as RouteType,
         sourceCameraId: data.source_camera_id,
         search: data.search,
         sortBy: data.sort_by,
-        sortOrder: data.sort_order,
+        sortOrder: data.sort_order as 'asc' | 'desc',
       });
 
       return {
         success: true,
         message: 'Routes retrieved successfully',
-        routes: result.routes.map(route => ({
+        routes: result.routes.map((route) => ({
           id: route.id,
           name: route.name,
           description: route.description || '',
-          source_camera_id: route.sourceCameraId,
+          sourceCameraId: route.sourceCameraId,
           type: route.type,
-          target_url: route.targetUrl,
-          stream_key: route.streamKey,
+          targetUrl: route.targetUrl,
+          streamKey: route.streamKey,
           bitrate: route.bitrate,
           resolution: route.resolution,
           framerate: route.framerate,
           codec: route.codec,
           quality: route.quality,
           status: route.status,
-          settings: route.settings || {},
-          tags: route.tags || [],
-          created_at: route.createdAt.toISOString(),
-          updated_at: route.updatedAt.toISOString(),
+          createdAt: route.createdAt.toISOString(),
+          updatedAt: route.updatedAt.toISOString(),
         })),
         pagination: {
-          total: result.pagination.total,
-          page: result.pagination.page,
-          limit: result.pagination.limit,
-          total_pages: result.pagination.totalPages,
+          total: result.pagination.total as number,
+          page: result.pagination.page as number,
+          limit: result.pagination.limit as number,
+          totalPages: result.pagination.totalPages as number,
         },
       };
     } catch (error) {
@@ -339,14 +538,14 @@ export class MediaRouterGrpcController {
 
   // 스트림 관리
   @GrpcMethod('MediaRouterService', 'CreateStream')
-  async createStream(data: any): Promise<any> {
+  async createStream(data: GrpcCreateStreamRequest): Promise<GrpcCreateStreamResponse> {
     try {
       this.logger.log(`gRPC: Creating stream: ${data.name}`);
       const stream = await this.streamService.createStream({
         name: data.name,
         description: data.description,
         cameraId: data.camera_id,
-        type: data.type,
+        type: data.type as StreamType,
         streamUrl: data.stream_url,
         streamKey: data.stream_key,
         bitrate: data.bitrate,
@@ -367,23 +566,20 @@ export class MediaRouterGrpcController {
           id: stream.id,
           name: stream.name,
           description: stream.description || '',
-          camera_id: stream.cameraId,
-          route_id: stream.routeId || '',
+          cameraId: stream.cameraId,
+          routeId: stream.routeId || '',
           type: stream.type,
-          stream_url: stream.streamUrl,
-          stream_key: stream.streamKey,
+          streamUrl: stream.streamUrl,
+          streamKey: stream.streamKey,
           bitrate: stream.bitrate,
           resolution: stream.resolution,
           framerate: stream.framerate,
           codec: stream.codec,
           quality: stream.quality,
           status: stream.status,
-          auto_start: stream.autoStart,
           recording: stream.recording,
-          settings: stream.settings || {},
-          tags: stream.tags || [],
-          created_at: stream.createdAt.toISOString(),
-          updated_at: stream.updatedAt.toISOString(),
+          createdAt: stream.createdAt.toISOString(),
+          updatedAt: stream.updatedAt.toISOString(),
         },
       };
     } catch (error) {
@@ -456,7 +652,7 @@ export class MediaRouterGrpcController {
       return {
         success: true,
         message: 'Streams retrieved successfully',
-        streams: result.streams.map(stream => ({
+        streams: result.streams.map((stream) => ({
           id: stream.id,
           name: stream.name,
           description: stream.description || '',
@@ -479,10 +675,10 @@ export class MediaRouterGrpcController {
           updated_at: stream.updatedAt.toISOString(),
         })),
         pagination: {
-          total: result.pagination.total,
-          page: result.pagination.page,
-          limit: result.pagination.limit,
-          total_pages: result.pagination.totalPages,
+          total: result.pagination.total as number,
+          page: result.pagination.page as number,
+          limit: result.pagination.limit as number,
+          totalPages: result.pagination.totalPages as number,
         },
       };
     } catch (error) {

@@ -128,7 +128,8 @@ pnpm build
 ### 2. 환경변수 설정
 ```bash
 # 환경변수 파일 생성
-cp .env.example .env.production
+# 암호화된 환경변수 파일 복호화
+./scripts/decrypt-env.sh
 
 # 환경변수 편집
 nano .env.production

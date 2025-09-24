@@ -1,6 +1,4 @@
 import { Config } from 'jest';
-import { pathsToModuleNameMapper } from 'ts-jest';
-import { compilerOptions } from '../../tsconfig.base.json';
 
 const config: Config = {
   moduleFileExtensions: ['js', 'json', 'ts'],
@@ -12,9 +10,10 @@ const config: Config = {
   collectCoverageFrom: ['**/*.(t|j)s'],
   coverageDirectory: '../coverage',
   testEnvironment: 'node',
-  moduleNameMapping: pathsToModuleNameMapper(compilerOptions.paths || {}, {
-    prefix: '<rootDir>/../../',
-  }),
+  moduleNameMapper: {
+    '^@libs/(.*)$': '<rootDir>/../../libs/$1',
+  },
+  preset: 'ts-jest',
 };
 
 export default config;
