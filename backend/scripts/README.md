@@ -28,10 +28,15 @@
   - 환경변수 암호화 키 로테이션
   - 기존 키 백업 및 새 키 생성
 
-### 🌱 데이터 관리
-- **`seed-partner.sh`** - 파트너 시드 데이터
-  - 파트너 서비스 초기 데이터 생성
-  - 시스템 파트너 및 기본 데이터 설정
+- **`backup-env.sh`** - 환경변수 백업
+  - `.env.local`, `.env.production`, `.env.key` 파일 백업
+  - 타임스탬프가 포함된 백업 파일 생성
+  - 자동 권한 설정 (600)
+
+- **`restore-env.sh`** - 환경변수 복원
+  - 백업된 환경변수 파일 복원 도구
+  - 대화형 복원 모드 지원
+
 
 ## 🎯 사용 예시
 
@@ -71,13 +76,17 @@
 ROTATE_ENV=production ./rotate-keys.sh
 ```
 
-### 시드 데이터
+### 환경변수 백업 및 복원
 ```bash
-# 파트너 서비스 시드 데이터 생성
-./seed-partner.sh
+# 환경변수 백업
+./backup-env.sh
 
-# 관리자 시드 데이터는 sql/admin_service.sql에 포함되어 있음
-# 데이터베이스 스키마 적용 시 자동으로 생성됨
+# 백업 파일 목록 확인
+./restore-env.sh
+
+# 특정 백업으로 복원
+cp backups/env-backups/.env.local.backup.20250924_110022 .env.local
+cp backups/env-backups/.env.production.backup.20250924_110022 .env.production
 ```
 
 ## 📚 문서

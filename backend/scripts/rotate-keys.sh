@@ -31,7 +31,7 @@ ENV_FILES=(".env.local" ".env.staging" ".env.production")
 for env_file in "${ENV_FILES[@]}"; do
     if [ -f "$env_file" ]; then
         echo "🔒 $env_file 재암호화 중..."
-        openssl enc -aes-256-cbc -salt -in "$env_file" -out "${env_file}.enc.new" -pass file:.env.key.new
+        openssl enc -aes-256-cbc -salt -pbkdf2 -iter 100000 -in "$env_file" -out "${env_file}.enc.new" -pass file:.env.key.new
         echo "✅ 재암호화 완료: ${env_file}.enc.new"
     fi
 done

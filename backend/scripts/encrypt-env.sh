@@ -11,13 +11,13 @@ fi
 # 환경변수 암호화
 if [ -f ".env.local" ]; then
     echo "🔒 .env.local 암호화 중..."
-    openssl enc -aes-256-cbc -salt -in .env.local -out .env.local.enc -pass file:.env.key
+    openssl enc -aes-256-cbc -salt -pbkdf2 -iter 100000 -in .env.local -out .env.local.enc -pass file:.env.key
     echo "✅ 암호화된 파일: .env.local.enc"
 fi
 
 if [ -f ".env.production" ]; then
     echo "🔒 .env.production 암호화 중..."
-    openssl enc -aes-256-cbc -salt -in .env.production -out .env.production.enc -pass file:.env.key
+    openssl enc -aes-256-cbc -salt -pbkdf2 -iter 100000 -in .env.production -out .env.production.enc -pass file:.env.key
     echo "✅ 암호화된 파일: .env.production.enc"
 fi
 

@@ -79,3 +79,4 @@ apps/*/.env.production
 *.key
 
 logs/
+backups/
