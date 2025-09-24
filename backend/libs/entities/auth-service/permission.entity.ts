@@ -3,7 +3,7 @@ import {
   Column,
   ManyToMany
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 import { Role } from './role.entity';
 
 /**

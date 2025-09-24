@@ -4,7 +4,7 @@ import {
   OneToMany,
   Index
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 // import { Device } from './device.entity';
 // import { ModelCapabilities } from './model-capabilities.entity';
 // import { Firmware } from './firmware.entity';

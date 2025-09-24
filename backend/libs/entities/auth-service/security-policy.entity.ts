@@ -3,7 +3,7 @@ import {
   Column,
   Index
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 /**
  * 보안 정책 타입을 나타내는 열거형

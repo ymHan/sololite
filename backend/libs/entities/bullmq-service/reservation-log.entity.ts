@@ -4,7 +4,7 @@ import {
   ManyToOne,
   JoinColumn
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 import { ReservationStatus } from './recording-reservation.entity';
 
 @Entity('reservation_logs')

@@ -3,7 +3,7 @@ import {
   Column,
   Index
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 /**
  * 비디오 상태를 나타내는 열거형

@@ -58,7 +58,7 @@ export class PartnerController {
     return this.getPartner({ id });
   }
 
-  @Get()
+  @Get('list')
   async listPartnersHttp(
     @Query('page') page?: number,
     @Query('limit') limit?: number,

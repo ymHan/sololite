@@ -3,7 +3,7 @@ import {
   Column,
   Index
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 @Entity('queue_statistics')
 @Index(['queueName', 'date'], { unique: true })

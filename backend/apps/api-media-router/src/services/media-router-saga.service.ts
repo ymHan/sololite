@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SagaOrchestrator } from '@libs/saga';
 import { SagaStep } from '@libs/saga';
+import { MediaRouterService } from './media-router.service';
+import { StreamService } from './stream.service';
 
 export interface CreateRouteStepData {
   routeId: string;
@@ -18,7 +20,11 @@ export interface CreateStreamStepData {
 export class MediaRouterSagaService {
   private readonly logger = new Logger(MediaRouterSagaService.name);
 
-  constructor(private readonly sagaOrchestrator: SagaOrchestrator) {}
+  constructor(
+    private readonly sagaOrchestrator: SagaOrchestrator,
+    private readonly mediaRouterService: MediaRouterService,
+    private readonly streamService: StreamService,
+  ) {}
 
   async createRouteWithStream(routeData: any, streamData: any): Promise<any> {
     const sagaId = `create-route-stream-${Date.now()}`;
@@ -28,36 +34,61 @@ export class MediaRouterSagaService {
         name: 'Create Media Route',
         execute: async (data: CreateRouteStepData) => {
           this.logger.log(`Creating route: ${data.routeId}`);
-          // TODO: 실제 라우트 생성 로직
-          return { routeId: data.routeId, success: true };
+          // 실제 라우트 생성 로직
+          const route = await this.mediaRouterService.createRoute({
+            ...data.routeData,
+            id: data.routeId,
+          });
+          return { routeId: data.routeId, route, success: true };
         },
         compensate: async (data: CreateRouteStepData) => {
           this.logger.log(`Compensating route creation: ${data.routeId}`);
-          // TODO: 라우트 생성 롤백 로직
+          // 라우트 생성 롤백 로직
+          try {
+            await this.mediaRouterService.deleteRoute(data.routeId);
+          } catch (error) {
+            this.logger.error(`Failed to compensate route creation: ${error.message}`);
+          }
         },
       },
       {
         name: 'Create Media Stream',
         execute: async (data: CreateStreamStepData) => {
           this.logger.log(`Creating stream: ${data.streamId}`);
-          // TODO: 실제 스트림 생성 로직
-          return { streamId: data.streamId, success: true };
+          // 실제 스트림 생성 로직
+          const stream = await this.streamService.createStream({
+            ...data.streamData,
+            id: data.streamId,
+            routeId: data.routeId,
+          });
+          return { streamId: data.streamId, stream, success: true };
         },
         compensate: async (data: CreateStreamStepData) => {
           this.logger.log(`Compensating stream creation: ${data.streamId}`);
-          // TODO: 스트림 생성 롤백 로직
+          // 스트림 생성 롤백 로직
+          try {
+            await this.streamService.deleteStream(data.streamId);
+          } catch (error) {
+            this.logger.error(`Failed to compensate stream creation: ${error.message}`);
+          }
         },
       },
       {
         name: 'Activate Route',
         execute: async (data: CreateRouteStepData) => {
           this.logger.log(`Activating route: ${data.routeId}`);
-          // TODO: 실제 라우트 활성화 로직
-          return { routeId: data.routeId, success: true };
+          // 실제 라우트 활성화 로직
+          const route = await this.mediaRouterService.activateRoute(data.routeId);
+          return { routeId: data.routeId, route, success: true };
         },
         compensate: async (data: CreateRouteStepData) => {
           this.logger.log(`Compensating route activation: ${data.routeId}`);
-          // TODO: 라우트 활성화 롤백 로직
+          // 라우트 활성화 롤백 로직
+          try {
+            await this.mediaRouterService.deactivateRoute(data.routeId);
+          } catch (error) {
+            this.logger.error(`Failed to compensate route activation: ${error.message}`);
+          }
         },
       },
     ];
@@ -96,36 +127,56 @@ export class MediaRouterSagaService {
         name: 'Deactivate Route',
         execute: async (data: { routeId: string }) => {
           this.logger.log(`Deactivating route: ${data.routeId}`);
-          // TODO: 실제 라우트 비활성화 로직
-          return { routeId: data.routeId, success: true };
+          // 실제 라우트 비활성화 로직
+          const route = await this.mediaRouterService.deactivateRoute(data.routeId);
+          return { routeId: data.routeId, route, success: true };
         },
         compensate: async (data: { routeId: string }) => {
           this.logger.log(`Compensating route deactivation: ${data.routeId}`);
-          // TODO: 라우트 비활성화 롤백 로직
+          // 라우트 비활성화 롤백 로직
+          try {
+            await this.mediaRouterService.activateRoute(data.routeId);
+          } catch (error) {
+            this.logger.error(`Failed to compensate route deactivation: ${error.message}`);
+          }
         },
       },
       {
         name: 'Delete Stream',
         execute: async (data: { streamId: string }) => {
           this.logger.log(`Deleting stream: ${data.streamId}`);
-          // TODO: 실제 스트림 삭제 로직
+          // 실제 스트림 삭제 로직
+          await this.streamService.deleteStream(data.streamId);
           return { streamId: data.streamId, success: true };
         },
         compensate: async (data: { streamId: string }) => {
           this.logger.log(`Compensating stream deletion: ${data.streamId}`);
-          // TODO: 스트림 삭제 롤백 로직
+          // 스트림 삭제 롤백 로직
+          try {
+            // 스트림을 다시 생성하는 것은 복잡하므로 로그만 남김
+            this.logger.warn(`Stream ${data.streamId} deletion cannot be compensated - manual intervention required`);
+          } catch (error) {
+            this.logger.error(`Failed to compensate stream deletion: ${error.message}`);
+          }
         },
       },
       {
         name: 'Delete Route',
         execute: async (data: { routeId: string }) => {
           this.logger.log(`Deleting route: ${data.routeId}`);
-          // TODO: 실제 라우트 삭제 로직
+          // 실제 라우트 삭제 로직
+          await this.mediaRouterService.deleteRoute(data.routeId);
           return { routeId: data.routeId, success: true };
         },
         compensate: async (data: { routeId: string }) => {
           this.logger.log(`Compensating route deletion: ${data.routeId}`);
-          // TODO: 라우트 삭제 롤백 로직
+          // 라우트 삭제 롤백 로직
+          try {
+            // 라우트를 다시 생성하는 것은 복잡하므로 로그만 남김
+            this.logger.warn(`Route ${data.routeId} deletion cannot be compensated - manual intervention required`);
+          } catch (error) {
+            this.logger.error(`Failed to compensate route deletion: ${error.message}`);
+          }
         },
       },
     ];

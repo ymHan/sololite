@@ -368,7 +368,7 @@ export class MediaRouterGrpcController {
           name: stream.name,
           description: stream.description || '',
           camera_id: stream.cameraId,
-          route_id: '', // TODO: Add routeId to Stream entity
+          route_id: stream.routeId || '',
           type: stream.type,
           stream_url: stream.streamUrl,
           stream_key: stream.streamKey,
@@ -410,7 +410,7 @@ export class MediaRouterGrpcController {
           name: stream.name,
           description: stream.description || '',
           camera_id: stream.cameraId,
-          route_id: '', // TODO: Add routeId to Stream entity
+          route_id: stream.routeId || '',
           type: stream.type,
           stream_url: stream.streamUrl,
           stream_key: stream.streamKey,
@@ -461,7 +461,7 @@ export class MediaRouterGrpcController {
           name: stream.name,
           description: stream.description || '',
           camera_id: stream.cameraId,
-          route_id: '', // TODO: Add routeId to Stream entity
+          route_id: stream.routeId || '',
           type: stream.type,
           stream_url: stream.streamUrl,
           stream_key: stream.streamKey,
@@ -524,7 +524,7 @@ export class MediaRouterGrpcController {
           name: stream.name,
           description: stream.description || '',
           camera_id: stream.cameraId,
-          route_id: '', // TODO: Add routeId to Stream entity
+          route_id: stream.routeId || '',
           type: stream.type,
           stream_url: stream.streamUrl,
           stream_key: stream.streamKey,
@@ -585,7 +585,7 @@ export class MediaRouterGrpcController {
           name: stream.name,
           description: stream.description || '',
           camera_id: stream.cameraId,
-          route_id: '', // TODO: Add routeId to Stream entity
+          route_id: stream.routeId || '',
           type: stream.type,
           stream_url: stream.streamUrl,
           stream_key: stream.streamKey,
@@ -627,7 +627,7 @@ export class MediaRouterGrpcController {
           name: stream.name,
           description: stream.description || '',
           camera_id: stream.cameraId,
-          route_id: '', // TODO: Add routeId to Stream entity
+          route_id: stream.routeId || '',
           type: stream.type,
           stream_url: stream.streamUrl,
           stream_key: stream.streamKey,

@@ -6,7 +6,7 @@ import {
   JoinTable,
   Index
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 /**
  * 사용자 상태를 나타내는 열거형

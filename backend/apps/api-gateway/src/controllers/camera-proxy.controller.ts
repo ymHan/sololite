@@ -46,7 +46,7 @@ export class CameraProxyController {
     return this.gatewayService.proxyRequest('camera', '/camera/models', 'POST', body);
   }
 
-  @Get('models')
+  @Get('models/list')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'List Camera Models' })
   @ApiQuery({ name: 'page', required: false, description: 'Page number' })
@@ -108,7 +108,7 @@ export class CameraProxyController {
     return this.gatewayService.proxyRequest('camera', '/camera/devices', 'POST', body);
   }
 
-  @Get('devices')
+  @Get('devices/list')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'List Camera Devices' })
   @ApiQuery({ name: 'page', required: false, description: 'Page number' })

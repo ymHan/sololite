@@ -465,7 +465,7 @@ export class BullMQController {
   // Queue Management (BullMQ)
   // =====================================================================
 
-  @Get('queues')
+  @Get('queues/list')
   async getAllQueues() {
     try {
       const stats = await this.queueManagerService.getAllQueueStats();

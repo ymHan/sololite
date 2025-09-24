@@ -1,7 +1,7 @@
 import { Injectable, CanActivate, ExecutionContext, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ApiKeyService } from '../services/api-key.service';
-import { OwnerType } from '../../entities/auth-service/api-key.entity';
+import { OwnerType } from '@libs/entities/auth-service/api-key.entity';
 
 /**
  * API 키 메타데이터 인터페이스
@@ -15,6 +15,12 @@ export interface ApiKeyMetadata {
   ownerTypes?: OwnerType[];
   /** API 키 필수 여부 */
   required?: boolean;
+  /** 소유자 타입 */
+  ownerType?: OwnerType;
+  /** 소유자 ID */
+  ownerId?: string;
+  /** 필요한 상태 */
+  requiredStatus?: string;
 }
 
 /**

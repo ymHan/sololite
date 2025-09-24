@@ -23,16 +23,6 @@ export class CameraController {
     };
   }
 
-  @Get('health')
-  async cameraHealthCheck() {
-    return {
-      success: true,
-      message: 'Camera Service is healthy',
-      timestamp: new Date().toISOString(),
-      service: 'camera-service',
-    };
-  }
-
   // =====================================================================
   // Model Management
   // =====================================================================

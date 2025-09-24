@@ -6,7 +6,7 @@ import {
   JoinColumn,
   Index
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 // import { Model } from './model.entity';
 // import { NetworkInterface } from './network-interface.entity';
 // import { StreamProfile } from './stream-profile.entity';

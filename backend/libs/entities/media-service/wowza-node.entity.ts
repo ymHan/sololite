@@ -1,7 +1,7 @@
 import {
   Entity, Column, OneToMany
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 import { WowzaMetric } from './wowza-metric.entity';
 import { WowzaMetricLatest } from './wowza-metric-latest.entity';
 import { WowzaAppMetric } from './wowza-app-metric.entity';

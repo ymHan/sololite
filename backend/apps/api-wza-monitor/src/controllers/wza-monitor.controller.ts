@@ -50,7 +50,7 @@ export class WzaMonitorController {
     }
   }
 
-  @Get('servers')
+  @Get('servers/list')
   async listServers(
     @Query('page') page: string = '1',
     @Query('limit') limit: string = '10',
@@ -187,7 +187,7 @@ export class WzaMonitorController {
     }
   }
 
-  @Get('streams')
+  @Get('streams/list')
   async listStreams(
     @Query('page') page: string = '1',
     @Query('limit') limit: string = '10',

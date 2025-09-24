@@ -3,7 +3,7 @@ import {
   PrimaryColumn,
   Column
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 @Entity('wowza_app_metric')
 export class WowzaAppMetricEntity extends BaseEntity {

@@ -3,7 +3,7 @@ import {
   Column,
   Index
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 @Entity('wowza_metric')
 @Index(['nodeId', 'collectedAt'], { where: 'node_id IS NOT NULL' })

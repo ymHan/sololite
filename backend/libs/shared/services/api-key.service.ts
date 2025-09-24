@@ -1,8 +1,8 @@
 import { Injectable, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ApiKey, OwnerType } from '../../entities/auth-service/api-key.entity';
-import { Partner } from '../../entities/partner-service/partner.entity';
+import { ApiKey, OwnerType } from '@libs/entities/auth-service/api-key.entity';
+import { Partner } from '@libs/entities/partner-service/partner.entity';
 import * as crypto from 'crypto';
 
 export interface ApiKeyValidationResult {
@@ -298,22 +298,87 @@ export class ApiKeyService {
   }
 
   /**
-   * 사용량 통계 업데이트
-   * @param apiKey - API 키 엔티티
-   * @param clientIp - 클라이언트 IP
+   * API 키 목록 조회
+   * @param options - 조회 옵션
+   * @returns API 키 목록과 총 개수
    */
-  private async updateUsageStats(apiKey: ApiKey, clientIp?: string): Promise<void> {
+  async getApiKeys(options: {
+    ownerType?: OwnerType;
+    ownerId?: string;
+    isActive?: boolean;
+    limit?: number;
+    offset?: number;
+  }): Promise<{ apiKeys: ApiKey[]; total: number }> {
     try {
-      await this.apiKeyRepository.update(
-        { id: apiKey.id },
-        {
-          usageCount: apiKey.usageCount + 1,
-          lastUsedAt: new Date(),
-          lastUsedIp: clientIp,
-        },
-      );
+      const whereConditions: any = {};
+      
+      if (options.ownerType) {
+        whereConditions.ownerType = options.ownerType;
+      }
+      
+      if (options.ownerId) {
+        whereConditions.ownerId = options.ownerId;
+      }
+      
+      if (options.isActive !== undefined) {
+        whereConditions.isActive = options.isActive;
+      }
+
+      const [apiKeys, total] = await this.apiKeyRepository.findAndCount({
+        where: whereConditions,
+        order: { createdAt: 'DESC' },
+        take: options.limit || 50,
+        skip: options.offset || 0,
+      });
+
+      return { apiKeys, total };
     } catch (error) {
-      console.error('Failed to update API key usage stats:', error);
+      console.error('Failed to get API keys:', error);
+      throw error;
     }
   }
-}
+
+  /**
+   * ID로 API 키 조회
+   * @param keyId - API 키 ID
+   * @returns API 키 정보
+   */
+  async getApiKeyById(keyId: string): Promise<ApiKey | null> {
+    try {
+      return await this.apiKeyRepository.findOne({
+        where: { keyId },
+      });
+    } catch (error) {
+      console.error('Failed to get API key by ID:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * API 키 수정
+   * @param keyId - API 키 ID
+   * @param updateData - 수정할 데이터
+   * @returns 수정된 API 키 정보
+   */
+  async updateApiKey(keyId: string, updateData: {
+    name?: string;
+    scopes?: string[];
+    isActive?: boolean;
+    expiresAt?: Date;
+    rateLimitPerHour?: number;
+  }): Promise<ApiKey | null> {
+    try {
+      const apiKey = await this.getApiKeyById(keyId);
+      if (!apiKey) {
+        return null;
+      }
+
+      Object.assign(apiKey, updateData);
+      apiKey.updatedAt = new Date();
+
+      return await this.apiKeyRepository.save(apiKey);
+    } catch (error) {
+      console.error('Failed to update API key:', error);
+      throw error;
+    }
+  }

@@ -6,7 +6,7 @@ import {
   OneToMany,
   JoinColumn
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 export enum StreamStatus {
   ACTIVE = 'active',
@@ -19,9 +19,13 @@ export enum StreamStatus {
 @Index(['serverId'])
 @Index(['status'])
 @Index(['createdAt'])
+@Index(['routeId'])
 export class Stream extends BaseEntity {
     @Column({ name: 'server_id', type: 'uuid' })
   serverId: string;
+
+  @Column({ name: 'route_id', type: 'uuid', nullable: true })
+  routeId: string | null;
 
   @Column({ type: 'varchar', length: 255 })
   name: string;

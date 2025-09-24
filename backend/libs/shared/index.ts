@@ -17,6 +17,7 @@ export * from './guards/api-key.guard';
 
 // Services - 공통 서비스
 export * from './services/api-key.service';
+export * from './services/redis.service';
 export * from './logger/winston-logger.service';
 
 // Decorators - 메타데이터 데코레이터
@@ -31,6 +32,7 @@ export * from './entities/base.entity';
 
 // Utils - 유틸리티 함수들
 export * from './utils/password.utils';
+export * from './utils/request.utils';
 
 // Types and Interfaces - 공통 타입 정의
 /**

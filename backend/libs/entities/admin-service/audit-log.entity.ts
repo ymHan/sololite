@@ -3,7 +3,7 @@ import {
   Column,
   Index
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 /**
  * 관리자 감사 로그 엔티티

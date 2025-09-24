@@ -10,6 +10,7 @@ import {
   UseGuards,
   HttpStatus,
   HttpCode,
+  Request,
 } from '@nestjs/common';
 import { ApiKeyService } from '@libs/shared';
 import { ApiKeyGuard, ApiKeyMetadata } from '@libs/shared';
@@ -87,14 +88,52 @@ export class ApiKeyController {
   @Get()
   @RequireApiKey(['api_key:read'], [OwnerType.ADMIN, OwnerType.SYSTEM])
   async getApiKeys(@Query() query: ApiKeyListQuery) {
-    // TODO: 페이지네이션 및 필터링 구현
-    return {
-      success: true,
-      data: {
-        message: 'API key list endpoint - implementation needed',
-        query,
-      },
-    };
+    try {
+      const page = query.page || 1;
+      const limit = query.limit || 20;
+      const offset = (page - 1) * limit;
+
+      const { apiKeys, total } = await this.apiKeyService.getApiKeys({
+        ownerType: query.ownerType,
+        ownerId: query.ownerId,
+        isActive: query.isActive,
+        limit,
+        offset,
+      });
+
+      return {
+        success: true,
+        data: {
+          apiKeys: apiKeys.map(apiKey => ({
+            id: apiKey.id,
+            keyId: apiKey.keyId,
+            name: apiKey.name,
+            ownerType: apiKey.ownerType,
+            ownerId: apiKey.ownerId,
+            scopes: apiKey.scopes,
+            isActive: apiKey.isActive,
+            expiresAt: apiKey.expiresAt,
+            createdAt: apiKey.createdAt,
+            lastUsedAt: apiKey.lastUsedAt,
+            usageCount: apiKey.usageCount,
+          })),
+          pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+            hasNext: page * limit < total,
+            hasPrev: page > 1,
+          },
+        },
+      };
+    } catch (error) {
+      console.error('Failed to get API keys:', error);
+      return {
+        success: false,
+        error: 'Failed to retrieve API keys',
+      };
+    }
   }
 
   /**
@@ -103,14 +142,43 @@ export class ApiKeyController {
   @Get(':keyId')
   @RequireApiKey(['api_key:read'], [OwnerType.ADMIN, OwnerType.SYSTEM])
   async getApiKey(@Param('keyId') keyId: string) {
-    // TODO: 특정 API 키 조회 구현
-    return {
-      success: true,
-      data: {
-        message: 'API key detail endpoint - implementation needed',
-        keyId,
-      },
-    };
+    try {
+      const apiKey = await this.apiKeyService.getApiKeyById(keyId);
+      
+      if (!apiKey) {
+        return {
+          success: false,
+          error: 'API key not found',
+        };
+      }
+
+      return {
+        success: true,
+        data: {
+          apiKey: {
+            id: apiKey.id,
+            keyId: apiKey.keyId,
+            name: apiKey.name,
+            ownerType: apiKey.ownerType,
+            ownerId: apiKey.ownerId,
+            scopes: apiKey.scopes,
+            isActive: apiKey.isActive,
+            expiresAt: apiKey.expiresAt,
+            createdAt: apiKey.createdAt,
+            updatedAt: apiKey.updatedAt,
+            lastUsedAt: apiKey.lastUsedAt,
+            lastUsedIp: apiKey.lastUsedIp,
+            usageCount: apiKey.usageCount,
+          },
+        },
+      };
+    } catch (error) {
+      console.error('Failed to get API key:', error);
+      return {
+        success: false,
+        error: 'Failed to retrieve API key',
+      };
+    }
   }
 
   /**
@@ -122,15 +190,45 @@ export class ApiKeyController {
     @Param('keyId') keyId: string,
     @Body() updateApiKeyDto: UpdateApiKeyDto,
   ) {
-    // TODO: API 키 수정 구현
-    return {
-      success: true,
-      data: {
-        message: 'API key update endpoint - implementation needed',
-        keyId,
-        updateData: updateApiKeyDto,
-      },
-    };
+    try {
+      const updatedApiKey = await this.apiKeyService.updateApiKey(keyId, {
+        name: updateApiKeyDto.name,
+        scopes: updateApiKeyDto.scopes,
+        isActive: updateApiKeyDto.isActive,
+        expiresAt: updateApiKeyDto.expiresAt,
+        rateLimitPerHour: updateApiKeyDto.rateLimitPerHour,
+      });
+
+      if (!updatedApiKey) {
+        return {
+          success: false,
+          error: 'API key not found',
+        };
+      }
+
+      return {
+        success: true,
+        data: {
+          apiKey: {
+            id: updatedApiKey.id,
+            keyId: updatedApiKey.keyId,
+            name: updatedApiKey.name,
+            ownerType: updatedApiKey.ownerType,
+            ownerId: updatedApiKey.ownerId,
+            scopes: updatedApiKey.scopes,
+            isActive: updatedApiKey.isActive,
+            expiresAt: updatedApiKey.expiresAt,
+            updatedAt: updatedApiKey.updatedAt,
+          },
+        },
+      };
+    } catch (error) {
+      console.error('Failed to update API key:', error);
+      return {
+        success: false,
+        error: 'Failed to update API key',
+      };
+    }
   }
 
   /**
@@ -211,14 +309,50 @@ export class ApiKeyController {
    */
   @Get('my-keys')
   @RequirePartnerApiKey(['api_key:read'])
-  async getMyApiKeys() {
-    // TODO: 파트너의 API 키 목록 조회 구현
-    return {
-      success: true,
-      data: {
-        message: 'My API keys endpoint - implementation needed',
-      },
-    };
+  async getMyApiKeys(@Request() req: any) {
+    try {
+      // 현재 요청의 API 키 메타데이터에서 파트너 정보 추출
+      const apiKeyMetadata = req.apiKeyMetadata;
+      const partnerId = apiKeyMetadata?.ownerId;
+
+      if (!partnerId) {
+        return {
+          success: false,
+          error: 'Partner ID not found in API key metadata',
+        };
+      }
+
+      const { apiKeys, total } = await this.apiKeyService.getApiKeys({
+        ownerType: OwnerType.PARTNER,
+        ownerId: partnerId,
+        limit: 100, // 파트너는 자신의 키만 조회
+        offset: 0,
+      });
+
+      return {
+        success: true,
+        data: {
+          apiKeys: apiKeys.map(apiKey => ({
+            id: apiKey.id,
+            keyId: apiKey.keyId,
+            name: apiKey.name,
+            scopes: apiKey.scopes,
+            isActive: apiKey.isActive,
+            expiresAt: apiKey.expiresAt,
+            createdAt: apiKey.createdAt,
+            lastUsedAt: apiKey.lastUsedAt,
+            usageCount: apiKey.usageCount,
+          })),
+          total,
+        },
+      };
+    } catch (error) {
+      console.error('Failed to get my API keys:', error);
+      return {
+        success: false,
+        error: 'Failed to retrieve your API keys',
+      };
+    }
   }
 
   /**
@@ -227,14 +361,49 @@ export class ApiKeyController {
   @Post('partner')
   @RequirePartnerApiKey(['api_key:create'])
   @HttpCode(HttpStatus.CREATED)
-  async createPartnerApiKey(@Body() body: { name?: string; scopes?: string[] }) {
-    // TODO: 파트너의 API 키 생성 구현
-    return {
-      success: true,
-      data: {
-        message: 'Partner API key creation endpoint - implementation needed',
-        body,
-      },
-    };
+  async createPartnerApiKey(@Body() body: { name?: string; scopes?: string[] }, @Request() req: any) {
+    try {
+      // 현재 요청의 API 키 메타데이터에서 파트너 정보 추출
+      const apiKeyMetadata = req.apiKeyMetadata;
+      const partnerId = apiKeyMetadata?.ownerId;
+
+      if (!partnerId) {
+        return {
+          success: false,
+          error: 'Partner ID not found in API key metadata',
+        };
+      }
+
+      const { apiKey, keyValue } = await this.apiKeyService.createApiKey(
+        OwnerType.PARTNER,
+        partnerId,
+        body.scopes || ['*'],
+        body.name || `Partner API Key ${new Date().toISOString()}`,
+        undefined, // 만료일 없음
+      );
+
+      return {
+        success: true,
+        data: {
+          apiKey: {
+            id: apiKey.id,
+            keyId: apiKey.keyId,
+            name: apiKey.name,
+            scopes: apiKey.scopes,
+            isActive: apiKey.isActive,
+            expiresAt: apiKey.expiresAt,
+            createdAt: apiKey.createdAt,
+          },
+          keyValue, // 생성 시에만 반환
+        },
+      };
+    } catch (error) {
+      console.error('Failed to create partner API key:', error);
+      return {
+        success: false,
+        error: 'Failed to create API key',
+      };
+    }
   }
+
 }

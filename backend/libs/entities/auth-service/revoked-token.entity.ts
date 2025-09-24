@@ -3,7 +3,7 @@ import {
   PrimaryColumn,
   Column
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 /**
  * 취소된 토큰 엔티티

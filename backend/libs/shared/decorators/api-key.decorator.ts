@@ -1,5 +1,5 @@
 import { SetMetadata } from '@nestjs/common';
-import { OwnerType } from '../../entities/auth-service/api-key.entity';
+import { OwnerType } from '@libs/entities/auth-service/api-key.entity';
 import { ApiKeyMetadata } from '../guards/api-key.guard';
 
 /**

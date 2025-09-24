@@ -1,7 +1,7 @@
 import {
   Entity, Column, ManyToOne, JoinColumn
 } from 'typeorm';
-import { BaseEntity } from '../../shared/entities/base.entity';
+import { BaseEntity } from '@libs/shared/entities/base.entity';
 import { Admin } from './admin.entity';
 
 /**
