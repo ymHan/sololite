@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between } from 'typeorm';
+import { Between } from 'typeorm';
 import { ApiKey } from '@libs/entities/auth-service/api-key.entity';
 import { OwnerType } from '@libs/entities/auth-service/api-key.entity';
+import { ReadWriteSplitService } from '@libs/saga';
 
 /**
  * API 키 통계 인터페이스
@@ -92,8 +92,7 @@ export interface ApiKeyPerformance {
 @Injectable()
 export class ApiKeyMonitoringService {
   constructor(
-    @InjectRepository(ApiKey)
-    private readonly apiKeyRepository: Repository<ApiKey>,
+    private readonly readWriteSplit: ReadWriteSplitService,
   ) {}
 
   /**
@@ -114,75 +113,77 @@ export class ApiKeyMonitoringService {
     includeInactive: boolean = false,
   ): Promise<ApiKeyStats> {
     try {
-      const whereConditions: any = {};
+      return await this.readWriteSplit.runReadQuery(async (manager) => {
+        const whereConditions: any = {};
 
-      if (ownerType) {
-        whereConditions.ownerType = ownerType;
-      }
+        if (ownerType) {
+          whereConditions.ownerType = ownerType;
+        }
 
-      if (ownerId) {
-        whereConditions.ownerId = ownerId;
-      }
+        if (ownerId) {
+          whereConditions.ownerId = ownerId;
+        }
 
-      if (!includeInactive) {
-        whereConditions.isActive = true;
-      }
+        if (!includeInactive) {
+          whereConditions.isActive = true;
+        }
 
-      if (startDate && endDate) {
-        whereConditions.createdAt = Between(startDate, endDate);
-      }
+        if (startDate && endDate) {
+          whereConditions.createdAt = Between(startDate, endDate);
+        }
 
-      // 전체 키 수 조회
-      const totalKeys = await this.apiKeyRepository.count({ where: whereConditions });
+        // 전체 키 수 조회
+        const totalKeys = await manager.count(ApiKey, { where: whereConditions });
 
-      // 활성 키 수 조회
-      const activeKeys = await this.apiKeyRepository.count({
-        where: { ...whereConditions, isActive: true },
+        // 활성 키 수 조회
+        const activeKeys = await manager.count(ApiKey, {
+          where: { ...whereConditions, isActive: true },
+        });
+
+        // 만료된 키 수 조회
+        const expiredKeys = await manager.count(ApiKey, {
+          where: {
+            ...whereConditions,
+            expiresAt: Between(new Date(0), new Date()),
+          },
+        });
+
+        // 사용량 통계 조회
+        const usageStats = await manager
+          .createQueryBuilder(ApiKey, 'apiKey')
+          .select(['SUM(apiKey.usageCount) as totalUsage', 'AVG(apiKey.usageCount) as avgUsage'])
+          .where(whereConditions)
+          .getRawOne();
+
+        const totalUsage = parseInt(usageStats.totalUsage) || 0;
+        const avgUsagePerKey = parseFloat(usageStats.avgUsage) || 0;
+
+        // 상위 사용 키 조회
+        const topUsedKeys = await manager.find(ApiKey, {
+          where: whereConditions,
+          order: { usageCount: 'DESC' },
+          take: 10,
+          select: ['keyId', 'name', 'usageCount', 'lastUsedAt'],
+        });
+
+        const formattedTopKeys = topUsedKeys.map((key) => ({
+          keyId: key.keyId,
+          name: key.name || 'Unnamed Key',
+          usageCount: key.usageCount,
+          lastUsedAt: key.lastUsedAt?.toISOString() || new Date().toISOString(),
+        }));
+
+        return {
+          totalKeys,
+          activeKeys,
+          expiredKeys,
+          totalUsage,
+          avgUsagePerKey: Math.round(avgUsagePerKey * 100) / 100,
+          topUsedKeys: formattedTopKeys,
+        };
       });
-
-      // 만료된 키 수 조회
-      const expiredKeys = await this.apiKeyRepository.count({
-        where: {
-          ...whereConditions,
-          expiresAt: Between(new Date(0), new Date()),
-        },
-      });
-
-      // 사용량 통계 조회
-      const usageStats = await this.apiKeyRepository
-        .createQueryBuilder('apiKey')
-        .select(['SUM(apiKey.usageCount) as totalUsage', 'AVG(apiKey.usageCount) as avgUsage'])
-        .where(whereConditions)
-        .getRawOne();
-
-      const totalUsage = parseInt(usageStats.totalUsage) || 0;
-      const avgUsagePerKey = parseFloat(usageStats.avgUsage) || 0;
-
-      // 상위 사용 키 조회
-      const topUsedKeys = await this.apiKeyRepository.find({
-        where: whereConditions,
-        order: { usageCount: 'DESC' },
-        take: 10,
-        select: ['keyId', 'name', 'usageCount', 'lastUsedAt'],
-      });
-
-      const formattedTopKeys = topUsedKeys.map((key) => ({
-        keyId: key.keyId,
-        name: key.name,
-        usageCount: key.usageCount,
-        lastUsedAt: key.lastUsedAt?.toISOString() || new Date().toISOString(),
-      }));
-
-      return {
-        totalKeys,
-        activeKeys,
-        expiredKeys,
-        totalUsage,
-        avgUsagePerKey: Math.round(avgUsagePerKey * 100) / 100,
-        topUsedKeys: formattedTopKeys,
-      };
     } catch (error) {
-      throw new Error(`Failed to get API key stats: ${error.message}`);
+      throw new Error(`Failed to get API key stats: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -204,44 +205,46 @@ export class ApiKeyMonitoringService {
     offset: number = 0,
   ): Promise<{ usage: ApiKeyUsage[]; total: number }> {
     try {
-      const whereConditions: any = {};
+      return await this.readWriteSplit.runReadQuery(async (manager) => {
+        const whereConditions: any = {};
 
-      if (keyId) {
-        whereConditions.apiKeyPrefix = keyId;
-      }
+        if (keyId) {
+          whereConditions.apiKeyPrefix = keyId;
+        }
 
-      if (ownerType) {
-        whereConditions.ownerType = ownerType;
-      }
+        if (ownerType) {
+          whereConditions.ownerType = ownerType;
+        }
 
-      if (ownerId) {
-        whereConditions.ownerId = ownerId;
-      }
+        if (ownerId) {
+          whereConditions.ownerId = ownerId;
+        }
 
-      const [apiKeys, total] = await this.apiKeyRepository.findAndCount({
-        where: whereConditions,
-        order: { usageCount: 'DESC' },
-        take: limit,
-        skip: offset,
+        const [apiKeys, total] = await manager.findAndCount(ApiKey, {
+          where: whereConditions,
+          order: { usageCount: 'DESC' },
+          take: limit,
+          skip: offset,
+        });
+
+        const usage = await Promise.all(
+          apiKeys.map(async (key) => ({
+            keyId: key.keyId,
+            name: key.name,
+            ownerType: key.ownerType,
+            ownerId: key.ownerId,
+            usageCount: key.usageCount,
+            lastUsedAt: key.lastUsedAt?.toISOString() || new Date().toISOString(),
+            lastUsedIp: key.lastUsedIp || '',
+            rateLimitPerHour: await this.getApiKeyRateLimit(key.keyId),
+            currentHourUsage: await this.getCurrentHourUsage(key.keyId),
+            isActive: key.isActive,
+            expiresAt: key.expiresAt?.toISOString() || null,
+          })),
+        );
+
+        return { usage, total };
       });
-
-      const usage = await Promise.all(
-        apiKeys.map(async (key) => ({
-          keyId: key.keyId,
-          name: key.name,
-          ownerType: key.ownerType,
-          ownerId: key.ownerId,
-          usageCount: key.usageCount,
-          lastUsedAt: key.lastUsedAt?.toISOString() || new Date().toISOString(),
-          lastUsedIp: key.lastUsedIp || '',
-          rateLimitPerHour: await this.getApiKeyRateLimit(key.keyId),
-          currentHourUsage: await this.getCurrentHourUsage(key.keyId),
-          isActive: key.isActive,
-          expiresAt: key.expiresAt?.toISOString() || null,
-        })),
-      );
-
-      return { usage, total };
     } catch (error) {
       throw new Error(`Failed to get API key usage: ${error.message}`);
     }

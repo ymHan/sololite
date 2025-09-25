@@ -1,8 +1,7 @@
 import { Injectable, UnauthorizedException, ForbiddenException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { ApiKey, OwnerType } from '@libs/entities/auth-service/api-key.entity';
 import { Partner } from '@libs/entities/partner-service/partner.entity';
+import { ReadWriteSplitService } from '@libs/saga';
 import * as crypto from 'crypto';
 
 export interface ApiKeyValidationResult {
@@ -18,10 +17,7 @@ export interface ApiKeyValidationResult {
 @Injectable()
 export class ApiKeyService {
   constructor(
-    @InjectRepository(ApiKey, 'write')
-    private readonly apiKeyRepository: Repository<ApiKey>,
-    @InjectRepository(Partner, 'write')
-    private readonly partnerRepository: Repository<Partner>,
+    private readonly readWriteSplit: ReadWriteSplitService,
   ) {}
 
   /**
@@ -61,9 +57,10 @@ export class ApiKeyService {
       }
 
       // 데이터베이스에서 API 키 조회
-      const apiKey = await this.apiKeyRepository.findOne({
-        where: { keyId },
-        relations: [],
+      const apiKey = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.createQueryBuilder(ApiKey, 'apiKey')
+          .where('apiKey.keyId = :keyId', { keyId })
+          .getOne();
       });
 
       if (!apiKey) {
@@ -118,8 +115,10 @@ export class ApiKeyService {
       // 파트너 정보 조회 (파트너 타입인 경우)
       let partner: Partner | undefined;
       if (apiKey.ownerType === OwnerType.PARTNER && apiKey.ownerId) {
-        partner = await this.partnerRepository.findOne({
-          where: { id: apiKey.ownerId },
+        partner = await this.readWriteSplit.runReadQuery(async (manager) => {
+          return await manager.findOne(Partner, {
+            where: { id: apiKey.ownerId },
+          });
         });
       }
 
@@ -133,6 +132,12 @@ export class ApiKeyService {
       };
     } catch (error) {
       console.error('API key validation error:', error);
+      console.error('Error details:', {
+        message: error.message,
+        stack: error.stack,
+        keyId,
+        keySecret: keySecret ? 'present' : 'missing'
+      });
       return {
         isValid: false,
         ownerType: OwnerType.USER,
@@ -149,8 +154,10 @@ export class ApiKeyService {
    */
   async validatePartnerApiKey(apiKey: string): Promise<Partner | null> {
     try {
-      const partner = await this.partnerRepository.findOne({
-        where: { apiKey },
+      const partner = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(Partner, {
+          where: { apiKey },
+        });
       });
 
       if (!partner || !partner.isActive) {
@@ -189,22 +196,24 @@ export class ApiKeyService {
     const keySecret = this.generateKeySecret();
     const keySecretHash = this.hashKeySecret(keySecret);
 
-    const apiKey = this.apiKeyRepository.create({
-      ownerType,
-      ownerId,
-      keyId,
-      keySecretHash,
-      name,
-      scopes,
-      expiresAt,
-    });
+    const apiKey = await this.readWriteSplit.runWriteTransaction(async (manager) => {
+      const newApiKey = manager.create(ApiKey, {
+        ownerType,
+        ownerId,
+        keyId,
+        keySecretHash,
+        name,
+        scopes,
+        expiresAt,
+      });
 
-    const savedApiKey = await this.apiKeyRepository.save(apiKey);
+      return await manager.save(ApiKey, newApiKey);
+    });
 
     const keyValue = `${keyId}.${keySecret}`;
 
     return {
-      apiKey: savedApiKey,
+      apiKey,
       keyValue,
     };
   }
@@ -214,10 +223,9 @@ export class ApiKeyService {
    * @param keyId - API 키 ID
    */
   async revokeApiKey(keyId: string): Promise<void> {
-    await this.apiKeyRepository.update(
-      { keyId },
-      { isActive: false, updatedAt: new Date() },
-    );
+    await this.readWriteSplit.runWriteTransaction(async (manager) => {
+      await manager.update(ApiKey, { keyId }, { isActive: false, updatedAt: new Date() });
+    });
   }
 
   /**
@@ -225,7 +233,9 @@ export class ApiKeyService {
    * @param keyId - API 키 ID
    */
   async deleteApiKey(keyId: string): Promise<void> {
-    await this.apiKeyRepository.softDelete({ keyId });
+    await this.readWriteSplit.runWriteTransaction(async (manager) => {
+      await manager.softDelete(ApiKey, { keyId });
+    });
   }
 
   /**
@@ -310,28 +320,30 @@ export class ApiKeyService {
     offset?: number;
   }): Promise<{ apiKeys: ApiKey[]; total: number }> {
     try {
-      const whereConditions: any = {};
-      
-      if (options.ownerType) {
-        whereConditions.ownerType = options.ownerType;
-      }
-      
-      if (options.ownerId) {
-        whereConditions.ownerId = options.ownerId;
-      }
-      
-      if (options.isActive !== undefined) {
-        whereConditions.isActive = options.isActive;
-      }
+      return await this.readWriteSplit.runReadQuery(async (manager) => {
+        const whereConditions: any = {};
+        
+        if (options.ownerType) {
+          whereConditions.ownerType = options.ownerType;
+        }
+        
+        if (options.ownerId) {
+          whereConditions.ownerId = options.ownerId;
+        }
+        
+        if (options.isActive !== undefined) {
+          whereConditions.isActive = options.isActive;
+        }
 
-      const [apiKeys, total] = await this.apiKeyRepository.findAndCount({
-        where: whereConditions,
-        order: { createdAt: 'DESC' },
-        take: options.limit || 50,
-        skip: options.offset || 0,
+        const [apiKeys, total] = await manager.findAndCount(ApiKey, {
+          where: whereConditions,
+          order: { created_at: 'DESC' },
+          take: options.limit || 50,
+          skip: options.offset || 0,
+        });
+
+        return { apiKeys, total };
       });
-
-      return { apiKeys, total };
     } catch (error) {
       console.error('Failed to get API keys:', error);
       throw error;
@@ -345,8 +357,10 @@ export class ApiKeyService {
    */
   async getApiKeyById(keyId: string): Promise<ApiKey | null> {
     try {
-      return await this.apiKeyRepository.findOne({
-        where: { keyId },
+      return await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(ApiKey, {
+          where: { keyId },
+        });
       });
     } catch (error) {
       console.error('Failed to get API key by ID:', error);
@@ -368,15 +382,17 @@ export class ApiKeyService {
     rateLimitPerHour?: number;
   }): Promise<ApiKey | null> {
     try {
-      const apiKey = await this.getApiKeyById(keyId);
-      if (!apiKey) {
-        return null;
-      }
+      return await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        const apiKey = await manager.findOne(ApiKey, { where: { keyId } });
+        if (!apiKey) {
+          return null;
+        }
 
-      Object.assign(apiKey, updateData);
-      apiKey.updatedAt = new Date();
+        Object.assign(apiKey, updateData);
+        apiKey.updatedAt = new Date();
 
-      return await this.apiKeyRepository.save(apiKey);
+        return await manager.save(ApiKey, apiKey);
+      });
     } catch (error) {
       console.error('Failed to update API key:', error);
       throw error;
@@ -399,7 +415,9 @@ export class ApiKeyService {
       }
 
       // 비동기로 저장 (성능을 위해 await 하지 않음)
-      this.apiKeyRepository.save(apiKey).catch(error => {
+      this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.save(ApiKey, apiKey);
+      }).catch(error => {
         console.error('Failed to update API key usage stats:', error);
       });
     } catch (error) {

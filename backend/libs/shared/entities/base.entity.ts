@@ -41,7 +41,7 @@ export abstract class BaseEntity {
    * @description 레코드가 데이터베이스에 처음 생성된 시간을 자동으로 기록합니다.
    *              TypeORM의 CreateDateColumn 데코레이터를 사용하여 자동으로 설정됩니다.
    */
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
   /**
@@ -51,7 +51,7 @@ export abstract class BaseEntity {
    * @description 레코드가 마지막으로 업데이트된 시간을 자동으로 기록합니다.
    *              TypeORM의 UpdateDateColumn 데코레이터를 사용하여 자동으로 설정됩니다.
    */
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
   /**
@@ -62,6 +62,6 @@ export abstract class BaseEntity {
    *              null이면 활성 상태, 값이 있으면 삭제된 상태를 의미합니다.
    *              TypeORM의 DeleteDateColumn 데코레이터를 사용하여 자동으로 설정됩니다.
    */
-  @DeleteDateColumn()
+  @DeleteDateColumn({ name: 'deleted_at' })
   deletedAt: Date;
 }

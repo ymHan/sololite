@@ -17,9 +17,12 @@ import { GrpcModule, GrpcServerModule } from '@libs/grpc';
 import { AuthController } from './controllers/auth.controller';
 import { ApiKeyController } from './controllers/api-key.controller';
 import { ApiKeyMonitoringController } from './controllers/api-key-monitoring.controller';
+import { HealthController } from './controllers/health.controller';
 import { AuthService } from './services/auth.service';
 import { UserService } from './services/user.service';
 import { SessionService } from './services/session.service';
+import { ApiKeyService } from './services/api-key.service';
+import { ApiKeyMonitoringService } from './services/api-key-monitoring.service';
 
 @Module({
   imports: [
@@ -39,11 +42,13 @@ import { SessionService } from './services/session.service';
     SagaModule, // Saga 패턴 (읽기/쓰기 분리)
     ApiKeyModule, // API 키 인증 모듈
   ],
-  controllers: [AuthController, ApiKeyController, ApiKeyMonitoringController],
+  controllers: [AuthController, ApiKeyController, ApiKeyMonitoringController, HealthController],
   providers: [
     AuthService,
     UserService,
     SessionService,
+    ApiKeyService,
+    ApiKeyMonitoringService,
     // libs에서 제공하는 서비스들
     SagaOrchestrator,
     SagaReadWriteSplit,

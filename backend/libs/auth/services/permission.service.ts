@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { ReadWriteSplitService } from '@libs/saga';
 import { Permission } from '@libs/entities/auth-service/permission.entity';
 import { Role } from '@libs/entities/auth-service/role.entity';
 import { User } from '@libs/entities/auth-service/user.entity';
@@ -33,12 +33,7 @@ export interface IPermissionService {
 @Injectable()
 export class PermissionService implements IPermissionService {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
-    @InjectRepository(Role)
-    private readonly roleRepository: Repository<Role>,
-    @InjectRepository(Permission)
-    private readonly permissionRepository: Repository<Permission>,
+    private readonly readWriteSplit: ReadWriteSplitService,
   ) {}
 
   /**
@@ -53,9 +48,11 @@ export class PermissionService implements IPermissionService {
         throw new BadRequestException('User ID is required');
       }
 
-      const user = await this.userRepository.findOne({
-        where: { id: userId },
-        relations: ['roles', 'roles.permissions'],
+      const user = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(User, {
+          where: { id: userId },
+          relations: ['roles', 'roles.permissions'],
+        });
       });
 
       if (!user) {
@@ -119,9 +116,11 @@ export class PermissionService implements IPermissionService {
         throw new BadRequestException('User ID is required');
       }
 
-      const user = await this.userRepository.findOne({
-        where: { id: userId },
-        relations: ['roles'],
+      const user = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(User, {
+          where: { id: userId },
+          relations: ['roles'],
+        });
       });
 
       if (!user) {
@@ -180,17 +179,21 @@ export class PermissionService implements IPermissionService {
         throw new BadRequestException('User ID and role ID are required');
       }
 
-      const user = await this.userRepository.findOne({
-        where: { id: userId },
-        relations: ['roles'],
+      const user = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(User, {
+          where: { id: userId },
+          relations: ['roles'],
+        });
       });
 
       if (!user) {
         throw new NotFoundException('User not found');
       }
 
-      const role = await this.roleRepository.findOne({
-        where: { id: roleId },
+      const role = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(Role, {
+          where: { id: roleId },
+        });
       });
 
       if (!role) {
@@ -209,7 +212,9 @@ export class PermissionService implements IPermissionService {
       }
       user.roles.push(role);
 
-      await this.userRepository.save(user);
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.save(User, user);
+      });
     } catch (error) {
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
@@ -230,9 +235,11 @@ export class PermissionService implements IPermissionService {
         throw new BadRequestException('User ID and role ID are required');
       }
 
-      const user = await this.userRepository.findOne({
-        where: { id: userId },
-        relations: ['roles'],
+      const user = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(User, {
+          where: { id: userId },
+          relations: ['roles'],
+        });
       });
 
       if (!user) {
@@ -242,7 +249,9 @@ export class PermissionService implements IPermissionService {
       // 역할 제거
       if (user.roles) {
         user.roles = user.roles.filter(role => role.id !== roleId);
-        await this.userRepository.save(user);
+        await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.save(User, user);
+      });
       }
     } catch (error) {
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
@@ -259,8 +268,10 @@ export class PermissionService implements IPermissionService {
    */
   async getAllPermissions(): Promise<Permission[]> {
     try {
-      const permissions = await this.permissionRepository.find({
-        order: { code: 'ASC' },
+      const permissions = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.find(Permission, {
+          order: { code: 'ASC' },
+        });
       });
 
       return permissions;
@@ -276,9 +287,11 @@ export class PermissionService implements IPermissionService {
    */
   async getAllRoles(): Promise<Role[]> {
     try {
-      const roles = await this.roleRepository.find({
-        relations: ['permissions'],
-        order: { code: 'ASC' },
+      const roles = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.find(Role, {
+          relations: ['permissions'],
+          order: { code: 'ASC' },
+        });
       });
 
       return roles;
@@ -299,8 +312,10 @@ export class PermissionService implements IPermissionService {
         return false;
       }
 
-      const permission = await this.permissionRepository.findOne({
-        where: { code: permissionCode },
+      const permission = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(Permission, {
+          where: { code: permissionCode },
+        });
       });
 
       return !!permission;
@@ -321,8 +336,10 @@ export class PermissionService implements IPermissionService {
         return false;
       }
 
-      const role = await this.roleRepository.findOne({
-        where: { code: roleCode },
+      const role = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(Role, {
+          where: { code: roleCode },
+        });
       });
 
       return !!role;

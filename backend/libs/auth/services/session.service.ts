@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserSession } from '@libs/entities/auth-service/user-session.entity';
+import { ReadWriteSplitService } from '@libs/saga';
 
 /**
  * 세션 서비스 인터페이스
@@ -30,8 +30,7 @@ export interface ISessionService {
 @Injectable()
 export class SessionService implements ISessionService {
   constructor(
-    @InjectRepository(UserSession)
-    private readonly sessionRepository: Repository<UserSession>,
+    private readonly readWriteSplit: ReadWriteSplitService,
   ) {}
 
   /**
@@ -51,13 +50,15 @@ export class SessionService implements ISessionService {
         throw new BadRequestException('Session token hash is required');
       }
 
-      const session = this.sessionRepository.create({
-        ...sessionData,
-        userId,
-        lastAccessedAt: new Date(),
-      });
+      const savedSession = await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        const session = manager.create(UserSession, {
+          ...sessionData,
+          userId,
+          lastAccessedAt: new Date(),
+        });
 
-      const savedSession = await this.sessionRepository.save(session);
+        return await manager.save(UserSession, session);
+      });
       return savedSession;
     } catch (error) {
       if (error instanceof BadRequestException) {
@@ -79,9 +80,11 @@ export class SessionService implements ISessionService {
         throw new BadRequestException('Session token hash is required');
       }
 
-      const session = await this.sessionRepository.findOne({
-        where: { sessionTokenHash },
-        relations: ['user'],
+      const session = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(UserSession, {
+          where: { sessionTokenHash },
+          relations: ['user'],
+        });
       });
 
       return session;
@@ -105,9 +108,11 @@ export class SessionService implements ISessionService {
         throw new BadRequestException('User ID is required');
       }
 
-      const sessions = await this.sessionRepository.find({
-        where: { userId },
-        order: { lastAccessedAt: 'DESC' },
+      const sessions = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.find(UserSession, {
+          where: { userId },
+          order: { lastAccessedAt: 'DESC' },
+        });
       });
 
       return sessions;
@@ -130,8 +135,10 @@ export class SessionService implements ISessionService {
         throw new BadRequestException('Session ID is required');
       }
 
-      await this.sessionRepository.update(sessionId, {
-        lastAccessedAt: new Date(),
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.update(UserSession, sessionId, {
+          lastAccessedAt: new Date(),
+        });
       });
     } catch (error) {
       if (error instanceof BadRequestException) {
@@ -152,15 +159,19 @@ export class SessionService implements ISessionService {
         throw new BadRequestException('Session ID is required');
       }
 
-      const session = await this.sessionRepository.findOne({
-        where: { id: sessionId },
+      const session = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(UserSession, {
+          where: { id: sessionId },
+        });
       });
 
       if (!session) {
         throw new NotFoundException('Session not found');
       }
 
-      await this.sessionRepository.softDelete(sessionId);
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.softDelete(UserSession, sessionId);
+      });
     } catch (error) {
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
@@ -180,7 +191,9 @@ export class SessionService implements ISessionService {
         throw new BadRequestException('User ID is required');
       }
 
-      await this.sessionRepository.softDelete({ userId });
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.softDelete(UserSession, { userId });
+      });
     } catch (error) {
       if (error instanceof BadRequestException) {
         throw error;
@@ -196,12 +209,13 @@ export class SessionService implements ISessionService {
     try {
       const now = new Date();
       
-      // 만료된 세션들을 소프트 삭제
-      await this.sessionRepository
-        .createQueryBuilder()
-        .softDelete()
-        .where('expiresAt < :now', { now })
-        .execute();
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager
+          .createQueryBuilder(UserSession, 'session')
+          .softDelete()
+          .where('session.expiresAt < :now', { now })
+          .execute();
+      });
     } catch (error) {
       throw new Error(`Failed to cleanup expired sessions: ${error.message}`);
     }
@@ -219,8 +233,10 @@ export class SessionService implements ISessionService {
         return false;
       }
 
-      const session = await this.sessionRepository.findOne({
-        where: { id: sessionId },
+      const session = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(UserSession, {
+          where: { id: sessionId },
+        });
       });
 
       if (!session) {

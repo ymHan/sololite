@@ -4,6 +4,7 @@ import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { jwtConfig } from '@libs/config';
+import { SagaModule } from '@libs/saga';
 import { AuthService } from './services/auth.service';
 import { JwtService } from './services/jwt.service';
 import { UserService } from './services/user.service';
@@ -53,13 +54,16 @@ import { Permission } from '@libs/entities/auth-service/permission.entity';
       inject: [ConfigService],
     }),
     
-    /** TypeORM 엔티티 등록 */
-    TypeOrmModule.forFeature([
-      User,
-      UserSession,
-      Role,
-      Permission,
-    ]),
+    /** Saga 모듈 - ReadWriteSplitService 제공 */
+    SagaModule,
+    
+    /** TypeORM 엔티티 등록 - ReadWriteSplitService 사용으로 제거 */
+    // TypeOrmModule.forFeature([
+    //   User,
+    //   UserSession,
+    //   Role,
+    //   Permission,
+    // ]),
   ],
   /** 인증 관련 서비스들 등록 */
   providers: [

@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User, UserStatus } from '@libs/entities/auth-service/user.entity';
 import { hashPassword, comparePassword } from '@libs/shared/utils/password.utils';
+import { ReadWriteSplitService } from '@libs/saga';
 
 /**
  * 사용자 생성/수정을 위한 인터페이스
@@ -51,8 +51,7 @@ export interface IUserService {
 @Injectable()
 export class UserService implements IUserService {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    private readonly readWriteSplit: ReadWriteSplitService,
   ) {}
 
   /**
@@ -67,9 +66,11 @@ export class UserService implements IUserService {
         throw new BadRequestException('Email is required');
       }
 
-      const user = await this.userRepository.findOne({
-        where: { email: email.toLowerCase() },
-        relations: ['roles', 'roles.permissions'],
+      const user = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(User, {
+          where: { email: email.toLowerCase() },
+          relations: ['roles', 'roles.permissions'],
+        });
       });
 
       return user;
@@ -93,9 +94,11 @@ export class UserService implements IUserService {
         throw new BadRequestException('User ID is required');
       }
 
-      const user = await this.userRepository.findOne({
-        where: { id },
-        relations: ['roles', 'roles.permissions'],
+      const user = await this.readWriteSplit.runReadQuery(async (manager) => {
+        return await manager.findOne(User, {
+          where: { id },
+          relations: ['roles', 'roles.permissions'],
+        });
       });
 
       return user;
@@ -128,15 +131,16 @@ export class UserService implements IUserService {
       // 비밀번호 해시
       const hashedPassword = await this.hashPassword(userData.password);
 
-      // 사용자 엔티티 생성
-      const user = this.userRepository.create({
-        email: userData.email.toLowerCase(),
-        passwordHash: hashedPassword,
-        status: userData.status || UserStatus.PENDING,
-        partnerId: userData.partnerId,
-      });
+      const savedUser = await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        const user = manager.create(User, {
+          email: userData.email.toLowerCase(),
+          passwordHash: hashedPassword,
+          status: userData.status || UserStatus.PENDING,
+          partnerId: userData.partnerId,
+        });
 
-      const savedUser = await this.userRepository.save(user);
+        return await manager.save(User, user);
+      });
       return savedUser;
     } catch (error) {
       if (error instanceof BadRequestException) {
@@ -183,7 +187,9 @@ export class UserService implements IUserService {
       if (userData.status !== undefined) user.status = userData.status;
       if (userData.partnerId !== undefined) user.partnerId = userData.partnerId;
 
-      const updatedUser = await this.userRepository.save(user);
+      const updatedUser = await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        return await manager.save(User, user);
+      });
       return updatedUser;
     } catch (error) {
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
@@ -233,8 +239,10 @@ export class UserService implements IUserService {
         throw new BadRequestException('User ID is required');
       }
 
-      await this.userRepository.update(id, {
-        lastLoginAt: new Date(),
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.update(User, id, {
+          lastLoginAt: new Date(),
+        });
       });
     } catch (error) {
       if (error instanceof BadRequestException) {
@@ -261,9 +269,11 @@ export class UserService implements IUserService {
         throw new NotFoundException('User not found');
       }
 
-      await this.userRepository.update(id, {
-        status: UserStatus.LOCKED,
-        lockedUntil: until || new Date(Date.now() + 24 * 60 * 60 * 1000), // 기본 24시간
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.update(User, id, {
+          status: UserStatus.LOCKED,
+          lockedUntil: until || new Date(Date.now() + 24 * 60 * 60 * 1000), // 기본 24시간
+        });
       });
     } catch (error) {
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
@@ -289,9 +299,11 @@ export class UserService implements IUserService {
         throw new NotFoundException('User not found');
       }
 
-      await this.userRepository.update(id, {
-        status: UserStatus.ACTIVE,
-        lockedUntil: null,
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.update(User, id, {
+          status: UserStatus.ACTIVE,
+          lockedUntil: null,
+        });
       });
     } catch (error) {
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
@@ -322,7 +334,9 @@ export class UserService implements IUserService {
         throw new NotFoundException('User not found');
       }
 
-      await this.userRepository.update(id, { status });
+      await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        await manager.update(User, id, { status });
+      });
     } catch (error) {
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;

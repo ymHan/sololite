@@ -18,20 +18,24 @@ show_usage() {
     echo "사용법: $0 [명령] [모드]"
     echo ""
     echo "명령:"
-    echo "  start   - 서비스 시작"
-    echo "  stop    - 서비스 중지"
-    echo "  restart - 서비스 재시작"
-    echo "  status  - 서비스 상태 확인"
+    echo "  start     - 서비스 시작"
+    echo "  stop      - 서비스 중지"
+    echo "  restart   - 서비스 재시작"
+    echo "  status    - 서비스 상태 확인"
+    echo "  health    - 서비스 헬스체크"
+    echo "  logs      - 서비스 로그 확인"
     echo ""
     echo "모드:"
-    echo "  dev     - 개발 모드 (Hot Reload, nx serve)"
-    echo "  prod    - 프로덕션 모드 (PID 파일 관리)"
+    echo "  dev       - 개발 모드 (Hot Reload, nx serve)"
+    echo "  prod      - 프로덕션 모드 (PID 파일 관리)"
     echo ""
     echo "예시:"
-    echo "  $0 start dev    # 개발 모드로 시작"
-    echo "  $0 stop prod    # 프로덕션 모드로 중지"
-    echo "  $0 restart dev  # 개발 모드로 재시작"
-    echo "  $0 status       # 서비스 상태 확인"
+    echo "  $0 start dev      # 개발 모드로 시작"
+    echo "  $0 stop prod      # 프로덕션 모드로 중지"
+    echo "  $0 restart dev    # 개발 모드로 재시작"
+    echo "  $0 status         # 서비스 상태 확인"
+    echo "  $0 health         # 서비스 헬스체크"
+    echo "  $0 logs gateway   # 게이트웨이 로그 확인"
 }
 
 # PID 파일 디렉토리 생성
@@ -48,6 +52,80 @@ create_log_dir() {
         mkdir -p logs
         echo -e "${YELLOW}📁 로그 디렉토리 생성: logs${NC}"
     fi
+}
+
+# 서비스 헬스체크 함수
+check_service_health() {
+    local service=$1
+    local port=$2
+    
+    if [ -z "$port" ]; then
+        echo -e "${RED}❌ 포트 정보가 없습니다${NC}"
+        return 1
+    fi
+    
+    # HTTP 헬스체크
+    if curl -s -f "http://localhost:$port/health" > /dev/null 2>&1; then
+        echo -e "${GREEN}✅ $service: 정상 (포트 $port)${NC}"
+        return 0
+    else
+        echo -e "${RED}❌ $service: 비정상 (포트 $port)${NC}"
+        return 1
+    fi
+}
+
+# 전체 서비스 헬스체크
+show_health() {
+    echo -e "${BLUE}🏥 SoloLite 서비스 헬스체크${NC}"
+    echo ""
+    
+    local services=("gateway:3000" "auth:3001" "admin:3002" "camera:3003" "partner:3004" "wza-monitor:3005" "bullmq:3006" "media-router:3007")
+    local healthy_count=0
+    local total_count=${#services[@]}
+    
+    for service_info in "${services[@]}"; do
+        IFS=':' read -r service port <<< "$service_info"
+        if check_service_health "$service" "$port"; then
+            ((healthy_count++))
+        fi
+    done
+    
+    echo ""
+    echo -e "${BLUE}📊 헬스체크 결과: $healthy_count/$total_count 서비스 정상${NC}"
+    
+    if [ $healthy_count -eq $total_count ]; then
+        echo -e "${GREEN}🎉 모든 서비스가 정상 작동 중입니다!${NC}"
+        return 0
+    else
+        echo -e "${YELLOW}⚠️ 일부 서비스에 문제가 있습니다. 로그를 확인하세요.${NC}"
+        return 1
+    fi
+}
+
+# 서비스 로그 확인 함수
+show_logs() {
+    local service=$1
+    
+    if [ -z "$service" ]; then
+        echo -e "${YELLOW}사용 가능한 서비스:${NC}"
+        echo "  gateway, auth, admin, camera, partner, wza-monitor, bullmq, media-router"
+        echo ""
+        echo "사용법: $0 logs [서비스명]"
+        echo "예시: $0 logs gateway"
+        return 1
+    fi
+    
+    local log_file="logs/$service.log"
+    
+    if [ ! -f "$log_file" ]; then
+        echo -e "${RED}❌ 로그 파일을 찾을 수 없습니다: $log_file${NC}"
+        return 1
+    fi
+    
+    echo -e "${BLUE}📄 $service 서비스 로그 (최근 50줄)${NC}"
+    echo -e "${YELLOW}로그 파일: $log_file${NC}"
+    echo ""
+    tail -n 50 "$log_file"
 }
 
 # 기존 프로세스 정리
@@ -283,6 +361,12 @@ case "${1:-}" in
         ;;
     status)
         show_status
+        ;;
+    health)
+        show_health
+        ;;
+    logs)
+        show_logs "$2"
         ;;
     *)
         show_usage
