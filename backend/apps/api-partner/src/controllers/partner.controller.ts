@@ -259,6 +259,7 @@ export class PartnerController {
   async updatePartner(request: UpdatePartnerRequest): Promise<UpdatePartnerResponse> {
     try {
       const dto: UpdatePartnerDto = {
+        id: request.id,
         name: request.name,
         description: request.description,
         status: request.status as any,

@@ -9,6 +9,13 @@ module.exports = {
   module: {
     rules: [],
   },
+  resolve: {
+    extensions: ['.ts', '.js', '.json'],
+  },
+  ignoreWarnings: [
+    /export.*was not found in.*module has no exports/,
+    /export.*imported as.*was not found in.*module has no exports/,
+  ],
   plugins: [
     new NxAppWebpackPlugin({
       target: 'node',

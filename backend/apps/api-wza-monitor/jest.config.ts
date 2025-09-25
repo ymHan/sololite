@@ -13,6 +13,17 @@ const config: Config = {
   moduleNameMapper: {
     '^@libs/(.*)$': '<rootDir>/../../libs/$1',
   },
+  globals: {
+    'ts-jest': {
+      tsconfig: {
+        types: ['jest', 'node'],
+      },
+    },
+  },
+  extensionsToTreatAsEsm: ['.ts'],
+  transformIgnorePatterns: [
+    'node_modules/(?!(.*\\.mjs$))'
+  ],
 };
 
 export default config;

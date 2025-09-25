@@ -37,7 +37,7 @@ export class AuthProxyController {
     },
   })
   async register(@Body() body: any, @Headers() headers: Record<string, string>) {
-    return this.gatewayService.proxyAuthRequest('/auth/register', 'POST', body, headers);
+    return this.gatewayService.proxyRequest('auth', '/auth/register', 'POST', body);
   }
 
   @Post('login')
@@ -56,29 +56,29 @@ export class AuthProxyController {
     },
   })
   async login(@Body() body: any, @Headers() headers: Record<string, string>) {
-    return this.gatewayService.proxyAuthRequest('/auth/login', 'POST', body, headers);
+    return this.gatewayService.proxyRequest('auth', '/auth/login', 'POST', body);
   }
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refreshToken(@Body() body: any, @Headers() headers: Record<string, string>) {
-    return this.gatewayService.proxyAuthRequest('/auth/refresh', 'POST', body, headers);
+    return this.gatewayService.proxyRequest('auth', '/auth/refresh', 'POST', body);
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   async logout(@Body() body: any, @Headers() headers: Record<string, string>) {
-    return this.gatewayService.proxyAuthRequest('/auth/logout', 'POST', body, headers);
+    return this.gatewayService.proxyRequest('auth', '/auth/logout', 'POST', body);
   }
 
   @Get('profile')
   async getProfile(@Headers() headers: Record<string, string>) {
-    return this.gatewayService.proxyAuthRequest('/auth/profile', 'GET', undefined, headers);
+    return this.gatewayService.proxyRequest('auth', '/auth/profile', 'GET');
   }
 
   @Get('validate')
   async validateToken(@Headers() headers: Record<string, string>) {
-    return this.gatewayService.proxyAuthRequest('/auth/validate', 'GET', undefined, headers);
+    return this.gatewayService.proxyRequest('auth', '/auth/validate', 'GET');
   }
 
   @Get('sessions')
@@ -92,7 +92,7 @@ export class AuthProxyController {
     if (offset) queryParams.append('offset', offset.toString());
 
     const path = `/auth/sessions${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
-    return this.gatewayService.proxyAuthRequest(path, 'GET', undefined, headers);
+    return this.gatewayService.proxyRequest('auth', path, 'GET');
   }
 
   @Post('sessions/:sessionId/invalidate')
@@ -100,11 +100,10 @@ export class AuthProxyController {
     @Param('sessionId') sessionId: string,
     @Headers() headers: Record<string, string>,
   ) {
-    return this.gatewayService.proxyAuthRequest(
+    return this.gatewayService.proxyRequest(
+      'auth',
       `/auth/sessions/${sessionId}/invalidate`,
       'POST',
-      undefined,
-      headers,
     );
   }
 }

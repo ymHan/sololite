@@ -14,6 +14,17 @@ const config: Config = {
     '^@libs/(.*)$': '<rootDir>/../../libs/$1',
   },
   preset: 'ts-jest',
+  globals: {
+    'ts-jest': {
+      tsconfig: {
+        types: ['jest', 'node'],
+      },
+    },
+  },
+  extensionsToTreatAsEsm: ['.ts'],
+  transformIgnorePatterns: [
+    'node_modules/(?!(.*\\.mjs$))'
+  ],
 };
 
 export default config;

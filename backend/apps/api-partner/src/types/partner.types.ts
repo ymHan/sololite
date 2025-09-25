@@ -1,111 +1,122 @@
 // Partner Service 관련 타입 정의
+import { PartnerType, PartnerStatus } from '../dto/partner.dto';
 
-export interface CreatePartnerDto {
+// DTO Types
+export type CreatePartnerDto = {
   name: string;
   description?: string;
-  type: 'ORGANIZATION' | 'INDIVIDUAL' | 'SYSTEM';
+  type: PartnerType;
   contactEmail?: string;
   contactPhone?: string;
   address?: string;
   website?: string;
+  city?: string;
+  country?: string;
   settings?: string; // JSON string
-  createdBy: string;
-}
+  createdBy?: string;
+  apiKey?: string;
+};
 
-export interface UpdatePartnerDto {
+export type UpdatePartnerDto = {
+  id: string;
   name?: string;
   description?: string;
-  status?: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'PENDING';
+  status?: PartnerStatus;
   contactEmail?: string;
   contactPhone?: string;
   address?: string;
   website?: string;
+  city?: string;
+  country?: string;
   settings?: string; // JSON string
-}
+};
 
-export interface ListPartnersDto {
+export type ListPartnersDto = {
   page?: number;
   limit?: number;
   search?: string;
-  status?: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'PENDING';
-  type?: 'ORGANIZATION' | 'INDIVIDUAL' | 'SYSTEM';
-}
+  status?: PartnerStatus;
+  type?: PartnerType;
+};
 
-export interface CreatePartnerSettingDto {
+export type CreatePartnerSettingDto = {
   key: string;
   value: string;
   description?: string;
-}
+};
 
-export interface CreatePartnerPermissionDto {
+export type CreatePartnerPermissionDto = {
   resource: string;
   action: string;
   conditions?: string; // JSON string
-}
+};
 
-export interface ListPartnerSettingsDto {
+export type ListPartnerSettingsDto = {
   page?: number;
   limit?: number;
-}
+};
 
-export interface ListPartnerPermissionsDto {
+export type ListPartnerPermissionsDto = {
   page?: number;
   limit?: number;
-}
+};
 
-export interface ListAuditLogsDto {
+export type ListAuditLogsDto = {
   page?: number;
   limit?: number;
   action?: string;
   startDate?: string;
   endDate?: string;
-}
+};
 
 // gRPC Request/Response Types
-export interface CreatePartnerRequest {
+export type CreatePartnerRequest = {
   name: string;
   description?: string;
-  type: number;
+  type: PartnerType;
   contact_email?: string;
   contact_phone?: string;
   address?: string;
   website?: string;
+  city?: string;
+  country?: string;
   settings?: string;
-  created_by: string;
-}
+  created_by?: string;
+  api_key?: string;
+};
 
-export interface CreatePartnerResponse {
+export type CreatePartnerResponse = {
   success: boolean;
   message: string;
   partner?: any;
-}
+};
 
-export interface GetPartnerRequest {
+export type GetPartnerRequest = {
   id: string;
-}
+};
 
-export interface GetPartnerResponse {
+export type GetPartnerResponse = {
   success: boolean;
   message: string;
   partner?: any;
-}
+};
 
-export interface ListPartnersRequest {
+export type ListPartnersRequest = {
   page?: number;
   limit?: number;
   search?: string;
   status?: number;
   type?: number;
-}
+};
 
-export interface ListPartnersResponse {
+export type ListPartnersResponse = {
   success: boolean;
   message: string;
   partners: any[];
   total: number;
-}
+};
 
-export interface UpdatePartnerRequest {
+export type UpdatePartnerRequest = {
   id: string;
   name?: string;
   description?: string;
@@ -115,110 +126,110 @@ export interface UpdatePartnerRequest {
   address?: string;
   website?: string;
   settings?: string;
-}
+};
 
-export interface UpdatePartnerResponse {
+export type UpdatePartnerResponse = {
   success: boolean;
   message: string;
   partner?: any;
-}
+};
 
-export interface DeletePartnerRequest {
+export type DeletePartnerRequest = {
   id: string;
-}
+};
 
-export interface DeletePartnerResponse {
+export type DeletePartnerResponse = {
   success: boolean;
   message: string;
-}
+};
 
-export interface CreatePartnerSettingRequest {
+export type CreatePartnerSettingRequest = {
   partner_id: string;
   key: string;
   value: string;
   description?: string;
-}
+};
 
-export interface CreatePartnerSettingResponse {
+export type CreatePartnerSettingResponse = {
   success: boolean;
   message: string;
   setting?: any;
-}
+};
 
-export interface ListPartnerSettingsRequest {
+export type ListPartnerSettingsRequest = {
   partner_id: string;
   page?: number;
   limit?: number;
-}
+};
 
-export interface ListPartnerSettingsResponse {
+export type ListPartnerSettingsResponse = {
   success: boolean;
   message: string;
   settings: any[];
   total: number;
-}
+};
 
-export interface CreatePartnerPermissionRequest {
+export type CreatePartnerPermissionRequest = {
   partner_id: string;
   resource: string;
   action: string;
   conditions?: string;
-}
+};
 
-export interface CreatePartnerPermissionResponse {
+export type CreatePartnerPermissionResponse = {
   success: boolean;
   message: string;
   permission?: any;
-}
+};
 
-export interface ListPartnerPermissionsRequest {
+export type ListPartnerPermissionsRequest = {
   partner_id: string;
   page?: number;
   limit?: number;
-}
+};
 
-export interface ListPartnerPermissionsResponse {
+export type ListPartnerPermissionsResponse = {
   success: boolean;
   message: string;
   permissions: any[];
   total: number;
-}
+};
 
-export interface GetPartnerUsageRequest {
+export type GetPartnerUsageRequest = {
   partner_id: string;
   resource?: string;
   period?: string;
-}
+};
 
-export interface GetPartnerUsageResponse {
+export type GetPartnerUsageResponse = {
   success: boolean;
   message: string;
   usage?: any;
-}
+};
 
-export interface ValidateApiKeyRequest {
+export type ValidateApiKeyRequest = {
   api_key: string;
-}
+};
 
-export interface ValidateApiKeyResponse {
+export type ValidateApiKeyResponse = {
   success: boolean;
   message: string;
   partner?: any;
   permissions: any[];
-}
+};
 
-export interface ListAuditLogsRequest {
+export type ListAuditLogsRequest = {
   partner_id: string;
   page?: number;
   limit?: number;
   action?: string;
   start_date?: string;
   end_date?: string;
-}
+};
 
-export interface ListAuditLogsResponse {
+export type ListAuditLogsResponse = {
   success: boolean;
   message: string;
   logs: any[];
   total: number;
-}
+};

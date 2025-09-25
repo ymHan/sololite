@@ -7,4 +7,18 @@ export default {
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: '../../coverage/apps/api-admin',
+  moduleNameMapper: {
+    '^@libs/(.*)$': '<rootDir>/../../libs/$1',
+  },
+  globals: {
+    'ts-jest': {
+      tsconfig: {
+        types: ['jest', 'node'],
+      },
+    },
+  },
+  transformIgnorePatterns: [
+    'node_modules/(?!(.*\\.mjs$))'
+  ],
+  extensionsToTreatAsEsm: ['.ts'],
 };

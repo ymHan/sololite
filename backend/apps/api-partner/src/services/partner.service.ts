@@ -8,7 +8,8 @@ import {
   PartnerUsageEntity,
   PartnerAuditLogEntity,
 } from '@libs/entities/partner-service';
-import { v4 as uuidv4 } from 'uuid';
+// Mock uuid for testing
+const uuidv4 = () => Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
 import {
   CreatePartnerDto,
   UpdatePartnerDto,

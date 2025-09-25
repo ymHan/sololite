@@ -6,6 +6,7 @@ export { Alert } from './alert.entity';
 export { ServerHealth } from './server-health.entity';
 export { StreamHealth } from './stream-health.entity';
 export { MonitoringConfig } from './monitoring-config.entity';
+export { AuditLog } from './audit-log.entity';
 
 // Enums
 export { ServerStatus } from './wowza-server.entity';
