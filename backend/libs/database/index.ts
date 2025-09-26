@@ -20,6 +20,7 @@ export * from './admin-database.module';
 export * from './bullmq-database.module';
 export * from './camera-database.module';
 export * from './wza-monitor-database.module';
+export * from './file-upload-database.module';
 
 // Repositories - 데이터 접근 계층
 export * from './repositories';

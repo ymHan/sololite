@@ -10,6 +10,7 @@ import { BullMQProxyController } from './controllers/bullmq-proxy.controller';
 import { CameraProxyController } from './controllers/camera-proxy.controller';
 import { WzaMonitorProxyController } from './controllers/wza-monitor-proxy.controller';
 import { MediaRouterProxyController } from './controllers/media-router-proxy.controller';
+import { FileUploadProxyController } from './controllers/file-upload-proxy.controller';
 import { HealthController } from './controllers/health.controller';
 import { ServiceRegistryService } from './services/service-registry.service';
 import { GatewayService } from './services/gateway.service';
@@ -29,6 +30,7 @@ import { GatewayService } from './services/gateway.service';
     CameraProxyController,
     WzaMonitorProxyController,
     MediaRouterProxyController,
+    FileUploadProxyController,
     HealthController,
   ],
   providers: [ServiceRegistryService, GatewayService],

@@ -1,0 +1,223 @@
+syntax = "proto3";
+
+package file_upload;
+
+option go_package = "github.com/sololite/proto/file-upload-service";
+
+// 파일 업로드 서비스
+service FileUploadService {
+  // 파일 업로드
+  rpc UploadFile(UploadFileRequest) returns (UploadFileResponse);
+  
+  // 파일 정보 조회
+  rpc GetFile(GetFileRequest) returns (GetFileResponse);
+  
+  // 파일 목록 조회
+  rpc GetFiles(GetFilesRequest) returns (GetFilesResponse);
+  
+  // 파일 정보 수정
+  rpc UpdateFile(UpdateFileRequest) returns (UpdateFileResponse);
+  
+  // 파일 삭제
+  rpc DeleteFile(DeleteFileRequest) returns (DeleteFileResponse);
+  
+  // 파일 다운로드 URL 생성
+  rpc GetDownloadUrl(GetDownloadUrlRequest) returns (GetDownloadUrlResponse);
+  
+  // 파일 통계 조회
+  rpc GetFileStatistics(GetFileStatisticsRequest) returns (GetFileStatisticsResponse);
+  
+  // 파일 접근 로그 조회
+  rpc GetFileAccessLogs(GetFileAccessLogsRequest) returns (GetFileAccessLogsResponse);
+}
+
+// 파일 타입 열거형
+enum FileType {
+  FILE_TYPE_UNSPECIFIED = 0;
+  FILE_TYPE_IMAGE = 1;
+  FILE_TYPE_VIDEO = 2;
+  FILE_TYPE_DOCUMENT = 3;
+  FILE_TYPE_ARCHIVE = 4;
+  FILE_TYPE_AUDIO = 5;
+  FILE_TYPE_OTHER = 6;
+}
+
+// 파일 상태 열거형
+enum FileStatus {
+  FILE_STATUS_UNSPECIFIED = 0;
+  FILE_STATUS_UPLOADING = 1;
+  FILE_STATUS_COMPLETED = 2;
+  FILE_STATUS_FAILED = 3;
+  FILE_STATUS_DELETED = 4;
+}
+
+// 파일 메타데이터
+message FileMetadata {
+  string id = 1;
+  string original_name = 2;
+  string stored_name = 3;
+  string extension = 4;
+  string mime_type = 5;
+  int64 size = 6;
+  FileType file_type = 7;
+  string file_path = 8;
+  string file_url = 9;
+  string hash = 10;
+  string uploaded_by = 11;
+  FileStatus status = 12;
+  string description = 13;
+  repeated string tags = 14;
+  map<string, string> metadata = 15;
+  string expires_at = 16;
+  int32 download_count = 17;
+  string last_accessed_at = 18;
+  string created_at = 19;
+  string updated_at = 20;
+}
+
+// 파일 접근 로그
+message FileAccessLog {
+  string id = 1;
+  string file_id = 2;
+  string user_id = 3;
+  string user_name = 4;
+  string action = 5;
+  string ip_address = 6;
+  string user_agent = 7;
+  map<string, string> request_headers = 8;
+  int32 status_code = 9;
+  int32 response_time = 10;
+  string error_message = 11;
+  map<string, string> metadata = 12;
+  string created_at = 13;
+}
+
+// 파일 업로드 요청
+message UploadFileRequest {
+  string original_name = 1;
+  string mime_type = 2;
+  int64 size = 3;
+  bytes file_data = 4;
+  string description = 5;
+  repeated string tags = 6;
+  string uploaded_by = 7;
+  string expires_at = 8;
+  map<string, string> metadata = 9;
+}
+
+// 파일 업로드 응답
+message UploadFileResponse {
+  bool success = 1;
+  string message = 2;
+  FileMetadata file = 3;
+}
+
+// 파일 조회 요청
+message GetFileRequest {
+  string file_id = 1;
+}
+
+// 파일 조회 응답
+message GetFileResponse {
+  bool success = 1;
+  string message = 2;
+  FileMetadata file = 3;
+}
+
+// 파일 목록 조회 요청
+message GetFilesRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  FileType file_type = 3;
+  FileStatus status = 4;
+  string uploaded_by = 5;
+  string search = 6;
+  string sort_by = 7;
+  string sort_order = 8;
+}
+
+// 파일 목록 조회 응답
+message GetFilesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated FileMetadata files = 3;
+  int32 total = 4;
+  int32 page = 5;
+  int32 limit = 6;
+  int32 total_pages = 7;
+}
+
+// 파일 수정 요청
+message UpdateFileRequest {
+  string file_id = 1;
+  string description = 2;
+  repeated string tags = 3;
+  string expires_at = 4;
+  map<string, string> metadata = 5;
+}
+
+// 파일 수정 응답
+message UpdateFileResponse {
+  bool success = 1;
+  string message = 2;
+  FileMetadata file = 3;
+}
+
+// 파일 삭제 요청
+message DeleteFileRequest {
+  string file_id = 1;
+}
+
+// 파일 삭제 응답
+message DeleteFileResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// 다운로드 URL 요청
+message GetDownloadUrlRequest {
+  string file_id = 1;
+  int32 expires_in = 2; // 초 단위
+}
+
+// 다운로드 URL 응답
+message GetDownloadUrlResponse {
+  bool success = 1;
+  string message = 2;
+  string download_url = 3;
+  string expires_at = 4;
+}
+
+// 파일 통계 조회 요청
+message GetFileStatisticsRequest {
+  string user_id = 1; // 선택적: 특정 사용자 통계
+}
+
+// 파일 통계 조회 응답
+message GetFileStatisticsResponse {
+  bool success = 1;
+  string message = 2;
+  int32 total_files = 3;
+  int64 total_size = 4;
+  map<string, int32> files_by_type = 5;
+  map<string, int32> files_by_status = 6;
+  int32 recent_uploads = 7;
+}
+
+// 파일 접근 로그 조회 요청
+message GetFileAccessLogsRequest {
+  string file_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+// 파일 접근 로그 조회 응답
+message GetFileAccessLogsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated FileAccessLog logs = 3;
+  int32 total = 4;
+  int32 page = 5;
+  int32 limit = 6;
+  int32 total_pages = 7;
+}

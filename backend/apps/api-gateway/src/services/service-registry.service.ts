@@ -90,6 +90,16 @@ export class ServiceRegistryService {
       lastCheck: new Date(),
     });
 
+    // File Upload Service
+    this.services.set('api-file-upload', {
+      name: 'api-file-upload',
+      url: this.configService.get('FILE_UPLOAD_SERVICE_URL', 'http://localhost:3008'),
+      port: this.configService.get('FILE_UPLOAD_SERVICE_PORT', 3008),
+      healthCheck: '/health',
+      status: 'unknown',
+      lastCheck: new Date(),
+    });
+
     this.logger.debug(
       'Service registry initialized with services:',
       Array.from(this.services.keys()),
@@ -98,6 +108,14 @@ export class ServiceRegistryService {
 
   getService(serviceName: string): ServiceConfig | undefined {
     return this.services.get(serviceName);
+  }
+
+  async getServiceUrl(serviceName: string): Promise<string> {
+    const service = this.services.get(serviceName);
+    if (!service) {
+      throw new Error(`Service ${serviceName} not found`);
+    }
+    return service.url;
   }
 
   getAllServices(): ServiceConfig[] {
