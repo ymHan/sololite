@@ -23,7 +23,7 @@ import { Role } from './role.entity';
  * permission.name = '사용자 생성';
  * ```
  */
-@Entity('permissions')
+@Entity('permissions', { schema: 'auth' })
 export class Permission extends BaseEntity {
     /**
      * 권한 코드

@@ -23,7 +23,7 @@ export enum StreamType {
   VOD = 'vod',
 }
 
-@Entity('media_streams')
+@Entity('media_streams', { schema: 'media' })
 @Index(['cameraId'])
 @Index(['routeId'])
 @Index(['status'])

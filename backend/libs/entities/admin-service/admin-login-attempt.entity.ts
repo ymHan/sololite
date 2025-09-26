@@ -43,7 +43,7 @@ export enum LoginResult {
  * @Entity admin_login_attempts
  * @extends BaseEntity
  */
-@Entity('admin_login_attempts')
+@Entity('admin_login_attempts', { schema: 'security' })
 export class AdminLoginAttempt extends BaseEntity {
     /** 관리자 ID */
     @Column({ name: 'admin_id', type: 'uuid', nullable: true })

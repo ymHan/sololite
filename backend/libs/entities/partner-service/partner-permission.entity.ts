@@ -18,7 +18,7 @@ import { Partner } from './partner.entity';
  * - 권한 키 기반으로 허용/차단 여부를 설정
  * - 파트너별 권한 키는 유일해야 함
  */
-@Entity('partner_permissions')
+@Entity('partner_permissions', { schema: 'partner' })
 @Index(['partner_id']) // 파트너별 권한 조회 최적화
 @Index(['permission_key']) // 권한 키별 조회 최적화
 @Index(['is_granted']) // 권한 부여 여부 조회 최적화

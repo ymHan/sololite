@@ -41,7 +41,7 @@ export enum NetIfType {
  * netIf.isPrimary = true;
  * ```
  */
-@Entity('network_interfaces')
+@Entity('network_interfaces', { schema: 'camera' })
 export class NetworkInterface extends BaseEntity {
     /**
      * 디바이스 ID

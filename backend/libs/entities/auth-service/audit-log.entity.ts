@@ -23,7 +23,7 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
  * auditLog.targetId = 'user-123';
  * ```
  */
-@Entity('audit_logs')
+@Entity('audit_logs', { schema: 'audit' })
 export class AuditLog extends BaseEntity {
 
   /**

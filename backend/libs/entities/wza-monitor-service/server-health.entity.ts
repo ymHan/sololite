@@ -8,7 +8,7 @@ import {
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 import { ServerStatus } from './wowza-server.entity';
 
-@Entity('server_health')
+@Entity('server_health', { schema: 'monitoring' })
 @Index(['serverId'])
 @Index(['status'])
 @Index(['lastCheck'])

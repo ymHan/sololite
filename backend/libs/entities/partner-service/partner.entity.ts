@@ -15,7 +15,7 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
  * @Entity partners
  * @extends BaseEntity
  */
-@Entity('partners')
+@Entity('partners', { schema: 'partner' })
 @Index(['apiKey'])
 @Index(['isActive'])
 export class Partner extends BaseEntity {

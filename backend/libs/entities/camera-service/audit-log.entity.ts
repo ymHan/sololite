@@ -18,7 +18,7 @@ export enum AuditAction {
   HEALTH_CHECK = 'health_check',
 }
 
-@Entity('audit_logs')
+@Entity('audit_logs', { schema: 'audit' })
 export class AuditLog extends BaseEntity {
     @Column({ name: 'entity_type' })
     entityType: string; // 'device', 'model', 'firmware', etc.

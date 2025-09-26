@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ApiKeyModule } from '@libs/shared';
-import { SagaModule } from '@libs/saga';
+import { SagaModule, SagaOrchestrator } from '@libs/saga';
 import { GrpcServerModule } from '@libs/grpc';
 import { MediaRouterDatabaseModule } from '@libs/database/media-router-database.module';
 
@@ -30,7 +30,7 @@ import { MediaRouterSagaService } from '../services/media-router-saga.service';
     HealthController,
     MediaRouterGrpcController,
   ],
-  providers: [MediaRouterService, StreamService, MediaRouterSagaService],
+  providers: [MediaRouterService, StreamService, MediaRouterSagaService, SagaOrchestrator],
   exports: [MediaRouterService, StreamService, MediaRouterSagaService],
 })
 export class AppModule {}

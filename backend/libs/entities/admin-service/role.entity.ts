@@ -20,7 +20,7 @@ import { Admin } from './admin.entity';
  * @Entity roles
  * @extends BaseEntity
  */
-@Entity('roles')
+@Entity('roles', { schema: 'admin' })
 export class Role extends BaseEntity {
     /** 역할 코드 */
     @Column({ type: 'varchar', length: 64, unique: true })

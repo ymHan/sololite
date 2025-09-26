@@ -55,11 +55,11 @@ import {
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
-        host: configService.get('DB_WRITE_HOST'),
+        host: configService.get('DB_WRITE_HOST', 'localhost'),
         port: parseInt(configService.get('DB_WRITE_PORT', '5432'), 10),
-        username: configService.get('DB_USERNAME'),
-        password: configService.get('DB_PASSWORD'),
-        database: configService.get('CAMERA_DB_NAME'),
+        username: configService.get('DB_USERNAME', 'postgres'),
+        password: configService.get('DB_PASSWORD', ''),
+        database: configService.get('CAMERA_DB_NAME', 'sololite'),
         entities: [
           Model,
           Device,
@@ -78,7 +78,7 @@ import {
           PartnerUsage,
           PartnerAuditLog,
         ],
-        synchronize: false,
+        synchronize: true, // 임시로 테이블 자동 생성 활성화
         logging: configService.get('NODE_ENV') === 'development',
         ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
       }),
@@ -89,11 +89,11 @@ import {
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
-        host: configService.get('DB_READ_HOST') || configService.get('DB_WRITE_HOST'),
+        host: configService.get('DB_READ_HOST') || configService.get('DB_WRITE_HOST', 'localhost'),
         port: parseInt(configService.get('DB_READ_PORT', '6432'), 10) || parseInt(configService.get('DB_WRITE_PORT', '5432'), 10),
-        username: configService.get('DB_READ_USERNAME') || configService.get('DB_USERNAME'),
-        password: configService.get('DB_READ_PASSWORD') || configService.get('DB_PASSWORD'),
-        database: configService.get('CAMERA_DB_NAME'),
+        username: configService.get('DB_READ_USERNAME') || configService.get('DB_USERNAME', 'postgres'),
+        password: configService.get('DB_READ_PASSWORD') || configService.get('DB_PASSWORD', ''),
+        database: configService.get('CAMERA_DB_NAME', 'sololite'),
         entities: [
           Model,
           Device,
@@ -112,7 +112,7 @@ import {
           PartnerUsage,
           PartnerAuditLog,
         ],
-        synchronize: false, // 읽기 전용이므로 동기화 비활성화
+        synchronize: true, // 임시로 테이블 자동 생성 활성화 // 읽기 전용이므로 동기화 비활성화
         logging: false,
         ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
       }),

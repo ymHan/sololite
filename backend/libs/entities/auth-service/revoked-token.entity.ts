@@ -25,7 +25,7 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
  * revokedToken.expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
  * ```
  */
-@Entity('revoked_tokens')
+@Entity('revoked_tokens', { schema: 'security' })
 export class RevokedToken extends BaseEntity {
   /**
    * JWT ID

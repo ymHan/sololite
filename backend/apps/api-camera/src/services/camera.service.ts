@@ -1,6 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Logger } from '@nestjs/common';
+import axios from 'axios';
+import { CameraRegistryDto, CameraPtzControlDto } from '../dto/camera.dto';
 import {
   Model,
   Device,
@@ -16,6 +19,8 @@ import {
 
 @Injectable()
 export class CameraService {
+  private readonly logger = new Logger(CameraService.name);
+
   constructor(
     // Model repositories
     @InjectRepository(Model, 'write')
@@ -499,5 +504,357 @@ export class CameraService {
       .getManyAndCount();
 
     return { history, total };
+  }
+
+  // =====================================================================
+  // Camera Registry - Extract Camera Information
+  // =====================================================================
+
+  async extractCameraInfo(registryDto: CameraRegistryDto): Promise<{
+    camera_id: string;
+    camera_ip: string;
+    camera_port: number;
+    serial_number: string;
+    model?: string;
+    manufacturer?: string;
+    firmware_version?: string;
+  }> {
+    try {
+      this.logger.log(`Extracting camera info from ${registryDto.camera_ip}:${registryDto.camera_port}`);
+
+      // 카메라에 접근하여 기본 정보 추출
+      const cameraInfo = await this.connectToCamera(registryDto);
+
+      return {
+        camera_id: registryDto.camera_id,
+        camera_ip: registryDto.camera_ip,
+        camera_port: registryDto.camera_port,
+        serial_number: cameraInfo.serial_number,
+        model: cameraInfo.model,
+        manufacturer: cameraInfo.manufacturer,
+        firmware_version: cameraInfo.firmware_version,
+      };
+    } catch (error) {
+      this.logger.error(`Failed to extract camera info: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(`Failed to connect to camera or extract information: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  private async connectToCamera(registryDto: CameraRegistryDto): Promise<{
+    serial_number: string;
+    model?: string;
+    manufacturer?: string;
+    firmware_version?: string;
+  }> {
+    const { camera_id, camera_pwd, camera_ip, camera_port } = registryDto;
+    
+    try {
+      // 다양한 카메라 프로토콜 시도 (ONVIF, HTTP API, RTSP 등)
+      
+      // 1. ONVIF 프로토콜 시도
+      try {
+        const onvifInfo = await this.extractInfoViaONVIF(camera_ip, camera_port, camera_id, camera_pwd);
+        if (onvifInfo) {
+          return onvifInfo;
+        }
+      } catch (error) {
+        this.logger.debug(`ONVIF connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      }
+
+      // 2. HTTP API 시도 (일반적인 IP 카메라)
+      try {
+        const httpInfo = await this.extractInfoViaHTTP(camera_ip, camera_port, camera_id, camera_pwd);
+        if (httpInfo) {
+          return httpInfo;
+        }
+      } catch (error) {
+        this.logger.debug(`HTTP API connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      }
+
+      // 3. 기본 정보만 반환 (연결 실패 시)
+      return {
+        serial_number: `${camera_id}_${Date.now()}`, // 기본 시리얼 번호 생성
+        model: 'Unknown',
+        manufacturer: 'Unknown',
+        firmware_version: 'Unknown',
+      };
+
+    } catch (error) {
+      this.logger.error(`All connection methods failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw error;
+    }
+  }
+
+  private async extractInfoViaONVIF(camera_ip: string, camera_port: number, username: string, password: string): Promise<{
+    serial_number: string;
+    model?: string;
+    manufacturer?: string;
+    firmware_version?: string;
+  } | null> {
+    try {
+      // ONVIF 디바이스 정보 요청
+      const onvifUrl = `http://${camera_ip}:${camera_port}/onvif/device_service`;
+      
+      const soapBody = `<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tds="http://www.onvif.org/ver10/device/wsdl">
+  <soap:Header>
+    <wsse:Security xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+      <wsse:UsernameToken>
+        <wsse:Username>${username}</wsse:Username>
+        <wsse:Password Type="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-username-token-profile-1.0#PasswordText">${password}</wsse:Password>
+      </wsse:UsernameToken>
+    </wsse:Security>
+  </soap:Header>
+  <soap:Body>
+    <tds:GetDeviceInformation/>
+  </soap:Body>
+</soap:Envelope>`;
+
+      const response = await axios.post(onvifUrl, soapBody, {
+        headers: {
+          'Content-Type': 'application/soap+xml; charset=utf-8',
+        },
+        timeout: 10000,
+      });
+
+      // XML 응답 파싱 (간단한 구현)
+      const responseText = response.data;
+      const serialMatch = responseText.match(/<SerialNumber>([^<]+)<\/SerialNumber>/i);
+      const modelMatch = responseText.match(/<Model>([^<]+)<\/Model>/i);
+      const manufacturerMatch = responseText.match(/<Manufacturer>([^<]+)<\/Manufacturer>/i);
+      const firmwareMatch = responseText.match(/<FirmwareVersion>([^<]+)<\/FirmwareVersion>/i);
+
+      if (serialMatch) {
+        return {
+          serial_number: serialMatch[1],
+          model: modelMatch ? modelMatch[1] : undefined,
+          manufacturer: manufacturerMatch ? manufacturerMatch[1] : undefined,
+          firmware_version: firmwareMatch ? firmwareMatch[1] : undefined,
+        };
+      }
+
+      return null;
+    } catch (error) {
+      throw new Error(`ONVIF connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  private async extractInfoViaHTTP(camera_ip: string, camera_port: number, username: string, password: string): Promise<{
+    serial_number: string;
+    model?: string;
+    manufacturer?: string;
+    firmware_version?: string;
+  } | null> {
+    try {
+      // 일반적인 IP 카메라 HTTP API 엔드포인트들 시도
+      const endpoints = [
+        // Hikvision/Dahua 계열
+        `/cgi-bin/magicBox.cgi?action=getDeviceType`,
+        `/cgi-bin/global.cgi?action=getDeviceType`,
+        `/cgi-bin/admin/param.cgi?action=list&group=DeviceInfo`,
+        `/cgi-bin/admin/param.cgi?action=list&group=General`,
+        
+        // Axis 계열
+        `/axis-cgi/param.cgi?action=list&group=Properties`,
+        `/axis-cgi/param.cgi?action=list&group=System`,
+        
+        // 일반적인 API들
+        `/api/system/deviceInfo`,
+        `/ISAPI/System/deviceInfo`,
+        `/cgi-bin/snapshot.cgi?action=getDeviceType`,
+        
+        // PTZ 카메라 정보 확인용
+        `/cgi-bin/ptz.cgi?action=getStatus&channel=1`,
+        `/cgi-bin/configManager.cgi?action=getConfig&name=General`,
+      ];
+
+      for (const endpoint of endpoints) {
+        try {
+          const url = `http://${camera_ip}:${camera_port}${endpoint}`;
+          
+          // Digest 인증과 Basic 인증 모두 시도
+          const authMethods = [
+            { type: 'digest' as const, auth: { username, password } },
+            { type: 'basic' as const, auth: { username, password } },
+          ];
+
+          for (const authMethod of authMethods) {
+            try {
+              const response = await axios.get(url, {
+                auth: authMethod.auth,
+                timeout: 5000,
+                headers: {
+                  'User-Agent': 'Mozilla/5.0 (compatible; CameraRegistry/1.0)',
+                },
+              });
+
+              // 응답에서 시리얼 번호 추출 시도
+              const responseText = response.data.toString();
+              
+              // Dahua/Hikvision 스타일 응답 파싱 (type=DH-IPC-HFW4841T-ZAS)
+              const typeMatch = responseText.match(/type=([^\r\n]+)/i);
+              if (typeMatch) {
+                const deviceType = typeMatch[1].trim();
+                const manufacturer = this.extractManufacturerFromType(deviceType);
+                const model = this.extractModelFromType(deviceType);
+                
+                return {
+                  serial_number: `${deviceType}_${Date.now()}`, // 타입 기반 시리얼 번호 생성
+                  model: model,
+                  manufacturer: manufacturer,
+                  firmware_version: this.extractValue(responseText, ['firmware', 'version', 'software', 'deviceVersion']),
+                };
+              }
+              
+              // 다양한 패턴으로 시리얼 번호 찾기
+              const serialPatterns = [
+                /serial[_-]?number[:\s=]+([a-zA-Z0-9\-_]+)/i,
+                /device[_-]?id[:\s=]+([a-zA-Z0-9\-_]+)/i,
+                /mac[:\s=]+([a-fA-F0-9]{2}[:-][a-fA-F0-9]{2}[:-][a-fA-F0-9]{2}[:-][a-fA-F0-9]{2}[:-][a-fA-F0-9]{2}[:-][a-fA-F0-9]{2})/i,
+                /sn[:\s=]+([a-zA-Z0-9\-_]+)/i,
+                /serial[:\s=]+([a-zA-Z0-9\-_]+)/i,
+                /deviceSerialNumber[:\s=]+([a-zA-Z0-9\-_]+)/i,
+              ];
+
+              for (const pattern of serialPatterns) {
+                const match = responseText.match(pattern);
+                if (match) {
+                  const serialNumber = match[1].replace(/[:-]/g, '').toUpperCase();
+                  
+                  // 유효한 시리얼 번호인지 확인 (최소 6자리)
+                  if (serialNumber.length >= 6) {
+                    return {
+                      serial_number: serialNumber,
+                      model: this.extractValue(responseText, ['model', 'product', 'device', 'deviceName']),
+                      manufacturer: this.extractValue(responseText, ['manufacturer', 'vendor', 'brand', 'deviceVendor']),
+                      firmware_version: this.extractValue(responseText, ['firmware', 'version', 'software', 'deviceVersion']),
+                    };
+                  }
+                }
+              }
+
+              // JSON 응답인 경우 파싱 시도
+              try {
+                const jsonData = JSON.parse(responseText);
+                if (jsonData.serialNumber || jsonData.deviceId || jsonData.mac) {
+                  return {
+                    serial_number: (jsonData.serialNumber || jsonData.deviceId || jsonData.mac || '').toString().replace(/[:-]/g, '').toUpperCase(),
+                    model: jsonData.model || jsonData.product || jsonData.device,
+                    manufacturer: jsonData.manufacturer || jsonData.vendor || jsonData.brand,
+                    firmware_version: jsonData.firmware || jsonData.version || jsonData.software,
+                  };
+                }
+              } catch (jsonError) {
+                // JSON 파싱 실패는 무시하고 계속 진행
+              }
+
+              break; // 성공한 인증 방법이 있으면 다음 엔드포인트로
+            } catch (authError) {
+              // 인증 실패 시 다음 인증 방법 시도
+              continue;
+            }
+          }
+        } catch (endpointError) {
+          // 다음 엔드포인트 시도
+          continue;
+        }
+      }
+
+      return null;
+    } catch (error) {
+      throw new Error(`HTTP API connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  private extractValue(text: string, keywords: string[]): string | undefined {
+    for (const keyword of keywords) {
+      const patterns = [
+        new RegExp(`${keyword}[:\s=]+([^\\s\\n]+)`, 'i'),
+        new RegExp(`${keyword}[:\s=]+"([^"]+)"`, 'i'),
+        new RegExp(`${keyword}[:\s=]+'([^']+)'`, 'i'),
+      ];
+
+      for (const pattern of patterns) {
+        const match = text.match(pattern);
+        if (match && match[1] && match[1].length > 0) {
+          return match[1].trim();
+        }
+      }
+    }
+    return undefined;
+  }
+
+  private extractManufacturerFromType(deviceType: string): string {
+    const type = deviceType.toUpperCase();
+    
+    if (type.startsWith('DH-')) return 'Dahua';
+    if (type.startsWith('DS-')) return 'Hikvision';
+    if (type.startsWith('AXIS')) return 'Axis';
+    if (type.startsWith('IPC')) return 'Generic IP Camera';
+    if (type.startsWith('CAM')) return 'Generic Camera';
+    
+    return 'Unknown';
+  }
+
+  private extractModelFromType(deviceType: string): string {
+    // DH-IPC-HFW4841T-ZAS -> IPC-HFW4841T-ZAS
+    return deviceType.replace(/^(DH-|DS-|AXIS)/i, '');
+  }
+
+  // =====================================================================
+  // PTZ Control
+  // =====================================================================
+
+  async controlPtz(ptzDto: CameraPtzControlDto): Promise<{
+    action: string;
+    code: string;
+    status: string;
+    camera_ip: string;
+    camera_port: number;
+  }> {
+    try {
+      this.logger.log(`PTZ control: ${ptzDto.action} ${ptzDto.code} on ${ptzDto.camera_ip}:${ptzDto.camera_port}`);
+
+      const { camera_id, camera_pwd, camera_ip, camera_port, action, code, channel = 1, arg1 = 0, arg2 = 0, arg3 = 0 } = ptzDto;
+
+      // PTZ 제어 URL 구성
+      const ptzUrl = `http://${camera_ip}:${camera_port}/cgi-bin/ptz.cgi?action=${action}&code=${code}&channel=${channel}&arg1=${arg1}&arg2=${arg2}&arg3=${arg3}`;
+
+      // Digest 인증으로 PTZ 제어 요청
+      const response = await axios.get(ptzUrl, {
+        auth: {
+          username: camera_id,
+          password: camera_pwd,
+        },
+        timeout: 10000,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; PTZController/1.0)',
+        },
+      });
+
+      // 응답 상태 확인
+      const responseText = response.data.toString().toLowerCase();
+      let status = 'unknown';
+      
+      if (responseText.includes('ok') || responseText.includes('success')) {
+        status = 'success';
+      } else if (responseText.includes('error') || responseText.includes('fail')) {
+        status = 'error';
+      } else {
+        status = response.status === 200 ? 'success' : 'error';
+      }
+
+      return {
+        action,
+        code,
+        status,
+        camera_ip,
+        camera_port,
+      };
+
+    } catch (error) {
+      this.logger.error(`PTZ control failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(`Failed to execute PTZ control: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
   }
 }

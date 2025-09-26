@@ -134,3 +134,84 @@ export class ListCamerasDto {
   @IsString()
   sortOrder?: 'asc' | 'desc' = 'desc';
 }
+
+export class CameraRegistryDto {
+  @IsString()
+  camera_id: string;
+
+  @IsString()
+  camera_pwd: string;
+
+  @IsIP()
+  camera_ip: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  camera_port: number;
+}
+
+export class CameraRegistryResponseDto {
+  success: boolean;
+  message: string;
+  data: {
+    camera_id: string;
+    camera_ip: string;
+    camera_port: number;
+    serial_number: string;
+    model?: string;
+    manufacturer?: string;
+    firmware_version?: string;
+  } | null;
+}
+
+export class CameraPtzControlDto {
+  @IsString()
+  camera_id: string;
+
+  @IsString()
+  camera_pwd: string;
+
+  @IsIP()
+  camera_ip: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  camera_port: number;
+
+  @IsString()
+  action: string; // start, stop
+
+  @IsString()
+  code: string; // ZoomTele, ZoomWide, TiltUp, TiltDown, PanLeft, PanRight, etc.
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  channel?: number = 1;
+
+  @IsOptional()
+  @IsInt()
+  arg1?: number = 0;
+
+  @IsOptional()
+  @IsInt()
+  arg2?: number = 0;
+
+  @IsOptional()
+  @IsInt()
+  arg3?: number = 0;
+}
+
+export class CameraPtzResponseDto {
+  success: boolean;
+  message: string;
+  data: {
+    action: string;
+    code: string;
+    status: string;
+    camera_ip: string;
+    camera_port: number;
+  } | null;
+}

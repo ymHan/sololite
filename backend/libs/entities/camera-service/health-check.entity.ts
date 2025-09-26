@@ -38,7 +38,7 @@ export enum HealthCheckType {
  * @Entity health_checks
  * @extends BaseEntity
  */
-@Entity('health_checks')
+@Entity('health_checks', { schema: 'monitoring' })
 export class HealthCheck extends BaseEntity {
     /** 디바이스 ID */
     @Column({ name: 'device_id' })

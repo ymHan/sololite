@@ -23,7 +23,7 @@ export enum RouteType {
   RTSP = 'rtsp',
 }
 
-@Entity('media_routes')
+@Entity('media_routes', { schema: 'routing' })
 @Index(['sourceCameraId'])
 @Index(['status'])
 @Index(['type'])

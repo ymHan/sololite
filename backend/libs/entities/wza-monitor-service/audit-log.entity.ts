@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn } from 'typeorm';
 
-@Entity('audit_logs')
+@Entity('audit_logs', { schema: 'audit' })
 export class AuditLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;

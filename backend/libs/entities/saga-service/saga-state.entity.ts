@@ -5,7 +5,7 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 
-@Entity('saga_states')
+@Entity('saga_states', { schema: 'saga' })
 @Index(['sagaId'], { unique: true })
 @Index(['status'])
 @Index(['createdAt'])

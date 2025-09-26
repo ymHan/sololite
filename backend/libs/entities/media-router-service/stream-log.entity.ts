@@ -14,7 +14,7 @@ export enum LogLevel {
   DEBUG = 'debug',
 }
 
-@Entity('stream_logs')
+@Entity('stream_logs', { schema: 'monitoring' })
 @Index(['streamId'])
 @Index(['level'])
 @Index(['timestamp'])

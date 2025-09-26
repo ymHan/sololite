@@ -20,7 +20,7 @@ export enum MetricType {
   BITRATE = 'bitrate',
 }
 
-@Entity('metrics')
+@Entity('metrics', { schema: 'monitoring' })
 @Index(['serverId'])
 @Index(['streamId'])
 @Index(['type'])

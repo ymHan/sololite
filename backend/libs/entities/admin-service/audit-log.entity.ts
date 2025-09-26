@@ -13,7 +13,7 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
  * - 보안 및 컴플라이언스 지원
  * - 변경 이력 관리
  */
-@Entity('admin_audit_logs')
+@Entity('admin_audit_logs', { schema: 'audit' })
 @Index(['userId', 'action'])
 @Index(['resourceType', 'resourceId'])
 @Index(['createdAt'])

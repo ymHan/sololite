@@ -45,7 +45,7 @@ export enum StreamRole {
  * profile.bitrateKbps = 4000;
  * ```
  */
-@Entity('stream_profiles')
+@Entity('stream_profiles', { schema: 'camera' })
 export class StreamProfile extends BaseEntity {
     /**
      * 디바이스 ID

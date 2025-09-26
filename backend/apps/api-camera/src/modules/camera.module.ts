@@ -17,7 +17,6 @@ import {
 } from '@libs/entities/camera-service';
 import { CameraDatabaseModule } from '@libs/database';
 import { GrpcModule, GrpcServerModule } from '@libs/grpc';
-import { SagaModule } from '@libs/saga';
 import { ApiKeyModule } from '@libs/shared';
 
 @Module({
@@ -26,7 +25,6 @@ import { ApiKeyModule } from '@libs/shared';
       isGlobal: true,
     }),
     CameraDatabaseModule,
-    SagaModule,
     GrpcModule,
     GrpcServerModule,
     ApiKeyModule,

@@ -16,7 +16,7 @@ import { Partner } from './partner.entity';
  * - 변경 전후 값, 수행자, IP 주소 등을 기록
  * - 보안 및 규정 준수를 위한 필수 로그
  */
-@Entity('partner_audit_logs')
+@Entity('partner_audit_logs', { schema: 'audit' })
 @Index(['partner_id']) // 파트너별 감사 로그 조회 최적화
 @Index(['action']) // 작업 유형별 감사 로그 조회 최적화
 @Index(['actor_id']) // 수행자별 감사 로그 조회 최적화

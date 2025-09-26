@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { WzaMonitorDatabaseModule } from '@libs/database/wza-monitor-database.module';
-import { SagaModule } from '@libs/saga';
 import { GrpcModule } from '@libs/grpc';
 import { GrpcServerModule } from '@libs/grpc/server';
 import { ConfigModule } from '@nestjs/config';
@@ -29,7 +28,6 @@ import {
       [WowzaServer, Stream, Metric, Alert, ServerHealth, StreamHealth, MonitoringConfig],
       'read',
     ),
-    SagaModule,
     GrpcModule,
     GrpcServerModule,
   ],

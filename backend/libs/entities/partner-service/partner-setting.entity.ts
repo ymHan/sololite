@@ -18,7 +18,7 @@ import { Partner } from './partner.entity';
  * - JSON 형태로 유연한 데이터 저장 지원
  * - 파트너별 설정 키는 유일해야 함
  */
-@Entity('partner_settings')
+@Entity('partner_settings', { schema: 'partner' })
 @Index(['partner_id']) // 파트너별 설정 조회 최적화
 @Index(['setting_key']) // 설정 키별 조회 최적화
 @Index(['deletedAt']) // soft delete 조회 최적화

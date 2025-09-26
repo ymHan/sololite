@@ -38,7 +38,7 @@ export enum DeviceStatus {
  * camera.status = DeviceStatus.ACTIVE;
  * ```
  */
-@Entity('cameras')
+@Entity('cameras', { schema: 'auth' })
 export class Camera extends BaseEntity {
     /**
      * 파트너 ID

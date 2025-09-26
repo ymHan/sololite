@@ -39,7 +39,7 @@ export enum CredentialStatus {
  * credential.activeFrom = new Date();
  * ```
  */
-@Entity('camera_credentials')
+@Entity('camera_credentials', { schema: 'auth' })
 export class CameraCredential extends BaseEntity {
     /**
      * 카메라 ID

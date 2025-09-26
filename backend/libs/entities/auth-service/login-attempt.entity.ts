@@ -27,7 +27,7 @@ import { User } from './user.entity';
  * attempt.failureReason = 'Invalid password';
  * ```
  */
-@Entity('login_attempts')
+@Entity('login_attempts', { schema: 'security' })
 @Index(['userId'], { where: 'deletedAt IS NULL' })
 @Index(['email'], { where: 'deletedAt IS NULL' })
 @Index(['ipAddress'], { where: 'deletedAt IS NULL' })

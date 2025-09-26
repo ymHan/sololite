@@ -7,13 +7,11 @@ import {
   PartnerUsageEntity,
   PartnerAuditLogEntity,
 } from '@libs/entities/partner-service';
-import { SagaModule } from '@libs/saga';
 import { PartnerService } from '../services/partner.service';
 import { PartnerController } from '../controllers/partner.controller';
 
 @Module({
   imports: [
-    SagaModule,
     TypeOrmModule.forFeature(
       [
         PartnerEntity,

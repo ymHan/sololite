@@ -42,7 +42,7 @@ export enum OwnerType {
  * apiKey.expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
  * ```
  */
-@Entity('api_keys')
+@Entity('api_keys', { schema: 'security' })
 @Index(['ownerType', 'ownerId'])
 @Index(['isActive'])
 @Index(['expiresAt'])

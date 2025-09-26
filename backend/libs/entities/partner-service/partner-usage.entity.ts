@@ -18,7 +18,7 @@ import { Partner } from './partner.entity';
  * - 비디오 수, 스토리지 사용량, API 호출 수 등을 집계
  * - 파트너별 월별 사용량은 유일해야 함
  */
-@Entity('partner_usage')
+@Entity('partner_usage', { schema: 'partner' })
 @Index(['partner_id']) // 파트너별 사용량 조회 최적화
 @Index(['month']) // 월별 사용량 조회 최적화
 @Index(['partner_id', 'month']) // 파트너별 월별 사용량 조회 최적화

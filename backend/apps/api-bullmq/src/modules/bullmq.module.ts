@@ -14,7 +14,6 @@ import {
 } from '@libs/entities/bullmq-service';
 import { BullMQDatabaseModule } from '@libs/database';
 import { GrpcModule, GrpcServerModule } from '@libs/grpc';
-import { SagaModule } from '@libs/saga';
 
 @Module({
   imports: [
@@ -22,7 +21,6 @@ import { SagaModule } from '@libs/saga';
       isGlobal: true,
     }),
     BullMQDatabaseModule,
-    SagaModule,
     GrpcModule,
     GrpcServerModule,
     TypeOrmModule.forFeature(

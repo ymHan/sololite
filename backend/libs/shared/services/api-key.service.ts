@@ -133,10 +133,8 @@ export class ApiKeyService {
     } catch (error) {
       console.error('API key validation error:', error);
       console.error('Error details:', {
-        message: error.message,
-        stack: error.stack,
-        keyId,
-        keySecret: keySecret ? 'present' : 'missing'
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined,
       });
       return {
         isValid: false,
@@ -337,7 +335,7 @@ export class ApiKeyService {
 
         const [apiKeys, total] = await manager.findAndCount(ApiKey, {
           where: whereConditions,
-          order: { created_at: 'DESC' },
+          order: { createdAt: 'DESC' },
           take: options.limit || 50,
           skip: options.offset || 0,
         });

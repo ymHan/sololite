@@ -34,7 +34,7 @@ export enum IpAccessControlType {
  * ipControl.type = IpAccessControlType.WHITELIST;
  * ```
  */
-@Entity('ip_access_control')
+@Entity('ip_access_control', { schema: 'security' })
 @Index(['ipAddress'], { where: 'deletedAt IS NULL' })
 @Index(['ipRange'], { where: 'deletedAt IS NULL' })
 export class IpAccessControl extends BaseEntity {

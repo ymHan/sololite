@@ -7,7 +7,7 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 
-@Entity('route_metrics')
+@Entity('route_metrics', { schema: 'monitoring' })
 @Index(['routeId'])
 @Index(['timestamp'])
 export class RouteMetric extends BaseEntity {

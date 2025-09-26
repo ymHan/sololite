@@ -14,7 +14,7 @@ import { Admin } from './admin.entity';
  * @Entity security_policies
  * @extends BaseEntity
  */
-@Entity('security_policies')
+@Entity('security_policies', { schema: 'security' })
 export class SecurityPolicy extends BaseEntity {
     /** 정책 이름 */
     @Column({ type: 'varchar', length: 100, unique: true })

@@ -13,6 +13,7 @@ import {
 import { CameraService } from '../services/camera.service';
 import { Model, Device } from '@libs/entities/camera-service';
 import { Logger } from '@nestjs/common';
+import { CameraRegistryDto, CameraRegistryResponseDto, CameraPtzControlDto, CameraPtzResponseDto } from '../dto/camera.dto';
 
 @Controller('camera')
 export class CameraController {
@@ -32,6 +33,56 @@ export class CameraController {
       timestamp: new Date().toISOString(),
       service: 'camera-service',
     };
+  }
+
+  // =====================================================================
+  // Camera Registry
+  // =====================================================================
+
+  @Post('registry')
+  @HttpCode(HttpStatus.OK)
+  async registerCamera(@Body() registryDto: CameraRegistryDto): Promise<CameraRegistryResponseDto> {
+    try {
+      this.logger.log(`Registering camera: ${registryDto.camera_id} at ${registryDto.camera_ip}:${registryDto.camera_port}`);
+
+      const cameraInfo = await this.cameraService.extractCameraInfo(registryDto);
+
+      return {
+        success: true,
+        message: 'Camera information extracted successfully',
+        data: cameraInfo,
+      };
+    } catch (error) {
+      this.logger.error('Failed to register camera:', error);
+      return {
+        success: false,
+        message: (error as Error).message || 'Failed to extract camera information',
+        data: null,
+      };
+    }
+  }
+
+  @Post('ptz/control')
+  @HttpCode(HttpStatus.OK)
+  async controlPtz(@Body() ptzDto: CameraPtzControlDto): Promise<CameraPtzResponseDto> {
+    try {
+      this.logger.log(`PTZ control: ${ptzDto.action} ${ptzDto.code} on ${ptzDto.camera_ip}:${ptzDto.camera_port}`);
+
+      const ptzResult = await this.cameraService.controlPtz(ptzDto);
+
+      return {
+        success: true,
+        message: 'PTZ control command executed successfully',
+        data: ptzResult,
+      };
+    } catch (error) {
+      this.logger.error('Failed to control PTZ:', error);
+      return {
+        success: false,
+        message: (error as Error).message || 'Failed to execute PTZ control command',
+        data: null,
+      };
+    }
   }
 
   // =====================================================================

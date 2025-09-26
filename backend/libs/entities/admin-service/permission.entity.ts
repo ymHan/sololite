@@ -9,7 +9,7 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
 import { Role } from './role.entity';
 import { Admin } from './admin.entity';
 
-@Entity('permissions')
+@Entity('permissions', { schema: 'admin' })
 export class Permission extends BaseEntity {
     @Column({ type: 'varchar', length: 128, unique: true })
   code: string;

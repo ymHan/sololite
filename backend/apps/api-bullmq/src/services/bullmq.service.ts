@@ -11,7 +11,6 @@ import {
   ReservationStatus,
   JobType,
 } from '@libs/entities/bullmq-service';
-import { SagaOrchestrator } from '@libs/saga';
 import { Logger } from '@nestjs/common';
 
 @Injectable()
@@ -46,8 +45,6 @@ export class BullMQService {
     private readonly statisticsReadRepo: Repository<QueueStatistics>,
     @InjectRepository(JobMetadata, 'read')
     private readonly jobMetadataReadRepo: Repository<JobMetadata>,
-
-    private readonly sagaOrchestrator: SagaOrchestrator,
   ) {}
 
   // =====================================================================

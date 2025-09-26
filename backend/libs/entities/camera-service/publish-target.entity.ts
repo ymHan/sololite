@@ -33,7 +33,7 @@ export enum PublishProtocol {
  * @Entity publish_targets
  * @extends BaseEntity
  */
-@Entity('publish_targets')
+@Entity('publish_targets', { schema: 'camera' })
 export class PublishTarget extends BaseEntity {
     /** 디바이스 ID */
     @Column({ name: 'device_id' })

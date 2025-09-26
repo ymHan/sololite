@@ -15,7 +15,7 @@ export enum StreamStatus {
   BUFFERING = 'buffering',
 }
 
-@Entity('streams')
+@Entity('streams', { schema: 'streams' })
 @Index(['serverId'])
 @Index(['status'])
 @Index(['createdAt'])

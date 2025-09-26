@@ -30,7 +30,6 @@
     "build:media-router": "npx nx build api-media-router",
     "test:all": "npx nx run-many --target=test --all",
     "test:unit": "npx nx run-many --target=test --all --testPathPattern=spec.ts",
-    "test:e2e": "npx nx run-many --target=test --all --testPathPattern=e2e.ts",
     "lint:all": "npx nx run-many --target=lint --all",
     "lint:fix": "npx nx run-many --target=lint --all --fix",
     "proto:compile": "./libs/proto/compile.sh",

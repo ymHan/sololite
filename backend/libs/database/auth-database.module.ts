@@ -58,7 +58,7 @@ import {
           ],
           migrations: [__dirname + '/migrations/auth-service/*{.ts,.js}'],
           migrationsRun: false,
-          synchronize: false, // 데이터베이스 동기화 비활성화
+          synchronize: configService.get('NODE_ENV') !== 'production',
           logging: config.logging,
         };
       },

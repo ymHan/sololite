@@ -50,7 +50,7 @@ export enum CameraStatus {
  * device.longitude = 126.9780;
  * ```
  */
-@Entity('devices')
+@Entity('devices', { schema: 'camera' })
 @Index(['partnerId'])
 @Index(['status'])
 @Index(['cameraKey'])

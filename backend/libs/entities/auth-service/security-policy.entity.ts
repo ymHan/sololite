@@ -41,7 +41,7 @@ export enum SecurityPolicyType {
  * policy.config = { minLength: 8, requireSpecialChar: true };
  * ```
  */
-@Entity('security_policies')
+@Entity('security_policies', { schema: 'security' })
 @Index(['type'], { where: 'deletedAt IS NULL' })
 @Index(['isActive'], { where: 'deletedAt IS NULL' })
 export class SecurityPolicy extends BaseEntity {

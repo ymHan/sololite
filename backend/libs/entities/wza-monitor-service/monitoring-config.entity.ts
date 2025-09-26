@@ -7,7 +7,7 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 
-@Entity('monitoring_configs')
+@Entity('monitoring_configs', { schema: 'monitoring' })
 @Index(['serverId'])
 @Index(['createdAt'])
 export class MonitoringConfig extends BaseEntity {

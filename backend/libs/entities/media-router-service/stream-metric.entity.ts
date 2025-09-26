@@ -7,7 +7,7 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 
-@Entity('stream_metrics')
+@Entity('stream_metrics', { schema: 'monitoring' })
 @Index(['streamId'])
 @Index(['timestamp'])
 export class StreamMetric extends BaseEntity {

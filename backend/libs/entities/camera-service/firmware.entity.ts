@@ -17,7 +17,7 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
  * @Entity firmwares
  * @extends BaseEntity
  */
-@Entity('firmwares')
+@Entity('firmwares', { schema: 'camera' })
 export class Firmware extends BaseEntity {
     /** 모델 ID */
     @Column({ name: 'model_id' })

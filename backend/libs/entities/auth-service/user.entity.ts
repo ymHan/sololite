@@ -42,7 +42,7 @@ export enum UserStatus {
  * user.status = UserStatus.ACTIVE;
  * ```
  */
-@Entity('users')
+@Entity('users', { schema: 'auth' })
 @Index(['partner_id'], { where: 'deletedAt IS NULL' })
 @Index(['status'], { where: 'deletedAt IS NULL' })
 @Index(['email'], { where: 'deletedAt IS NULL' })

@@ -13,7 +13,7 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
  * - 역할 기반 접근 제어 (RBAC)
  * - 감사 로그 추적
  */
-@Entity('admin_users')
+@Entity('admin_users', { schema: 'admin' })
 @Index(['email'], { unique: true })
 @Index(['username'], { unique: true })
 @Index(['role'])

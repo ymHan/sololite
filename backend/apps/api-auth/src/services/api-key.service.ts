@@ -1,7 +1,6 @@
-import { Injectable, Logger, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
 import { ApiKey } from '@libs/entities/auth-service';
 import { ReadWriteSplitService } from '@libs/saga';
-import { WinstonLoggerService } from '@libs/shared';
 import { CreateApiKeyDto } from '../dto/api-key.dto';
 import { OwnerType } from '@libs/entities/auth-service';
 
@@ -11,15 +10,18 @@ export class ApiKeyService {
 
   constructor(
     private readonly readWriteSplit: ReadWriteSplitService,
-    private readonly winstonLogger: WinstonLoggerService,
   ) {}
 
   async createApiKey(createDto: CreateApiKeyDto): Promise<ApiKey> {
     try {
       const savedApiKey = await this.readWriteSplit.runWriteTransaction(async (manager) => {
+        const generatedKey = this.generateApiKey();
         const apiKey = manager.create(ApiKey, {
-          ...createDto,
-          keyValue: this.generateApiKey(),
+          ownerType: OwnerType.PARTNER,
+          ownerId: createDto.partnerId,
+          name: createDto.description || null,
+          keyId: generatedKey,
+          keySecretHash: this.hashSecret(generatedKey),
           createdAt: new Date(),
           updatedAt: new Date(),
         });
@@ -97,7 +99,13 @@ export class ApiKeyService {
     }
   }
 
-  async listApiKeys(query: any): Promise<{ apiKeys: ApiKey[]; total: number }> {
+  async listApiKeys(query: {
+    page?: number;
+    limit?: number;
+    ownerType?: OwnerType;
+    ownerId?: string;
+    isActive?: boolean;
+  }): Promise<{ apiKeys: ApiKey[]; total: number }> {
     const { page = 1, limit = 10, ownerType, ownerId, isActive } = query;
     const skip = (page - 1) * limit;
 
@@ -183,5 +191,11 @@ export class ApiKeyService {
       result += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     return `ak_${result}`;
+  }
+
+  private hashSecret(secret: string): string {
+    // TODO: 실제 해시 구현 (bcrypt, crypto 등 사용)
+    // 현재는 임시로 단순 문자열 반환
+    return `hashed_${secret}`;
   }
 }

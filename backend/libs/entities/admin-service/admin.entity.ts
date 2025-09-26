@@ -37,7 +37,7 @@ export enum AdminStatus {
  * @Entity admins
  * @extends BaseEntity
  */
-@Entity('admins')
+@Entity('admins', { schema: 'admin' })
 @Index(['email'], { where: 'deletedAt IS NULL' })
 @Index(['status'], { where: 'deletedAt IS NULL' })
 @Index(['lastLoginAt'], { where: 'deletedAt IS NULL' })

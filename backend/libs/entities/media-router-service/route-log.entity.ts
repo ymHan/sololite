@@ -14,7 +14,7 @@ export enum LogLevel {
   DEBUG = 'debug',
 }
 
-@Entity('route_logs')
+@Entity('route_logs', { schema: 'monitoring' })
 @Index(['routeId'])
 @Index(['level'])
 @Index(['timestamp'])

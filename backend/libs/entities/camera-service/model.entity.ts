@@ -45,7 +45,7 @@ export enum MountType {
  * model.maxFpsMain = 30;
  * ```
  */
-@Entity('models')
+@Entity('models', { schema: 'camera' })
 @Index(['vendor'])
 @Index(['modelCode'])
 export class Model extends BaseEntity {

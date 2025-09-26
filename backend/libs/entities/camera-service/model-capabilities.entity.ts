@@ -7,7 +7,7 @@ import {
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 // import { Model } from './model.entity';
 
-@Entity('model_capabilities')
+@Entity('model_capabilities', { schema: 'camera' })
 export class ModelCapabilities extends BaseEntity {
     @Column({ name: 'model_id' })
     modelId: string;

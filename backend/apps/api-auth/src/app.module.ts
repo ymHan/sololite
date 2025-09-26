@@ -39,7 +39,7 @@ import { ApiKeyMonitoringService } from './services/api-key-monitoring.service';
     GrpcServerModule, // gRPC 서버 설정
     AuthDatabaseModule, // auth_service 데이터베이스 연결
     LibAuthModule, // JWT 인증 모듈
-    SagaModule, // Saga 패턴 (읽기/쓰기 분리)
+    SagaModule, // Saga 패턴 (로그인 프로세스)
     ApiKeyModule, // API 키 인증 모듈
   ],
   controllers: [AuthController, ApiKeyController, ApiKeyMonitoringController, HealthController],

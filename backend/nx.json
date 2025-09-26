@@ -15,8 +15,7 @@
     { "plugin": "@nx/eslint/plugin", "options": { "targetName": "lint" } },
     {
       "plugin": "@nx/jest/plugin",
-      "options": { "targetName": "test" },
-      "exclude": ["apps-e2e/**/*"]
+      "options": { "targetName": "test" }
     }
   ],
   "workspaceLayout": { "appsDir": "apps", "libsDir": "libs" },

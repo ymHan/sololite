@@ -26,7 +26,7 @@ import { User } from './user.entity';
  * session.expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
  * ```
  */
-@Entity('user_sessions')
+@Entity('user_sessions', { schema: 'auth' })
 @Index(['userId'], { where: 'deletedAt IS NULL' })
 @Index(['sessionTokenHash'], { where: 'deletedAt IS NULL' })
 @Index(['expiresAt'], { where: 'deletedAt IS NULL' })
