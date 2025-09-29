@@ -17,6 +17,21 @@ import { ApiKeyGuard, ApiKeyMetadata } from '@libs/shared';
 import { RequireApiKey, RequirePartnerApiKey } from '@libs/shared';
 import { OwnerType } from '@libs/entities/auth-service';
 
+/**
+ * API 키 관리 컨트롤러
+ * 
+ * API 키의 생성, 조회, 수정, 삭제 등의 관리 기능을 제공합니다.
+ * 권한 기반 접근 제어를 통해 사용자 타입별로 다른 작업을 허용합니다.
+ * 
+ * 주요 기능:
+ * - API 키 생성 및 관리
+ * - 권한별 API 키 접근 제어
+ * - 파트너 API 키 관리
+ * - API 키 검증 및 통계
+ * 
+ * 보안을 위해 ApiKeyGuard를 사용하여 모든 요청을 인증합니다.
+ */
+
 export interface CreateApiKeyDto {
   ownerType: OwnerType;
   ownerId?: string;
@@ -56,7 +71,7 @@ export class ApiKeyController {
   async createApiKey(@Body() createApiKeyDto: CreateApiKeyDto) {
     const { apiKey, keyValue } = await this.apiKeyService.createApiKey(
       createApiKeyDto.ownerType,
-      createApiKeyDto.ownerId,
+      createApiKeyDto.ownerId || null,
       createApiKeyDto.scopes || ['*'],
       createApiKeyDto.name,
       createApiKeyDto.expiresAt,
@@ -93,13 +108,22 @@ export class ApiKeyController {
       const limit = query.limit || 20;
       const offset = (page - 1) * limit;
 
-      const { apiKeys, total } = await this.apiKeyService.getApiKeys({
-        ownerType: query.ownerType,
-        ownerId: query.ownerId,
-        isActive: query.isActive,
+      const queryParams: {
+        ownerType?: OwnerType;
+        ownerId?: string;
+        isActive?: boolean;
+        limit?: number;
+        offset?: number;
+      } = {
         limit,
         offset,
-      });
+      };
+      
+      if (query.ownerType) queryParams.ownerType = query.ownerType;
+      if (query.ownerId) queryParams.ownerId = query.ownerId;
+      if (query.isActive !== undefined) queryParams.isActive = query.isActive;
+
+      const { apiKeys, total } = await this.apiKeyService.getApiKeys(queryParams);
 
       return {
         success: true,
@@ -188,13 +212,21 @@ export class ApiKeyController {
   @RequireApiKey(['api_key:update'], [OwnerType.ADMIN, OwnerType.SYSTEM])
   async updateApiKey(@Param('keyId') keyId: string, @Body() updateApiKeyDto: UpdateApiKeyDto) {
     try {
-      const updatedApiKey = await this.apiKeyService.updateApiKey(keyId, {
-        name: updateApiKeyDto.name,
-        scopes: updateApiKeyDto.scopes,
-        isActive: updateApiKeyDto.isActive,
-        expiresAt: updateApiKeyDto.expiresAt,
-        rateLimitPerHour: updateApiKeyDto.rateLimitPerHour,
-      });
+      const updateParams: {
+        name?: string;
+        scopes?: string[];
+        isActive?: boolean;
+        expiresAt?: Date;
+        rateLimitPerHour?: number;
+      } = {};
+      
+      if (updateApiKeyDto.name !== undefined) updateParams.name = updateApiKeyDto.name;
+      if (updateApiKeyDto.scopes !== undefined) updateParams.scopes = updateApiKeyDto.scopes;
+      if (updateApiKeyDto.isActive !== undefined) updateParams.isActive = updateApiKeyDto.isActive;
+      if (updateApiKeyDto.expiresAt !== undefined) updateParams.expiresAt = updateApiKeyDto.expiresAt;
+      if (updateApiKeyDto.rateLimitPerHour !== undefined) updateParams.rateLimitPerHour = updateApiKeyDto.rateLimitPerHour;
+
+      const updatedApiKey = await this.apiKeyService.updateApiKey(keyId, updateParams);
 
       if (!updatedApiKey) {
         return {

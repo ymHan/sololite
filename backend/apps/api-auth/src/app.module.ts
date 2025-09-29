@@ -1,6 +1,20 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
+/**
+ * API Authentication Service 메인 모듈
+ * 
+ * 인증 서비스의 모든 기능을 통합하는 루트 모듈입니다.
+ * libs 공통 라이브러리를 활용하여 중복 코드를 최소화하고 일관성을 보장합니다.
+ * 
+ * 주요 기능:
+ * - 사용자 인증 및 세션 관리
+ * - API 키 관리 및 모니터링
+ * - JWT 토큰 처리
+ * - Saga 패턴을 통한 분산 트랜잭션 관리
+ * - gRPC 및 HTTP API 제공
+ */
+
 // libs 공통 라이브러리 import
 import { redisConfig, jwtConfig, envValidation } from '@libs/config';
 import { AuthModule as LibAuthModule, JwtStrategy } from '@libs/auth';

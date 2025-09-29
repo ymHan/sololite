@@ -6,6 +6,18 @@ import { SessionService } from '../services/session.service';
 import { JwtAuthGuard } from '@libs/auth';
 import { Request } from 'express';
 
+/**
+ * 인증 컨트롤러
+ * 
+ * 사용자 인증 관련 기능을 제공하는 컨트롤러입니다.
+ * - 로그인/로그아웃 처리
+ * - 회원가입 처리
+ * - 토큰 갱신 및 검증
+ * - 사용자 프로필 조회
+ * 
+ * gRPC와 HTTP API 모두 지원하며, Swagger UI를 통한 API 문서화도 제공합니다.
+ */
+
 // gRPC 메시지 타입들 (proto에서 생성된 타입 사용)
 interface LoginRequest {
   email: string;
@@ -80,7 +92,7 @@ export class AuthController {
     } catch (error) {
       return {
         success: false,
-        message: error.message,
+        message: (error as Error).message,
       };
     }
   }
@@ -105,7 +117,7 @@ export class AuthController {
     } catch (error) {
       return {
         success: false,
-        message: error.message,
+        message: (error as Error).message,
       };
     }
   }
@@ -123,7 +135,7 @@ export class AuthController {
     } catch (error) {
       return {
         success: false,
-        message: error.message,
+        message: (error as Error).message,
       };
     }
   }
@@ -136,7 +148,7 @@ export class AuthController {
     } catch (error) {
       return {
         success: false,
-        message: error.message,
+        message: (error as Error).message,
       };
     }
   }
@@ -154,7 +166,7 @@ export class AuthController {
     } catch (error) {
       return {
         valid: false,
-        message: error.message,
+        message: (error as Error).message,
       };
     }
   }

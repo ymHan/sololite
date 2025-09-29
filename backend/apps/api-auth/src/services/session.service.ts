@@ -3,6 +3,24 @@ import { Not } from 'typeorm';
 import { UserSession } from '@libs/entities/auth-service';
 import { ReadWriteSplitService } from '@libs/saga';
 
+/**
+ * 세션 관리 서비스
+ * 
+ * 사용자 세션의 생성, 유효성 검증, 만료 처리를 관리하는 서비스입니다.
+ * 보안을 위해 디바이스 핑거프린트 검증과 세션 만료 정책을 제공합니다.
+ * 
+ * 주요 기능:
+ * - 사용자 세션 생성 및 관리
+ * - 세션 유효성 검증
+ * - 세션 만료 및 무효화 처리
+ * - 사용자별 모든 세션 무효화
+ * - 세션 활동 시간 추적
+ * - 만료된 세션 정리
+ * - 세션 통계 조회
+ * 
+ * 보안을 위해 디바이스 핑거프린트 검증을 지원하며,
+ * 정기적으로 만료된 세션을 정리하는 기능을 제공합니다.
+ */
 @Injectable()
 export class SessionService {
   private readonly logger = new Logger(SessionService.name);

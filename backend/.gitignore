@@ -76,5 +76,7 @@ apps/*/.env.production
 .env.*.key
 *.key
 
+.zip
+
 logs/
 backups/

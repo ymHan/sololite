@@ -1,17 +1,29 @@
 import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import {
-  UserEntity,
-  UserSessionEntity,
-  UserLoginAttemptEntity,
-  LoginAttempt,
-} from '@libs/entities/auth-service';
+import { LoginAttempt, User } from '@libs/entities/auth-service';
 import { UserService } from './user.service';
 import { SessionService } from './session.service';
-import { SagaOrchestrator, ReadWriteSplitService, SagaDefinition, SagaStep } from '@libs/saga';
+import { SagaOrchestrator, ReadWriteSplitService, SagaDefinition } from '@libs/saga';
 import { WinstonLoggerService } from '@libs/shared';
 import * as bcrypt from 'bcrypt';
 
+/**
+ * 인증 서비스
+ * 
+ * 사용자 인증과 관련된 핵심 비즈니스 로직을 처리하는 서비스입니다.
+ * Saga 패턴을 활용하여 분산 트랜잭션을 관리하고, 안전한 인증 프로세스를 제공합니다.
+ * 
+ * 주요 기능:
+ * - 사용자 로그인/로그아웃 처리
+ * - 회원가입 처리
+ * - JWT 토큰 생성 및 검증
+ * - 리프레시 토큰 관리
+ * - 로그인 시도 기록 및 보안 관리
+ * - 비밀번호 해시화 및 검증
+ * 
+ * 보안을 위해 bcrypt를 사용하여 비밀번호를 해시화하며,
+ * 실패한 로그인 시도를 기록하여 보안 위협을 모니터링합니다.
+ */
 @Injectable()
 export class AuthService {
   constructor(
@@ -38,7 +50,7 @@ export class AuthService {
       steps: [
         {
           name: 'validateUser',
-          execute: async (data) => {
+          execute: async (data: any) => {
             const user = await this.userService.findByEmail(email);
             if (!user) {
               throw new UnauthorizedException('Invalid credentials');
@@ -51,7 +63,7 @@ export class AuthService {
         },
         {
           name: 'validatePassword',
-          execute: async (data) => {
+          execute: async (data: any) => {
             const isPasswordValid = await bcrypt.compare(password, data.user.passwordHash);
             if (!isPasswordValid) {
               throw new UnauthorizedException('Invalid credentials');
@@ -64,7 +76,7 @@ export class AuthService {
         },
         {
           name: 'checkAccountStatus',
-          execute: async (data) => {
+          execute: async (data: any) => {
             if (!data.user.isActive) {
               throw new UnauthorizedException('Account is inactive');
             }
@@ -76,7 +88,7 @@ export class AuthService {
         },
         {
           name: 'createSession',
-          execute: async (data) => {
+          execute: async (data: any) => {
             const session = await this.sessionService.createSession(
               data.user.id,
               deviceFingerprint,
@@ -91,7 +103,7 @@ export class AuthService {
         },
         {
           name: 'generateTokens',
-          execute: async (data) => {
+          execute: async (data: any) => {
             const payload = {
               sub: data.user.id,
               email: data.user.email,
@@ -113,7 +125,7 @@ export class AuthService {
         },
         {
           name: 'recordLoginAttempt',
-          execute: async (data) => {
+          execute: async (data: any) => {
             await this.recordLoginAttempt(email, true, ipAddress, userAgent, 'Login successful');
             return { loginRecorded: true };
           },
@@ -131,26 +143,26 @@ export class AuthService {
         'USER_LOGIN_SUCCESS',
         {
           email,
-          userId: result.data?.user?.id,
+          userId: (result.data as any)?.user?.id,
         },
         'AuthService',
       );
 
       return {
-        accessToken: result.data?.accessToken,
-        refreshToken: result.data?.refreshToken,
+        accessToken: (result.data as any)?.accessToken,
+        refreshToken: (result.data as any)?.refreshToken,
         user: {
-          id: result.data?.user?.id,
-          email: result.data?.user?.email,
-          name: result.data?.user?.displayName,
-          roles: result.data?.user?.roles,
-          status: result.data?.user?.status,
-          createdAt: result.data?.user?.createdAt,
+          id: (result.data as any)?.user?.id,
+          email: (result.data as any)?.user?.email,
+          name: (result.data as any)?.user?.displayName,
+          roles: (result.data as any)?.user?.roles,
+          status: (result.data as any)?.user?.status,
+          createdAt: (result.data as any)?.user?.createdAt,
         },
       };
     } catch (error) {
       // 로그인 실패 기록
-      await this.recordLoginAttempt(email, false, ipAddress, userAgent, error.message);
+      await this.recordLoginAttempt(email, false, ipAddress, userAgent, (error as Error).message);
       throw error;
     }
   }
@@ -178,7 +190,7 @@ export class AuthService {
 
     // 사용자 생성
     const user = await this.readWriteSplit.runWriteTransaction(async (manager) => {
-      const newUser = manager.create(UserEntity, {
+      const newUser = manager.create(User as any, {
         email,
         passwordHash,
         name,
@@ -186,10 +198,10 @@ export class AuthService {
         role: 'user',
         isActive: true,
         emailVerified: false,
-        lastLoginAt: null,
+        lastLoginAt: undefined,
         loginCount: 0,
         failedLoginCount: 0,
-        lastFailedLoginAt: null,
+        lastFailedLoginAt: undefined,
         passwordChangedAt: new Date(),
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -202,18 +214,18 @@ export class AuthService {
       'USER_REGISTRATION_SUCCESS',
       {
         email,
-        userId: user.id,
+        userId: (user as any).id,
       },
       'AuthService',
     );
 
     return {
-      id: user.id,
-      email: user.email,
-      name: user.displayName,
-      roles: user.roles,
-      status: user.status,
-      createdAt: user.createdAt,
+      id: (user as any).id,
+      email: (user as any).email,
+      name: (user as any).displayName,
+      roles: (user as any).roles,
+      status: (user as any).status,
+      createdAt: (user as any).createdAt,
     };
   }
 
@@ -266,7 +278,7 @@ export class AuthService {
       await this.sessionService.invalidateSession(sessionId);
       this.logger.log(`User logged out successfully`);
     } catch (error) {
-      this.logger.warn(`Logout failed: ${error.message}`);
+      this.logger.warn(`Logout failed: ${(error as Error).message}`);
     }
   }
 
@@ -308,7 +320,7 @@ export class AuthService {
   ) {
     try {
       await this.readWriteSplit.runWriteTransaction(async (manager) => {
-        const attempt = manager.create(LoginAttempt, {
+        const attempt = manager.create(LoginAttempt as any, {
           email,
           success,
           ipAddress,
@@ -321,7 +333,7 @@ export class AuthService {
         await manager.save(attempt);
       });
     } catch (error) {
-      this.logger.error(`Failed to record login attempt: ${error.message}`);
+      this.logger.error(`Failed to record login attempt: ${(error as Error).message}`);
     }
   }
 }

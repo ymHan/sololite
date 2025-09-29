@@ -4,6 +4,23 @@ import { ReadWriteSplitService } from '@libs/saga';
 import { CreateApiKeyDto } from '../dto/api-key.dto';
 import { OwnerType } from '@libs/entities/auth-service';
 
+/**
+ * API 키 관리 서비스
+ * 
+ * API 키의 생성, 검증, 관리 기능을 제공하는 서비스입니다.
+ * 읽기/쓰기 분리 아키텍처를 활용하여 성능을 최적화합니다.
+ * 
+ * 주요 기능:
+ * - API 키 생성 및 관리
+ * - API 키 검증 및 인증
+ * - 사용량 통계 및 모니터링
+ * - API 키 무효화 및 삭제
+ * - 권한 기반 접근 제어
+ * - 사용량 로깅 및 분석
+ * 
+ * 보안을 위해 API 키를 해시화하여 저장하며,
+ * 만료 시간과 사용량 제한을 통해 보안을 강화합니다.
+ */
 @Injectable()
 export class ApiKeyService {
   private readonly logger = new Logger(ApiKeyService.name);

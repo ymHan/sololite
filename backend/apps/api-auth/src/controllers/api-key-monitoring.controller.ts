@@ -5,6 +5,22 @@ import { RequireApiKey, RequireSystemApiKey } from '@libs/shared';
 import { OwnerType } from '@libs/entities/auth-service';
 import { ApiKeyMonitoringService } from '../services/api-key-monitoring.service';
 
+/**
+ * API 키 모니터링 컨트롤러
+ * 
+ * API 키 사용량 통계 및 모니터링 기능을 제공하는 컨트롤러입니다.
+ * 시스템 관리자용 대시보드 및 분석 도구에 필요한 데이터를 제공합니다.
+ * 
+ * 주요 기능:
+ * - API 키 사용 통계 조회
+ * - 사용량 트렌드 분석
+ * - 성능 메트릭 모니터링
+ * - 보안 알림 관리
+ * - 실시간 대시보드 데이터 제공
+ * 
+ * 보안을 위해 시스템 레벨 API 키만 접근을 허용합니다.
+ */
+
 export interface ApiKeyStatsQuery {
   ownerType?: OwnerType;
   ownerId?: string;

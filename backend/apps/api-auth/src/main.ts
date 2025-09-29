@@ -5,8 +5,16 @@ import { GrpcServerService } from '@libs/grpc';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 
+/**
+ * 애플리케이션 부트스트랩 함수
+ * 
+ * 인증 서비스의 초기화 및 설정을 담당합니다.
+ * - 보안 미들웨어 설정 (Helmet, Rate Limiting)
+ * - gRPC 서버 설정 및 마이크로서비스 연결
+ * - HTTP 서버 시작
+ */
 async function bootstrap() {
-  // 앱 생성
+  // NestJS 애플리케이션 인스턴스 생성
   const app = await NestFactory.create(AppModule);
 
   // 보안 미들웨어 설정 (환경변수 기반)

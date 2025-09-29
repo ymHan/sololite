@@ -2,6 +2,23 @@ import { Injectable, Logger } from '@nestjs/common';
 import { User as UserEntity } from '@libs/entities/auth-service';
 import { ReadWriteSplitService } from '@libs/saga';
 
+/**
+ * 사용자 관리 서비스
+ * 
+ * 사용자 정보의 CRUD 작업과 사용자 상태 관리를 관리하는 서비스입니다.
+ * 읽기/쓰기 분리 아키텍처를 활용하여 성능을 최적화합니다.
+ * 
+ * 주요 기능:
+ * - 사용자 생성, 조회, 수정, 삭제
+ * - 사용자 상태 관리 (활성화/비활성화)
+ * - 비밀번호 변경 및 보안 관리
+ * - 로그인 통계 및 실패 횟수 관리
+ * - 계정 잠금 및 잠금 해제
+ * - 소프트 삭제 기능
+ * 
+ * 보안을 위해 중요한 작업들은 암호화된 연결을 통해 처리되며,
+ * 모든 변경 사항은 로그에 기록됩니다.
+ */
 @Injectable()
 export class UserService {
   private readonly logger = new Logger(UserService.name);
