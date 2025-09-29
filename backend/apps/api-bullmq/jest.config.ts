@@ -11,7 +11,7 @@ const config: Config = {
   coverageDirectory: '../coverage',
   testEnvironment: 'node',
   moduleNameMapper: {
-    '^@libs/(.*)$': '<rootDir>/../../libs/$1',
+    '^@libs/(.*)$': '<rootDir>/../../../libs/$1',
   },
   globals: {
     'ts-jest': {

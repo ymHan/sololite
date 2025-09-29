@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BullMQController } from '../controllers/bullmq.controller';
 import { BullMQService } from '../services/bullmq.service';
+import { ReservationStatus } from '@libs/entities/bullmq-service';
 
 describe('BullMQController', () => {
   let controller: BullMQController;
@@ -63,7 +64,7 @@ describe('BullMQController', () => {
 
   describe('listChannels', () => {
     it('should return paginated list of channels', async () => {
-      const listChannelsDto = { partnerId: 'partner123', page: 1, limit: 10 };
+      const listChannelsDto = { partnerId: 'partner123', page: '1', limit: '10' };
       const expectedResponse = {
         channels: [
           { id: 'channel1', name: 'Channel 1', status: 'ACTIVE' },
@@ -86,8 +87,8 @@ describe('BullMQController', () => {
       const createReservationDto = {
         partnerId: 'partner123',
         channelKey: 'channel-key-123',
-        startTime: new Date(),
-        endTime: new Date(),
+        startTime: new Date().toISOString(),
+        endTime: new Date().toISOString(),
         overlayRequired: false,
       };
 
@@ -109,7 +110,7 @@ describe('BullMQController', () => {
 
   describe('listReservations', () => {
     it('should return paginated list of reservations', async () => {
-      const listReservationsDto = { partnerId: 'partner123', page: 1, limit: 10 };
+      const listReservationsDto = { partnerId: 'partner123', page: '1', limit: '10' };
       const expectedResponse = {
         reservations: [
           { id: 'reservation1', status: 'SCHEDULED' },
@@ -130,7 +131,7 @@ describe('BullMQController', () => {
   describe('updateReservationStatus', () => {
     it('should update reservation status', async () => {
       const reservationId = 'reservation123';
-      const updateStatusDto = { status: 'COMPLETED' };
+      const updateStatusDto = { status: ReservationStatus.COMPLETED };
       const expectedResponse = {
         id: reservationId,
         ...updateStatusDto,
@@ -153,10 +154,10 @@ describe('BullMQController', () => {
 
       mockBullMQService.cancelReservation.mockResolvedValue(expectedResponse);
 
-      const result = await controller.cancelReservation(reservationId);
+      const result = await controller.cancelReservation(reservationId, { reason: 'Test cancellation', cancelledBy: 'test-user' });
 
       expect(result).toEqual(expectedResponse);
-      expect(mockBullMQService.cancelReservation).toHaveBeenCalledWith(reservationId);
+      expect(mockBullMQService.cancelReservation).toHaveBeenCalledWith(reservationId, { reason: 'Test cancellation', cancelledBy: 'test-user' });
     });
   });
 
@@ -216,10 +217,10 @@ describe('BullMQController', () => {
 
       mockBullMQService.getQueueStatistics.mockResolvedValue(expectedResponse);
 
-      const result = await controller.getQueueStatistics(queueName);
+      const result = await controller.getQueueStatistics(queueName, {});
 
       expect(result).toEqual(expectedResponse);
-      expect(mockBullMQService.getQueueStatistics).toHaveBeenCalledWith(queueName);
+      expect(mockBullMQService.getQueueStatistics).toHaveBeenCalledWith(queueName, {});
     });
   });
 });

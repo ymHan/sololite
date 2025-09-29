@@ -15,6 +15,24 @@ import { QueueManagerService } from '../services/queue-manager.service';
 import { ReservationStatus, JobType } from '@libs/entities/bullmq-service';
 import { Logger } from '@nestjs/common';
 
+/**
+ * 🔧 BullMQ REST API 컨트롤러
+ * 
+ * 주요 기능:
+ * - 채널 관리: 파트너사의 녹화 채널 생성/조회/관리
+ * - 예약 관리: 녹화 예약 생성/조회/상태 변경/취소
+ * - 작업 관리: 큐 작업 메타데이터 생성/조회/진행률 업데이트
+ * - 큐 관리: 큐 설정 및 통계 조회
+ * - 로그 관리: 예약 로그 생성/조회
+ * 
+ * API 엔드포인트:
+ * - POST /bullmq/channels - 채널 생성
+ * - GET /bullmq/channels - 채널 목록 조회
+ * - POST /bullmq/reservations - 예약 생성
+ * - GET /bullmq/reservations - 예약 목록 조회
+ * - PUT /bullmq/reservations/:id/status - 예약 상태 변경
+ * - DELETE /bullmq/reservations/:id - 예약 취소
+ */
 @Controller('bullmq')
 export class BullMQController {
   private readonly logger = new Logger(BullMQController.name);
@@ -25,9 +43,14 @@ export class BullMQController {
   ) {}
 
   // =====================================================================
-  // Channel Management
+  // 📺 채널 관리 (Channel Management)
   // =====================================================================
 
+  /**
+   * 새 채널 생성
+   * @param data 채널 정보 (파트너ID, 채널키, 채널명)
+   * @returns 생성된 채널 정보
+   */
   @Post('channels')
   @HttpCode(HttpStatus.CREATED)
   async createChannel(@Body() data: { partnerId: string; channelKey: string; name: string }) {
@@ -82,9 +105,14 @@ export class BullMQController {
   }
 
   // =====================================================================
-  // Reservation Management
+  // 📅 예약 관리
   // =====================================================================
 
+  /**
+   * 새로운 녹화 예약 생성
+   * @param data 예약 정보 (파트너ID, 채널키, 시작/종료시간)
+   * @returns 생성된 예약 정보
+   */
   @Post('reservations')
   @HttpCode(HttpStatus.CREATED)
   async createReservation(
@@ -107,9 +135,6 @@ export class BullMQController {
         channelKey: data.channelKey,
         startTime: new Date(data.startTime),
         endTime: new Date(data.endTime),
-        overlayRequired: data.overlayRequired,
-        createdBy: data.createdBy,
-        createdByType: data.createdByType,
       });
 
       return {
@@ -215,11 +240,10 @@ export class BullMQController {
     try {
       this.logger.log(`Cancelling reservation: ${reservationId}`);
 
-      const reservation = await this.bullMQService.cancelReservation(
-        reservationId,
-        data.reason,
-        data.cancelledBy,
-      );
+      const reservation = await this.bullMQService.cancelReservation(reservationId, {
+        reason: data.reason,
+        cancelledBy: data.cancelledBy,
+      });
 
       return {
         success: true,
@@ -237,7 +261,7 @@ export class BullMQController {
   }
 
   // =====================================================================
-  // Reservation Log Management
+  // 📝 예약 로그 관리
   // =====================================================================
 
   @Get('reservations/:id/logs')
@@ -290,9 +314,7 @@ export class BullMQController {
       const log = await this.bullMQService.addReservationLog({
         reservationId,
         status: data.status,
-        message: data.message,
-        errorCode: data.errorCode,
-        metadata: data.metadata,
+        message: data.message || '',
       });
 
       return {
@@ -311,7 +333,7 @@ export class BullMQController {
   }
 
   // =====================================================================
-  // Queue Management
+  // 📊 큐 관리
   // =====================================================================
 
   @Get('queues/:queueName/settings')
@@ -368,7 +390,7 @@ export class BullMQController {
   }
 
   // =====================================================================
-  // Job Metadata Management
+  // ⚙️ 작업 메타데이터 관리
   // =====================================================================
 
   @Post('jobs/metadata')
@@ -388,7 +410,15 @@ export class BullMQController {
     try {
       this.logger.log(`Creating job metadata: ${data.jobId}`);
 
-      const jobMetadata = await this.bullMQService.createJobMetadata(data);
+      const jobMetadata = await this.bullMQService.createJobMetadata({
+        jobId: data.jobId,
+        reservationId: data.reservationId,
+        queueName: data.queueName,
+        jobType: data.jobType || JobType.RECORDING,
+        priority: data.priority,
+        delayMs: data.delayMs,
+        jobData: data.jobData,
+      });
 
       return {
         success: true,
@@ -441,7 +471,7 @@ export class BullMQController {
   }
 
   // =====================================================================
-  // Statistics
+  // 📈 통계
   // =====================================================================
 
   @Get('queues/:queueName/statistics')
@@ -457,7 +487,7 @@ export class BullMQController {
       const startDate = query.startDate ? new Date(query.startDate) : undefined;
       const endDate = query.endDate ? new Date(query.endDate) : undefined;
 
-      const statistics = await this.bullMQService.getQueueStatistics(queueName, startDate, endDate);
+      const statistics = await this.bullMQService.getQueueStatistics(queueName, { startDate, endDate });
 
       return {
         success: true,
@@ -475,7 +505,7 @@ export class BullMQController {
   }
 
   // =====================================================================
-  // Queue Management (BullMQ)
+  // 🔄 큐 관리 (BullMQ)
   // =====================================================================
 
   @Get('queues/list')
@@ -620,7 +650,6 @@ export class BullMQController {
       if (status) {
         jobs = stats.jobs[status] || [];
       } else {
-        // 모든 상태의 작업을 합쳐서 반환
         jobs = [
           ...(stats.jobs.waiting || []),
           ...(stats.jobs.active || []),
@@ -630,7 +659,6 @@ export class BullMQController {
         ];
       }
 
-      // 제한된 수만큼만 반환
       jobs = jobs.slice(0, limit);
 
       return {
@@ -719,7 +747,7 @@ export class BullMQController {
   }
 
   // =====================================================================
-  // Health Check
+  // 🏥 헬스체크
   // =====================================================================
 
   @Get('health')

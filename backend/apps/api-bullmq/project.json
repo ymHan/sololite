@@ -21,13 +21,7 @@
         "production": {
           "optimization": true,
           "extractLicenses": true,
-          "inspect": false,
-          "fileReplacements": [
-            {
-              "replace": "apps/api-bullmq/src/environments/environment.ts",
-              "with": "apps/api-bullmq/src/environments/environment.prod.ts"
-            }
-          ]
+          "inspect": false
         }
       }
     },

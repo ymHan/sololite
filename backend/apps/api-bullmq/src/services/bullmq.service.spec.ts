@@ -2,12 +2,12 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BullMQService } from './bullmq.service';
-import { Channel, Reservation, JobMetadata, QueueSettings } from '@libs/entities/bullmq-service';
+import { Channel, RecordingReservation, JobMetadata, QueueSettings, ReservationStatus, ReservationLog } from '@libs/entities/bullmq-service';
 
 describe('BullMQService', () => {
   let service: BullMQService;
   let channelRepository: Repository<Channel>;
-  let reservationRepository: Repository<Reservation>;
+  let reservationRepository: Repository<RecordingReservation>;
   let jobMetadataRepository: Repository<JobMetadata>;
   let queueSettingsRepository: Repository<QueueSettings>;
 
@@ -37,8 +37,10 @@ describe('BullMQService', () => {
         BullMQService,
         { provide: getRepositoryToken(Channel, 'write'), useValue: mockRepository() },
         { provide: getRepositoryToken(Channel, 'read'), useValue: mockRepository() },
-        { provide: getRepositoryToken(Reservation, 'write'), useValue: mockRepository() },
-        { provide: getRepositoryToken(Reservation, 'read'), useValue: mockRepository() },
+        { provide: getRepositoryToken(RecordingReservation, 'write'), useValue: mockRepository() },
+        { provide: getRepositoryToken(RecordingReservation, 'read'), useValue: mockRepository() },
+        { provide: getRepositoryToken(ReservationLog, 'write'), useValue: mockRepository() },
+        { provide: getRepositoryToken(ReservationLog, 'read'), useValue: mockRepository() },
         { provide: getRepositoryToken(JobMetadata, 'write'), useValue: mockRepository() },
         { provide: getRepositoryToken(JobMetadata, 'read'), useValue: mockRepository() },
         { provide: getRepositoryToken(QueueSettings, 'write'), useValue: mockRepository() },
@@ -48,7 +50,7 @@ describe('BullMQService', () => {
 
     service = module.get<BullMQService>(BullMQService);
     channelRepository = module.get<Repository<Channel>>(getRepositoryToken(Channel, 'write'));
-    reservationRepository = module.get<Repository<Reservation>>(getRepositoryToken(Reservation, 'write'));
+    reservationRepository = module.get<Repository<RecordingReservation>>(getRepositoryToken(RecordingReservation, 'write'));
     jobMetadataRepository = module.get<Repository<JobMetadata>>(getRepositoryToken(JobMetadata, 'write'));
     queueSettingsRepository = module.get<Repository<QueueSettings>>(getRepositoryToken(QueueSettings, 'write'));
   });
@@ -104,7 +106,19 @@ describe('BullMQService', () => {
         startTime: new Date(),
         endTime: new Date(),
       };
-      const expectedReservation = { id: '1', ...reservationData } as Reservation;
+      const expectedReservation = {
+        id: '1',
+        ...reservationData,
+        jobId: null,
+        overlayRequired: false,
+        cancelReason: null,
+        createdBy: null,
+        createdByType: null,
+        updatedBy: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null
+      } as RecordingReservation;
       jest.spyOn(reservationRepository, 'create').mockReturnValue(expectedReservation);
       jest.spyOn(reservationRepository, 'save').mockResolvedValue(expectedReservation);
 
@@ -117,7 +131,23 @@ describe('BullMQService', () => {
 
   describe('listReservations', () => {
     it('should return reservations and total count', async () => {
-      const reservations = [{ id: '1', status: 'WAITING' }] as Reservation[];
+      const reservations = [{
+        id: '1',
+        status: ReservationStatus.WAITING,
+        partnerId: 'partner1',
+        channelKey: 'channel1',
+        startTime: new Date(),
+        endTime: new Date(),
+        jobId: null,
+        overlayRequired: false,
+        cancelReason: null,
+        createdBy: null,
+        createdByType: null,
+        updatedBy: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null
+      }] as RecordingReservation[];
       jest.spyOn(reservationRepository, 'createQueryBuilder').mockReturnValue({
         where: jest.fn().mockReturnThis(),
         andWhere: jest.fn().mockReturnThis(),
@@ -135,10 +165,26 @@ describe('BullMQService', () => {
   describe('updateReservationStatus', () => {
     it('should update reservation status', async () => {
       const reservationId = '1';
-      const status = 'ACTIVE';
+      const status = ReservationStatus.QUEUED;
       const updatedBy = 'user1';
-      const existingReservation = { id: reservationId, status: 'WAITING' } as Reservation;
-      const updatedReservation = { ...existingReservation, status } as Reservation;
+      const existingReservation = {
+        id: reservationId,
+        status: ReservationStatus.WAITING,
+        partnerId: 'partner1',
+        channelKey: 'channel1',
+        startTime: new Date(),
+        endTime: new Date(),
+        jobId: null,
+        overlayRequired: false,
+        cancelReason: null,
+        createdBy: null,
+        createdByType: null,
+        updatedBy: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null
+      } as RecordingReservation;
+      const updatedReservation = { ...existingReservation, status } as RecordingReservation;
 
       jest.spyOn(reservationRepository, 'findOne').mockResolvedValue(existingReservation);
       jest.spyOn(reservationRepository, 'save').mockResolvedValue(updatedReservation);
@@ -154,16 +200,32 @@ describe('BullMQService', () => {
     it('should cancel a reservation', async () => {
       const reservationId = '1';
       const cancelledBy = 'user1';
-      const existingReservation = { id: reservationId, status: 'WAITING' } as Reservation;
-      const cancelledReservation = { ...existingReservation, status: 'CANCELLED' } as Reservation;
+      const existingReservation = {
+        id: reservationId,
+        status: ReservationStatus.WAITING,
+        partnerId: 'partheR1',
+        channelKey: 'channel1',
+        startTime: new Date(),
+        endTime: new Date(),
+        jobId: null,
+        overlayRequired: false,
+        cancelReason: null,
+        createdBy: null,
+        createdByType: null,
+        updatedBy: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null
+      } as RecordingReservation;
+      const cancelledReservation = { ...existingReservation, status: ReservationStatus.CANCELLED } as RecordingReservation;
 
       jest.spyOn(reservationRepository, 'findOne').mockResolvedValue(existingReservation);
       jest.spyOn(reservationRepository, 'save').mockResolvedValue(cancelledReservation);
 
-      const result = await service.cancelReservation(reservationId, { cancelledBy });
+      const result = await service.cancelReservation(reservationId, { reason: 'Test cancellation', cancelledBy });
       expect(result).toEqual(cancelledReservation);
       expect(reservationRepository.findOne).toHaveBeenCalledWith({ where: { id: reservationId } });
-      expect(reservationRepository.save).toHaveBeenCalledWith(expect.objectContaining({ status: 'CANCELLED' }));
+      expect(reservationRepository.save).toHaveBeenCalledWith(expect.objectContaining({ status: ReservationStatus.CANCELLED }));
     });
   });
 
@@ -235,7 +297,21 @@ describe('BullMQService', () => {
   describe('getQueueStatistics', () => {
     it('should return queue statistics', async () => {
       const queueName = 'test-queue';
-      const stats = { queueName, waiting: 5, active: 3, completed: 10 };
+      const stats = [{
+        id: 'stats-1',
+        queueName,
+        date: new Date(),
+        totalJobs: 18,
+        completedJobs: 10,
+        failedJobs: 0,
+        cancelledJobs: 0,
+        avgProcessingTimeMs: 1000,
+        maxProcessingTimeMs: 2000,
+        minProcessingTimeMs: 500,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null
+      }];
       jest.spyOn(service, 'getQueueStatistics').mockResolvedValue(stats);
 
       const result = await service.getQueueStatistics(queueName);
