@@ -62,21 +62,61 @@ export const envValidation = Joi.object({
   JWT_REFRESH_EXPIRES_IN: Joi.string().default('7d'),
   
   // Service URLs
-  AUTH_SERVICE_URL: Joi.string().default('0.0.0.0:50051'),
-  ADMIN_SERVICE_URL: Joi.string().default('0.0.0.0:50052'),
+  AUTH_SERVICE_URL: Joi.string().default('http://localhost:3008'),
+  ADMIN_SERVICE_URL: Joi.string().default('http://localhost:3009'),
+  CAMERA_SERVICE_URL: Joi.string().default('http://localhost:3006'),
+  PARTNER_SERVICE_URL: Joi.string().default('http://localhost:3002'),
+  BULLMQ_SERVICE_URL: Joi.string().default('http://localhost:3007'),
+  WZA_MONITOR_SERVICE_URL: Joi.string().default('http://localhost:3001'),
+  MEDIA_ROUTER_SERVICE_URL: Joi.string().default('http://localhost:3003'),
+  FILE_UPLOAD_SERVICE_URL: Joi.string().default('http://localhost:3004'),
   
-  // HTTP Ports
-  GATEWAY_HTTP_PORT: Joi.number().port().default(3000),
-  CAMERA_PORT: Joi.number().port().default(3003),
-  PARTNER_PORT: Joi.number().port().default(3004),
-  WZA_MONITOR_PORT: Joi.number().port().default(3005),
-  BULLMQ_HTTP_PORT: Joi.number().port().default(3006),
-  MEDIA_ROUTER_PORT: Joi.number().port().default(3007),
+  // Service Ports (gRPC)
+  AUTH_SERVICE_PORT: Joi.number().port().default(50058),
+  ADMIN_SERVICE_PORT: Joi.number().port().default(50059),
+  CAMERA_SERVICE_PORT: Joi.number().port().default(50056),
+  PARTNER_SERVICE_PORT: Joi.number().port().default(50052),
+  BULLMQ_SERVICE_PORT: Joi.number().port().default(50057),
+  WZA_MONITOR_SERVICE_PORT: Joi.number().port().default(50051),
+  MEDIA_ROUTER_SERVICE_PORT: Joi.number().port().default(50053),
+  FILE_UPLOAD_SERVICE_PORT: Joi.number().port().default(50054),
+  
+  // HTTP Ports (표준화된 패턴)
+  GATEWAY_PORT: Joi.number().port().default(3000),
+  ADMIN_HTTP_PORT: Joi.number().port().default(3009),
+  PARTNER_HTTP_PORT: Joi.number().port().default(3002),
+  CAMERA_HTTP_PORT: Joi.number().port().default(3006),
+  WZA_MONITOR_HTTP_PORT: Joi.number().port().default(3001),
+  AUTH_HTTP_PORT: Joi.number().port().default(3008),
+  FILE_UPLOAD_HTTP_PORT: Joi.number().port().default(3004),
+  BULLMQ_HTTP_PORT: Joi.number().port().default(3007),
+  MEDIA_ROUTER_HTTP_PORT: Joi.number().port().default(3003),
+  
+  // Legacy HTTP Ports (호환성 유지)
+  HTTP_PORT: Joi.number().port().default(3008),
+  PORT: Joi.number().port().default(3004),
   
   // Redis Settings
   REDIS_HOST: Joi.string().default('localhost'),
   REDIS_PORT: Joi.number().port().default(6379),
   REDIS_PASSWORD: Joi.string().allow('').default(''),
+  REDIS_DB: Joi.number().default(0),
+  
+  // CORS Settings
+  CORS_ORIGIN: Joi.string().default('*'),
+  CORS_ORIGINS: Joi.string().default('http://localhost:3000,https://api.sololite.local'),
+  CORS_CREDENTIALS: Joi.boolean().default(true),
+  
+  // Security Settings
+  HELMET_CSP_ENABLED: Joi.boolean().default(true),
+  HELMET_HSTS_MAX_AGE: Joi.number().default(31536000),
+  HELMET_HSTS_INCLUDE_SUBDOMAINS: Joi.boolean().default(true),
+  HELMET_HSTS_PRELOAD: Joi.boolean().default(true),
+  
+  // Rate Limiting
+  RATE_LIMIT_WINDOW_MS: Joi.number().default(900000),
+  RATE_LIMIT_MAX_REQUESTS: Joi.number().default(100),
+  AUTH_RATE_LIMIT_MAX_REQUESTS: Joi.number().default(5),
   
   // Logging
   LOG_LEVEL: Joi.string().valid('error', 'warn', 'info', 'debug').default('debug'),

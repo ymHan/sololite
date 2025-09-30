@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
-import { WinstonLoggerService } from '@libs/shared';
+import { WinstonLoggerService, AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
 import { GrpcServerService } from '@libs/grpc';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -16,12 +17,13 @@ import rateLimit from 'express-rate-limit';
 async function bootstrap() {
   // NestJS 애플리케이션 인스턴스 생성
   const app = await NestFactory.create(AppModule);
+  const configService = app.get(ConfigService);
 
   // 보안 미들웨어 설정 (환경변수 기반)
-  const helmetCspEnabled = process.env.HELMET_CSP_ENABLED === 'true';
-  const helmetHstsMaxAge = parseInt(process.env.HELMET_HSTS_MAX_AGE || '31536000', 10);
-  const helmetHstsIncludeSubdomains = process.env.HELMET_HSTS_INCLUDE_SUBDOMAINS === 'true';
-  const helmetHstsPreload = process.env.HELMET_HSTS_PRELOAD === 'true';
+  const helmetCspEnabled = configService.get('HELMET_CSP_ENABLED', true);
+  const helmetHstsMaxAge = configService.get('HELMET_HSTS_MAX_AGE', 31536000);
+  const helmetHstsIncludeSubdomains = configService.get('HELMET_HSTS_INCLUDE_SUBDOMAINS', true);
+  const helmetHstsPreload = configService.get('HELMET_HSTS_PRELOAD', true);
 
   app.use(helmet({
     contentSecurityPolicy: helmetCspEnabled ? {
@@ -46,8 +48,8 @@ async function bootstrap() {
   }));
 
   // 인증 API Rate Limiting (환경변수 기반)
-  const rateLimitWindowMs = parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10);
-  const authRateLimitMax = parseInt(process.env.AUTH_RATE_LIMIT_MAX_REQUESTS || '5', 10);
+  const rateLimitWindowMs = configService.get('RATE_LIMIT_WINDOW_MS', 900000);
+  const authRateLimitMax = configService.get('AUTH_RATE_LIMIT_MAX_REQUESTS', 5);
 
   const authRateLimit = rateLimit({
     windowMs: rateLimitWindowMs,
@@ -70,18 +72,19 @@ async function bootstrap() {
   // gRPC 마이크로서비스 연결
   app.connectMicroservice(grpcOptions);
 
-  // 글로벌 파이프 및 인터셉터 설정
+  // 글로벌 파이프, 인터셉터, 필터 설정
   app.useGlobalPipes();
-  app.useGlobalInterceptors();
+  app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalFilters(new AllExceptionsFilter());
 
   // 모든 마이크로서비스 시작
   await app.startAllMicroservices();
-  await app.listen(process.env.HTTP_PORT || 3001);
+  await app.listen(configService.get('AUTH_HTTP_PORT', 3008));
 
   // Winston 로거 사용
   const logger = app.get(WinstonLoggerService);
-  const grpcPort = process.env.AUTH_SERVICE_PORT || 50051;
-  const httpPort = process.env.HTTP_PORT || 3001;
+  const grpcPort = configService.get('AUTH_SERVICE_PORT', 50058);
+  const httpPort = configService.get('AUTH_HTTP_PORT', 3008);
 
   logger.log(
     `🚀 Auth Service is running on gRPC port ${grpcPort} and HTTP port ${httpPort}`,

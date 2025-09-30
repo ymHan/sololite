@@ -20,10 +20,53 @@ export class AuthProxyController {
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: '사용자 회원가입' })
-  @ApiResponse({ status: 201, description: '회원가입 성공' })
-  @ApiResponse({ status: 400, description: '잘못된 요청' })
-  @ApiResponse({ status: 409, description: '이미 존재하는 이메일' })
+  @ApiOperation({ 
+    summary: '사용자 회원가입',
+    description: '새로운 사용자 계정을 생성합니다. 이메일과 비밀번호가 필요합니다.'
+  })
+  @ApiResponse({ 
+    status: 201, 
+    description: '회원가입 성공',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: { type: 'string', example: '회원가입이 완료되었습니다.' },
+        data: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', example: 'uuid-string' },
+            email: { type: 'string', example: 'user@example.com' },
+            createdAt: { type: 'string', format: 'date-time' }
+          }
+        }
+      }
+    }
+  })
+  @ApiResponse({ 
+    status: 400, 
+    description: '잘못된 요청 - 필수 필드 누락 또는 형식 오류',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        error: { type: 'string', example: '이메일 형식이 올바르지 않습니다.' },
+        timestamp: { type: 'string', format: 'date-time' }
+      }
+    }
+  })
+  @ApiResponse({ 
+    status: 409, 
+    description: '이미 존재하는 이메일',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        error: { type: 'string', example: '이미 존재하는 이메일입니다.' },
+        timestamp: { type: 'string', format: 'date-time' }
+      }
+    }
+  })
   @ApiBody({
     schema: {
       type: 'object',

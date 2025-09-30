@@ -5,7 +5,7 @@ import { Request, Response } from 'express';
 import { GatewayService } from '../services/gateway.service';
 import { ServiceRegistryService } from '../services/service-registry.service';
 
-@ApiTags('File Upload Proxy')
+@ApiTags('file-upload')
 @Controller('api/files')
 export class FileUploadProxyController {
   constructor(
@@ -15,11 +15,58 @@ export class FileUploadProxyController {
 
   @Post('upload')
   @UseInterceptors(FileInterceptor('file'))
-  @ApiOperation({ summary: '파일 업로드 (프록시)' })
+  @ApiOperation({ 
+    summary: '파일 업로드',
+    description: '단일 파일을 업로드합니다. 최대 파일 크기와 허용된 파일 형식이 제한됩니다.'
+  })
   @ApiConsumes('multipart/form-data')
-  @ApiResponse({ status: 201, description: '파일 업로드 성공' })
-  @ApiResponse({ status: 400, description: '잘못된 요청' })
-  @ApiResponse({ status: 500, description: '서버 오류' })
+  @ApiResponse({ 
+    status: 201, 
+    description: '파일 업로드 성공',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: { type: 'string', example: '파일이 성공적으로 업로드되었습니다.' },
+        data: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', example: 'uuid-string' },
+            filename: { type: 'string', example: 'document.pdf' },
+            originalName: { type: 'string', example: 'document.pdf' },
+            size: { type: 'number', example: 1024000 },
+            mimeType: { type: 'string', example: 'application/pdf' },
+            url: { type: 'string', example: '/files/uuid-string' },
+            uploadedAt: { type: 'string', format: 'date-time' }
+          }
+        }
+      }
+    }
+  })
+  @ApiResponse({ 
+    status: 400, 
+    description: '잘못된 요청 - 파일 누락, 크기 초과, 형식 오류',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        error: { type: 'string', example: '파일 크기가 허용된 크기를 초과합니다.' },
+        timestamp: { type: 'string', format: 'date-time' }
+      }
+    }
+  })
+  @ApiResponse({ 
+    status: 500, 
+    description: '서버 오류 - 파일 저장 실패',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: false },
+        error: { type: 'string', example: '파일 저장 중 오류가 발생했습니다.' },
+        timestamp: { type: 'string', format: 'date-time' }
+      }
+    }
+  })
   async uploadFile(
     @UploadedFile() file: any,
     @Body() uploadData: any,

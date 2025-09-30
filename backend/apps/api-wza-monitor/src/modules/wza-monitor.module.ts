@@ -4,6 +4,7 @@ import { WzaMonitorDatabaseModule } from '@libs/database/wza-monitor-database.mo
 import { GrpcModule } from '@libs/grpc';
 import { GrpcServerModule } from '@libs/grpc/server';
 import { ConfigModule } from '@nestjs/config';
+import { envValidation } from '@libs/config';
 import { WzaMonitorController } from '../controllers/wza-monitor.controller';
 import { WzaMonitorService } from '../services/wza-monitor.service';
 import {
@@ -18,7 +19,11 @@ import {
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ 
+      isGlobal: true,
+      envFilePath: ['.env.local', '.env.production'],
+      validationSchema: envValidation,
+    }),
     WzaMonitorDatabaseModule,
     TypeOrmModule.forFeature(
       [WowzaServer, Stream, Metric, Alert, ServerHealth, StreamHealth, MonitoringConfig],

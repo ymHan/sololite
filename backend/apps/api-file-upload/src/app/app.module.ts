@@ -14,6 +14,7 @@ import { FileUploadModule } from '../modules/file-upload.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: ['.env.local', '.env.production'],
       load: [redisConfig, jwtConfig],
       validationSchema: envValidation,
     }),

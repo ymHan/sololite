@@ -1,7 +1,9 @@
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { BullMQModule } from './modules/bullmq.module';
 import { GrpcServerService } from '@libs/grpc';
 import { Logger } from '@nestjs/common';
+import { AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
 
 /**
  * BullMQ 서비스 애플리케이션 부트스트랩 함수
@@ -18,6 +20,7 @@ async function bootstrap() {
   try {
     // NestJS 애플리케이션 생성
     const app = await NestFactory.create(BullMQModule);
+    const configService = app.get(ConfigService);
 
     // CORS 설정 (모든 오리진 허용, 인증 자격 증명 허용)
     app.enableCors({
@@ -34,16 +37,17 @@ async function bootstrap() {
 
     // 글로벌 파이프 및 인터셉터 설정
     app.useGlobalPipes();
-    app.useGlobalInterceptors();
+    app.useGlobalInterceptors(new LoggingInterceptor());
+    app.useGlobalFilters(new AllExceptionsFilter());
 
     // 모든 마이크로서비스 시작
     await app.startAllMicroservices();
 
-    // 환경변수에서 포트 설정 (기본값: HTTP 3005, gRPC 50055)
-    const httpPort = process.env.HTTP_PORT || 3005;
+    // 환경변수에서 포트 설정
+    const httpPort = configService.get('BULLMQ_HTTP_PORT', 3007);
     await app.listen(httpPort);
 
-    const grpcPort = process.env.GRPC_PORT || 50055;
+    const grpcPort = configService.get('BULLMQ_SERVICE_PORT', 50057);
     
     // 서비스 시작 로그 출력
     logger.log(`🚀 BullMQ Service is running on gRPC port ${grpcPort} and HTTP port ${httpPort}`);

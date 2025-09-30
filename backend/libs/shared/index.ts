@@ -14,6 +14,7 @@
 
 // Guards - 인증 및 권한 검증 가드
 export * from './guards/api-key.guard';
+export * from './guards/jwt-auth.guard';
 
 // Services - 공통 서비스
 export * from './services/api-key.service';
@@ -22,6 +23,9 @@ export * from './logger/winston-logger.service';
 
 // Decorators - 메타데이터 데코레이터
 export * from './decorators/api-key.decorator';
+export * from './decorators/api-response.decorator';
+export * from './decorators/current-user.decorator';
+export * from './decorators/public.decorator';
 
 // Modules - 재사용 가능한 NestJS 모듈
 export * from './modules/api-key.module';
@@ -30,9 +34,21 @@ export * from './logger/logger.module';
 // Entities - 기본 엔티티 클래스
 export * from './entities/base.entity';
 
+// Filters - 예외 처리 필터
+export * from './filters/all-exceptions.filter';
+
+// Interceptors - 인터셉터
+export * from './interceptors/logging.interceptor';
+
 // Utils - 유틸리티 함수들
 export * from './utils/password.utils';
 export * from './utils/request.utils';
+
+// DTOs - 공통 DTO 클래스들
+export * from './dto';
+
+// Constants - 상수 정의
+export * from './constants';
 
 // Types and Interfaces - 공통 타입 정의
 /**

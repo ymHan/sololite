@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Public } from '@libs/shared';
 import { GatewayService } from '../services/gateway.service';
 
 @ApiTags('health')
@@ -8,6 +9,7 @@ export class HealthController {
   constructor(private readonly gatewayService: GatewayService) {}
 
   @Get()
+  @Public()
   @ApiOperation({ summary: 'Gateway 헬스체크' })
   @ApiResponse({ status: 200, description: '서비스 상태 확인' })
   async getHealth() {

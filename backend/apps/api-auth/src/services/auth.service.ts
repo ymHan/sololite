@@ -4,8 +4,7 @@ import { LoginAttempt, User } from '@libs/entities/auth-service';
 import { UserService } from './user.service';
 import { SessionService } from './session.service';
 import { SagaOrchestrator, ReadWriteSplitService, SagaDefinition } from '@libs/saga';
-import { WinstonLoggerService } from '@libs/shared';
-import * as bcrypt from 'bcrypt';
+import { WinstonLoggerService, comparePassword, hashPassword } from '@libs/shared';
 
 /**
  * 인증 서비스
@@ -64,7 +63,7 @@ export class AuthService {
         {
           name: 'validatePassword',
           execute: async (data: any) => {
-            const isPasswordValid = await bcrypt.compare(password, data.user.passwordHash);
+            const isPasswordValid = await comparePassword(password, data.user.passwordHash);
             if (!isPasswordValid) {
               throw new UnauthorizedException('Invalid credentials');
             }
@@ -185,8 +184,7 @@ export class AuthService {
     }
 
     // 비밀번호 해시화
-    const saltRounds = 12;
-    const passwordHash = await bcrypt.hash(password, saltRounds);
+    const passwordHash = await hashPassword(password);
 
     // 사용자 생성
     const user = await this.readWriteSplit.runWriteTransaction(async (manager) => {

@@ -15,6 +15,7 @@ import { PartnerModule } from './modules/partner.module';
     // 환경 변수 설정
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: ['.env.local', '.env.production'],
       load: [redisConfig, jwtConfig],
       validationSchema: envValidation,
     }),

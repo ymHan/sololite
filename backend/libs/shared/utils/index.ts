@@ -44,5 +44,13 @@ export const calculatePagination = (page: number, limit: number, total: number) 
   };
 };
 
-// Request utilities
+// Export all utility modules
 export * from './request.utils';
+export * from './password.utils';
+export * from './string.utils';
+export * from './validation.utils';
+
+// Export with namespace to avoid conflicts
+export * as DateUtils from './date.utils';
+export * as MathUtils from './math.utils';
+export * as ArrayUtils from './array.utils';

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { envValidation } from '@libs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CameraService } from '../services/camera.service';
 import { CameraController } from '../controllers/camera.controller';
@@ -23,6 +24,8 @@ import { ApiKeyModule } from '@libs/shared';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: ['.env.local', '.env.production'],
+      validationSchema: envValidation,
     }),
     CameraDatabaseModule,
     GrpcModule,

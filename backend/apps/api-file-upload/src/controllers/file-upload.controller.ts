@@ -17,6 +17,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiResponse, ApiConsumes, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { Response, Request } from 'express';
+import { extractRequestInfo } from '@libs/shared';
 import { FileUploadService } from '../services/file-upload.service';
 import { FileMetadataService } from '../services/file-metadata.service';
 import {
@@ -53,11 +54,14 @@ export class FileUploadController {
       throw new Error('파일이 제공되지 않았습니다.');
     }
 
+    const requestInfo = extractRequestInfo(req);
     const userInfo = {
       userId: req.headers['x-user-id'] as string,
       userName: req.headers['x-user-name'] as string,
-      ipAddress: req.ip || req.connection.remoteAddress || 'unknown',
-      userAgent: req.headers['user-agent'],
+      ipAddress: requestInfo.ipAddress,
+      userAgent: requestInfo.userAgent,
+      deviceFingerprint: requestInfo.deviceFingerprint,
+      isMobile: requestInfo.isMobile,
     };
 
     return this.fileUploadService.uploadFile(file, uploadData, userInfo);
@@ -75,8 +79,8 @@ export class FileUploadController {
     const userInfo = {
       userId: req.headers['x-user-id'] as string,
       userName: req.headers['x-user-name'] as string,
-      ipAddress: req.ip || req.connection.remoteAddress || 'unknown',
-      userAgent: req.headers['user-agent'],
+      ipAddress: extractRequestInfo(req).ipAddress,
+      userAgent: extractRequestInfo(req).userAgent,
     };
 
     return this.fileUploadService.getFile(id, userInfo);
@@ -100,8 +104,8 @@ export class FileUploadController {
     const userInfo = {
       userId: req.headers['x-user-id'] as string,
       userName: req.headers['x-user-name'] as string,
-      ipAddress: req.ip || req.connection.remoteAddress || 'unknown',
-      userAgent: req.headers['user-agent'],
+      ipAddress: extractRequestInfo(req).ipAddress,
+      userAgent: extractRequestInfo(req).userAgent,
     };
 
     return this.fileUploadService.getFiles(query, userInfo);
@@ -120,8 +124,8 @@ export class FileUploadController {
     const userInfo = {
       userId: req.headers['x-user-id'] as string,
       userName: req.headers['x-user-name'] as string,
-      ipAddress: req.ip || req.connection.remoteAddress || 'unknown',
-      userAgent: req.headers['user-agent'],
+      ipAddress: extractRequestInfo(req).ipAddress,
+      userAgent: extractRequestInfo(req).userAgent,
     };
 
     return this.fileUploadService.updateFile(id, updateData, userInfo);
@@ -140,8 +144,8 @@ export class FileUploadController {
     const userInfo = {
       userId: req.headers['x-user-id'] as string,
       userName: req.headers['x-user-name'] as string,
-      ipAddress: req.ip || req.connection.remoteAddress || 'unknown',
-      userAgent: req.headers['user-agent'],
+      ipAddress: extractRequestInfo(req).ipAddress,
+      userAgent: extractRequestInfo(req).userAgent,
     };
 
     return this.fileUploadService.deleteFile(id, userInfo);
@@ -160,8 +164,8 @@ export class FileUploadController {
     const userInfo = {
       userId: req.headers['x-user-id'] as string,
       userName: req.headers['x-user-name'] as string,
-      ipAddress: req.ip || req.connection.remoteAddress || 'unknown',
-      userAgent: req.headers['user-agent'],
+      ipAddress: extractRequestInfo(req).ipAddress,
+      userAgent: extractRequestInfo(req).userAgent,
     };
 
     const fileInfo = await this.fileUploadService.downloadFile(id, userInfo);

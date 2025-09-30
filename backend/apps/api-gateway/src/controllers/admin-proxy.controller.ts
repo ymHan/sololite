@@ -15,8 +15,23 @@ export class AdminProxyController {
   constructor(private readonly gatewayService: GatewayService) {}
 
   @Get('health')
-  @ApiOperation({ summary: 'Admin Service Health Check' })
-  @ApiResponse({ status: 200, description: 'Service is healthy' })
+  @ApiOperation({ 
+    summary: '관리자 서비스 헬스 체크',
+    description: '관리자 서비스의 상태를 확인합니다.'
+  })
+  @ApiResponse({ 
+    status: 200, 
+    description: '서비스 정상 작동',
+    schema: {
+      type: 'object',
+      properties: {
+        status: { type: 'string', example: 'ok' },
+        timestamp: { type: 'string', format: 'date-time' },
+        service: { type: 'string', example: 'admin-service' },
+        version: { type: 'string', example: '1.0.0' }
+      }
+    }
+  })
   async getHealth() {
     return { status: 'ok', service: 'admin-proxy' };
   }

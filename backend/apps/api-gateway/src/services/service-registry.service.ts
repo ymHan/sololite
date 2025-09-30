@@ -23,8 +23,8 @@ export class ServiceRegistryService {
     // Auth Service
     this.services.set('auth', {
       name: 'auth',
-      url: this.configService.get('AUTH_SERVICE_URL', 'http://localhost:3001'),
-      port: this.configService.get('AUTH_SERVICE_PORT', 3001),
+      url: this.configService.get('AUTH_SERVICE_URL', 'http://localhost:3008'),
+      port: this.configService.get('AUTH_SERVICE_PORT', 50058),
       healthCheck: '/health',
       status: 'unknown',
       lastCheck: new Date(),
@@ -33,8 +33,8 @@ export class ServiceRegistryService {
     // Admin Service
     this.services.set('admin', {
       name: 'admin',
-      url: this.configService.get('ADMIN_SERVICE_URL', 'http://localhost:3002'),
-      port: this.configService.get('ADMIN_SERVICE_PORT', 3002),
+      url: this.configService.get('ADMIN_SERVICE_URL', 'http://localhost:3009'),
+      port: this.configService.get('ADMIN_SERVICE_PORT', 50059),
       healthCheck: '/health',
       status: 'unknown',
       lastCheck: new Date(),
@@ -44,7 +44,7 @@ export class ServiceRegistryService {
     this.services.set('camera', {
       name: 'camera',
       url: this.configService.get('CAMERA_SERVICE_URL', 'http://localhost:3006'),
-      port: this.configService.get('CAMERA_SERVICE_PORT', 3006),
+      port: this.configService.get('CAMERA_SERVICE_PORT', 50056),
       healthCheck: '/camera/health',
       status: 'unknown',
       lastCheck: new Date(),
@@ -53,8 +53,8 @@ export class ServiceRegistryService {
     // WZA Monitor Service
     this.services.set('wza-monitor', {
       name: 'wza-monitor',
-      url: this.configService.get('WZA_MONITOR_SERVICE_URL', 'http://localhost:3007'),
-      port: this.configService.get('WZA_MONITOR_SERVICE_PORT', 3007),
+      url: this.configService.get('WZA_MONITOR_SERVICE_URL', 'http://localhost:3001'),
+      port: this.configService.get('WZA_MONITOR_SERVICE_PORT', 50051),
       healthCheck: '/wza-monitor/health',
       status: 'unknown',
       lastCheck: new Date(),
@@ -63,8 +63,8 @@ export class ServiceRegistryService {
     // Partner Service
     this.services.set('partner', {
       name: 'partner',
-      url: this.configService.get('PARTNER_SERVICE_URL', 'http://localhost:3004'),
-      port: this.configService.get('PARTNER_SERVICE_PORT', 3004),
+      url: this.configService.get('PARTNER_SERVICE_URL', 'http://localhost:3002'),
+      port: this.configService.get('PARTNER_SERVICE_PORT', 50052),
       healthCheck: '/health',
       status: 'unknown',
       lastCheck: new Date(),
@@ -73,8 +73,8 @@ export class ServiceRegistryService {
     // BullMQ Service
     this.services.set('bullmq', {
       name: 'bullmq',
-      url: this.configService.get('BULLMQ_SERVICE_URL', 'http://localhost:3005'),
-      port: this.configService.get('BULLMQ_SERVICE_PORT', 3005),
+      url: this.configService.get('BULLMQ_SERVICE_URL', 'http://localhost:3007'),
+      port: this.configService.get('BULLMQ_SERVICE_PORT', 50057),
       healthCheck: '/bullmq/health',
       status: 'unknown',
       lastCheck: new Date(),
@@ -83,8 +83,8 @@ export class ServiceRegistryService {
     // Media Router Service
     this.services.set('media-router', {
       name: 'media-router',
-      url: this.configService.get('MEDIA_ROUTER_SERVICE_URL', 'http://localhost:3007'),
-      port: this.configService.get('MEDIA_ROUTER_SERVICE_PORT', 3007),
+      url: this.configService.get('MEDIA_ROUTER_SERVICE_URL', 'http://localhost:3003'),
+      port: this.configService.get('MEDIA_ROUTER_SERVICE_PORT', 50053),
       healthCheck: '/health',
       status: 'unknown',
       lastCheck: new Date(),
@@ -93,8 +93,8 @@ export class ServiceRegistryService {
     // File Upload Service
     this.services.set('api-file-upload', {
       name: 'api-file-upload',
-      url: this.configService.get('FILE_UPLOAD_SERVICE_URL', 'http://localhost:3008'),
-      port: this.configService.get('FILE_UPLOAD_SERVICE_PORT', 3008),
+      url: this.configService.get('FILE_UPLOAD_SERVICE_URL', 'http://localhost:3004'),
+      port: this.configService.get('FILE_UPLOAD_SERVICE_PORT', 50054),
       healthCheck: '/health',
       status: 'unknown',
       lastCheck: new Date(),

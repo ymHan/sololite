@@ -4,7 +4,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { GatewayService } from '../services/gateway.service';
 import { GrpcClientService } from '../../../../libs/grpc/client';
 
-@ApiTags('Media Router Proxy')
+@ApiTags('media-router')
 @Controller('media-router')
 export class MediaRouterProxyController {
   private readonly logger = new Logger(MediaRouterProxyController.name);

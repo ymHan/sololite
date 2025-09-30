@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GrpcServerService } from '@libs/grpc/server';
+import { AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
 import { CameraModule } from './modules/camera.module';
 
 async function bootstrap() {
@@ -28,6 +29,8 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
+  app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalFilters(new AllExceptionsFilter());
 
   // HTTP 서버 시작
   const configService = app.get(ConfigService);

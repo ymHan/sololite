@@ -4,6 +4,7 @@ import { AuthService } from '../services/auth.service';
 import { UserService } from '../services/user.service';
 import { SessionService } from '../services/session.service';
 import { JwtAuthGuard } from '@libs/auth';
+import { Public, CurrentUser } from '@libs/shared';
 import { Request } from 'express';
 
 /**
@@ -173,11 +174,13 @@ export class AuthController {
 
   // HTTP 엔드포인트들 (Swagger UI용)
   @Post('login')
+  @Public()
   async httpLogin(@Body() loginData: LoginRequest): Promise<LoginResponse> {
     return this.login(loginData);
   }
 
   @Post('register')
+  @Public()
   async httpRegister(@Body() registerData: RegisterRequest): Promise<RegisterResponse> {
     return this.register(registerData);
   }
@@ -204,7 +207,7 @@ export class AuthController {
 
   @Get('profile')
   @UseGuards(JwtAuthGuard)
-  async getProfile(@Req() req: Request): Promise<{ user: any }> {
-    return { user: req.user };
+  async getProfile(@CurrentUser() user: any): Promise<{ user: any }> {
+    return { user };
   }
 }

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { envValidation } from '@libs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullMQService } from '../services/bullmq.service';
 import { QueueManagerService } from '../services/queue-manager.service';
@@ -31,6 +32,8 @@ import { GrpcModule, GrpcServerModule } from '@libs/grpc';
     // 전역 환경 설정 모듈
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: ['.env.local', '.env.production'],
+      validationSchema: envValidation,
     }),
     
     // BullMQ 전용 데이터베이스 모듈

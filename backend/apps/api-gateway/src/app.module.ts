@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { envValidation } from '@libs/config';
 import { GrpcModule } from '../../../libs/grpc';
 
 // 로컬 모듈들
@@ -12,13 +13,21 @@ import { WzaMonitorProxyController } from './controllers/wza-monitor-proxy.contr
 import { MediaRouterProxyController } from './controllers/media-router-proxy.controller';
 import { FileUploadProxyController } from './controllers/file-upload-proxy.controller';
 import { HealthController } from './controllers/health.controller';
+import { VersionController } from './controllers/version.controller';
+import { AuthGuideController } from './controllers/auth-guide.controller';
+import { PostmanController } from './controllers/postman.controller';
+import { SdkController } from './controllers/sdk.controller';
 import { ServiceRegistryService } from './services/service-registry.service';
 import { GatewayService } from './services/gateway.service';
+import { PostmanCollectionService } from './services/postman-collection.service';
+import { SdkGenerationService } from './services/sdk-generation.service';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: ['.env.local', '.env.production'],
+      validationSchema: envValidation,
     }),
     GrpcModule, // gRPC 클라이언트 모듈
   ],
@@ -32,8 +41,12 @@ import { GatewayService } from './services/gateway.service';
     MediaRouterProxyController,
     FileUploadProxyController,
     HealthController,
+    VersionController,
+    AuthGuideController,
+    PostmanController,
+    SdkController,
   ],
-  providers: [ServiceRegistryService, GatewayService],
+  providers: [ServiceRegistryService, GatewayService, PostmanCollectionService, SdkGenerationService],
   exports: [ServiceRegistryService, GatewayService],
 })
 export class AppModule {}

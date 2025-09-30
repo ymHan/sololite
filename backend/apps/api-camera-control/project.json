@@ -12,40 +12,13 @@
         "compiler": "tsc",
         "outputPath": "dist/apps/api-camera-control",
         "main": "apps/api-camera-control/src/main.ts",
-        "tsConfig": "apps/api-camera-control/tsconfig.app.json",
-        "assets": ["apps/api-camera-control/src/assets"]
-      },
-      "configurations": {
-        "production": {
-          "optimization": true,
-          "extractLicenses": true,
-          "inspect": false,
-          "fileReplacements": [
-            {
-              "replace": "apps/api-camera-control/src/environments/environment.ts",
-              "with": "apps/api-camera-control/src/environments/environment.prod.ts"
-            }
-          ]
-        }
+        "tsConfig": "apps/api-camera-control/tsconfig.app.json"
       }
     },
     "serve": {
       "executor": "@nx/node:serve",
       "options": {
         "buildTarget": "api-camera-control:build"
-      },
-      "configurations": {
-        "production": {
-          "buildTarget": "api-camera-control:build:production"
-        }
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["coverage/apps/api-camera-control"],
-      "options": {
-        "jestConfig": "apps/api-camera-control/jest.config.ts",
-        "passWithNoTests": true
       }
     },
     "lint": {

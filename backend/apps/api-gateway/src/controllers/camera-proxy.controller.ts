@@ -23,8 +23,35 @@ export class CameraProxyController {
   // Health Check
   @Get('health')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Camera Service Health Check' })
-  @ApiResponse({ status: 200, description: 'Service is healthy' })
+  @ApiOperation({ 
+    summary: '카메라 서비스 헬스 체크',
+    description: '카메라 서비스의 상태를 확인합니다.'
+  })
+  @ApiResponse({ 
+    status: 200, 
+    description: '서비스 정상 작동',
+    schema: {
+      type: 'object',
+      properties: {
+        status: { type: 'string', example: 'ok' },
+        timestamp: { type: 'string', format: 'date-time' },
+        service: { type: 'string', example: 'camera-service' },
+        version: { type: 'string', example: '1.0.0' }
+      }
+    }
+  })
+  @ApiResponse({ 
+    status: 503, 
+    description: '서비스 비정상 상태',
+    schema: {
+      type: 'object',
+      properties: {
+        status: { type: 'string', example: 'error' },
+        error: { type: 'string', example: 'Service unavailable' },
+        timestamp: { type: 'string', format: 'date-time' }
+      }
+    }
+  })
   async getHealth() {
     return this.gatewayService.proxyRequest('camera', '/camera/health', 'GET');
   }

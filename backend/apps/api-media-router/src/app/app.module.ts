@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { envValidation } from '@libs/config';
 import { ApiKeyModule } from '@libs/shared';
 import { SagaModule, SagaOrchestrator } from '@libs/saga';
 import { GrpcServerModule } from '@libs/grpc';
@@ -17,6 +18,8 @@ import { MediaRouterSagaService } from '../services/media-router-saga.service';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: ['.env.local', '.env.production'],
+      validationSchema: envValidation,
     }),
     ApiKeyModule, // API 키 인증 모듈
     SagaModule, // Saga 패턴 모듈

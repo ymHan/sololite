@@ -1,12 +1,14 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { GrpcServerService } from '@libs/grpc';
+import { AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
 import { AppModule } from './app/app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const configService = app.get(ConfigService);
 
   // gRPC 서버 설정
   const grpcServerService = app.get(GrpcServerService);
@@ -23,27 +25,17 @@ async function bootstrap() {
       transform: true,
     }),
   );
+  app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalFilters(new AllExceptionsFilter());
 
   // CORS 설정
   app.enableCors({
-    origin: process.env.CORS_ORIGIN || '*',
+    origin: configService.get('CORS_ORIGIN', '*'),
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key'],
   });
 
-  // API 문서 설정
-  const config = new DocumentBuilder()
-    .setTitle('SoloLite Media Router API')
-    .setDescription('미디어 라우터 서비스 API 문서')
-    .setVersion('1.0.0')
-    .addTag('Media Router', '미디어 라우트 관리')
-    .addTag('Stream Management', '스트림 관리')
-    .addTag('Health Check', '헬스 체크')
-    .addApiKey({ type: 'apiKey', name: 'X-API-Key', in: 'header' }, 'api-key')
-    .build();
-
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+  // Swagger는 Gateway에서 통합 관리
 
   // 글로벌 프리픽스 설정
   const globalPrefix = 'api/media-router';
@@ -53,13 +45,12 @@ async function bootstrap() {
   await app.startAllMicroservices();
 
   // 포트 설정
-  const port = process.env.MEDIA_ROUTER_PORT || 3007;
-  const grpcPort = process.env.MEDIA_ROUTER_GRPC_PORT || 50057;
+  const port = configService.get('MEDIA_ROUTER_HTTP_PORT', 3003);
+  const grpcPort = configService.get('MEDIA_ROUTER_GRPC_PORT', 50053);
   await app.listen(port);
 
-  Logger.log(`🚀 Media Router service is running on: http://localhost:${port}/${globalPrefix}`);
+  Logger.log(`🚀 Media Router service is running on gRPC port ${grpcPort} and HTTP port ${port}`);
   Logger.log(`📚 API Documentation: http://localhost:${port}/api/docs`);
-  Logger.log(`🔗 gRPC Server: localhost:${grpcPort}`);
 }
 
 bootstrap().catch((error) => {
