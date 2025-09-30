@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { databaseConfig } from '../config';
+import { SagaStateEntity } from '@libs/entities/saga-service';
 
 @Module({
   imports: [
@@ -16,8 +17,8 @@ import { databaseConfig } from '../config';
           type: 'postgres',
           ...config,
           database: process.env['SAGA_DB_NAME'] || 'saga_service',
-          entities: [__dirname + '/../../libs/entities/saga-service/**/*.entity{.ts,.js}'],
-          migrations: [__dirname + '/migrations/saga-service/*{.ts,.js}'],
+          entities: [SagaStateEntity],
+          migrations: [],
           migrationsRun: false,
           synchronize: config.synchronize,
           logging: config.logging,
@@ -35,8 +36,8 @@ import { databaseConfig } from '../config';
           type: 'postgres',
           ...config,
           database: process.env['SAGA_DB_NAME'] || 'saga_service',
-          entities: [__dirname + '/../../libs/entities/saga-service/**/*.entity{.ts,.js}'],
-          migrations: [__dirname + '/migrations/saga-service/*{.ts,.js}'],
+          entities: [SagaStateEntity],
+          migrations: [],
           migrationsRun: false,
           synchronize: false, // Read connection은 동기화하지 않음
           logging: config.logging,

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { databaseConfig } from '../config';
 import {
   WowzaServer,
   Stream,
@@ -13,56 +14,60 @@ import {
 
 @Module({
   imports: [
+    ConfigModule.forFeature(databaseConfig),
     TypeOrmModule.forRootAsync({
       name: 'write',
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get('DB_WRITE_HOST'),
-        port: configService.get('DB_WRITE_PORT', 5432),
-        username: configService.get('DB_USERNAME'),
-        password: configService.get('DB_PASSWORD'),
-        database: configService.get('WZA_DB_NAME', 'wza_service'),
-        schema: 'wza_monitor_service',
-        entities: [
-          WowzaServer,
-          Stream,
-          Metric,
-          Alert,
-          ServerHealth,
-          StreamHealth,
-          MonitoringConfig,
-        ],
-        synchronize: false,
-        logging: configService.get('LOG_LEVEL') === 'debug',
-      }),
+      imports: [ConfigModule.forFeature(databaseConfig)],
+      useFactory: (configService: ConfigService) => {
+        const config = configService.get('database.write');
+        return {
+          type: 'postgres',
+          ...config,
+          database: process.env['WZA_DB_NAME'] || 'wza_service',
+          entities: [
+            WowzaServer,
+            Stream,
+            Metric,
+            Alert,
+            ServerHealth,
+            StreamHealth,
+            MonitoringConfig,
+          ],
+          migrations: [],
+          migrationsRun: false,
+          synchronize: config.synchronize,
+          logging: config.logging,
+        };
+      },
       inject: [ConfigService],
     }),
     TypeOrmModule.forRootAsync({
       name: 'read',
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get('DB_READ_HOST') || configService.get('DB_WRITE_HOST'),
-        port: parseInt(configService.get('DB_READ_PORT', '5432'), 10) || parseInt(configService.get('DB_WRITE_PORT', '5432'), 10),
-        username: configService.get('DB_READ_USERNAME') || configService.get('DB_USERNAME'),
-        password: configService.get('DB_READ_PASSWORD') || configService.get('DB_PASSWORD'),
-        database: configService.get('WZA_DB_NAME', 'wza_service'),
-        schema: 'wza_monitor_service',
-        entities: [
-          WowzaServer,
-          Stream,
-          Metric,
-          Alert,
-          ServerHealth,
-          StreamHealth,
-          MonitoringConfig,
-        ],
-        synchronize: false,
-        logging: configService.get('LOG_LEVEL') === 'debug',
-      }),
+      imports: [ConfigModule.forFeature(databaseConfig)],
+      useFactory: (configService: ConfigService) => {
+        const config = configService.get('database.read');
+        return {
+          type: 'postgres',
+          ...config,
+          database: process.env['WZA_DB_NAME'] || 'wza_service',
+          entities: [
+            WowzaServer,
+            Stream,
+            Metric,
+            Alert,
+            ServerHealth,
+            StreamHealth,
+            MonitoringConfig,
+          ],
+          migrations: [],
+          migrationsRun: false,
+          synchronize: false,
+          logging: config.logging,
+        };
+      },
       inject: [ConfigService],
     }),
   ],
+  exports: [TypeOrmModule],
 })
 export class WzaMonitorDatabaseModule {}

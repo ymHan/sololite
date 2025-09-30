@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { FileMetadata, FileAccessLog } from '@libs/entities/file-upload-service';
 import { FileUploadController } from '../controllers/file-upload.controller';
 import { FileUploadService } from '../services/file-upload.service';
 import { FileMetadataService } from '../services/file-metadata.service';
@@ -7,6 +9,8 @@ import { FileUploadGrpcService } from '../grpc/file-upload.grpc.service';
 
 @Module({
   imports: [
+    TypeOrmModule.forFeature([FileMetadata, FileAccessLog], 'write'),
+    TypeOrmModule.forFeature([FileMetadata, FileAccessLog], 'read'),
     MulterModule.register({
       dest: './uploads',
       limits: {

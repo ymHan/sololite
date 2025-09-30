@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { databaseConfig } from '../config';
 import {
   FileMetadata,
   FileAccessLog,
@@ -31,46 +32,50 @@ import {
  */
 @Module({
   imports: [
+    ConfigModule.forFeature(databaseConfig),
     TypeOrmModule.forRootAsync({
       name: 'write',
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get('DB_WRITE_HOST', 'localhost'),
-        port: parseInt(configService.get('DB_WRITE_PORT', '5432'), 10),
-        username: configService.get('DB_USERNAME', 'postgres'),
-        password: configService.get('DB_PASSWORD', ''),
-        database: configService.get('FILE_UPLOAD_DB_NAME', 'file_upload_service'),
-        entities: [
-          FileMetadata,
-          FileAccessLog,
-        ],
-        synchronize: configService.get('NODE_ENV') !== 'production',
-        logging: configService.get('NODE_ENV') === 'development',
-        ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
-      }),
+      imports: [ConfigModule.forFeature(databaseConfig)],
+      useFactory: (configService: ConfigService) => {
+        const config = configService.get('database.write');
+        return {
+          type: 'postgres',
+          ...config,
+          database: process.env['FILE_UPLOAD_DB_NAME'] || 'file_upload_service',
+          entities: [
+            FileMetadata,
+            FileAccessLog,
+          ],
+          migrations: [],
+          migrationsRun: false,
+          synchronize: config.synchronize,
+          logging: config.logging,
+        };
+      },
       inject: [ConfigService],
     }),
     TypeOrmModule.forRootAsync({
       name: 'read',
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get('DB_READ_HOST') || configService.get('DB_WRITE_HOST', 'localhost'),
-        port: parseInt(configService.get('DB_READ_PORT', '6432'), 10) || parseInt(configService.get('DB_WRITE_PORT', '5432'), 10),
-        username: configService.get('DB_READ_USERNAME') || configService.get('DB_USERNAME', 'postgres'),
-        password: configService.get('DB_READ_PASSWORD') || configService.get('DB_PASSWORD', ''),
-        database: configService.get('FILE_UPLOAD_DB_NAME', 'file_upload_service'),
-        entities: [
-          FileMetadata,
-          FileAccessLog,
-        ],
-        synchronize: false,
-        logging: configService.get('NODE_ENV') === 'development',
-        ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
-      }),
+      imports: [ConfigModule.forFeature(databaseConfig)],
+      useFactory: (configService: ConfigService) => {
+        const config = configService.get('database.read');
+        return {
+          type: 'postgres',
+          ...config,
+          database: process.env['FILE_UPLOAD_DB_NAME'] || 'file_upload_service',
+          entities: [
+            FileMetadata,
+            FileAccessLog,
+          ],
+          migrations: [],
+          migrationsRun: false,
+          synchronize: false,
+          logging: config.logging,
+        };
+      },
       inject: [ConfigService],
     }),
   ],
+  exports: [TypeOrmModule],
 })
 export class FileUploadDatabaseModule {}

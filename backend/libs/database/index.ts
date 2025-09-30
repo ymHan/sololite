@@ -12,7 +12,6 @@
  */
 
 // Database module exports - 서비스별 데이터베이스 모듈
-export * from './database.module';
 export * from './auth-database.module';
 export * from './saga-database.module';
 export * from './partner-database.module';

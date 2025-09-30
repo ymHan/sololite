@@ -3,6 +3,20 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { databaseConfig } from '../config';
 import {
+  User,
+  Role,
+  Permission,
+  ApiKey,
+  LoginAttempt,
+  UserSession,
+  AuditLog,
+  IpAccessControl,
+  SecurityPolicy,
+  Camera,
+  CameraCredential,
+  RevokedToken,
+} from '@libs/entities/auth-service';
+import {
   Partner,
   PartnerSetting,
   PartnerPermission,
@@ -48,7 +62,19 @@ import {
           ...config,
           database: process.env['AUTH_DB_NAME'] || 'auth_service', // auth_service 데이터베이스
           entities: [
-            __dirname + '/../../entities/auth-service/**/*.entity{.ts,.js}',
+            // Auth Service 엔티티들
+            User,
+            Role,
+            Permission,
+            ApiKey,
+            LoginAttempt,
+            UserSession,
+            AuditLog,
+            IpAccessControl,
+            SecurityPolicy,
+            Camera,
+            CameraCredential,
+            RevokedToken,
             // Partner 관련 엔티티들 (ApiKeyModule에서 사용)
             Partner,
             PartnerSetting,
@@ -56,7 +82,7 @@ import {
             PartnerUsage,
             PartnerAuditLog,
           ],
-          migrations: [__dirname + '/migrations/auth-service/*{.ts,.js}'],
+          migrations: [],
           migrationsRun: false,
           synchronize: configService.get('NODE_ENV') !== 'production',
           logging: config.logging,
@@ -75,7 +101,19 @@ import {
           ...config,
           database: process.env['AUTH_DB_NAME'] || 'auth_service', // auth_service 데이터베이스
           entities: [
-            __dirname + '/../../entities/auth-service/**/*.entity{.ts,.js}',
+            // Auth Service 엔티티들
+            User,
+            Role,
+            Permission,
+            ApiKey,
+            LoginAttempt,
+            UserSession,
+            AuditLog,
+            IpAccessControl,
+            SecurityPolicy,
+            Camera,
+            CameraCredential,
+            RevokedToken,
             // Partner 관련 엔티티들 (ApiKeyModule에서 사용)
             Partner,
             PartnerSetting,
@@ -83,7 +121,7 @@ import {
             PartnerUsage,
             PartnerAuditLog,
           ],
-          migrations: [__dirname + '/migrations/auth-service/*{.ts,.js}'],
+          migrations: [],
           migrationsRun: false,
           synchronize: false, // Read connection은 동기화하지 않음
           logging: config.logging,
