@@ -8,7 +8,7 @@ import {
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 import { StreamStatus } from './stream.entity';
 
-@Entity('stream_health', { schema: 'monitoring' })
+@Entity('stream_health', { schema: 'wza_monitor_service' })
 @Index(['streamId'])
 @Index(['status'])
 @Index(['lastCheck'])

@@ -15,17 +15,14 @@ export enum StreamStatus {
   BUFFERING = 'buffering',
 }
 
-@Entity('streams', { schema: 'streams' })
+@Entity('streams', { schema: 'wza_monitor_service' })
 @Index(['serverId'])
 @Index(['status'])
 @Index(['createdAt'])
-@Index(['routeId'])
 export class Stream extends BaseEntity {
     @Column({ name: 'server_id', type: 'uuid' })
   serverId: string;
 
-  @Column({ name: 'route_id', type: 'uuid', nullable: true })
-  routeId: string | null;
 
   @Column({ type: 'varchar', length: 255 })
   name: string;

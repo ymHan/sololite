@@ -1,25 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { MediaRouterService } from '../services/media-router.service';
-import { Route } from '@libs/entities/media-router-service/route.entity';
 import { ConfigService } from '@nestjs/config';
 import { CreateRouteDto, UpdateRouteDto } from '../dto/route.dto';
 
-describe('MediaRouterService - Database Tests', () => {
+describe('MediaRouterService', () => {
   let service: MediaRouterService;
-  let routeRepository: Repository<Route>;
   let configService: ConfigService;
-
-  const mockRouteRepository = {
-    findOne: jest.fn(),
-    find: jest.fn(),
-    create: jest.fn(),
-    save: jest.fn(),
-    update: jest.fn(),
-    softDelete: jest.fn(),
-    count: jest.fn(),
-  };
 
   const mockConfigService = {
     get: jest.fn(),
@@ -30,22 +16,13 @@ describe('MediaRouterService - Database Tests', () => {
       providers: [
         MediaRouterService,
         {
-          provide: getRepositoryToken(Route),
-          useValue: mockRouteRepository,
-        },
-        {
           provide: ConfigService,
           useValue: mockConfigService,
-        },
-        {
-          provide: 'DataSource',
-          useValue: {},
         },
       ],
     }).compile();
 
     service = module.get<MediaRouterService>(MediaRouterService);
-    routeRepository = module.get<Repository<Route>>(getRepositoryToken(Route));
     configService = module.get<ConfigService>(ConfigService);
   });
 
@@ -58,150 +35,168 @@ describe('MediaRouterService - Database Tests', () => {
   });
 
   describe('createRoute', () => {
-    it('should create and save a route', async () => {
+    it('should create a new route', async () => {
       const createRouteDto: CreateRouteDto = {
         name: 'Test Route',
-        sourceCameraId: 'cam1',
-        type: 'LIVE',
-        status: 'ACTIVE',
+        description: 'Test Description',
+        sourceCameraId: 'camera-1',
+        type: 'rtmp',
+        targetUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+        settings: {},
+        tags: ['test'],
       };
-      const newRoute = {
-        id: '1',
-        ...createRouteDto,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      mockRouteRepository.create.mockReturnValue(newRoute);
-      mockRouteRepository.save.mockResolvedValue(newRoute);
 
       const result = await service.createRoute(createRouteDto);
-      expect(result).toEqual(newRoute);
-      expect(mockRouteRepository.create).toHaveBeenCalledWith(createRouteDto);
-      expect(mockRouteRepository.save).toHaveBeenCalledWith(newRoute);
+
+      expect(result).toBeDefined();
+      expect(result.name).toBe(createRouteDto.name);
+      expect(result.sourceCameraId).toBe(createRouteDto.sourceCameraId);
+      expect(result.type).toBe(createRouteDto.type);
     });
   });
 
   describe('getRoute', () => {
-    it('should return a route if found', async () => {
-      const route = { id: '1', name: 'Test Route' };
-      mockRouteRepository.findOne.mockResolvedValue(route);
+    it('should return a route by id', async () => {
+      // First create a route
+      const createRouteDto: CreateRouteDto = {
+        name: 'Test Route',
+        sourceCameraId: 'camera-1',
+        type: 'rtmp',
+        targetUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+      };
 
-      const result = await service.getRoute('1');
-      expect(result).toEqual(route);
-      expect(mockRouteRepository.findOne).toHaveBeenCalledWith({ where: { id: '1' } });
+      const createdRoute = await service.createRoute(createRouteDto);
+      const result = await service.getRoute(createdRoute.id);
+
+      expect(result).toBeDefined();
+      expect(result.id).toBe(createdRoute.id);
+      expect(result.name).toBe(createRouteDto.name);
     });
 
-    it('should return null if route not found', async () => {
-      mockRouteRepository.findOne.mockResolvedValue(null);
-
-      const result = await service.getRoute('2');
-      expect(result).toBeNull();
+    it('should throw NotFoundException when route not found', async () => {
+      await expect(service.getRoute('non-existent-id')).rejects.toThrow();
     });
   });
 
   describe('listRoutes', () => {
-    it('should return a list of routes and total count', async () => {
-      const routes = [{ id: '1', name: 'Test Route' }];
-      mockRouteRepository.find.mockResolvedValue(routes);
-      mockRouteRepository.count.mockResolvedValue(1);
+    it('should return paginated routes', async () => {
+      // Create some test routes
+      const createRouteDto: CreateRouteDto = {
+        name: 'Test Route',
+        sourceCameraId: 'camera-1',
+        type: 'rtmp',
+        targetUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+      };
 
-      const result = await service.listRoutes({});
-      expect(result.routes).toEqual(routes);
-      expect(result.total).toBe(1);
-      expect(mockRouteRepository.find).toHaveBeenCalled();
-      expect(mockRouteRepository.count).toHaveBeenCalled();
+      await service.createRoute(createRouteDto);
+
+      const result = await service.listRoutes({ page: 1, limit: 10 });
+
+      expect(result).toBeDefined();
+      expect(result.routes).toBeDefined();
+      expect(Array.isArray(result.routes)).toBe(true);
+      expect(result.pagination).toBeDefined();
+      expect(result.pagination.total).toBeGreaterThanOrEqual(1);
     });
   });
 
   describe('updateRoute', () => {
-    it('should update a route', async () => {
-      const updateRouteDto: UpdateRouteDto = { name: 'Updated Route' };
-      const existingRoute = {
-        id: '1',
-        name: 'Test Route',
-        save: jest.fn().mockResolvedValue(true),
+    it('should update an existing route', async () => {
+      const createRouteDto: CreateRouteDto = {
+        name: 'Original Route',
+        sourceCameraId: 'camera-1',
+        type: 'rtmp',
+        targetUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
       };
-      const updatedRoute = { ...existingRoute, name: 'Updated Route' };
 
-      mockRouteRepository.findOne.mockResolvedValue(existingRoute);
-      mockRouteRepository.save.mockResolvedValue(updatedRoute);
+      const createdRoute = await service.createRoute(createRouteDto);
+      const updateRouteDto: UpdateRouteDto = {
+        name: 'Updated Route',
+        bitrate: 3000,
+      };
 
-      const result = await service.updateRoute('1', updateRouteDto);
-      expect(result).toEqual(updatedRoute);
-      expect(mockRouteRepository.findOne).toHaveBeenCalledWith({ where: { id: '1' } });
-      expect(mockRouteRepository.save).toHaveBeenCalledWith({ ...existingRoute, ...updateRouteDto });
+      const result = await service.updateRoute(createdRoute.id, updateRouteDto);
+
+      expect(result).toBeDefined();
+      expect(result.name).toBe(updateRouteDto.name);
+      expect(result.bitrate).toBe(updateRouteDto.bitrate);
     });
 
-    it('should return null if route not found for update', async () => {
-      mockRouteRepository.findOne.mockResolvedValue(null);
+    it('should throw NotFoundException when route not found', async () => {
+      const updateRouteDto: UpdateRouteDto = {
+        name: 'Updated Route',
+      };
 
-      const result = await service.updateRoute('2', { name: 'Updated Route' });
-      expect(result).toBeNull();
+      await expect(service.updateRoute('non-existent-id', updateRouteDto)).rejects.toThrow();
     });
   });
 
   describe('deleteRoute', () => {
-    it('should soft delete a route', async () => {
-      mockRouteRepository.softDelete.mockResolvedValue({ affected: 1 });
+    it('should delete a route', async () => {
+      const createRouteDto: CreateRouteDto = {
+        name: 'Test Route',
+        sourceCameraId: 'camera-1',
+        type: 'rtmp',
+        targetUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+      };
 
-      await service.deleteRoute('1');
-      expect(mockRouteRepository.softDelete).toHaveBeenCalledWith('1');
+      const createdRoute = await service.createRoute(createRouteDto);
+      await service.deleteRoute(createdRoute.id);
+
+      await expect(service.getRoute(createdRoute.id)).rejects.toThrow();
     });
   });
 
-  describe('Error Handling', () => {
-    it('should handle database errors gracefully', async () => {
-      mockRouteRepository.findOne.mockRejectedValue(new Error('Database error'));
+  describe('route health check', () => {
+    it('should check route health', async () => {
+      const createRouteDto: CreateRouteDto = {
+        name: 'Test Route',
+        sourceCameraId: 'camera-1',
+        type: 'rtmp',
+        targetUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+      };
 
-      await expect(service.getRoute('test-route')).rejects.toThrow('Database error');
-    });
+      const createdRoute = await service.createRoute(createRouteDto);
+      const result = await service.checkRouteHealth(createdRoute.id);
 
-    it('should handle route creation errors gracefully', async () => {
-      mockRouteRepository.create.mockRejectedValue(new Error('Route creation failed'));
-
-      await expect(service.createRoute({ name: 'test', sourceCameraId: 'cam1', type: 'LIVE', status: 'ACTIVE' })).rejects.toThrow('Route creation failed');
-    });
-
-    it('should handle route update errors gracefully', async () => {
-      mockRouteRepository.findOne.mockRejectedValue(new Error('Route update failed'));
-
-      await expect(service.updateRoute('test-route', { name: 'Updated' })).rejects.toThrow('Route update failed');
-    });
-  });
-
-  describe('Performance', () => {
-    it('should handle concurrent route operations', async () => {
-      const route = { id: '1', name: 'Test Route' };
-      mockRouteRepository.findOne.mockResolvedValue(route);
-
-      const operations = [
-        service.getRoute('1'),
-        service.getRoute('1'),
-        service.getRoute('1'),
-      ];
-
-      const results = await Promise.all(operations);
-      expect(results).toHaveLength(3);
-      results.forEach(result => {
-        expect(result).toEqual(route);
-      });
-    });
-
-    it('should handle large route lists efficiently', async () => {
-      const largeRouteList = Array.from({ length: 1000 }, (_, i) => ({
-        id: `${i}`,
-        name: `route-${i}`,
-        sourceCameraId: `cam${i}`,
-      }));
-      mockRouteRepository.find.mockResolvedValue(largeRouteList);
-      mockRouteRepository.count.mockResolvedValue(1000);
-
-      const start = Date.now();
-      const result = await service.listRoutes({});
-      const duration = Date.now() - start;
-
-      expect(result.routes).toHaveLength(1000);
-      expect(duration).toBeLessThan(1000); // Should complete within 1 second
+      expect(result).toBeDefined();
+      expect(result.status).toBeDefined();
     });
   });
 });

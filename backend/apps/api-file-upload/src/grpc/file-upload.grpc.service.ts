@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import Long from 'long';
 import { GrpcMethod } from '@nestjs/microservices';
 import { FileUploadService } from '../services/file-upload.service';
 import { FileMetadataService } from '../services/file-metadata.service';
@@ -37,19 +38,19 @@ export class FileUploadGrpcService {
   @GrpcMethod('FileUploadService', 'UploadFile')
   async uploadFile(request: UploadFileRequest): Promise<UploadFileResponse> {
     try {
-      this.logger.log(`Uploading file: ${request.original_name}`);
+      this.logger.log(`Uploading file: ${request.originalName}`);
 
       // gRPC 요청을 HTTP 요청 형태로 변환
       const uploadData = {
         description: request.description,
         tags: request.tags,
-        uploadedBy: request.uploaded_by,
-        expiresAt: request.expires_at,
+        uploadedBy: request.uploadedBy,
+        expiresAt: request.expiresAt,
         metadata: request.metadata,
       };
 
       const userInfo = {
-        userId: request.uploaded_by,
+        userId: request.uploadedBy,
         userName: 'gRPC User',
         ipAddress: '127.0.0.1',
         userAgent: 'gRPC Client',
@@ -57,8 +58,8 @@ export class FileUploadGrpcService {
 
       // 임시 파일 생성
       const tempFile = {
-        originalname: request.original_name,
-        mimetype: request.mime_type,
+        originalname: request.originalName,
+        mimetype: request.mimeType,
         size: request.size,
         path: '', // 실제 구현에서는 임시 파일 경로 설정
       } as any;
@@ -90,7 +91,7 @@ export class FileUploadGrpcService {
         userAgent: 'gRPC Client',
       };
 
-      const result = await this.fileUploadService.getFile(request.file_id, userInfo);
+      const result = await this.fileUploadService.getFile(request.fileId, userInfo);
 
       return {
         success: true,
@@ -113,12 +114,12 @@ export class FileUploadGrpcService {
       const query = {
         page: request.page || 1,
         limit: request.limit || 10,
-        fileType: request.file_type ? this.mapGrpcFileType(request.file_type) as any : undefined,
+        fileType: request.fileType ? this.mapGrpcFileType(request.fileType) as any : undefined,
         status: request.status ? this.mapGrpcFileStatus(request.status) as any : undefined,
-        uploadedBy: request.uploaded_by,
+        uploadedBy: request.uploadedBy,
         search: request.search,
-        sortBy: request.sort_by || 'createdAt',
-        sortOrder: (request.sort_order as 'ASC' | 'DESC') || 'DESC',
+        sortBy: request.sortBy || 'createdAt',
+        sortOrder: (request.sortOrder as 'ASC' | 'DESC') || 'DESC',
       };
 
       const userInfo = {
@@ -137,7 +138,7 @@ export class FileUploadGrpcService {
         total: result.total,
         page: result.page,
         limit: result.limit,
-        total_pages: result.totalPages,
+        totalPages: result.totalPages,
       };
     } catch (error) {
       this.logger.error(`Get files failed: ${error.message}`, error.stack);
@@ -148,7 +149,7 @@ export class FileUploadGrpcService {
         total: 0,
         page: 0,
         limit: 0,
-        total_pages: 0,
+        totalPages: 0,
       };
     }
   }
@@ -159,7 +160,7 @@ export class FileUploadGrpcService {
       const updateData = {
         description: request.description,
         tags: request.tags,
-        expiresAt: request.expires_at,
+        expiresAt: request.expiresAt,
         metadata: request.metadata,
       };
 
@@ -170,7 +171,7 @@ export class FileUploadGrpcService {
         userAgent: 'gRPC Client',
       };
 
-      const result = await this.fileUploadService.updateFile(request.file_id, updateData, userInfo);
+      const result = await this.fileUploadService.updateFile(request.fileId, updateData, userInfo);
 
       return {
         success: true,
@@ -197,7 +198,7 @@ export class FileUploadGrpcService {
         userAgent: 'gRPC Client',
       };
 
-      await this.fileUploadService.deleteFile(request.file_id, userInfo);
+      await this.fileUploadService.deleteFile(request.fileId, userInfo);
 
       return {
         success: true,
@@ -216,22 +217,22 @@ export class FileUploadGrpcService {
   async getDownloadUrl(request: GetDownloadUrlRequest): Promise<GetDownloadUrlResponse> {
     try {
       // 실제 구현에서는 서명된 URL 생성 로직 구현
-      const downloadUrl = `/api/files/${request.file_id}/download`;
-      const expiresAt = new Date(Date.now() + (request.expires_in || 3600) * 1000).toISOString();
+      const downloadUrl = `/api/files/${request.fileId}/download`;
+      const expiresAt = new Date(Date.now() + (request.expiresIn || 3600) * 1000).toISOString();
 
       return {
         success: true,
         message: '다운로드 URL을 생성했습니다.',
-        download_url: downloadUrl,
-        expires_at: expiresAt,
+        downloadUrl: downloadUrl,
+        expiresAt: expiresAt,
       };
     } catch (error) {
       this.logger.error(`Get download URL failed: ${error.message}`, error.stack);
       return {
         success: false,
         message: error.message || '다운로드 URL 생성에 실패했습니다.',
-        download_url: '',
-        expires_at: '',
+        downloadUrl: '',
+        expiresAt: '',
       };
     }
   }
@@ -240,27 +241,27 @@ export class FileUploadGrpcService {
   async getFileStatistics(request: GetFileStatisticsRequest): Promise<GetFileStatisticsResponse> {
     try {
       let stats;
-      if (request.user_id) {
-        stats = await this.fileMetadataService.getUserFileStats(request.user_id);
+      if (request.userId) {
+        stats = await this.fileMetadataService.getUserFileStats(request.userId);
         return {
           success: true,
           message: '사용자별 파일 통계를 조회했습니다.',
-          total_files: stats.totalFiles,
-          total_size: stats.totalSize,
-          files_by_type: stats.filesByType,
-          files_by_status: {},
-          recent_uploads: stats.recentUploads,
+          totalFiles: stats.totalFiles,
+          totalSize: stats.totalSize,
+          filesByType: stats.filesByType,
+          filesByStatus: {},
+          recentUploads: stats.recentUploads,
         };
       } else {
         stats = await this.fileMetadataService.getFileStatistics();
         return {
           success: true,
           message: '파일 통계를 조회했습니다.',
-          total_files: stats.totalFiles,
-          total_size: stats.totalSize,
-          files_by_type: stats.filesByType,
-          files_by_status: stats.filesByStatus,
-          recent_uploads: stats.recentUploads,
+          totalFiles: stats.totalFiles,
+          totalSize: stats.totalSize,
+          filesByType: stats.filesByType,
+          filesByStatus: stats.filesByStatus,
+          recentUploads: stats.recentUploads,
         };
       }
     } catch (error) {
@@ -268,11 +269,11 @@ export class FileUploadGrpcService {
       return {
         success: false,
         message: error.message || '파일 통계 조회에 실패했습니다.',
-        total_files: 0,
-        total_size: 0,
-        files_by_type: {},
-        files_by_status: {},
-        recent_uploads: 0,
+        totalFiles: 0,
+        totalSize: Long.fromNumber(0),
+        filesByType: {},
+        filesByStatus: {},
+        recentUploads: 0,
       };
     }
   }
@@ -281,7 +282,7 @@ export class FileUploadGrpcService {
   async getFileAccessLogs(request: GetFileAccessLogsRequest): Promise<GetFileAccessLogsResponse> {
     try {
       const result = await this.fileMetadataService.getFileAccessLogs(
-        request.file_id,
+        request.fileId,
         request.page || 1,
         request.limit || 10
       );
@@ -293,7 +294,7 @@ export class FileUploadGrpcService {
         total: result.total,
         page: result.page,
         limit: result.limit,
-        total_pages: result.totalPages,
+        totalPages: result.totalPages,
       };
     } catch (error) {
       this.logger.error(`Get file access logs failed: ${error.message}`, error.stack);
@@ -304,7 +305,7 @@ export class FileUploadGrpcService {
         total: 0,
         page: 0,
         limit: 0,
-        total_pages: 0,
+        totalPages: 0,
       };
     }
   }
@@ -312,43 +313,43 @@ export class FileUploadGrpcService {
   private mapToGrpcFileMetadata(file: any): FileMetadata {
     return {
       id: file.id,
-      original_name: file.originalName,
-      stored_name: file.storedName,
+      originalName: file.originalName,
+      storedName: file.storedName,
       extension: file.extension,
-      mime_type: file.mimeType,
+      mimeType: file.mimeType,
       size: file.size,
-      file_type: this.mapFileType(file.fileType),
-      file_path: file.filePath || '',
-      file_url: file.fileUrl,
+      fileType: this.mapFileType(file.fileType),
+      filePath: file.filePath || '',
+      fileUrl: file.fileUrl,
       hash: file.hash,
-      uploaded_by: file.uploadedBy || '',
+      uploadedBy: file.uploadedBy || '',
       status: this.mapFileStatus(file.status),
       description: file.description || '',
       tags: file.tags || [],
       metadata: file.metadata || {},
-      expires_at: file.expiresAt?.toISOString() || '',
-      download_count: file.downloadCount || 0,
-      last_accessed_at: file.lastAccessedAt?.toISOString() || '',
-      created_at: file.createdAt?.toISOString() || '',
-      updated_at: file.updatedAt?.toISOString() || '',
+      expiresAt: file.expiresAt?.toISOString() || '',
+      downloadCount: file.downloadCount || 0,
+      lastAccessedAt: file.lastAccessedAt?.toISOString() || '',
+      createdAt: file.createdAt?.toISOString() || '',
+      updatedAt: file.updatedAt?.toISOString() || '',
     };
   }
 
   private mapToGrpcFileAccessLog(log: any): FileAccessLog {
     return {
       id: log.id,
-      file_id: log.fileId,
-      user_id: log.userId || '',
-      user_name: log.userName || '',
+      fileId: log.fileId,
+      userId: log.userId || '',
+      userName: log.userName || '',
       action: log.action,
-      ip_address: log.ipAddress,
-      user_agent: log.userAgent || '',
-      request_headers: log.requestHeaders || {},
-      status_code: log.statusCode || 0,
-      response_time: log.responseTime || 0,
-      error_message: log.errorMessage || '',
+      ipAddress: log.ipAddress,
+      userAgent: log.userAgent || '',
+      requestHeaders: log.requestHeaders || {},
+      statusCode: log.statusCode || 0,
+      responseTime: log.responseTime || 0,
+      errorMessage: log.errorMessage || '',
       metadata: log.metadata || {},
-      created_at: log.createdAt?.toISOString() || '',
+      createdAt: log.createdAt?.toISOString() || '',
     };
   }
 

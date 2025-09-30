@@ -1,6 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DataSource } from 'typeorm';
 import { CreateRouteDto, UpdateRouteDto, RouteQueryDto, RouteStatus } from '../dto/route.dto';
 
 export interface MediaRoute {
@@ -35,10 +34,7 @@ export interface PaginatedResult<T> {
 export class MediaRouterService {
   private readonly logger = new Logger(MediaRouterService.name);
   private routes: Map<string, MediaRoute> = new Map();
-  private readonly dataSource: DataSource;
-
-  constructor(private readonly configService: ConfigService, dataSource: DataSource) {
-    this.dataSource = dataSource;
+  constructor(private readonly configService: ConfigService) {
     this.initializeDefaultRoutes();
   }
 
@@ -308,10 +304,4 @@ export class MediaRouterService {
     }
   }
 
-  /**
-   * 데이터소스 접근을 위한 헬퍼 메서드
-   */
-  getDataSource(): DataSource {
-    return this.dataSource;
-  }
 }

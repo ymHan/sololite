@@ -1,41 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { StreamService } from '../services/stream.service';
-import { Stream } from '@libs/entities/media-router-service/stream.entity';
 import { CreateStreamDto, UpdateStreamDto } from '../dto/stream.dto';
 
-describe('StreamService - Database Tests', () => {
+describe('StreamService', () => {
   let service: StreamService;
-  let streamRepository: Repository<Stream>;
-
-  const mockStreamRepository = {
-    findOne: jest.fn(),
-    find: jest.fn(),
-    create: jest.fn(),
-    save: jest.fn(),
-    update: jest.fn(),
-    softDelete: jest.fn(),
-    count: jest.fn(),
-  };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        StreamService,
-        {
-          provide: getRepositoryToken(Stream),
-          useValue: mockStreamRepository,
-        },
-      ],
+      providers: [StreamService],
     }).compile();
 
     service = module.get<StreamService>(StreamService);
-    streamRepository = module.get<Repository<Stream>>(getRepositoryToken(Stream));
-  });
-
-  afterEach(() => {
-    jest.clearAllMocks();
   });
 
   it('should be defined', () => {
@@ -43,150 +18,180 @@ describe('StreamService - Database Tests', () => {
   });
 
   describe('createStream', () => {
-    it('should create and save a stream', async () => {
+    it('should create a new stream', async () => {
       const createStreamDto: CreateStreamDto = {
         name: 'Test Stream',
-        routeId: 'route1',
-        type: 'RTMP',
-        status: 'CREATED',
+        description: 'Test Description',
+        cameraId: 'camera-1',
+        type: 'live',
+        streamUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+        autoStart: false,
+        recording: false,
+        settings: {},
+        tags: ['test'],
       };
-      const newStream = {
-        id: '1',
-        ...createStreamDto,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      mockStreamRepository.create.mockReturnValue(newStream);
-      mockStreamRepository.save.mockResolvedValue(newStream);
 
       const result = await service.createStream(createStreamDto);
-      expect(result).toEqual(newStream);
-      expect(mockStreamRepository.create).toHaveBeenCalledWith(createStreamDto);
-      expect(mockStreamRepository.save).toHaveBeenCalledWith(newStream);
+
+      expect(result).toBeDefined();
+      expect(result.name).toBe(createStreamDto.name);
+      expect(result.cameraId).toBe(createStreamDto.cameraId);
+      expect(result.type).toBe(createStreamDto.type);
     });
   });
 
   describe('getStream', () => {
-    it('should return a stream if found', async () => {
-      const stream = { id: '1', name: 'Test Stream' };
-      mockStreamRepository.findOne.mockResolvedValue(stream);
+    it('should return a stream by id', async () => {
+      // First create a stream
+      const createStreamDto: CreateStreamDto = {
+        name: 'Test Stream',
+        cameraId: 'camera-1',
+        type: 'live',
+        streamUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+        autoStart: false,
+        recording: false,
+      };
 
-      const result = await service.getStream('1');
-      expect(result).toEqual(stream);
-      expect(mockStreamRepository.findOne).toHaveBeenCalledWith({ where: { id: '1' } });
+      const createdStream = await service.createStream(createStreamDto);
+      const result = await service.getStream(createdStream.id);
+
+      expect(result).toBeDefined();
+      expect(result.id).toBe(createdStream.id);
+      expect(result.name).toBe(createStreamDto.name);
     });
 
-    it('should return null if stream not found', async () => {
-      mockStreamRepository.findOne.mockResolvedValue(null);
-
-      const result = await service.getStream('2');
-      expect(result).toBeNull();
+    it('should throw NotFoundException when stream not found', async () => {
+      await expect(service.getStream('non-existent-id')).rejects.toThrow();
     });
   });
 
   describe('listStreams', () => {
-    it('should return a list of streams and total count', async () => {
-      const streams = [{ id: '1', name: 'Test Stream' }];
-      mockStreamRepository.find.mockResolvedValue(streams);
-      mockStreamRepository.count.mockResolvedValue(1);
+    it('should return paginated streams', async () => {
+      // Create some test streams
+      const createStreamDto: CreateStreamDto = {
+        name: 'Test Stream',
+        cameraId: 'camera-1',
+        type: 'live',
+        streamUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+        autoStart: false,
+        recording: false,
+      };
 
-      const result = await service.listStreams({});
-      expect(result.streams).toEqual(streams);
-      expect(result.total).toBe(1);
-      expect(mockStreamRepository.find).toHaveBeenCalled();
-      expect(mockStreamRepository.count).toHaveBeenCalled();
+      await service.createStream(createStreamDto);
+
+      const result = await service.listStreams({ page: 1, limit: 10 });
+
+      expect(result).toBeDefined();
+      expect(result.streams).toBeDefined();
+      expect(Array.isArray(result.streams)).toBe(true);
+      expect(result.pagination).toBeDefined();
+      expect(result.pagination.total).toBeGreaterThanOrEqual(1);
     });
   });
 
   describe('updateStream', () => {
-    it('should update a stream', async () => {
-      const updateStreamDto: UpdateStreamDto = { name: 'Updated Stream' };
-      const existingStream = {
-        id: '1',
-        name: 'Test Stream',
-        save: jest.fn().mockResolvedValue(true),
+    it('should update an existing stream', async () => {
+      const createStreamDto: CreateStreamDto = {
+        name: 'Original Stream',
+        cameraId: 'camera-1',
+        type: 'live',
+        streamUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+        autoStart: false,
+        recording: false,
       };
-      const updatedStream = { ...existingStream, name: 'Updated Stream' };
 
-      mockStreamRepository.findOne.mockResolvedValue(existingStream);
-      mockStreamRepository.save.mockResolvedValue(updatedStream);
+      const createdStream = await service.createStream(createStreamDto);
+      const updateStreamDto: UpdateStreamDto = {
+        name: 'Updated Stream',
+        bitrate: 3000,
+      };
 
-      const result = await service.updateStream('1', updateStreamDto);
-      expect(result).toEqual(updatedStream);
-      expect(mockStreamRepository.findOne).toHaveBeenCalledWith({ where: { id: '1' } });
-      expect(mockStreamRepository.save).toHaveBeenCalledWith({ ...existingStream, ...updateStreamDto });
+      const result = await service.updateStream(createdStream.id, updateStreamDto);
+
+      expect(result).toBeDefined();
+      expect(result.name).toBe(updateStreamDto.name);
+      expect(result.bitrate).toBe(updateStreamDto.bitrate);
     });
 
-    it('should return null if stream not found for update', async () => {
-      mockStreamRepository.findOne.mockResolvedValue(null);
+    it('should throw NotFoundException when stream not found', async () => {
+      const updateStreamDto: UpdateStreamDto = {
+        name: 'Updated Stream',
+      };
 
-      const result = await service.updateStream('2', { name: 'Updated Stream' });
-      expect(result).toBeNull();
+      await expect(service.updateStream('non-existent-id', updateStreamDto)).rejects.toThrow();
     });
   });
 
   describe('deleteStream', () => {
-    it('should soft delete a stream', async () => {
-      mockStreamRepository.softDelete.mockResolvedValue({ affected: 1 });
+    it('should delete a stream', async () => {
+      const createStreamDto: CreateStreamDto = {
+        name: 'Test Stream',
+        cameraId: 'camera-1',
+        type: 'live',
+        streamUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+        autoStart: false,
+        recording: false,
+      };
 
-      await service.deleteStream('1');
-      expect(mockStreamRepository.softDelete).toHaveBeenCalledWith('1');
+      const createdStream = await service.createStream(createStreamDto);
+      await service.deleteStream(createdStream.id);
+
+      await expect(service.getStream(createdStream.id)).rejects.toThrow();
     });
   });
 
-  describe('Error Handling', () => {
-    it('should handle database errors gracefully', async () => {
-      mockStreamRepository.findOne.mockRejectedValue(new Error('Database error'));
+  describe('stream metrics', () => {
+    it('should get stream metrics', async () => {
+      const createStreamDto: CreateStreamDto = {
+        name: 'Test Stream',
+        cameraId: 'camera-1',
+        type: 'live',
+        streamUrl: 'rtmp://test.com/live',
+        streamKey: 'test-key',
+        bitrate: 2000,
+        resolution: '1920x1080',
+        framerate: 30,
+        codec: 'H.264',
+        quality: 'high',
+        autoStart: false,
+        recording: false,
+      };
 
-      await expect(service.getStream('test-stream')).rejects.toThrow('Database error');
-    });
+      const createdStream = await service.createStream(createStreamDto);
+      const result = await service.getStreamMetrics(createdStream.id);
 
-    it('should handle stream creation errors gracefully', async () => {
-      mockStreamRepository.create.mockRejectedValue(new Error('Stream creation failed'));
-
-      await expect(service.createStream({ name: 'test', routeId: 'route1', type: 'RTMP', status: 'CREATED' })).rejects.toThrow('Stream creation failed');
-    });
-
-    it('should handle stream update errors gracefully', async () => {
-      mockStreamRepository.findOne.mockRejectedValue(new Error('Stream update failed'));
-
-      await expect(service.updateStream('test-stream', { name: 'Updated' })).rejects.toThrow('Stream update failed');
-    });
-  });
-
-  describe('Performance', () => {
-    it('should handle concurrent stream operations', async () => {
-      const stream = { id: '1', name: 'Test Stream' };
-      mockStreamRepository.findOne.mockResolvedValue(stream);
-
-      const operations = [
-        service.getStream('1'),
-        service.getStream('1'),
-        service.getStream('1'),
-      ];
-
-      const results = await Promise.all(operations);
-      expect(results).toHaveLength(3);
-      results.forEach(result => {
-        expect(result).toEqual(stream);
-      });
-    });
-
-    it('should handle large stream lists efficiently', async () => {
-      const largeStreamList = Array.from({ length: 1000 }, (_, i) => ({
-        id: `${i}`,
-        name: `stream-${i}`,
-        routeId: `route${i}`,
-      }));
-      mockStreamRepository.find.mockResolvedValue(largeStreamList);
-      mockStreamRepository.count.mockResolvedValue(1000);
-
-      const start = Date.now();
-      const result = await service.listStreams({});
-      const duration = Date.now() - start;
-
-      expect(result.streams).toHaveLength(1000);
-      expect(duration).toBeLessThan(1000); // Should complete within 1 second
+      expect(result).toBeDefined();
+      expect(result.id).toBe(createdStream.id);
     });
   });
 });

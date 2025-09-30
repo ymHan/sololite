@@ -1,0 +1,60 @@
+{
+  "name": "api-camera-control",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/api-camera-control/src",
+  "targets": {
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "target": "node",
+        "compiler": "tsc",
+        "outputPath": "dist/apps/api-camera-control",
+        "main": "apps/api-camera-control/src/main.ts",
+        "tsConfig": "apps/api-camera-control/tsconfig.app.json",
+        "assets": ["apps/api-camera-control/src/assets"]
+      },
+      "configurations": {
+        "production": {
+          "optimization": true,
+          "extractLicenses": true,
+          "inspect": false,
+          "fileReplacements": [
+            {
+              "replace": "apps/api-camera-control/src/environments/environment.ts",
+              "with": "apps/api-camera-control/src/environments/environment.prod.ts"
+            }
+          ]
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/node:serve",
+      "options": {
+        "buildTarget": "api-camera-control:build"
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "api-camera-control:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["coverage/apps/api-camera-control"],
+      "options": {
+        "jestConfig": "apps/api-camera-control/jest.config.ts",
+        "passWithNoTests": true
+      }
+    },
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/api-camera-control/**/*.ts"]
+      }
+    }
+  },
+  "tags": ["scope:camera","type:api"]
+}

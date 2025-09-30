@@ -50,7 +50,7 @@ export class HealthController {
 
       // 실제 준비 상태 확인 로직 구현
       const checks = await Promise.allSettled([
-        this.checkDatabaseConnection(),
+        this.checkMemoryState(),
         this.checkMediaRouterService(),
         this.checkStreamService(),
       ]);
@@ -101,25 +101,21 @@ export class HealthController {
   }
 
   /**
-   * 데이터베이스 연결 상태 확인
+   * 메모리 상태 확인 (데이터베이스 대신)
    */
-  private async checkDatabaseConnection(): Promise<void> {
+  private async checkMemoryState(): Promise<void> {
     try {
-      // 실제 데이터베이스 연결 확인 로직
-      // TypeORM 연결 상태 확인
-      const dataSource = this.mediaRouterService.getDataSource();
-      if (!dataSource.isInitialized) {
-        throw new Error('Database not initialized');
+      // 메모리 기반 서비스 상태 확인
+      const routes = await this.mediaRouterService.listRoutes({ page: 1, limit: 1 });
+      if (!routes || !routes.routes) {
+        throw new Error('No routes available in memory');
       }
 
-      // 간단한 쿼리로 연결 상태 확인
-      await dataSource.query('SELECT 1');
-
-      this.logger.log('Database connection check passed');
+      this.logger.log('Memory state check passed');
       return Promise.resolve();
     } catch (error) {
-      this.logger.error(`Database connection check failed: ${error.message}`);
-      throw new Error(`Database connection failed: ${error.message}`);
+      this.logger.error(`Memory state check failed: ${error.message}`);
+      throw new Error(`Memory state check failed: ${error.message}`);
     }
   }
 

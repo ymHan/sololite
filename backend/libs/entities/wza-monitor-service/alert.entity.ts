@@ -14,7 +14,7 @@ export enum AlertLevel {
   CRITICAL = 'critical',
 }
 
-@Entity('alerts', { schema: 'alerts' })
+@Entity('alerts', { schema: 'wza_monitor_service' })
 @Index(['serverId'])
 @Index(['streamId'])
 @Index(['level'])

@@ -4,6 +4,14 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { databaseConfig } from '../config';
 import {
   AdminUserEntity,
+  AdminEntity,
+  AdminSessionEntity,
+  RoleEntity,
+  PermissionEntity,
+  AdminLoginAttemptEntity,
+  AdminApiKeyEntity,
+  IpAccessControlEntity,
+  SecurityPolicyEntity,
   SystemConfigEntity,
   AdminAuditLogEntity
 } from '@libs/entities/admin-service';
@@ -22,6 +30,14 @@ import {
           database: process.env['ADMIN_DB_NAME'] || 'admin_service',
           entities: [
             AdminUserEntity,
+            AdminEntity,
+            AdminSessionEntity,
+            RoleEntity,
+            PermissionEntity,
+            AdminLoginAttemptEntity,
+            AdminApiKeyEntity,
+            IpAccessControlEntity,
+            SecurityPolicyEntity,
             SystemConfigEntity,
             AdminAuditLogEntity
           ],
@@ -44,6 +60,14 @@ import {
           database: process.env['ADMIN_DB_NAME'] || 'admin_service',
           entities: [
             AdminUserEntity,
+            AdminEntity,
+            AdminSessionEntity,
+            RoleEntity,
+            PermissionEntity,
+            AdminLoginAttemptEntity,
+            AdminApiKeyEntity,
+            IpAccessControlEntity,
+            SecurityPolicyEntity,
             SystemConfigEntity,
             AdminAuditLogEntity
           ],

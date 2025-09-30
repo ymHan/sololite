@@ -44,6 +44,44 @@ export class Role extends BaseEntity {
   @Column({ type: 'text' })
   name: string;
 
+  /**
+   * 역할 설명
+   * 
+   * @type {string | null}
+   * @description 역할에 대한 상세 설명
+   */
+  @Column({ type: 'text', nullable: true })
+  description: string | null;
+
+  /**
+   * 시스템 역할 여부
+   * 
+   * @type {boolean}
+   * @description 시스템에서 기본 제공하는 역할인지 여부
+   * @default false
+   */
+  @Column({ name: 'is_system_role', type: 'boolean', default: false })
+  isSystemRole: boolean;
+
+  /**
+   * 우선순위
+   * 
+   * @type {number}
+   * @description 역할의 우선순위 (높을수록 우선순위 높음)
+   * @default 0
+   */
+  @Column({ type: 'int', default: 0 })
+  priority: number;
+
+  /**
+   * 생성자 ID
+   * 
+   * @type {string | null}
+   * @description 역할을 생성한 사용자의 ID
+   */
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
+  createdBy: string | null;
+
         // Relations
   /**
    * 권한 목록

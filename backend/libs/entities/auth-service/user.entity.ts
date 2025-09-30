@@ -50,13 +50,13 @@ export enum UserStatus {
 @Index(['locked_until'], { where: 'locked_until IS NOT NULL AND deletedAt IS NULL' })
 @Index(['password_expires_at'], { where: 'password_expires_at IS NOT NULL AND deletedAt IS NULL' })
 export class User extends BaseEntity {
-    /**
-     * 파트너 ID
-     * 
-     * @type {string}
-     * @description 사용자가 속한 파트너 조직의 고유 식별자
-     */
-    @Column({ type: 'uuid', nullable: true })
+  /**
+   * 파트너 ID
+   * 
+   * @type {string}
+   * @description 사용자가 속한 파트너 조직의 고유 식별자
+   */
+  @Column({ name: 'partner_id', type: 'uuid', nullable: true })
   partnerId: string;
 
   /**
@@ -85,7 +85,7 @@ export class User extends BaseEntity {
    * @description 사용자 비밀번호의 암호화된 해시값
    * @security 민감한 정보이므로 로그에 출력하지 않음
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'password_hash', type: 'text', nullable: true })
   passwordHash: string;
 
   /**
@@ -95,7 +95,7 @@ export class User extends BaseEntity {
    * @description 비밀번호 해시에 사용된 알고리즘 (기본값: bcrypt)
    * @default 'bcrypt'
    */
-  @Column({ type: 'text', default: 'bcrypt' })
+  @Column({ name: 'password_algo', type: 'text', default: 'bcrypt' })
   passwordAlgo: string;
 
   /**
@@ -105,7 +105,7 @@ export class User extends BaseEntity {
    * @description 다단계 인증을 위한 시크릿 키 (TOTP 등)
    * @security 민감한 정보이므로 로그에 출력하지 않음
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'mfa_secret', type: 'text', nullable: true })
   mfaSecret: string;
 
   /**
@@ -115,7 +115,7 @@ export class User extends BaseEntity {
    * @description 다단계 인증이 활성화되어 있는지 여부
    * @default false
    */
-  @Column({ type: 'boolean', default: false })
+  @Column({ name: 'mfa_enabled', type: 'boolean', default: false })
   mfaEnabled: boolean;
 
   /**
@@ -138,7 +138,7 @@ export class User extends BaseEntity {
    * @type {string}
    * @description 사용자에게 표시되는 이름 (닉네임 등)
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'display_name', type: 'text', nullable: true })
   displayName: string;
 
   /**
@@ -148,7 +148,7 @@ export class User extends BaseEntity {
    * @description 시스템 내부에서 사용하는 특별한 사용자인지 여부
    * @default false
    */
-  @Column({ type: 'boolean', default: false })
+  @Column({ name: 'is_system', type: 'boolean', default: false })
   isSystem: boolean;
 
   /**
@@ -158,7 +158,7 @@ export class User extends BaseEntity {
    * @description 연속으로 로그인에 실패한 횟수
    * @default 0
    */
-  @Column({ type: 'int', default: 0 })
+  @Column({ name: 'failed_login_attempts', type: 'int', default: 0 })
   failedLoginAttempts: number;
 
   /**
@@ -167,7 +167,7 @@ export class User extends BaseEntity {
    * @type {Date}
    * @description 계정이 잠금 해제되는 시간 (잠금 상태일 때만 사용)
    */
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'locked_until', type: 'timestamptz', nullable: true })
   lockedUntil: Date;
 
   /**
@@ -176,7 +176,7 @@ export class User extends BaseEntity {
    * @type {Date}
    * @description 비밀번호가 마지막으로 변경된 시간
    */
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'password_changed_at', type: 'timestamptz', nullable: true })
   passwordChangedAt: Date;
 
   /**
@@ -185,7 +185,7 @@ export class User extends BaseEntity {
    * @type {Date}
    * @description 비밀번호가 만료되는 시간 (보안 정책에 따라 설정)
    */
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'password_expires_at', type: 'timestamptz', nullable: true })
   passwordExpiresAt: Date;
 
   /**
@@ -194,7 +194,7 @@ export class User extends BaseEntity {
    * @type {Date}
    * @description 사용자가 마지막으로 로그인한 시간
    */
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
   lastLoginAt: Date;
 
   /**
@@ -203,7 +203,7 @@ export class User extends BaseEntity {
    * @type {string}
    * @description 사용자가 마지막으로 로그인한 IP 주소
    */
-  @Column({ type: 'inet', nullable: true })
+  @Column({ name: 'last_login_ip', type: 'inet', nullable: true })
   lastLoginIp: string;
 
         // Relations - Forward references to avoid circular dependencies

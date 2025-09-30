@@ -1,3 +1,5 @@
+export * from './api-call-log.entity';
+export * from './api-endpoint.entity';
 export * from './model.entity';
 export * from './device.entity';
 export * from './network-interface.entity';
@@ -8,3 +10,6 @@ export * from './firmware.entity';
 export * from './health-check.entity';
 export * from './audit-log.entity';
 export * from './device-status-history.entity';
+export * from './camera-session.entity';
+export * from './device-event.entity';
+export * from './model-api-support.entity';

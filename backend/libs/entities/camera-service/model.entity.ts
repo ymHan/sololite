@@ -64,7 +64,7 @@ export class Model extends BaseEntity {
    * @type {string}
    * @description 카메라의 제품군 또는 시리즈명
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: 'text' })
   family: string;
 
   /**
@@ -73,7 +73,7 @@ export class Model extends BaseEntity {
    * @type {string}
    * @description 카메라의 모델 코드 또는 제품명
    */
-  @Column({ type: 'text' })
+  @Column({ name: 'model_code', type: 'text' })
   modelCode: string;
 
   /**
@@ -96,7 +96,7 @@ export class Model extends BaseEntity {
    * @type {number}
    * @description 이미지 센서의 크기 (소수점 2자리 정밀도)
    */
-  @Column({ type: 'numeric', precision: 4, scale: 2, nullable: true })
+  @Column({ name: 'sensor_inches', type: 'numeric', precision: 4, scale: 2 })
   sensorInches: number;
 
   /**
@@ -105,7 +105,7 @@ export class Model extends BaseEntity {
    * @type {string}
    * @description 카메라가 지원하는 최대 해상도 (예: '1920x1080', '4K')
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'max_resolution', type: 'text' })
   maxResolution: string;
 
   /**
@@ -114,7 +114,7 @@ export class Model extends BaseEntity {
    * @type {number}
    * @description 메인 스트림의 최대 프레임 레이트 (fps)
    */
-  @Column({ type: 'int', nullable: true })
+  @Column({ name: 'max_fps_main', type: 'int' })
   maxFpsMain: number;
 
   /**
@@ -123,7 +123,7 @@ export class Model extends BaseEntity {
    * @type {string}
    * @description 가변 초점 렌즈의 초점 거리 범위 (예: '2.8-12mm')
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'varifocal_range', type: 'text', nullable: true })
   varifocalRange: string;
 
   /**
@@ -132,7 +132,7 @@ export class Model extends BaseEntity {
    * @type {string}
    * @description 렌즈의 최대 조리개 값 (예: 'F1.4', 'F2.0')
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'aperture_max', type: 'text', nullable: true })
   apertureMax: string;
 
   /**
@@ -141,7 +141,7 @@ export class Model extends BaseEntity {
    * @type {number}
    * @description 적외선 LED의 유효 조명 거리
    */
-  @Column({ type: 'int', nullable: true })
+  @Column({ name: 'ir_distance_m', type: 'int', nullable: true })
   irDistanceM: number;
 
   /**
@@ -150,7 +150,7 @@ export class Model extends BaseEntity {
    * @type {number}
    * @description 와이드 다이나믹 레인지 성능
    */
-  @Column({ type: 'int', nullable: true })
+  @Column({ name: 'wdr_db', type: 'int', nullable: true })
   wdrDb: number;
 
   /**
@@ -159,7 +159,7 @@ export class Model extends BaseEntity {
    * @type {string}
    * @description 오디오 입출력 포트 정보
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'audio_in_out', type: 'text', nullable: true })
   audioInOut: string;
 
   /**
@@ -168,7 +168,7 @@ export class Model extends BaseEntity {
    * @type {string}
    * @description 알람 입출력 포트 정보
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'alarm_in_out', type: 'text', nullable: true })
   alarmInOut: string;
 
   /**
@@ -177,7 +177,7 @@ export class Model extends BaseEntity {
    * @type {number}
    * @description 지원하는 SD 카드의 최대 용량
    */
-  @Column({ type: 'int', nullable: true })
+  @Column({ name: 'sd_max_gb', type: 'int', nullable: true })
   sdMaxGb: number;
 
   /**
@@ -186,7 +186,7 @@ export class Model extends BaseEntity {
    * @type {string}
    * @description 방수/방진 등급 (예: 'IP66', 'IP67')
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'protection_ip', type: 'text', nullable: true })
   protectionIp: string;
 
   /**
@@ -195,7 +195,7 @@ export class Model extends BaseEntity {
    * @type {string}
    * @description 충격 보호 등급 (예: 'IK10')
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'protection_ik', type: 'text', nullable: true })
   protectionIk: string;
 
   /**
@@ -213,7 +213,7 @@ export class Model extends BaseEntity {
    * @type {boolean}
    * @description 12V 직류 전원 지원 여부
    */
-  @Column({ type: 'boolean', nullable: true })
+  @Column({ name: 'power_12vdc', type: 'boolean', nullable: true })
   power12vdc: boolean;
 
   /**
@@ -222,7 +222,7 @@ export class Model extends BaseEntity {
    * @type {string[]}
    * @description 지원하는 비디오 코덱 목록 (예: ['H.264', 'H.265', 'MJPEG'])
    */
-  @Column({ type: 'text', array: true, nullable: true })
+  @Column({ name: 'codec_support', type: 'text', array: true, nullable: true })
   codecSupport: string[];
 
   /**
@@ -231,7 +231,7 @@ export class Model extends BaseEntity {
    * @type {string[]}
    * @description 지원하는 ONVIF 프로필 목록
    */
-  @Column({ type: 'text', array: true, nullable: true })
+  @Column({ name: 'onvif_profiles', type: 'text', array: true, nullable: true })
   onvifProfiles: string[];
 
   /**
@@ -249,7 +249,7 @@ export class Model extends BaseEntity {
    * @type {string}
    * @description 카메라가 정상 작동하는 온도 범위 (예: '-20°C ~ +60°C')
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'operating_temp', type: 'text', nullable: true })
   operatingTemp: string;
 
   /**
@@ -258,7 +258,7 @@ export class Model extends BaseEntity {
    * @type {number}
    * @description 카메라가 사용할 수 있는 총 네트워크 대역폭
    */
-  @Column({ type: 'int', nullable: true })
+  @Column({ name: 'total_bw_mbps', type: 'int', nullable: true })
   totalBwMbps: number;
 
         // Relations

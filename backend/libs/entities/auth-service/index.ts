@@ -3,7 +3,7 @@ export * from './user-session.entity';
 export * from './login-attempt.entity';
 export * from './security-policy.entity';
 export * from './ip-access-control.entity';
-export * from './api-key.entity';
+export { ApiKey as AuthApiKey, ApiKey, OwnerType } from './api-key.entity';
 export * from './audit-log.entity';
 export * from './camera-credential.entity';
 export * from './camera.entity';

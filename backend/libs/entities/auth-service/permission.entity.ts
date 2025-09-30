@@ -44,6 +44,43 @@ export class Permission extends BaseEntity {
   @Column({ type: 'text' })
   name: string;
 
+  /**
+   * 권한 설명
+   * 
+   * @type {string | null}
+   * @description 권한에 대한 상세 설명
+   */
+  @Column({ type: 'text', nullable: true })
+  description: string | null;
+
+  /**
+   * 권한 카테고리
+   * 
+   * @type {string}
+   * @description 권한의 카테고리 (예: 'user', 'camera', 'system')
+   */
+  @Column({ type: 'text' })
+  category: string;
+
+  /**
+   * 시스템 권한 여부
+   * 
+   * @type {boolean}
+   * @description 시스템에서 기본 제공하는 권한인지 여부
+   * @default false
+   */
+  @Column({ name: 'is_system_permission', type: 'boolean', default: false })
+  isSystemPermission: boolean;
+
+  /**
+   * 생성자 ID
+   * 
+   * @type {string | null}
+   * @description 권한을 생성한 사용자의 ID
+   */
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
+  createdBy: string | null;
+
         // Relations
   /**
    * 이 권한을 가진 역할 목록

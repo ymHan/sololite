@@ -79,6 +79,42 @@ export class Camera extends BaseEntity {
   status: DeviceStatus;
 
   /**
+   * 시리얼 번호
+   * 
+   * @type {string | null}
+   * @description 카메라의 시리얼 번호
+   */
+  @Column({ name: 'serial_number', type: 'text', nullable: true })
+  serialNumber: string | null;
+
+  /**
+   * 펌웨어 버전
+   * 
+   * @type {string | null}
+   * @description 카메라의 펌웨어 버전
+   */
+  @Column({ name: 'firmware_version', type: 'text', nullable: true })
+  firmwareVersion: string | null;
+
+  /**
+   * 마지막 접속 시간
+   * 
+   * @type {Date | null}
+   * @description 카메라가 마지막으로 접속한 시간
+   */
+  @Column({ name: 'last_seen_at', type: 'timestamptz', nullable: true })
+  lastSeenAt: Date | null;
+
+  /**
+   * 메타데이터
+   * 
+   * @type {any | null}
+   * @description 카메라의 추가 메타데이터 (JSON 형태)
+   */
+  @Column({ type: 'jsonb', nullable: true })
+  metadata: any | null;
+
+  /**
    * 메모
    * 
    * @type {string | null}

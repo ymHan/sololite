@@ -13,7 +13,7 @@ export enum ServerStatus {
   ERROR = 'error',
 }
 
-@Entity('wowza_servers', { schema: 'servers' })
+@Entity('wowza_servers', { schema: 'wza_monitor_service' })
 @Index(['status'])
 @Index(['isActive'])
 @Index(['createdAt'])

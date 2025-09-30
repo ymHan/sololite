@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SagaStep, SagaStepExecutor, SagaStepResult } from './saga-step';
 import { SagaStateService } from './saga-state';
-import { SagaTransaction } from './saga-transaction';
 
 export interface SagaDefinition<T = any> {
   sagaId: string;
@@ -37,8 +36,14 @@ export class SagaOrchestrator {
     
     this.logger.log(`Starting saga execution: ${sagaId}`);
 
-    // Create saga transaction
-    const transaction = new SagaTransaction(sagaId, definition.steps);
+    // Create saga context
+    const sagaContext = {
+      sagaId,
+      steps: definition.steps,
+      startTime: Date.now(),
+      currentStep: 0,
+      data: initialData,
+    };
     
     try {
       // Save initial state

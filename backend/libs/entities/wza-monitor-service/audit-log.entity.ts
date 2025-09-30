@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn } from 'typeorm';
 
-@Entity('audit_logs', { schema: 'audit' })
+@Entity('audit_logs', { schema: 'wza_monitor_service' })
 export class AuditLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;

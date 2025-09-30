@@ -55,13 +55,13 @@ export enum CameraStatus {
 @Index(['status'])
 @Index(['cameraKey'])
 export class Device extends BaseEntity {
-    /**
-     * 파트너 ID
-     * 
-     * @type {string}
-     * @description 디바이스가 속한 파트너 조직의 고유 식별자
-     */
-    @Column({ type: 'uuid' })
+  /**
+   * 파트너 ID
+   * 
+   * @type {string}
+   * @description 디바이스가 속한 파트너 조직의 고유 식별자
+   */
+  @Column({ name: 'partner_id', type: 'uuid' })
   partnerId: string;
 
   /**
@@ -70,7 +70,7 @@ export class Device extends BaseEntity {
    * @type {string}
    * @description 디바이스의 모델 정보를 참조하는 외래키
    */
-  @Column({ type: 'uuid' })
+  @Column({ name: 'model_id', type: 'uuid' })
   modelId: string;
 
   /**
@@ -80,7 +80,7 @@ export class Device extends BaseEntity {
    * @description 카메라를 식별하는 고유한 키값
    * @unique
    */
-  @Column({ type: 'text', unique: true })
+  @Column({ name: 'camera_key', type: 'text', unique: true })
   cameraKey: string;
 
   /**
@@ -89,7 +89,7 @@ export class Device extends BaseEntity {
    * @type {string}
    * @description 사용자가 설정한 디바이스의 표시 이름
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: 'text' })
   name: string;
 
   /**
@@ -112,8 +112,18 @@ export class Device extends BaseEntity {
    * @type {string}
    * @description 카메라 접근을 위한 사용자명
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'credential_username', type: 'text', nullable: true })
   credentialUsername: string;
+
+  /**
+   * 인증 비밀번호
+   * 
+   * @type {string}
+   * @description 카메라 접근을 위한 비밀번호
+   * @security 민감한 정보이므로 로그에 출력하지 않음
+   */
+  @Column({ name: 'credential_password', type: 'text', nullable: true })
+  credentialPassword: string;
 
   /**
    * 위치 라벨
@@ -121,7 +131,7 @@ export class Device extends BaseEntity {
    * @type {string}
    * @description 디바이스가 설치된 위치의 설명 (예: "1층 로비", "주차장 입구")
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'location_label', type: 'text', nullable: true })
   locationLabel: string;
 
   /**
@@ -148,7 +158,7 @@ export class Device extends BaseEntity {
    * @type {number}
    * @description 지면으로부터의 설치 높이 (소수점 2자리 정밀도)
    */
-  @Column({ type: 'numeric', precision: 5, scale: 2, nullable: true })
+  @Column({ name: 'install_height_m', type: 'numeric', precision: 5, scale: 2, nullable: true })
   installHeightM: number;
 
   /**
@@ -157,7 +167,7 @@ export class Device extends BaseEntity {
    * @type {number}
    * @description 카메라가 향하는 방향의 각도 (0-360도, 소수점 2자리 정밀도)
    */
-  @Column({ type: 'numeric', precision: 6, scale: 2, nullable: true })
+  @Column({ name: 'orientation_deg', type: 'numeric', precision: 6, scale: 2, nullable: true })
   orientationDeg: number;
 
   /**

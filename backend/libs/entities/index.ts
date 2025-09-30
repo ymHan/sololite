@@ -22,17 +22,11 @@ export * from './partner-service';
 // BullMQ Service Entities
 export * from './bullmq-service';
 
-// Media Service Entities
-export * from './media-service';
-
 // Media Router Service Entities
 export * from './media-router-service';
 
 // Saga Service Entities
 export * from './saga-service';
-
-// Basic Service Entities
-export * from './basic-service';
 
 // WZA Service Entities
 export * from './wza-service';
