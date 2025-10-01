@@ -26,7 +26,7 @@ import { SdkGenerationService } from './services/sdk-generation.service';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['.env.local', '.env.production'],
+      envFilePath: ['.env.production', '.env.local'],
       validationSchema: envValidation,
     }),
     GrpcModule, // gRPC 클라이언트 모듈

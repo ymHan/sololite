@@ -18,8 +18,10 @@ import { SagaStateEntity } from '@libs/entities/saga-service';
           ...config,
           database: process.env['SAGA_DB_NAME'] || 'saga_service',
           entities: [SagaStateEntity],
-          migrations: [],
-          migrationsRun: false,
+          // 마이그레이션 설정
+          migrations: ["dist/migrations/saga-service/*.js"],
+          migrationsRun: process.env['NODE_ENV'] === "production",
+          // synchronize: config에서 가져옴 (DB_SYNCHRONIZE 환경변수로 제어 가능)
           synchronize: config.synchronize,
           logging: config.logging,
         };
@@ -37,8 +39,8 @@ import { SagaStateEntity } from '@libs/entities/saga-service';
           ...config,
           database: process.env['SAGA_DB_NAME'] || 'saga_service',
           entities: [SagaStateEntity],
-          migrations: [],
-          migrationsRun: false,
+          migrations: ["dist/migrations/saga-service/*.js"],
+          migrationsRun: false, // Read connection은 마이그레이션 실행하지 않음
           synchronize: false, // Read connection은 동기화하지 않음
           logging: config.logging,
         };

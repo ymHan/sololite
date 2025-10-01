@@ -31,7 +31,10 @@ import {
           ApiCallLog,
           DeviceEvent,
         ],
-        synchronize: false,
+        // 마이그레이션 설정
+        migrations: ['dist/migrations/camera-service/*.js'],
+        migrationsRun: process.env['NODE_ENV'] === 'production',
+        synchronize: config.synchronize,
         logging: configService.get('LOG_LEVEL') === 'debug',
         ssl: configService.get('NODE_ENV') === 'production' ? { rejectUnauthorized: false } : false,
       }),
@@ -53,7 +56,10 @@ import {
           ApiCallLog,
           DeviceEvent,
         ],
-        synchronize: false,
+        // 마이그레이션 설정
+        migrations: ['dist/migrations/camera-service/*.js'],
+        migrationsRun: false, // Read connection은 마이그레이션 실행하지 않음
+        synchronize: config.synchronize,
         logging: false, // 읽기 전용 연결에서는 로깅 비활성화
         ssl: configService.get('NODE_ENV') === 'production' ? { rejectUnauthorized: false } : false,
       }),

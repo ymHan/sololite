@@ -15,7 +15,7 @@ import { AdminModule } from './modules/admin.module';
     // 환경 변수 설정
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['.env.local', '.env.production'],
+      envFilePath: ['.env.production', '.env.local'],
       load: [redisConfig, jwtConfig],
       validationSchema: envValidation,
     }),

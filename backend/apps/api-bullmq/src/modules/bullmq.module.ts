@@ -4,6 +4,7 @@ import { envValidation } from '@libs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullMQService } from '../services/bullmq.service';
 import { QueueManagerService } from '../services/queue-manager.service';
+import { HealthService } from '../services/health.service';
 import { BullMQController } from '../controllers/bullmq.controller';
 import { HealthController } from '../controllers/health.controller';
 import {
@@ -32,7 +33,7 @@ import { GrpcModule, GrpcServerModule } from '@libs/grpc';
     // 전역 환경 설정 모듈
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['.env.local', '.env.production'],
+      envFilePath: ['.env.production', '.env.local'],
       validationSchema: envValidation,
     }),
     
@@ -57,7 +58,7 @@ import { GrpcModule, GrpcServerModule } from '@libs/grpc';
   ],
   
   // 주입할 서비스들
-  providers: [BullMQService, QueueManagerService],
+  providers: [BullMQService, QueueManagerService, HealthService],
   
   // 컨트롤러들 (API 엔드포인트)
   controllers: [BullMQController, HealthController],

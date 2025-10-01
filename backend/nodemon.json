@@ -1,4 +1,6 @@
 {
+  "$comment": "Protocol Buffer 파일 자동 컴파일을 위한 nodemon 설정",
+  "$comment2": "사용법: pnpm proto:watch",
   "watch": ["libs/proto"],
   "ext": "proto",
   "ignore": ["libs/generated/**/*"],

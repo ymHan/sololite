@@ -24,7 +24,7 @@ import { ApiKeyModule } from '@libs/shared';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['.env.local', '.env.production'],
+      envFilePath: ['.env.production', '.env.local'],
       validationSchema: envValidation,
     }),
     CameraDatabaseModule,

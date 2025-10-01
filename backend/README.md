@@ -12,6 +12,32 @@ NestJS 기반의 마이크로서비스 아키텍처 백엔드 프로젝트입니
 
 ## 🚀 빠른 시작
 
+### Docker 개발 환경 (권장) 🐳
+
+로컬에 PostgreSQL이 없는 경우 Docker로 간편하게 시작:
+
+```bash
+# Docker 환경 시작 (PostgreSQL + Redis)
+./docker-start.sh
+
+# 도구 포함 시작 (pgAdmin + Redis Commander)
+./docker-start.sh --tools
+
+# 환경변수 설정 (자동으로 .env.docker에서 복사됨)
+# .env.local 파일이 자동 생성됩니다
+
+# 애플리케이션 시작
+pnpm start:dev
+
+# Docker 환경 중지
+./docker-stop.sh
+
+# 데이터 초기화 (볼륨 삭제)
+./docker-stop.sh --clean
+```
+
+### 기존 환경 (PostgreSQL 설치된 경우)
+
 ```bash
 # 개발 환경 시작
 ./start.sh

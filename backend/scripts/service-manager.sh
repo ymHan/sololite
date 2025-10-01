@@ -79,7 +79,7 @@ show_health() {
     echo -e "${BLUE}🏥 SoloLite 서비스 헬스체크${NC}"
     echo ""
     
-    local services=("gateway:3000" "auth:3001" "admin:3002" "camera:3003" "partner:3004" "wza-monitor:3005" "bullmq:3006" "media-router:3007")
+    local services=("gateway:3000" "admin:3001" "auth:3002" "bullmq:3003" "camera:3004" "media-router:3005" "partner:3006" "wza-monitor:3007")
     local healthy_count=0
     local total_count=${#services[@]}
     
@@ -153,8 +153,11 @@ cleanup_processes() {
 
 # 개발 모드 시작
 start_dev() {
+    # 개발 환경 설정 명시
+    export NODE_ENV=development
+    
     echo -e "${GREEN}🚀 SoloLite API 서비스들을 개발 모드로 시작합니다...${NC}"
-    echo -e "${BLUE}📋 환경: ${NODE_ENV:-development}${NC}"
+    echo -e "${BLUE}📋 환경: ${NODE_ENV}${NC}"
     echo -e "${YELLOW}💡 Hot Reload 활성화됨${NC}"
     echo ""
     
@@ -162,25 +165,75 @@ start_dev() {
     cleanup_processes
     sleep 2
     
-    # 각 서비스를 백그라운드에서 시작
-    services=("gateway:3000" "auth:3001" "admin:3002" "camera:3003" "partner:3004" "wza-monitor:3005" "bullmq:3006" "media-router:3007")
+    # 환경 변수 로드
+    if [ -f ".env.local" ]; then
+        set -a
+        source .env.local
+        set +a
+        echo -e "${GREEN}✅ .env.local 로드 완료${NC}"
+    fi
     
-    for service_info in "${services[@]}"; do
-        IFS=':' read -r service port <<< "$service_info"
-        echo -e "${BLUE}🔧 API ${service^} Service 시작 중... (포트: $port)${NC}"
+    # 각 서비스를 빌드된 파일로 직접 실행 (오름차순 정렬)
+    declare -A SERVICE_PORTS=(
+        ["gateway"]="3000"
+        ["admin"]="3001:50051"
+        ["auth"]="3002:50052"
+        ["bullmq"]="3003:50053"
+        ["camera"]="3004:50054"
+        ["media-router"]="3005:50055"
+        ["partner"]="3006:50056"
+        ["wza-monitor"]="3007:50057"
+    )
+    
+    for service in "${!SERVICE_PORTS[@]}"; do
+        IFS=':' read -r http_port grpc_port <<< "${SERVICE_PORTS[$service]}"
         
+        if [ -z "$grpc_port" ]; then
+            echo -e "${BLUE}🔧 API ${service^} Service 시작 중... (HTTP 포트: $http_port)${NC}"
+        else
+            echo -e "${BLUE}🔧 API ${service^} Service 시작 중... (HTTP: $http_port, gRPC: $grpc_port)${NC}"
+        fi
+        
+        # 빌드된 파일 존재 확인
+        if [ ! -f "dist/apps/api-$service/main.js" ]; then
+            echo -e "${YELLOW}   ⚠️  빌드 파일이 없습니다. 빌드를 먼저 실행하세요: pnpm build:all${NC}"
+            continue
+        fi
+        
+        # 서비스별 환경 변수 설정 및 실행
         case $service in
-            gateway) NODE_OPTIONS="--no-inspect" pnpm run start:gateway > logs/gateway-dev.log 2>&1 & ;;
-            auth) NODE_OPTIONS="--no-inspect" pnpm run start:auth > logs/auth-dev.log 2>&1 & ;;
-            admin) NODE_OPTIONS="--no-inspect" pnpm run start:admin > logs/admin-dev.log 2>&1 & ;;
-            camera) NODE_OPTIONS="--no-inspect" pnpm run start:camera > logs/camera-dev.log 2>&1 & ;;
-            partner) NODE_OPTIONS="--no-inspect" pnpm run start:partner > logs/partner-dev.log 2>&1 & ;;
-            wza-monitor) NODE_OPTIONS="--no-inspect" pnpm run start:wza-monitor > logs/wza-monitor-dev.log 2>&1 & ;;
-            bullmq) NODE_OPTIONS="--no-inspect" pnpm run start:bullmq > logs/bullmq-dev.log 2>&1 & ;;
-            media-router) NODE_OPTIONS="--no-inspect" pnpm run start:media-router > logs/media-router-dev.log 2>&1 & ;;
+            gateway)
+                GATEWAY_PORT=$http_port node dist/apps/api-$service/main.js > logs/${service}-dev.log 2>&1 &
+                ;;
+            auth)
+                AUTH_HTTP_PORT=$http_port AUTH_SERVICE_PORT=$grpc_port node dist/apps/api-$service/main.js > logs/${service}-dev.log 2>&1 &
+                ;;
+            admin)
+                ADMIN_HTTP_PORT=$http_port ADMIN_SERVICE_PORT=$grpc_port node dist/apps/api-$service/main.js > logs/${service}-dev.log 2>&1 &
+                ;;
+            camera)
+                CAMERA_HTTP_PORT=$http_port CAMERA_SERVICE_PORT=$grpc_port node dist/apps/api-$service/main.js > logs/${service}-dev.log 2>&1 &
+                ;;
+            partner)
+                PARTNER_HTTP_PORT=$http_port PARTNER_SERVICE_PORT=$grpc_port node dist/apps/api-$service/main.js > logs/${service}-dev.log 2>&1 &
+                ;;
+            wza-monitor)
+                WZA_MONITOR_HTTP_PORT=$http_port WZA_MONITOR_SERVICE_PORT=$grpc_port node dist/apps/api-$service/main.js > logs/${service}-dev.log 2>&1 &
+                ;;
+            bullmq)
+                BULLMQ_HTTP_PORT=$http_port BULLMQ_SERVICE_PORT=$grpc_port node dist/apps/api-$service/main.js > logs/${service}-dev.log 2>&1 &
+                ;;
+            media-router)
+                MEDIA_ROUTER_HTTP_PORT=$http_port MEDIA_ROUTER_SERVICE_PORT=$grpc_port node dist/apps/api-$service/main.js > logs/${service}-dev.log 2>&1 &
+                ;;
         esac
         
-        sleep 3
+        PID=$!
+        if [ ! -z "$PID" ]; then
+            echo "$PID" > .pids/${service}.pid
+        fi
+        
+        sleep 2
     done
     
     echo ""
@@ -210,8 +263,8 @@ start_prod() {
     cleanup_processes
     sleep 2
     
-    # 각 서비스를 백그라운드에서 시작하고 PID 저장
-    services=("gateway:3000" "auth:3001" "admin:3002" "camera:3003" "partner:3004" "wza-monitor:3005" "bullmq:3006" "media-router:3007")
+    # 각 서비스를 백그라운드에서 시작하고 PID 저장 (오름차순 정렬)
+    services=("gateway:3000" "admin:3001" "auth:3002" "bullmq:3003" "camera:3004" "media-router:3005" "partner:3006" "wza-monitor:3007")
     
     for service_info in "${services[@]}"; do
         IFS=':' read -r service port <<< "$service_info"

@@ -43,12 +43,12 @@ export enum UserStatus {
  * ```
  */
 @Entity('users', { schema: 'auth' })
-@Index(['partner_id'], { where: 'deletedAt IS NULL' })
+@Index(['partnerId'], { where: 'deletedAt IS NULL' })
 @Index(['status'], { where: 'deletedAt IS NULL' })
 @Index(['email'], { where: 'deletedAt IS NULL' })
-@Index(['last_login_at'], { where: 'deletedAt IS NULL' })
-@Index(['locked_until'], { where: 'locked_until IS NOT NULL AND deletedAt IS NULL' })
-@Index(['password_expires_at'], { where: 'password_expires_at IS NOT NULL AND deletedAt IS NULL' })
+@Index(['lastLoginAt'], { where: 'deletedAt IS NULL' })
+@Index(['lockedUntil'], { where: 'lockedUntil IS NOT NULL AND deletedAt IS NULL' })
+@Index(['passwordExpiresAt'], { where: 'passwordExpiresAt IS NOT NULL AND deletedAt IS NULL' })
 export class User extends BaseEntity {
   /**
    * 파트너 ID
@@ -220,15 +220,6 @@ export class User extends BaseEntity {
     inverseJoinColumn: { name: 'role_id', referencedColumnName: 'id' },
   })
   roles: any[];
-
-  /**
-   * 사용자-역할 연결 테이블
-   * 
-   * @type {any[]}
-   * @description 사용자와 역할 간의 연결 정보
-   */
-  @OneToMany('UserRole', 'user')
-  userRoles: any[];
 
   /**
    * 사용자 세션 목록

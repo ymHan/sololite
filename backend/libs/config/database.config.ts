@@ -6,7 +6,8 @@ export const databaseConfig = registerAs('database', (): DatabaseConfig => {
   
   const commonConfig = {
     autoLoadEntities: true,
-    synchronize: nodeEnv !== 'production',
+    // DB_SYNCHRONIZE 환경변수로 제어 가능 (마이그레이션 전략 적용)
+    synchronize: process.env['DB_SYNCHRONIZE'] === 'true' || (nodeEnv !== 'production' && process.env['DB_SYNCHRONIZE'] !== 'false'),
     logging: nodeEnv === 'development',
   };
 

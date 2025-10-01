@@ -16,8 +16,8 @@ export const API_VERSION_INFO = {
     releaseDate: '2024-01-01',
     status: 'stable',
     description: '초기 안정 버전',
-    deprecationDate: null,
-    sunsetDate: null,
+    deprecationDate: null as string | null,
+    sunsetDate: null as string | null,
     features: [
       '사용자 인증 및 권한 관리',
       '카메라 모델 및 디바이스 관리',
@@ -29,15 +29,15 @@ export const API_VERSION_INFO = {
       'BullMQ 큐 관리',
     ],
     breakingChanges: [],
-    migrationGuide: null,
+    migrationGuide: null as string | null,
   },
   [API_VERSIONS.V2]: {
     version: '2.0.0',
     releaseDate: '2024-06-01',
     status: 'development',
     description: '차세대 API 버전 (개발 중)',
-    deprecationDate: null,
-    sunsetDate: null,
+    deprecationDate: null as string | null,
+    sunsetDate: null as string | null,
     features: [
       'GraphQL 지원',
       '실시간 알림 (WebSocket)',
@@ -93,7 +93,7 @@ export const API_COMPATIBILITY = {
   [API_VERSIONS.V1]: {
     supported: true,
     deprecated: false,
-    endOfLife: null,
+    endOfLife: null as string | null,
     securityUpdates: true,
     featureUpdates: false,
     bugFixes: true,
@@ -101,7 +101,7 @@ export const API_COMPATIBILITY = {
   [API_VERSIONS.V2]: {
     supported: false,
     deprecated: false,
-    endOfLife: null,
+    endOfLife: null as string | null,
     securityUpdates: false,
     featureUpdates: true,
     bugFixes: true,

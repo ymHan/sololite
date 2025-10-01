@@ -82,9 +82,11 @@ import {
             PartnerUsage,
             PartnerAuditLog,
           ],
-          migrations: [],
-          migrationsRun: false,
-          synchronize: configService.get('NODE_ENV') !== 'production',
+          // 마이그레이션 설정
+          migrations: ['dist/migrations/auth-service/*.js'],
+          migrationsRun: process.env['NODE_ENV'] === 'production',
+          // synchronize 비활성화 (마이그레이션 사용)
+          synchronize: config.synchronize,
           logging: config.logging,
         };
       },
@@ -121,9 +123,10 @@ import {
             PartnerUsage,
             PartnerAuditLog,
           ],
-          migrations: [],
-          migrationsRun: false,
-          synchronize: false, // Read connection은 동기화하지 않음
+          // 마이그레이션 설정
+          migrations: ['dist/migrations/auth-service/*.js'],
+          migrationsRun: false, // Read connection은 마이그레이션 실행하지 않음
+          synchronize: false,
           logging: config.logging,
         };
       },

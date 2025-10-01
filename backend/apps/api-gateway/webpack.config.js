@@ -6,6 +6,19 @@ module.exports = {
   output: {
     path: join(__dirname, '../../dist/apps/api-gateway'),
   },
+  resolve: {
+    alias: {
+      '@libs/shared': join(__dirname, '../../libs/shared'),
+      '@libs/config': join(__dirname, '../../libs/config'),
+      '@libs/database': join(__dirname, '../../libs/database'),
+      '@libs/auth': join(__dirname, '../../libs/auth'),
+      '@libs/grpc': join(__dirname, '../../libs/grpc'),
+      '@libs/saga': join(__dirname, '../../libs/saga'),
+      '@libs/entities': join(__dirname, '../../libs/entities'),
+      '@libs/proto': join(__dirname, '../../libs/proto'),
+      '@libs/generated': join(__dirname, '../../libs/generated'),
+    },
+  },
   module: {
     rules: [
       {

@@ -12,7 +12,8 @@
         "compiler": "tsc",
         "outputPath": "dist/apps/api-camera-control",
         "main": "apps/api-camera-control/src/main.ts",
-        "tsConfig": "apps/api-camera-control/tsconfig.app.json"
+        "tsConfig": "apps/api-camera-control/tsconfig.app.json",
+        "webpackConfig": "apps/api-camera-control/webpack.config.js"
       }
     },
     "serve": {

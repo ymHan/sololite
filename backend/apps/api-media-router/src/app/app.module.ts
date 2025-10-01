@@ -18,7 +18,7 @@ import { MediaRouterSagaService } from '../services/media-router-saga.service';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['.env.local', '.env.production'],
+      envFilePath: ['.env.production', '.env.local'],
       validationSchema: envValidation,
     }),
     ApiKeyModule, // API 키 인증 모듈
@@ -29,9 +29,14 @@ import { MediaRouterSagaService } from '../services/media-router-saga.service';
     MediaRouterController,
     StreamController,
     HealthController,
+  ],
+  providers: [
+    MediaRouterService,
+    StreamService,
+    MediaRouterSagaService,
+    SagaOrchestrator,
     MediaRouterGrpcController,
   ],
-  providers: [MediaRouterService, StreamService, MediaRouterSagaService, SagaOrchestrator],
   exports: [MediaRouterService, StreamService, MediaRouterSagaService],
 })
 export class AppModule {}

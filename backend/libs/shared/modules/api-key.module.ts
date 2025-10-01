@@ -4,6 +4,7 @@ import { ApiKeyService } from '../services/api-key.service';
 import { ApiKeyGuard } from '../guards/api-key.guard';
 import { ApiKey } from '@libs/entities/auth-service/api-key.entity';
 import { Partner } from '@libs/entities/partner-service/partner.entity';
+import { SagaModule } from '@libs/saga';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { Partner } from '@libs/entities/partner-service/partner.entity';
     TypeOrmModule.forFeature([ApiKey], 'read'),
     TypeOrmModule.forFeature([Partner], 'write'),
     TypeOrmModule.forFeature([Partner], 'read'),
+    SagaModule, // ReadWriteSplitService 제공
   ],
   providers: [ApiKeyService, ApiKeyGuard],
   exports: [ApiKeyService, ApiKeyGuard],
