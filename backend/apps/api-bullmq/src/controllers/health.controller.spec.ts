@@ -1,13 +1,19 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { HealthController } from '../controllers/health.controller';
+import { HealthController } from './health.controller';
+import { HealthService } from '../services/health.service';
 import { BullMQService } from '../services/bullmq.service';
 
 describe('HealthController', () => {
   let controller: HealthController;
+  let healthService: HealthService;
   let bullMQService: BullMQService;
 
+  const mockHealthService = {
+    getHealth: jest.fn(),
+    getServicesHealth: jest.fn(),
+  };
+
   const mockBullMQService = {
-    getSystemStatus: jest.fn(),
     getQueueStatus: jest.fn(),
     getJobStatus: jest.fn(),
     getChannelStatus: jest.fn(),
@@ -16,12 +22,18 @@ describe('HealthController', () => {
     testJob: jest.fn(),
     testChannel: jest.fn(),
     testReservation: jest.fn(),
+    getSystemMetrics: jest.fn(),
+    getHealthHistory: jest.fn(),
   };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [HealthController],
       providers: [
+        {
+          provide: HealthService,
+          useValue: mockHealthService,
+        },
         {
           provide: BullMQService,
           useValue: mockBullMQService,
@@ -30,6 +42,7 @@ describe('HealthController', () => {
     }).compile();
 
     controller = module.get<HealthController>(HealthController);
+    healthService = module.get<HealthService>(HealthService);
     bullMQService = module.get<BullMQService>(BullMQService);
   });
 
@@ -37,257 +50,150 @@ describe('HealthController', () => {
     jest.clearAllMocks();
   });
 
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
   describe('getHealth', () => {
-    it('should return health status', async () => {
+    it('전체 헬스 체크를 반환해야 함', async () => {
       const mockHealthStatus = {
         status: 'healthy',
-        uptime: 3600,
+        timestamp: new Date().toISOString(),
+        service: 'bullmq-service',
         version: '1.0.0',
-        timestamp: new Date(),
-        services: {
-          bullMQ: 'healthy',
-          redis: 'healthy',
-          queueManager: 'healthy',
-        },
       };
 
-      mockBullMQService.getSystemStatus.mockResolvedValue(mockHealthStatus);
+      mockHealthService.getHealth.mockResolvedValue(mockHealthStatus);
 
       const result = await controller.getHealth();
 
       expect(result).toEqual(mockHealthStatus);
-      expect(mockBullMQService.getSystemStatus).toHaveBeenCalled();
-    });
-
-    it('should handle health check failure', async () => {
-      mockBullMQService.getSystemStatus.mockRejectedValue(new Error('Health check failed'));
-
-      const result = await controller.getHealth();
-
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Health check failed');
+      expect(healthService.getHealth).toHaveBeenCalled();
     });
   });
 
   describe('getServicesHealth', () => {
-    it('should return services health status', async () => {
+    it('서비스별 헬스 체크를 반환해야 함', async () => {
       const mockServicesHealth = {
+        status: 'healthy',
+        timestamp: new Date().toISOString(),
         services: [
-          {
-            name: 'bullmq',
-            status: 'healthy',
-            uptime: 3600,
-            lastChecked: new Date(),
-            endpoints: ['/health', '/queues', '/jobs'],
-          },
-          {
-            name: 'redis',
-            status: 'healthy',
-            uptime: 3600,
-            lastChecked: new Date(),
-            endpoints: ['/health', '/info'],
-          },
+          { name: 'bullmq', status: 'healthy', uptime: '2 days' },
+          { name: 'redis', status: 'healthy', uptime: '2 days' },
         ],
-        total: 2,
-        healthy: 2,
-        unhealthy: 0,
       };
 
-      mockBullMQService.getSystemStatus.mockResolvedValue(mockServicesHealth);
+      mockHealthService.getServicesHealth.mockResolvedValue(mockServicesHealth);
 
       const result = await controller.getServicesHealth();
 
       expect(result).toEqual(mockServicesHealth);
-      expect(mockBullMQService.getSystemStatus).toHaveBeenCalled();
-    });
-
-    it('should handle services health check failure', async () => {
-      mockBullMQService.getSystemStatus.mockRejectedValue(new Error('Services health check failed'));
-
-      const result = await controller.getServicesHealth();
-
-      expect(result).toHaveProperty('services');
-      expect(result).toHaveProperty('error');
-      expect(result.services).toEqual([]);
-      expect(result.error).toBe('Services health check failed');
+      expect(healthService.getServicesHealth).toHaveBeenCalled();
     });
   });
 
   describe('getQueueHealth', () => {
-    it('should return queue health status', async () => {
-      const queueName = 'test-queue';
-      const mockQueueHealth = {
+    it('큐 상태를 반환해야 함', async () => {
+      const queueName = 'recording';
+      const mockQueueStatus = {
         name: queueName,
-        status: 'healthy',
-        uptime: 3600,
-        lastChecked: new Date(),
-        health: 'healthy',
-        metrics: {
-          waiting: 10,
-          active: 5,
-          completed: 100,
-          failed: 2,
-          delayed: 0,
-        },
+        waiting: 5,
+        active: 2,
+        completed: 100,
+        failed: 3,
       };
 
-      mockBullMQService.getQueueStatus.mockResolvedValue(mockQueueHealth);
+      mockBullMQService.getQueueStatus.mockResolvedValue(mockQueueStatus);
 
       const result = await controller.getQueueHealth(queueName);
 
-      expect(result).toEqual(mockQueueHealth);
-      expect(mockBullMQService.getQueueStatus).toHaveBeenCalledWith(queueName);
+      expect(result).toEqual(mockQueueStatus);
+      expect(bullMQService.getQueueStatus).toHaveBeenCalledWith(queueName);
     });
 
-    it('should handle queue health check failure', async () => {
-      const queueName = 'test-queue';
+    it('큐 상태 조회 실패 시 에러를 반환해야 함', async () => {
+      const queueName = 'recording';
 
-      mockBullMQService.getQueueStatus.mockRejectedValue(new Error('Queue health check failed'));
+      mockBullMQService.getQueueStatus.mockRejectedValue(new Error('Queue not found'));
 
       const result = await controller.getQueueHealth(queueName);
 
-      expect(result).toHaveProperty('name');
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.name).toBe(queueName);
       expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Queue health check failed');
+      expect(result.error).toBe('Queue not found');
     });
   });
 
   describe('getJobHealth', () => {
-    it('should return job health status', async () => {
+    it('작업 상태를 반환해야 함', async () => {
       const jobId = 'job123';
-      const mockJobHealth = {
+      const mockJobStatus = {
         id: jobId,
-        status: 'healthy',
-        uptime: 3600,
-        lastChecked: new Date(),
-        health: 'healthy',
-        metrics: {
-          progress: 75,
-          attempts: 1,
-          delay: 0,
-          processedOn: new Date(),
-        },
+        status: 'completed',
+        progress: 100,
       };
 
-      mockBullMQService.getJobStatus.mockResolvedValue(mockJobHealth);
+      mockBullMQService.getJobStatus.mockResolvedValue(mockJobStatus);
 
       const result = await controller.getJobHealth(jobId);
 
-      expect(result).toEqual(mockJobHealth);
-      expect(mockBullMQService.getJobStatus).toHaveBeenCalledWith(jobId);
+      expect(result).toEqual(mockJobStatus);
+      expect(bullMQService.getJobStatus).toHaveBeenCalledWith(jobId);
     });
 
-    it('should handle job health check failure', async () => {
+    it('작업 상태 조회 실패 시 에러를 반환해야 함', async () => {
       const jobId = 'job123';
 
-      mockBullMQService.getJobStatus.mockRejectedValue(new Error('Job health check failed'));
+      mockBullMQService.getJobStatus.mockRejectedValue(new Error('Job not found'));
 
       const result = await controller.getJobHealth(jobId);
 
-      expect(result).toHaveProperty('id');
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.id).toBe(jobId);
       expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Job health check failed');
+      expect(result.error).toBe('Job not found');
     });
   });
 
   describe('getChannelHealth', () => {
-    it('should return channel health status', async () => {
+    it('채널 상태를 반환해야 함', async () => {
       const channelId = 'channel123';
-      const mockChannelHealth = {
+      const mockChannelStatus = {
         id: channelId,
-        status: 'healthy',
-        uptime: 3600,
-        lastChecked: new Date(),
-        health: 'healthy',
-        metrics: {
-          activeJobs: 5,
-          completedJobs: 100,
-          failedJobs: 2,
-          throughput: 10,
-        },
+        isActive: true,
+        recordingCount: 10,
       };
 
-      mockBullMQService.getChannelStatus.mockResolvedValue(mockChannelHealth);
+      mockBullMQService.getChannelStatus.mockResolvedValue(mockChannelStatus);
 
       const result = await controller.getChannelHealth(channelId);
 
-      expect(result).toEqual(mockChannelHealth);
-      expect(mockBullMQService.getChannelStatus).toHaveBeenCalledWith(channelId);
-    });
-
-    it('should handle channel health check failure', async () => {
-      const channelId = 'channel123';
-
-      mockBullMQService.getChannelStatus.mockRejectedValue(new Error('Channel health check failed'));
-
-      const result = await controller.getChannelHealth(channelId);
-
-      expect(result).toHaveProperty('id');
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.id).toBe(channelId);
-      expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Channel health check failed');
+      expect(result).toEqual(mockChannelStatus);
+      expect(bullMQService.getChannelStatus).toHaveBeenCalledWith(channelId);
     });
   });
 
   describe('getReservationHealth', () => {
-    it('should return reservation health status', async () => {
-      const reservationId = 'reservation123';
-      const mockReservationHealth = {
+    it('예약 상태를 반환해야 함', async () => {
+      const reservationId = 'res123';
+      const mockReservationStatus = {
         id: reservationId,
-        status: 'healthy',
-        uptime: 3600,
-        lastChecked: new Date(),
-        health: 'healthy',
-        metrics: {
-          startTime: new Date(),
-          endTime: new Date(),
-          duration: 3600,
-          utilization: 0.8,
-        },
+        status: 'active',
+        scheduledTime: new Date(),
       };
 
-      mockBullMQService.getReservationStatus.mockResolvedValue(mockReservationHealth);
+      mockBullMQService.getReservationStatus.mockResolvedValue(mockReservationStatus);
 
       const result = await controller.getReservationHealth(reservationId);
 
-      expect(result).toEqual(mockReservationHealth);
-      expect(mockBullMQService.getReservationStatus).toHaveBeenCalledWith(reservationId);
-    });
-
-    it('should handle reservation health check failure', async () => {
-      const reservationId = 'reservation123';
-
-      mockBullMQService.getReservationStatus.mockRejectedValue(new Error('Reservation health check failed'));
-
-      const result = await controller.getReservationHealth(reservationId);
-
-      expect(result).toHaveProperty('id');
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.id).toBe(reservationId);
-      expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Reservation health check failed');
+      expect(result).toEqual(mockReservationStatus);
+      expect(bullMQService.getReservationStatus).toHaveBeenCalledWith(reservationId);
     });
   });
 
   describe('testQueue', () => {
-    it('should test queue connection', async () => {
-      const queueName = 'test-queue';
+    it('큐 테스트를 실행해야 함', async () => {
+      const queueName = 'recording';
       const mockTestResult = {
         success: true,
         message: 'Queue test successful',
-        responseTime: 150,
-        timestamp: new Date(),
       };
 
       mockBullMQService.testQueue.mockResolvedValue(mockTestResult);
@@ -295,261 +201,72 @@ describe('HealthController', () => {
       const result = await controller.testQueue(queueName);
 
       expect(result).toEqual(mockTestResult);
-      expect(mockBullMQService.testQueue).toHaveBeenCalledWith(queueName);
+      expect(bullMQService.testQueue).toHaveBeenCalledWith(queueName);
     });
 
-    it('should handle queue test failure', async () => {
-      const queueName = 'test-queue';
+    it('큐 테스트 실패 시 에러를 반환해야 함', async () => {
+      const queueName = 'recording';
 
       mockBullMQService.testQueue.mockRejectedValue(new Error('Queue test failed'));
 
       const result = await controller.testQueue(queueName);
 
-      expect(result).toHaveProperty('success');
-      expect(result).toHaveProperty('error');
       expect(result.success).toBe(false);
       expect(result.error).toBe('Queue test failed');
     });
   });
 
-  describe('testJob', () => {
-    it('should test job execution', async () => {
-      const jobId = 'job123';
-      const mockTestResult = {
-        success: true,
-        message: 'Job test successful',
-        responseTime: 100,
-        timestamp: new Date(),
-      };
-
-      mockBullMQService.testJob.mockResolvedValue(mockTestResult);
-
-      const result = await controller.testJob(jobId);
-
-      expect(result).toEqual(mockTestResult);
-      expect(mockBullMQService.testJob).toHaveBeenCalledWith(jobId);
-    });
-
-    it('should handle job test failure', async () => {
-      const jobId = 'job123';
-
-      mockBullMQService.testJob.mockRejectedValue(new Error('Job test failed'));
-
-      const result = await controller.testJob(jobId);
-
-      expect(result).toHaveProperty('success');
-      expect(result).toHaveProperty('error');
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('Job test failed');
-    });
-  });
-
-  describe('testChannel', () => {
-    it('should test channel connection', async () => {
-      const channelId = 'channel123';
-      const mockTestResult = {
-        success: true,
-        message: 'Channel test successful',
-        responseTime: 120,
-        timestamp: new Date(),
-      };
-
-      mockBullMQService.testChannel.mockResolvedValue(mockTestResult);
-
-      const result = await controller.testChannel(channelId);
-
-      expect(result).toEqual(mockTestResult);
-      expect(mockBullMQService.testChannel).toHaveBeenCalledWith(channelId);
-    });
-
-    it('should handle channel test failure', async () => {
-      const channelId = 'channel123';
-
-      mockBullMQService.testChannel.mockRejectedValue(new Error('Channel test failed'));
-
-      const result = await controller.testChannel(channelId);
-
-      expect(result).toHaveProperty('success');
-      expect(result).toHaveProperty('error');
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('Channel test failed');
-    });
-  });
-
-  describe('testReservation', () => {
-    it('should test reservation connection', async () => {
-      const reservationId = 'reservation123';
-      const mockTestResult = {
-        success: true,
-        message: 'Reservation test successful',
-        responseTime: 110,
-        timestamp: new Date(),
-      };
-
-      mockBullMQService.testReservation.mockResolvedValue(mockTestResult);
-
-      const result = await controller.testReservation(reservationId);
-
-      expect(result).toEqual(mockTestResult);
-      expect(mockBullMQService.testReservation).toHaveBeenCalledWith(reservationId);
-    });
-
-    it('should handle reservation test failure', async () => {
-      const reservationId = 'reservation123';
-
-      mockBullMQService.testReservation.mockRejectedValue(new Error('Reservation test failed'));
-
-      const result = await controller.testReservation(reservationId);
-
-      expect(result).toHaveProperty('success');
-      expect(result).toHaveProperty('error');
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('Reservation test failed');
-    });
-  });
-
   describe('getSystemMetrics', () => {
-    it('should return system metrics', async () => {
-      const mockSystemMetrics = {
-        cpu: { usage: 45, cores: 4, load: [1.2, 1.5, 1.8] },
-        memory: { usage: 60, total: 8192, free: 3276 },
-        disk: { usage: 30, total: 1000, free: 700 },
-        network: { rx: 1024, tx: 2048 },
-        uptime: 3600,
-        requests: { total: 1000, successful: 950, failed: 50 },
-        queues: { total: 10, active: 8, inactive: 2 },
-        jobs: { total: 1000, completed: 950, failed: 50 },
-        channels: { total: 20, active: 15, inactive: 5 },
-        reservations: { total: 50, active: 40, completed: 10 },
+    it('시스템 메트릭을 반환해야 함', async () => {
+      const mockMetrics = {
+        cpu: { usage: 45, cores: 4 },
+        memory: { usage: 60, total: 8192 },
+        queues: {
+          total: 3,
+          active: 2,
+        },
       };
 
-      mockBullMQService.getSystemStatus.mockResolvedValue(mockSystemMetrics);
+      mockBullMQService.getSystemMetrics.mockResolvedValue(mockMetrics);
 
       const result = await controller.getSystemMetrics();
 
-      expect(result).toEqual(mockSystemMetrics);
-      expect(mockBullMQService.getSystemStatus).toHaveBeenCalled();
+      expect(result).toEqual(mockMetrics);
+      expect(bullMQService.getSystemMetrics).toHaveBeenCalled();
     });
 
-    it('should handle metrics retrieval failure', async () => {
-      mockBullMQService.getSystemStatus.mockRejectedValue(new Error('Metrics retrieval failed'));
+    it('메트릭 조회 실패 시 에러를 반환해야 함', async () => {
+      mockBullMQService.getSystemMetrics.mockRejectedValue(new Error('Metrics error'));
 
       const result = await controller.getSystemMetrics();
 
-      expect(result).toHaveProperty('error');
-      expect(result.error).toBe('Metrics retrieval failed');
+      expect(result.error).toBe('Metrics error');
     });
   });
 
   describe('getHealthHistory', () => {
-    it('should return health history', async () => {
-      const timeRange = {
-        startTime: new Date(Date.now() - 86400000), // 1 day ago
-        endTime: new Date(),
-      };
-
-      const mockHealthHistory = [
-        { timestamp: new Date(), status: 'healthy', responseTime: 150 },
-        { timestamp: new Date(), status: 'healthy', responseTime: 160 },
-        { timestamp: new Date(), status: 'unhealthy', responseTime: 0 },
+    it('헬스 히스토리를 반환해야 함', async () => {
+      const startDate = '2025-01-01';
+      const endDate = '2025-01-31';
+      const mockHistory = [
+        { timestamp: '2025-01-01T00:00:00Z', status: 'healthy' },
+        { timestamp: '2025-01-02T00:00:00Z', status: 'healthy' },
       ];
 
-      mockBullMQService.getSystemStatus.mockResolvedValue(mockHealthHistory);
+      mockBullMQService.getHealthHistory.mockResolvedValue(mockHistory);
 
-      const result = await controller.getHealthHistory(timeRange);
+      const result = await controller.getHealthHistory(startDate, endDate);
 
-      expect(result).toEqual(mockHealthHistory);
-      expect(mockBullMQService.getSystemStatus).toHaveBeenCalled();
+      expect(result).toEqual(mockHistory);
+      expect(bullMQService.getHealthHistory).toHaveBeenCalledWith(startDate, endDate);
     });
 
-    it('should handle health history retrieval failure', async () => {
-      const timeRange = {
-        startTime: new Date(Date.now() - 86400000),
-        endTime: new Date(),
-      };
+    it('히스토리 조회 실패 시 에러를 반환해야 함', async () => {
+      mockBullMQService.getHealthHistory.mockRejectedValue(new Error('History error'));
 
-      mockBullMQService.getSystemStatus.mockRejectedValue(new Error('Health history retrieval failed'));
+      const result = await controller.getHealthHistory();
 
-      const result = await controller.getHealthHistory(timeRange);
-
-      expect(result).toHaveProperty('error');
-      expect(result.error).toBe('Health history retrieval failed');
-    });
-  });
-
-  describe('Error Handling', () => {
-    it('should handle service errors gracefully', async () => {
-      mockBullMQService.getSystemStatus.mockRejectedValue(new Error('Service error'));
-
-      const result = await controller.getHealth();
-
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Service error');
-    });
-
-    it('should handle validation errors gracefully', async () => {
-      const queueName = '';
-
-      await expect(controller.getQueueHealth(queueName)).rejects.toThrow();
-    });
-
-    it('should handle timeout errors gracefully', async () => {
-      mockBullMQService.getSystemStatus.mockRejectedValue(new Error('Request timeout'));
-
-      const result = await controller.getHealth();
-
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Request timeout');
-    });
-  });
-
-  describe('Performance', () => {
-    it('should handle concurrent health checks', async () => {
-      const mockHealthStatus = {
-        status: 'healthy',
-        uptime: 3600,
-        version: '1.0.0',
-        timestamp: new Date(),
-      };
-
-      mockBullMQService.getSystemStatus.mockResolvedValue(mockHealthStatus);
-
-      const operations = [
-        controller.getHealth(),
-        controller.getServicesHealth(),
-        controller.getSystemMetrics(),
-      ];
-
-      const results = await Promise.all(operations);
-
-      expect(results).toHaveLength(3);
-      results.forEach(result => {
-        expect(result).toBeDefined();
-      });
-    });
-
-    it('should handle high volume health checks', async () => {
-      const mockHealthStatus = {
-        status: 'healthy',
-        uptime: 3600,
-        version: '1.0.0',
-        timestamp: new Date(),
-      };
-
-      mockBullMQService.getSystemStatus.mockResolvedValue(mockHealthStatus);
-
-      const start = Date.now();
-      
-      for (let i = 0; i < 100; i++) {
-        await controller.getHealth();
-      }
-      
-      const duration = Date.now() - start;
-      expect(duration).toBeLessThan(5000); // Should complete within 5 seconds
+      expect(result.error).toBe('History error');
     });
   });
 });

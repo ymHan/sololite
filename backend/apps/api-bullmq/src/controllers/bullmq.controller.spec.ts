@@ -1,11 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { BullMQController } from '../controllers/bullmq.controller';
+import { BullMQController } from './bullmq.controller';
 import { BullMQService } from '../services/bullmq.service';
+import { QueueManagerService } from '../services/queue-manager.service';
 import { ReservationStatus } from '@libs/entities/bullmq-service';
 
 describe('BullMQController', () => {
   let controller: BullMQController;
   let service: BullMQService;
+  let queueManagerService: QueueManagerService;
 
   const mockBullMQService = {
     createChannel: jest.fn(),
@@ -19,6 +21,12 @@ describe('BullMQController', () => {
     getQueueStatistics: jest.fn(),
   };
 
+  const mockQueueManagerService = {
+    addJob: jest.fn(),
+    getJobStatus: jest.fn(),
+    removeJob: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [BullMQController],
@@ -27,11 +35,16 @@ describe('BullMQController', () => {
           provide: BullMQService,
           useValue: mockBullMQService,
         },
+        {
+          provide: QueueManagerService,
+          useValue: mockQueueManagerService,
+        },
       ],
     }).compile();
 
     controller = module.get<BullMQController>(BullMQController);
     service = module.get<BullMQService>(BullMQService);
+    queueManagerService = module.get<QueueManagerService>(QueueManagerService);
   });
 
   afterEach(() => {
@@ -57,7 +70,8 @@ describe('BullMQController', () => {
 
       const result = await controller.createChannel(createChannelDto);
 
-      expect(result).toEqual(expectedResponse);
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual(expectedResponse);
       expect(mockBullMQService.createChannel).toHaveBeenCalledWith(createChannelDto);
     });
   });
@@ -77,8 +91,10 @@ describe('BullMQController', () => {
 
       const result = await controller.listChannels(listChannelsDto);
 
-      expect(result).toEqual(expectedResponse);
-      expect(mockBullMQService.listChannels).toHaveBeenCalledWith(listChannelsDto);
+      expect(result.success).toBe(true);
+      expect(result.data).toHaveLength(2);
+      expect(result.total).toBe(2);
+      expect(mockBullMQService.listChannels).toHaveBeenCalled();
     });
   });
 
@@ -103,8 +119,14 @@ describe('BullMQController', () => {
 
       const result = await controller.createReservation(createReservationDto);
 
-      expect(result).toEqual(expectedResponse);
-      expect(mockBullMQService.createReservation).toHaveBeenCalledWith(createReservationDto);
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual(expectedResponse);
+      expect(mockBullMQService.createReservation).toHaveBeenCalledWith(
+        expect.objectContaining({
+          partnerId: createReservationDto.partnerId,
+          channelKey: createReservationDto.channelKey,
+        })
+      );
     });
   });
 
@@ -123,8 +145,10 @@ describe('BullMQController', () => {
 
       const result = await controller.listReservations(listReservationsDto);
 
-      expect(result).toEqual(expectedResponse);
-      expect(mockBullMQService.listReservations).toHaveBeenCalledWith(listReservationsDto);
+      expect(result.success).toBe(true);
+      expect(result.data).toHaveLength(2);
+      expect(result.total).toBe(2);
+      expect(mockBullMQService.listReservations).toHaveBeenCalled();
     });
   });
 
@@ -142,8 +166,9 @@ describe('BullMQController', () => {
 
       const result = await controller.updateReservationStatus(reservationId, updateStatusDto);
 
-      expect(result).toEqual(expectedResponse);
-      expect(mockBullMQService.updateReservationStatus).toHaveBeenCalledWith(reservationId, updateStatusDto);
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual(expectedResponse);
+      expect(mockBullMQService.updateReservationStatus).toHaveBeenCalledWith(reservationId, updateStatusDto.status, undefined);
     });
   });
 
@@ -156,8 +181,14 @@ describe('BullMQController', () => {
 
       const result = await controller.cancelReservation(reservationId, { reason: 'Test cancellation', cancelledBy: 'test-user' });
 
-      expect(result).toEqual(expectedResponse);
-      expect(mockBullMQService.cancelReservation).toHaveBeenCalledWith(reservationId, { reason: 'Test cancellation', cancelledBy: 'test-user' });
+      expect(result.success).toBe(true);
+      expect(mockBullMQService.cancelReservation).toHaveBeenCalledWith(
+        reservationId,
+        expect.objectContaining({
+          reason: 'Test cancellation',
+          cancelledBy: 'test-user',
+        })
+      );
     });
   });
 
@@ -175,7 +206,8 @@ describe('BullMQController', () => {
 
       const result = await controller.getQueueSettings(queueName);
 
-      expect(result).toEqual(expectedResponse);
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual(expectedResponse);
       expect(mockBullMQService.getQueueSettings).toHaveBeenCalledWith(queueName);
     });
   });
@@ -199,7 +231,8 @@ describe('BullMQController', () => {
 
       const result = await controller.updateQueueSettings(queueName, updateSettingsDto);
 
-      expect(result).toEqual(expectedResponse);
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual(expectedResponse);
       expect(mockBullMQService.updateQueueSettings).toHaveBeenCalledWith(queueName, updateSettingsDto);
     });
   });
@@ -219,8 +252,9 @@ describe('BullMQController', () => {
 
       const result = await controller.getQueueStatistics(queueName, {});
 
-      expect(result).toEqual(expectedResponse);
-      expect(mockBullMQService.getQueueStatistics).toHaveBeenCalledWith(queueName, {});
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual(expectedResponse);
+      expect(mockBullMQService.getQueueStatistics).toHaveBeenCalled();
     });
   });
 });

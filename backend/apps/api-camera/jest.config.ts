@@ -1,15 +1,12 @@
-import { Config } from 'jest';
-
-const config: Config = {
-  moduleFileExtensions: ['js', 'json', 'ts'],
-  rootDir: 'src',
-  testRegex: '.*\\.spec\\.ts$',
-  transform: {
-    '^.+\\.(t|j)s$': 'ts-jest',
-  },
-  collectCoverageFrom: ['**/*.(t|j)s'],
-  coverageDirectory: '../coverage',
+export default {
+  displayName: 'api-camera',
+  preset: '../../jest.preset.js',
   testEnvironment: 'node',
+  transform: {
+    '^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
+  },
+  moduleFileExtensions: ['ts', 'js', 'html'],
+  coverageDirectory: '../../coverage/apps/api-camera',
   moduleNameMapper: {
     '^@libs/(.*)$': '<rootDir>/../../libs/$1',
   },
@@ -20,10 +17,8 @@ const config: Config = {
       },
     },
   },
-  extensionsToTreatAsEsm: ['.ts'],
   transformIgnorePatterns: [
     'node_modules/(?!(.*\\.mjs$))'
   ],
+  extensionsToTreatAsEsm: ['.ts'],
 };
-
-export default config;
