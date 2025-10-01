@@ -87,7 +87,7 @@ describe('AdminService', () => {
         password: 'password',
         firstName: 'Test',
         lastName: 'User',
-        role: 'admin',
+        role: 'ADMIN' as const,
         permissions: ['read', 'write'],
         createdBy: 'system',
       };
@@ -111,7 +111,7 @@ describe('AdminService', () => {
         password: 'password',
         firstName: 'Test',
         lastName: 'User',
-        role: 'admin',
+        role: 'ADMIN' as const,
         permissions: ['read', 'write'],
         createdBy: 'system',
       };
@@ -200,7 +200,7 @@ describe('AdminService', () => {
         category: 'general',
         configValue: 'test-value',
         description: 'Test config',
-        valueType: 'string',
+        valueType: 'string' as const,
         isEncrypted: false,
       };
       const newConfig = { id: '1', ...createConfigDto, createdAt: new Date(), updatedAt: new Date() };
