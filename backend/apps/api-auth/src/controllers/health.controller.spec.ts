@@ -1,416 +1,83 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { HealthController } from '../controllers/health.controller';
-import { AuthService } from '../services/auth.service';
+import { HealthController } from './health.controller';
 
 describe('HealthController', () => {
   let controller: HealthController;
-  let authService: AuthService;
-
-  const mockAuthService = {
-    getSystemStatus: jest.fn(),
-    getUserStatus: jest.fn(),
-    getSessionStatus: jest.fn(),
-    testUser: jest.fn(),
-    testSession: jest.fn(),
-    getSystemMetrics: jest.fn(),
-  };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [HealthController],
-      providers: [
-        {
-          provide: AuthService,
-          useValue: mockAuthService,
-        },
-      ],
     }).compile();
 
     controller = module.get<HealthController>(HealthController);
-    authService = module.get<AuthService>(AuthService);
   });
 
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('getHealth', () => {
-    it('should return health status', async () => {
-      const mockHealthStatus = {
-        status: 'healthy',
-        uptime: 3600,
-        version: '1.0.0',
-        timestamp: new Date(),
-        services: {
-          authManager: 'healthy',
-          sessionManager: 'healthy',
-          jwtManager: 'healthy',
-        },
-      };
-
-      mockAuthService.getSystemStatus.mockResolvedValue(mockHealthStatus);
-
-      const result = await controller.getHealth();
-
-      expect(result).toEqual(mockHealthStatus);
-      expect(mockAuthService.getSystemStatus).toHaveBeenCalled();
-    });
-
-    it('should handle health check failure', async () => {
-      mockAuthService.getSystemStatus.mockRejectedValue(new Error('Health check failed'));
-
-      const result = await controller.getHealth();
-
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Health check failed');
-    });
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
   });
 
-  describe('getServicesHealth', () => {
-    it('should return services health status', async () => {
-      const mockServicesHealth = {
-        services: [
-          {
-            name: 'auth-manager',
-            status: 'healthy',
-            uptime: 3600,
-            lastChecked: new Date(),
-            endpoints: ['/health', '/login', '/register'],
-          },
-          {
-            name: 'session-manager',
-            status: 'healthy',
-            uptime: 3600,
-            lastChecked: new Date(),
-            endpoints: ['/health', '/sessions'],
-          },
-        ],
-        total: 2,
-        healthy: 2,
-        unhealthy: 0,
-      };
+  describe('healthCheck', () => {
+    it('헬스 체크 응답을 반환해야 함', async () => {
+      const result = await controller.healthCheck();
 
-      mockAuthService.getSystemStatus.mockResolvedValue(mockServicesHealth);
-
-      const result = await controller.getServicesHealth();
-
-      expect(result).toEqual(mockServicesHealth);
-      expect(mockAuthService.getSystemStatus).toHaveBeenCalled();
+      expect(result).toHaveProperty('success', true);
+      expect(result).toHaveProperty('message', 'Auth Service is healthy');
+      expect(result).toHaveProperty('service', 'auth-service');
+      expect(result).toHaveProperty('timestamp');
+      expect(typeof result.timestamp).toBe('string');
     });
 
-    it('should handle services health check failure', async () => {
-      mockAuthService.getSystemStatus.mockRejectedValue(new Error('Services health check failed'));
+    it('ISO 형식의 타임스탬프를 포함해야 함', async () => {
+      const result = await controller.healthCheck();
 
-      const result = await controller.getServicesHealth();
-
-      expect(result).toHaveProperty('services');
-      expect(result).toHaveProperty('error');
-      expect(result.services).toEqual([]);
-      expect(result.error).toBe('Services health check failed');
-    });
-  });
-
-  describe('getUserHealth', () => {
-    it('should return user health status', async () => {
-      const userId = 'user123';
-      const mockUserHealth = {
-        id: userId,
-        status: 'healthy',
-        uptime: 3600,
-        lastChecked: new Date(),
-        health: 'healthy',
-        metrics: {
-          responseTime: 150,
-          errorRate: 0.01,
-          throughput: 100,
-          sessionCount: 2,
-          lastLogin: new Date(),
-        },
-      };
-
-      mockAuthService.getUserStatus.mockResolvedValue(mockUserHealth);
-
-      const result = await controller.getUserHealth(userId);
-
-      expect(result).toEqual(mockUserHealth);
-      expect(mockAuthService.getUserStatus).toHaveBeenCalledWith(userId);
+      expect(result.timestamp).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      expect(new Date(result.timestamp).toString()).not.toBe('Invalid Date');
     });
 
-    it('should handle user health check failure', async () => {
-      const userId = 'user123';
+    it('성공 상태 코드와 함께 응답해야 함', async () => {
+      const result = await controller.healthCheck();
 
-      mockAuthService.getUserStatus.mockRejectedValue(new Error('User health check failed'));
-
-      const result = await controller.getUserHealth(userId);
-
-      expect(result).toHaveProperty('id');
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.id).toBe(userId);
-      expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('User health check failed');
-    });
-  });
-
-  describe('getSessionHealth', () => {
-    it('should return session health status', async () => {
-      const sessionId = 'session123';
-      const mockSessionHealth = {
-        id: sessionId,
-        status: 'healthy',
-        uptime: 3600,
-        lastChecked: new Date(),
-        health: 'healthy',
-        metrics: {
-          responseTime: 150,
-          errorRate: 0.01,
-          throughput: 100,
-          expiresAt: new Date(),
-          lastActivity: new Date(),
-        },
-      };
-
-      mockAuthService.getSessionStatus.mockResolvedValue(mockSessionHealth);
-
-      const result = await controller.getSessionHealth(sessionId);
-
-      expect(result).toEqual(mockSessionHealth);
-      expect(mockAuthService.getSessionStatus).toHaveBeenCalledWith(sessionId);
+      expect(result.success).toBe(true);
+      expect(result.message).toContain('healthy');
     });
 
-    it('should handle session health check failure', async () => {
-      const sessionId = 'session123';
+    it('여러 번 호출해도 일관된 응답을 반환해야 함', async () => {
+      const result1 = await controller.healthCheck();
+      const result2 = await controller.healthCheck();
 
-      mockAuthService.getSessionStatus.mockRejectedValue(new Error('Session health check failed'));
-
-      const result = await controller.getSessionHealth(sessionId);
-
-      expect(result).toHaveProperty('id');
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.id).toBe(sessionId);
-      expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Session health check failed');
-    });
-  });
-
-  describe('testUser', () => {
-    it('should test user authentication', async () => {
-      const userId = 'user123';
-      const mockTestResult = {
-        success: true,
-        message: 'User test successful',
-        responseTime: 150,
-        timestamp: new Date(),
-        metrics: {
-          authentication: true,
-          authorization: true,
-          responseTime: 150,
-        },
-      };
-
-      mockAuthService.testUser.mockResolvedValue(mockTestResult);
-
-      const result = await controller.testUser(userId);
-
-      expect(result).toEqual(mockTestResult);
-      expect(mockAuthService.testUser).toHaveBeenCalledWith(userId);
+      expect(result1.success).toBe(result2.success);
+      expect(result1.message).toBe(result2.message);
+      expect(result1.service).toBe(result2.service);
     });
 
-    it('should handle user test failure', async () => {
-      const userId = 'user123';
+    it('서비스 이름을 정확히 반환해야 함', async () => {
+      const result = await controller.healthCheck();
 
-      mockAuthService.testUser.mockRejectedValue(new Error('User test failed'));
-
-      const result = await controller.testUser(userId);
-
-      expect(result).toHaveProperty('success');
-      expect(result).toHaveProperty('error');
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('User test failed');
-    });
-  });
-
-  describe('testSession', () => {
-    it('should test session validation', async () => {
-      const sessionId = 'session123';
-      const mockTestResult = {
-        success: true,
-        message: 'Session test successful',
-        responseTime: 120,
-        timestamp: new Date(),
-        metrics: {
-          sessionValidation: true,
-          tokenValidation: true,
-          responseTime: 120,
-        },
-      };
-
-      mockAuthService.testSession.mockResolvedValue(mockTestResult);
-
-      const result = await controller.testSession(sessionId);
-
-      expect(result).toEqual(mockTestResult);
-      expect(mockAuthService.testSession).toHaveBeenCalledWith(sessionId);
-    });
-
-    it('should handle session test failure', async () => {
-      const sessionId = 'session123';
-
-      mockAuthService.testSession.mockRejectedValue(new Error('Session test failed'));
-
-      const result = await controller.testSession(sessionId);
-
-      expect(result).toHaveProperty('success');
-      expect(result).toHaveProperty('error');
-      expect(result.success).toBe(false);
-      expect(result.error).toBe('Session test failed');
-    });
-  });
-
-  describe('getSystemMetrics', () => {
-    it('should return system metrics', async () => {
-      const mockSystemMetrics = {
-        cpu: { usage: 45, cores: 4, load: [1.2, 1.5, 1.8] },
-        memory: { usage: 60, total: 8192, free: 3276 },
-        disk: { usage: 30, total: 1000, free: 700 },
-        network: { rx: 1024, tx: 2048 },
-        uptime: 3600,
-        requests: { total: 1000, successful: 950, failed: 50 },
-        users: { total: 100, active: 80, inactive: 20 },
-        sessions: { total: 200, active: 150, expired: 50 },
-        logins: { total: 1000, today: 100, thisMonth: 3000 },
-      };
-
-      mockAuthService.getSystemMetrics.mockResolvedValue(mockSystemMetrics);
-
-      const result = await controller.getSystemMetrics();
-
-      expect(result).toEqual(mockSystemMetrics);
-      expect(mockAuthService.getSystemMetrics).toHaveBeenCalled();
-    });
-
-    it('should handle metrics retrieval failure', async () => {
-      mockAuthService.getSystemMetrics.mockRejectedValue(new Error('Metrics retrieval failed'));
-
-      const result = await controller.getSystemMetrics();
-
-      expect(result).toHaveProperty('error');
-      expect(result.error).toBe('Metrics retrieval failed');
-    });
-  });
-
-  describe('getHealthHistory', () => {
-    it('should return health history', async () => {
-      const timeRange = {
-        startTime: new Date(Date.now() - 86400000), // 1 day ago
-        endTime: new Date(),
-      };
-
-      const mockHealthHistory = [
-        { timestamp: new Date(), status: 'healthy', responseTime: 150 },
-        { timestamp: new Date(), status: 'healthy', responseTime: 160 },
-        { timestamp: new Date(), status: 'unhealthy', responseTime: 0 },
-      ];
-
-      mockAuthService.getSystemStatus.mockResolvedValue(mockHealthHistory);
-
-      const result = await controller.getHealthHistory(timeRange);
-
-      expect(result).toEqual(mockHealthHistory);
-      expect(mockAuthService.getSystemStatus).toHaveBeenCalled();
-    });
-
-    it('should handle health history retrieval failure', async () => {
-      const timeRange = {
-        startTime: new Date(Date.now() - 86400000),
-        endTime: new Date(),
-      };
-
-      mockAuthService.getSystemStatus.mockRejectedValue(new Error('Health history retrieval failed'));
-
-      const result = await controller.getHealthHistory(timeRange);
-
-      expect(result).toHaveProperty('error');
-      expect(result.error).toBe('Health history retrieval failed');
-    });
-  });
-
-  describe('Error Handling', () => {
-    it('should handle service errors gracefully', async () => {
-      mockAuthService.getSystemStatus.mockRejectedValue(new Error('Service error'));
-
-      const result = await controller.getHealth();
-
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Service error');
-    });
-
-    it('should handle validation errors gracefully', async () => {
-      const userId = '';
-
-      await expect(controller.getUserHealth(userId)).rejects.toThrow();
-    });
-
-    it('should handle timeout errors gracefully', async () => {
-      mockAuthService.getSystemStatus.mockRejectedValue(new Error('Request timeout'));
-
-      const result = await controller.getHealth();
-
-      expect(result).toHaveProperty('status');
-      expect(result).toHaveProperty('error');
-      expect(result.status).toBe('unhealthy');
-      expect(result.error).toBe('Request timeout');
+      expect(result.service).toBe('auth-service');
     });
   });
 
   describe('Performance', () => {
-    it('should handle concurrent health checks', async () => {
-      const mockHealthStatus = {
-        status: 'healthy',
-        uptime: 3600,
-        version: '1.0.0',
-        timestamp: new Date(),
-      };
+    it('헬스 체크가 빠르게 응답해야 함', async () => {
+      const start = Date.now();
+      await controller.healthCheck();
+      const duration = Date.now() - start;
 
-      mockAuthService.getSystemStatus.mockResolvedValue(mockHealthStatus);
-
-      const operations = [
-        controller.getHealth(),
-        controller.getServicesHealth(),
-        controller.getSystemMetrics(),
-      ];
-
-      const results = await Promise.all(operations);
-
-      expect(results).toHaveLength(3);
-      results.forEach(result => {
-        expect(result).toBeDefined();
-      });
+      expect(duration).toBeLessThan(100); // 100ms 이내
     });
 
-    it('should handle high volume health checks', async () => {
-      const mockHealthStatus = {
-        status: 'healthy',
-        uptime: 3600,
-        version: '1.0.0',
-        timestamp: new Date(),
-      };
+    it('동시 요청을 처리할 수 있어야 함', async () => {
+      const promises = Array(10).fill(null).map(() => controller.healthCheck());
+      const results = await Promise.all(promises);
 
-      mockAuthService.getSystemStatus.mockResolvedValue(mockHealthStatus);
-
-      const start = Date.now();
-      
-      for (let i = 0; i < 100; i++) {
-        await controller.getHealth();
-      }
-      
-      const duration = Date.now() - start;
-      expect(duration).toBeLessThan(5000); // Should complete within 5 seconds
+      expect(results).toHaveLength(10);
+      results.forEach(result => {
+        expect(result.success).toBe(true);
+      });
     });
   });
 });

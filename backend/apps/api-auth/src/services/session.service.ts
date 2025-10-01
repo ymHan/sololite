@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Not } from 'typeorm';
+import { Not, IsNull } from 'typeorm';
 import { UserSession } from '@libs/entities/auth-service';
 import { ReadWriteSplitService } from '@libs/saga';
 
@@ -38,9 +38,9 @@ export class SessionService {
         const session = manager.create(UserSession, {
           userId,
           sessionTokenHash: `hash_${Date.now()}_${Math.random()}`,
-          deviceFingerprint,
-          ipAddress,
-          userAgent,
+          deviceFingerprint: deviceFingerprint || undefined,
+          ipAddress: ipAddress || undefined,
+          userAgent: userAgent || undefined,
           expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7일
           lastAccessedAt: new Date(),
           createdAt: new Date(),
@@ -50,7 +50,7 @@ export class SessionService {
         return await manager.save(session);
       });
     } catch (error) {
-      this.logger.error(`Failed to create session for user ${userId}: ${error.message}`);
+      this.logger.error(`Failed to create session for user ${userId}: ${(error as Error).message}`);
       throw error;
     }
   }
@@ -64,7 +64,7 @@ export class SessionService {
         const session = await manager.findOne(UserSession, {
           where: {
             id: sessionId,
-            deletedAt: null,
+            deletedAt: IsNull(),
           },
         });
 
@@ -93,7 +93,7 @@ export class SessionService {
         return session;
       });
     } catch (error) {
-      this.logger.error(`Failed to validate session ${sessionId}: ${error.message}`);
+      this.logger.error(`Failed to validate session ${sessionId}: ${(error as Error).message}`);
       return null;
     }
   }
@@ -109,7 +109,7 @@ export class SessionService {
 
       this.logger.log(`Session ${sessionId} invalidated`);
     } catch (error) {
-      this.logger.error(`Failed to invalidate session ${sessionId}: ${error.message}`);
+      this.logger.error(`Failed to invalidate session ${sessionId}: ${(error as Error).message}`);
     }
   }
 
@@ -136,7 +136,7 @@ export class SessionService {
 
       this.logger.log(`All sessions invalidated for user ${userId}`);
     } catch (error) {
-      this.logger.error(`Failed to invalidate user sessions for ${userId}: ${error.message}`);
+      this.logger.error(`Failed to invalidate user sessions for ${userId}: ${(error as Error).message}`);
     }
   }
 
@@ -150,7 +150,7 @@ export class SessionService {
       });
     } catch (error) {
       this.logger.error(
-        `Failed to update last activity for session ${sessionId}: ${error.message}`,
+        `Failed to update last activity for session ${sessionId}: ${(error as Error).message}`,
       );
     }
   }
@@ -161,14 +161,14 @@ export class SessionService {
         return await manager.find(UserSession, {
           where: {
             userId,
-            deletedAt: null,
+            deletedAt: IsNull(),
           },
           take: limit,
           order: { lastAccessedAt: 'DESC' },
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to find sessions for user ${userId}: ${error.message}`);
+      this.logger.error(`Failed to find sessions for user ${userId}: ${(error as Error).message}`);
       return [];
     }
   }
@@ -193,7 +193,7 @@ export class SessionService {
         return cleanedCount;
       });
     } catch (error) {
-      this.logger.error(`Failed to cleanup expired sessions: ${error.message}`);
+      this.logger.error(`Failed to cleanup expired sessions: ${(error as Error).message}`);
       return 0;
     }
   }
@@ -207,7 +207,7 @@ export class SessionService {
       return await this.readWriteSplit.runReadQuery(async (manager) => {
         const [totalActive, totalExpired, totalInactive] = await Promise.all([
           manager.count(UserSession, {
-            where: { deletedAt: null },
+            where: { deletedAt: IsNull() },
           }),
           manager
             .createQueryBuilder()
@@ -218,7 +218,7 @@ export class SessionService {
             .getRawOne()
             .then((result) => parseInt(result.count) || 0),
           manager.count(UserSession, {
-            where: { deletedAt: Not(null) },
+            where: { deletedAt: Not(IsNull()) },
           }),
         ]);
 
@@ -229,7 +229,7 @@ export class SessionService {
         };
       });
     } catch (error) {
-      this.logger.error(`Failed to get session stats: ${error.message}`);
+      this.logger.error(`Failed to get session stats: ${(error as Error).message}`);
       return {
         totalActive: 0,
         totalExpired: 0,

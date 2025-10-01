@@ -1,20 +1,25 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ApiKeyMonitoringController } from '../controllers/api-key-monitoring.controller';
+import { ApiKeyMonitoringController } from './api-key-monitoring.controller';
 import { ApiKeyMonitoringService } from '../services/api-key-monitoring.service';
+import { ApiKeyService } from '@libs/shared';
+import { OwnerType } from '@libs/entities/auth-service';
 
 describe('ApiKeyMonitoringController', () => {
   let controller: ApiKeyMonitoringController;
-  let service: ApiKeyMonitoringService;
+  let apiKeyMonitoringService: ApiKeyMonitoringService;
+  let apiKeyService: ApiKeyService;
 
   const mockApiKeyMonitoringService = {
-    getSystemUsageStats: jest.fn(),
-    getApiKeyUsageStats: jest.fn(),
+    getApiKeyStats: jest.fn(),
+    getApiKeyUsage: jest.fn(),
+    getApiKeyUsageTrends: jest.fn(),
     getApiKeyAlerts: jest.fn(),
-    getSystemAlerts: jest.fn(),
-    acknowledgeAlert: jest.fn(),
-    createAlert: jest.fn(),
-    getUsageHistory: jest.fn(),
-    cleanupOldData: jest.fn(),
+    getApiKeyPerformance: jest.fn(),
+  };
+
+  const mockApiKeyService = {
+    validateApiKey: jest.fn(),
+    getApiKeyInfo: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -25,389 +30,349 @@ describe('ApiKeyMonitoringController', () => {
           provide: ApiKeyMonitoringService,
           useValue: mockApiKeyMonitoringService,
         },
+        {
+          provide: ApiKeyService,
+          useValue: mockApiKeyService,
+        },
       ],
     }).compile();
 
     controller = module.get<ApiKeyMonitoringController>(ApiKeyMonitoringController);
-    service = module.get<ApiKeyMonitoringService>(ApiKeyMonitoringService);
+    apiKeyMonitoringService = module.get<ApiKeyMonitoringService>(ApiKeyMonitoringService);
+    apiKeyService = module.get<ApiKeyService>(ApiKeyService);
   });
 
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('getSystemStats', () => {
-    it('should return system usage statistics', async () => {
-      const timeRange = {
-        startDate: new Date(Date.now() - 86400000),
-        endDate: new Date(),
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
+  describe('getApiKeyStats', () => {
+    it('API 키 통계를 반환해야 함', async () => {
+      const query = {
+        ownerType: OwnerType.PARTNER,
+        ownerId: 'partner123',
+        startDate: '2025-01-01',
+        endDate: '2025-01-31',
+        includeInactive: false,
       };
 
       const mockStats = {
+        totalKeys: 10,
+        activeKeys: 8,
+        inactiveKeys: 2,
         totalRequests: 10000,
-        totalApiKeys: 50,
-        activeApiKeys: 45,
-        averageResponseTime: 200,
-        peakRequestsPerHour: 1000,
-        topApiKeys: [
-          { apiKeyId: 'key1', requestCount: 2000 },
-          { apiKeyId: 'key2', requestCount: 1500 },
-        ],
-        topEndpoints: [
-          { endpoint: '/camera/list', count: 3000 },
-          { endpoint: '/partner/list', count: 2000 },
-        ],
+        successfulRequests: 9500,
+        failedRequests: 500,
       };
 
-      mockApiKeyMonitoringService.getSystemUsageStats.mockResolvedValue(mockStats);
+      mockApiKeyMonitoringService.getApiKeyStats.mockResolvedValue(mockStats);
 
-      const result = await controller.getSystemStats(timeRange);
+      const result = await controller.getApiKeyStats(query);
 
-      expect(result).toEqual(mockStats);
-      expect(mockApiKeyMonitoringService.getSystemUsageStats).toHaveBeenCalledWith(timeRange);
+      expect(result.success).toBe(true);
+      expect(result.data.stats).toEqual(mockStats);
+      expect(result.data.filters).toEqual(query);
+      expect(mockApiKeyMonitoringService.getApiKeyStats).toHaveBeenCalledWith(
+        query.ownerType,
+        query.ownerId,
+        new Date(query.startDate),
+        new Date(query.endDate),
+        query.includeInactive,
+      );
     });
 
-    it('should handle empty time range', async () => {
-      const timeRange = {};
-
-      const mockStats = {
-        totalRequests: 0,
-        totalApiKeys: 0,
-        activeApiKeys: 0,
+    it('통계 조회 실패 시 에러 응답을 반환해야 함', async () => {
+      const query = {
+        ownerType: OwnerType.USER,
       };
 
-      mockApiKeyMonitoringService.getSystemUsageStats.mockResolvedValue(mockStats);
+      mockApiKeyMonitoringService.getApiKeyStats.mockRejectedValue(new Error('Database error'));
 
-      const result = await controller.getSystemStats(timeRange);
+      const result = await controller.getApiKeyStats(query);
 
-      expect(result).toEqual(mockStats);
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('Failed to retrieve API key statistics');
     });
   });
 
-  describe('getApiKeyUsageStats', () => {
-    it('should return API key usage statistics', async () => {
-      const apiKeyId = 'key123';
-      const timeRange = {
-        startDate: new Date(Date.now() - 86400000),
-        endDate: new Date(),
+  describe('getApiKeyUsage', () => {
+    it('API 키 사용량을 반환해야 함', async () => {
+      const query = {
+        keyId: 'key123',
+        ownerType: OwnerType.PARTNER,
+        ownerId: 'partner123',
+        limit: 50,
+        offset: 0,
       };
 
-      const mockStats = {
-        apiKeyId,
-        totalRequests: 1000,
-        successfulRequests: 950,
-        failedRequests: 50,
-        averageResponseTime: 150,
-        peakRequestsPerHour: 100,
-        uniqueIPs: 25,
-        topEndpoints: [
-          { endpoint: '/camera/list', count: 300 },
-          { endpoint: '/camera/get', count: 250 },
-        ],
-      };
+      const mockUsage = [
+        {
+          id: '1',
+          keyId: 'key123',
+          timestamp: new Date(),
+          requestCount: 100,
+          successCount: 95,
+          errorCount: 5,
+        },
+      ];
 
-      mockApiKeyMonitoringService.getApiKeyUsageStats.mockResolvedValue(mockStats);
+      mockApiKeyMonitoringService.getApiKeyUsage.mockResolvedValue({
+        usage: mockUsage,
+        total: 1,
+      });
 
-      const result = await controller.getApiKeyUsageStats(apiKeyId, timeRange);
+      const result = await controller.getApiKeyUsage(query);
 
-      expect(result).toEqual(mockStats);
-      expect(mockApiKeyMonitoringService.getApiKeyUsageStats).toHaveBeenCalledWith(apiKeyId, timeRange);
+      expect(result.success).toBe(true);
+      expect(result.data.usage).toEqual(mockUsage);
+      expect(result.data.pagination.total).toBe(1);
+      expect(mockApiKeyMonitoringService.getApiKeyUsage).toHaveBeenCalledWith(
+        query.keyId,
+        query.ownerType,
+        query.ownerId,
+        query.limit,
+        query.offset,
+      );
     });
 
-    it('should return null for non-existent API key', async () => {
-      const apiKeyId = 'non-existent';
-      const timeRange = {
-        startDate: new Date(Date.now() - 86400000),
-        endDate: new Date(),
+    it('페이지네이션 정보를 포함해야 함', async () => {
+      const query = {
+        limit: 10,
+        offset: 20,
       };
 
-      mockApiKeyMonitoringService.getApiKeyUsageStats.mockResolvedValue(null);
+      mockApiKeyMonitoringService.getApiKeyUsage.mockResolvedValue({
+        usage: [],
+        total: 100,
+      });
 
-      const result = await controller.getApiKeyUsageStats(apiKeyId, timeRange);
+      const result = await controller.getApiKeyUsage(query);
 
-      expect(result).toBeNull();
+      expect(result.success).toBe(true);
+      expect(result.data.pagination.limit).toBe(10);
+      expect(result.data.pagination.offset).toBe(20);
+      expect(result.data.pagination.total).toBe(100);
+      expect(result.data.pagination.hasMore).toBe(true);
+    });
+  });
+
+  describe('getApiKeyUsageTrends', () => {
+    it('사용량 트렌드를 반환해야 함', async () => {
+      const query = {
+        days: 7,
+        keyId: 'key123',
+      };
+
+      const mockTrends = [
+        { date: '2025-01-01', requests: 100, errors: 5 },
+        { date: '2025-01-02', requests: 150, errors: 3 },
+      ];
+
+      const mockSummary = {
+        totalRequests: 250,
+        totalErrors: 8,
+        averageRequestsPerDay: 125,
+      };
+
+      mockApiKeyMonitoringService.getApiKeyUsageTrends.mockResolvedValue({
+        trends: mockTrends,
+        summary: mockSummary,
+      });
+
+      const result = await controller.getApiKeyUsageTrends(query);
+
+      expect(result.success).toBe(true);
+      expect(result.data.trends).toEqual(mockTrends);
+      expect(result.data.summary).toEqual(mockSummary);
+      expect(mockApiKeyMonitoringService.getApiKeyUsageTrends).toHaveBeenCalledWith(
+        query.days,
+        query.keyId,
+      );
+    });
+
+    it('기본값으로 7일 트렌드를 조회해야 함', async () => {
+      const query = {};
+
+      mockApiKeyMonitoringService.getApiKeyUsageTrends.mockResolvedValue({
+        trends: [],
+        summary: {},
+      });
+
+      await controller.getApiKeyUsageTrends(query);
+
+      expect(mockApiKeyMonitoringService.getApiKeyUsageTrends).toHaveBeenCalledWith(
+        7,
+        undefined,
+      );
     });
   });
 
   describe('getApiKeyAlerts', () => {
-    it('should return API key alerts', async () => {
-      const apiKeyId = 'key123';
+    it('API 키 알림을 반환해야 함', async () => {
+      const query = {
+        severity: 'high' as const,
+      };
+
       const mockAlerts = [
         {
-          id: 'alert1',
-          apiKeyId,
-          type: 'HIGH_USAGE',
-          message: 'API key usage exceeded threshold',
-          severity: 'warning',
-          timestamp: new Date(),
-        },
-        {
-          id: 'alert2',
-          apiKeyId,
-          type: 'FAILED_REQUESTS',
-          message: 'High failure rate detected',
-          severity: 'error',
+          id: '1',
+          keyId: 'key123',
+          severity: 'high',
+          message: 'High error rate detected',
           timestamp: new Date(),
         },
       ];
 
-      mockApiKeyMonitoringService.getApiKeyAlerts.mockResolvedValue(mockAlerts);
+      const mockSummary = {
+        total: 1,
+        critical: 0,
+        high: 1,
+        medium: 0,
+        low: 0,
+      };
 
-      const result = await controller.getApiKeyAlerts(apiKeyId);
+      mockApiKeyMonitoringService.getApiKeyAlerts.mockResolvedValue({
+        alerts: mockAlerts,
+        summary: mockSummary,
+      });
 
-      expect(result).toEqual(mockAlerts);
-      expect(mockApiKeyMonitoringService.getApiKeyAlerts).toHaveBeenCalledWith(apiKeyId);
+      const result = await controller.getApiKeyAlerts(query);
+
+      expect(result.success).toBe(true);
+      expect(result.data.alerts).toEqual(mockAlerts);
+      expect(result.data.summary).toEqual(mockSummary);
+      expect(mockApiKeyMonitoringService.getApiKeyAlerts).toHaveBeenCalledWith(query.severity);
     });
 
-    it('should return empty array for API key with no alerts', async () => {
-      const apiKeyId = 'key123';
+    it('모든 심각도의 알림을 조회할 수 있어야 함', async () => {
+      const query = {};
 
-      mockApiKeyMonitoringService.getApiKeyAlerts.mockResolvedValue([]);
+      mockApiKeyMonitoringService.getApiKeyAlerts.mockResolvedValue({
+        alerts: [],
+        summary: { total: 0 },
+      });
 
-      const result = await controller.getApiKeyAlerts(apiKeyId);
+      await controller.getApiKeyAlerts(query);
 
-      expect(result).toEqual([]);
+      expect(mockApiKeyMonitoringService.getApiKeyAlerts).toHaveBeenCalledWith(undefined);
+    });
+
+    it('알림 조회 실패 시 에러 응답을 반환해야 함', async () => {
+      const query = { severity: 'critical' as const };
+
+      mockApiKeyMonitoringService.getApiKeyAlerts.mockRejectedValue(new Error('Service error'));
+
+      const result = await controller.getApiKeyAlerts(query);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('Failed to retrieve API key alerts');
     });
   });
 
-  describe('getSystemAlerts', () => {
-    it('should return system-wide alerts', async () => {
-      const mockAlerts = [
-        {
-          id: 'alert1',
-          type: 'SYSTEM_OVERLOAD',
-          message: 'System overload detected',
-          severity: 'critical',
-          timestamp: new Date(),
-        },
-        {
-          id: 'alert2',
-          type: 'HIGH_ERROR_RATE',
-          message: 'High error rate across all API keys',
-          severity: 'warning',
-          timestamp: new Date(),
-        },
+  describe('getApiKeyPerformance', () => {
+    it('성능 메트릭을 반환해야 함', async () => {
+      const query = {
+        timeWindow: '24h' as const,
+      };
+
+      const mockPerformance = {
+        averageResponseTime: 150,
+        p95ResponseTime: 300,
+        p99ResponseTime: 500,
+        totalRequests: 10000,
+      };
+
+      const mockTopSlowestKeys = [
+        { keyId: 'key1', avgResponseTime: 500 },
+        { keyId: 'key2', avgResponseTime: 400 },
       ];
 
-      mockApiKeyMonitoringService.getSystemAlerts.mockResolvedValue(mockAlerts);
-
-      const result = await controller.getSystemAlerts();
-
-      expect(result).toEqual(mockAlerts);
-      expect(mockApiKeyMonitoringService.getSystemAlerts).toHaveBeenCalled();
-    });
-  });
-
-  describe('acknowledgeAlert', () => {
-    it('should acknowledge alert', async () => {
-      const alertId = 'alert123';
-      const acknowledgedBy = 'admin123';
-
-      const mockResult = {
-        message: 'Alert acknowledged successfully',
-        acknowledgedBy,
-        acknowledgedAt: new Date(),
+      const mockErrorBreakdown = {
+        '4xx': 100,
+        '5xx': 50,
       };
 
-      mockApiKeyMonitoringService.acknowledgeAlert.mockResolvedValue(mockResult);
-
-      const result = await controller.acknowledgeAlert(alertId, acknowledgedBy);
-
-      expect(result).toEqual(mockResult);
-      expect(mockApiKeyMonitoringService.acknowledgeAlert).toHaveBeenCalledWith(alertId, acknowledgedBy);
-    });
-
-    it('should throw error for non-existent alert', async () => {
-      const alertId = 'non-existent';
-      const acknowledgedBy = 'admin123';
-
-      mockApiKeyMonitoringService.acknowledgeAlert.mockRejectedValue(new Error('Alert not found'));
-
-      await expect(controller.acknowledgeAlert(alertId, acknowledgedBy)).rejects.toThrow('Alert not found');
-    });
-  });
-
-  describe('createAlert', () => {
-    it('should create a new alert', async () => {
-      const alertData = {
-        apiKeyId: 'key123',
-        type: 'HIGH_USAGE',
-        message: 'API key usage exceeded threshold',
-        severity: 'warning',
-        threshold: 1000,
-        currentValue: 1200,
-      };
-
-      const mockAlert = {
-        id: 'alert123',
-        ...alertData,
-        status: 'active',
-        createdAt: new Date(),
-      };
-
-      mockApiKeyMonitoringService.createAlert.mockResolvedValue(mockAlert);
-
-      const result = await controller.createAlert(alertData);
-
-      expect(result).toEqual(mockAlert);
-      expect(mockApiKeyMonitoringService.createAlert).toHaveBeenCalledWith(alertData);
-    });
-
-    it('should handle invalid alert data', async () => {
-      const alertData = {
-        apiKeyId: '',
-        type: 'HIGH_USAGE',
-        message: 'API key usage exceeded threshold',
-        severity: 'warning',
-        threshold: 1000,
-        currentValue: 1200,
-      };
-
-      mockApiKeyMonitoringService.createAlert.mockRejectedValue(new Error('Invalid alert data'));
-
-      await expect(controller.createAlert(alertData)).rejects.toThrow('Invalid alert data');
-    });
-  });
-
-  describe('getUsageHistory', () => {
-    it('should return usage history for API key', async () => {
-      const apiKeyId = 'key123';
-      const timeRange = {
-        startDate: new Date(Date.now() - 86400000),
-        endDate: new Date(),
-      };
-      const granularity = 'hourly';
-
-      const mockHistory = [
-        { timestamp: new Date(), requestCount: 100, averageResponseTime: 150 },
-        { timestamp: new Date(), requestCount: 120, averageResponseTime: 160 },
-        { timestamp: new Date(), requestCount: 90, averageResponseTime: 140 },
+      const mockHourlyBreakdown = [
+        { hour: 0, requests: 100, avgResponseTime: 150 },
+        { hour: 1, requests: 120, avgResponseTime: 160 },
       ];
 
-      mockApiKeyMonitoringService.getUsageHistory.mockResolvedValue(mockHistory);
+      mockApiKeyMonitoringService.getApiKeyPerformance.mockResolvedValue({
+        performance: mockPerformance,
+        topSlowestKeys: mockTopSlowestKeys,
+        errorBreakdown: mockErrorBreakdown,
+        hourlyBreakdown: mockHourlyBreakdown,
+      });
 
-      const result = await controller.getUsageHistory(apiKeyId, timeRange, granularity);
+      const result = await controller.getApiKeyPerformance(query);
 
-      expect(result).toEqual(mockHistory);
-      expect(mockApiKeyMonitoringService.getUsageHistory).toHaveBeenCalledWith(apiKeyId, timeRange, granularity);
+      expect(result.success).toBe(true);
+      expect(result.data.performance).toEqual(mockPerformance);
+      expect(result.data.topSlowestKeys).toEqual(mockTopSlowestKeys);
+      expect(result.data.errorBreakdown).toEqual(mockErrorBreakdown);
+      expect(mockApiKeyMonitoringService.getApiKeyPerformance).toHaveBeenCalledWith(
+        query.timeWindow,
+      );
     });
 
-    it('should handle different granularities', async () => {
-      const apiKeyId = 'key123';
-      const timeRange = {
-        startDate: new Date(Date.now() - 86400000),
-        endDate: new Date(),
-      };
+    it('기본값으로 24시간 성능 데이터를 조회해야 함', async () => {
+      const query = {};
 
-      const granularities = ['hourly', 'daily', 'weekly', 'monthly'];
+      mockApiKeyMonitoringService.getApiKeyPerformance.mockResolvedValue({
+        performance: {},
+        topSlowestKeys: [],
+        errorBreakdown: {},
+        hourlyBreakdown: [],
+      });
 
-      for (const granularity of granularities) {
-        const mockHistory = [{ timestamp: new Date(), requestCount: 100 }];
-        mockApiKeyMonitoringService.getUsageHistory.mockResolvedValue(mockHistory);
+      await controller.getApiKeyPerformance(query);
 
-        const result = await controller.getUsageHistory(apiKeyId, timeRange, granularity);
+      expect(mockApiKeyMonitoringService.getApiKeyPerformance).toHaveBeenCalledWith('24h');
+    });
 
-        expect(result).toEqual(mockHistory);
+    it('다양한 시간 창을 지원해야 함', async () => {
+      const timeWindows = ['1h', '24h', '7d', '30d'] as const;
+
+      for (const timeWindow of timeWindows) {
+        mockApiKeyMonitoringService.getApiKeyPerformance.mockClear();
+        mockApiKeyMonitoringService.getApiKeyPerformance.mockResolvedValue({
+          performance: {},
+          topSlowestKeys: [],
+          errorBreakdown: {},
+          hourlyBreakdown: [],
+        });
+
+        await controller.getApiKeyPerformance({ timeWindow });
+
+        expect(mockApiKeyMonitoringService.getApiKeyPerformance).toHaveBeenCalledWith(timeWindow);
       }
-    });
-  });
-
-  describe('cleanupOldData', () => {
-    it('should clean up old usage data', async () => {
-      const retentionDays = 30;
-      const mockCleanupResult = {
-        deletedUsageRecords: 1000,
-        deletedAlerts: 50,
-        message: 'Old data cleaned up successfully',
-      };
-
-      mockApiKeyMonitoringService.cleanupOldData.mockResolvedValue(mockCleanupResult);
-
-      const result = await controller.cleanupOldData(retentionDays);
-
-      expect(result).toEqual(mockCleanupResult);
-      expect(mockApiKeyMonitoringService.cleanupOldData).toHaveBeenCalledWith(retentionDays);
-    });
-
-    it('should handle cleanup errors', async () => {
-      const retentionDays = 30;
-
-      mockApiKeyMonitoringService.cleanupOldData.mockRejectedValue(new Error('Cleanup failed'));
-
-      await expect(controller.cleanupOldData(retentionDays)).rejects.toThrow('Cleanup failed');
     });
   });
 
   describe('Error Handling', () => {
-    it('should handle service errors gracefully', async () => {
-      const timeRange = {
-        startDate: new Date(Date.now() - 86400000),
-        endDate: new Date(),
-      };
+    it('서비스 에러를 적절히 처리해야 함', async () => {
+      mockApiKeyMonitoringService.getApiKeyStats.mockRejectedValue(
+        new Error('Database connection failed'),
+      );
 
-      mockApiKeyMonitoringService.getSystemUsageStats.mockRejectedValue(new Error('Service error'));
+      const result = await controller.getApiKeyStats({});
 
-      await expect(controller.getSystemStats(timeRange)).rejects.toThrow('Service error');
+      expect(result.success).toBe(false);
+      expect(result.error).toBeDefined();
     });
 
-    it('should handle monitoring service errors gracefully', async () => {
-      const apiKeyId = 'key123';
-      const timeRange = {
-        startDate: new Date(Date.now() - 86400000),
-        endDate: new Date(),
-      };
+    it('빈 쿼리 파라미터를 처리해야 함', async () => {
+      mockApiKeyMonitoringService.getApiKeyStats.mockResolvedValue({
+        totalKeys: 0,
+      });
 
-      mockApiKeyMonitoringService.getApiKeyUsageStats.mockRejectedValue(new Error('Monitoring service error'));
+      const result = await controller.getApiKeyStats({});
 
-      await expect(controller.getApiKeyUsageStats(apiKeyId, timeRange)).rejects.toThrow('Monitoring service error');
-    });
-  });
-
-  describe('Performance', () => {
-    it('should handle concurrent monitoring requests', async () => {
-      const apiKeyId = 'key123';
-      const timeRange = {
-        startDate: new Date(Date.now() - 86400000),
-        endDate: new Date(),
-      };
-
-      const mockStats = { totalRequests: 1000 };
-      const mockAlerts = [{ id: 'alert1', message: 'Test alert' }];
-
-      mockApiKeyMonitoringService.getApiKeyUsageStats.mockResolvedValue(mockStats);
-      mockApiKeyMonitoringService.getApiKeyAlerts.mockResolvedValue(mockAlerts);
-
-      const operations = [
-        controller.getApiKeyUsageStats(apiKeyId, timeRange),
-        controller.getApiKeyAlerts(apiKeyId),
-        controller.getSystemAlerts(),
-      ];
-
-      const results = await Promise.all(operations);
-
-      expect(results).toHaveLength(3);
-      expect(results[0]).toEqual(mockStats);
-      expect(results[1]).toEqual(mockAlerts);
-    });
-
-    it('should handle high volume monitoring requests', async () => {
-      const apiKeyId = 'key123';
-      const timeRange = {
-        startDate: new Date(Date.now() - 86400000),
-        endDate: new Date(),
-      };
-
-      const mockStats = { totalRequests: 1000 };
-      mockApiKeyMonitoringService.getApiKeyUsageStats.mockResolvedValue(mockStats);
-
-      const start = Date.now();
-      
-      for (let i = 0; i < 100; i++) {
-        await controller.getApiKeyUsageStats(apiKeyId, timeRange);
-      }
-      
-      const duration = Date.now() - start;
-      expect(duration).toBeLessThan(5000); // Should complete within 5 seconds
+      expect(result.success).toBe(true);
     });
   });
 });

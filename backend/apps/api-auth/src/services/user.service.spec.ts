@@ -126,7 +126,8 @@ describe('UserService - Database Tests', () => {
       const updateData = { displayName: 'Updated User' };
       const mockUser = { id: userId, email: 'test@example.com', ...updateData };
       
-      mockReadWriteSplit.runWriteTransaction.mockResolvedValue(mockUser);
+      mockReadWriteSplit.runWriteTransaction.mockResolvedValue(undefined);
+      mockReadWriteSplit.runReadQuery.mockResolvedValue(mockUser);
 
       const result = await service.update(userId, updateData);
       expect(result).toEqual(mockUser);
@@ -137,7 +138,8 @@ describe('UserService - Database Tests', () => {
       const userId = 'nonexistent';
       const updateData = { displayName: 'Updated User' };
       
-      mockReadWriteSplit.runWriteTransaction.mockResolvedValue(null);
+      mockReadWriteSplit.runWriteTransaction.mockResolvedValue(undefined);
+      mockReadWriteSplit.runReadQuery.mockResolvedValue(null);
 
       const result = await service.update(userId, updateData);
       expect(result).toBeNull();

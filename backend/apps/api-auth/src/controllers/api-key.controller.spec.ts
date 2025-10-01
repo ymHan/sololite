@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ApiKeyController } from '../controllers/api-key.controller';
-import { ApiKeyService } from '@libs/shared/services/api-key.service';
+import { ApiKeyController } from './api-key.controller';
+import { ApiKeyService } from '@libs/shared';
+import { OwnerType } from '@libs/entities/auth-service';
 
 describe('ApiKeyController', () => {
   let controller: ApiKeyController;
@@ -8,8 +9,8 @@ describe('ApiKeyController', () => {
 
   const mockApiKeyService = {
     createApiKey: jest.fn(),
-    getApiKey: jest.fn(),
-    listApiKeys: jest.fn(),
+    getApiKeyById: jest.fn(),
+    getApiKeys: jest.fn(),
     updateApiKey: jest.fn(),
     revokeApiKey: jest.fn(),
     deleteApiKey: jest.fn(),
@@ -35,141 +36,255 @@ describe('ApiKeyController', () => {
     jest.clearAllMocks();
   });
 
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
   describe('createApiKey', () => {
-    it('should create a new API key', async () => {
+    it('API 키를 생성해야 함', async () => {
       const createApiKeyDto = {
-        ownerType: 'PARTNER',
+        ownerType: OwnerType.PARTNER,
         ownerId: 'partner123',
         scopes: ['camera:read', 'camera:write'],
         name: 'Test API Key',
       };
 
-      const expectedResponse = {
-        apiKey: { id: 'key123', ...createApiKeyDto },
-        keyValue: 'sk_live_test123.secret',
+      const mockApiKey = {
+        id: 'key123',
+        ownerType: OwnerType.PARTNER,
+        ownerId: 'partner123',
+        name: 'Test API Key',
+        scopes: ['camera:read', 'camera:write'],
       };
 
-      mockApiKeyService.createApiKey.mockResolvedValue(expectedResponse);
+      const mockKeyValue = 'sk_live_test123.secret';
+
+      mockApiKeyService.createApiKey.mockResolvedValue({
+        apiKey: mockApiKey,
+        keyValue: mockKeyValue,
+      });
 
       const result = await controller.createApiKey(createApiKeyDto);
 
-      expect(result).toEqual(expectedResponse);
+      expect(result.success).toBe(true);
+      expect(result.data.apiKey).toMatchObject({
+        id: mockApiKey.id,
+        name: mockApiKey.name,
+        ownerType: mockApiKey.ownerType,
+      });
+      expect(result.data.keyValue).toBe(mockKeyValue);
       expect(mockApiKeyService.createApiKey).toHaveBeenCalledWith(
         createApiKeyDto.ownerType,
         createApiKeyDto.ownerId,
         createApiKeyDto.scopes,
-        createApiKeyDto.name
+        createApiKeyDto.name,
+        undefined,
+      );
+    });
+
+    it('기본 스코프로 API 키를 생성할 수 있어야 함', async () => {
+      const createApiKeyDto = {
+        ownerType: OwnerType.USER,
+        ownerId: 'user123',
+        name: 'My API Key',
+      };
+
+      mockApiKeyService.createApiKey.mockResolvedValue({
+        apiKey: { id: 'key456' },
+        keyValue: 'sk_test_456',
+      });
+
+      await controller.createApiKey(createApiKeyDto);
+
+      expect(mockApiKeyService.createApiKey).toHaveBeenCalledWith(
+        createApiKeyDto.ownerType,
+        createApiKeyDto.ownerId,
+        ['*'],
+        createApiKeyDto.name,
+        undefined,
       );
     });
   });
 
   describe('getApiKey', () => {
-    it('should return API key by id', async () => {
+    it('ID로 API 키를 조회해야 함', async () => {
       const keyId = 'key123';
-      const expectedResponse = {
+      const mockApiKey = {
         id: keyId,
-        ownerType: 'PARTNER',
+        ownerType: OwnerType.PARTNER,
         ownerId: 'partner123',
         name: 'Test API Key',
         scopes: ['camera:read'],
         isActive: true,
       };
 
-      mockApiKeyService.getApiKey.mockResolvedValue(expectedResponse);
+      mockApiKeyService.getApiKeyById.mockResolvedValue(mockApiKey);
 
       const result = await controller.getApiKey(keyId);
 
-      expect(result).toEqual(expectedResponse);
-      expect(mockApiKeyService.getApiKey).toHaveBeenCalledWith(keyId);
+      expect(result.success).toBe(true);
+      if (result.data) {
+        expect(result.data.apiKey).toMatchObject({
+          id: mockApiKey.id,
+          name: mockApiKey.name,
+        });
+      }
+      expect(mockApiKeyService.getApiKeyById).toHaveBeenCalledWith(keyId);
     });
   });
 
-  describe('listApiKeys', () => {
-    it('should return paginated list of API keys', async () => {
-      const listApiKeysDto = { ownerId: 'partner123', page: 1, limit: 10 };
-      const expectedResponse = {
-        apiKeys: [
-          { id: 'key1', name: 'API Key 1', isActive: true },
-          { id: 'key2', name: 'API Key 2', isActive: true },
-        ],
-        total: 2,
+  describe('getApiKeys', () => {
+    it('API 키 목록을 조회해야 함', async () => {
+      const query = { 
+        ownerId: 'partner123',
+        page: 1,
+        limit: 10,
       };
 
-      mockApiKeyService.listApiKeys.mockResolvedValue(expectedResponse);
+      const mockApiKeys = [
+        { id: 'key1', name: 'API Key 1', isActive: true },
+        { id: 'key2', name: 'API Key 2', isActive: true },
+      ];
 
-      const result = await controller.listApiKeys(listApiKeysDto);
+      mockApiKeyService.getApiKeys.mockResolvedValue({
+        apiKeys: mockApiKeys,
+        total: 2,
+      });
 
-      expect(result).toEqual(expectedResponse);
-      expect(mockApiKeyService.listApiKeys).toHaveBeenCalledWith(listApiKeysDto);
+      const result = await controller.getApiKeys(query);
+
+      expect(result.success).toBe(true);
+      if (result.data) {
+        expect(result.data.apiKeys).toHaveLength(2);
+        expect(result.data.pagination.total).toBe(2);
+      }
+      expect(mockApiKeyService.getApiKeys).toHaveBeenCalled();
+    });
+
+    it('필터링된 API 키 목록을 조회해야 함', async () => {
+      const query = {
+        ownerType: OwnerType.USER,
+        ownerId: 'user123',
+        isActive: true,
+        page: 1,
+        limit: 20,
+      };
+
+      mockApiKeyService.getApiKeys.mockResolvedValue({
+        apiKeys: [],
+        total: 0,
+      });
+
+      await controller.getApiKeys(query);
+
+      expect(mockApiKeyService.getApiKeys).toHaveBeenCalled();
     });
   });
 
   describe('updateApiKey', () => {
-    it('should update API key', async () => {
+    it('API 키를 업데이트해야 함', async () => {
       const keyId = 'key123';
-      const updateApiKeyDto = {
+      const updateDto = {
         name: 'Updated API Key',
         scopes: ['camera:read'],
+        isActive: true,
       };
 
-      const expectedResponse = {
+      const mockUpdatedKey = {
         id: keyId,
-        ...updateApiKeyDto,
+        name: updateDto.name,
+        scopes: updateDto.scopes,
+        isActive: updateDto.isActive,
         updatedAt: new Date(),
       };
 
-      mockApiKeyService.updateApiKey.mockResolvedValue(expectedResponse);
+      mockApiKeyService.updateApiKey.mockResolvedValue(mockUpdatedKey);
 
-      const result = await controller.updateApiKey(keyId, updateApiKeyDto);
+      const result = await controller.updateApiKey(keyId, updateDto);
 
-      expect(result).toEqual(expectedResponse);
-      expect(mockApiKeyService.updateApiKey).toHaveBeenCalledWith(keyId, updateApiKeyDto);
+      expect(result.success).toBe(true);
+      if (result.data) {
+        expect(result.data.apiKey).toMatchObject({
+          name: updateDto.name,
+        });
+      }
+      expect(mockApiKeyService.updateApiKey).toHaveBeenCalledWith(keyId, updateDto);
+    });
+
+    it('API 키를 비활성화할 수 있어야 함', async () => {
+      const keyId = 'key123';
+      const updateDto = {
+        isActive: false,
+      };
+
+      mockApiKeyService.updateApiKey.mockResolvedValue({
+        id: keyId,
+        isActive: false,
+      });
+
+      await controller.updateApiKey(keyId, updateDto);
+
+      expect(mockApiKeyService.updateApiKey).toHaveBeenCalledWith(keyId, updateDto);
     });
   });
 
   describe('revokeApiKey', () => {
-    it('should revoke API key', async () => {
+    it('API 키를 폐기해야 함', async () => {
       const keyId = 'key123';
-      const expectedResponse = { message: 'API key revoked successfully' };
 
-      mockApiKeyService.revokeApiKey.mockResolvedValue(expectedResponse);
+      mockApiKeyService.revokeApiKey.mockResolvedValue(undefined);
 
       const result = await controller.revokeApiKey(keyId);
 
-      expect(result).toEqual(expectedResponse);
+      expect(result.success).toBe(true);
       expect(mockApiKeyService.revokeApiKey).toHaveBeenCalledWith(keyId);
     });
   });
 
   describe('deleteApiKey', () => {
-    it('should delete API key', async () => {
+    it('API 키를 삭제해야 함', async () => {
       const keyId = 'key123';
-      const expectedResponse = { message: 'API key deleted successfully' };
 
-      mockApiKeyService.deleteApiKey.mockResolvedValue(expectedResponse);
+      mockApiKeyService.deleteApiKey.mockResolvedValue(undefined);
 
-      const result = await controller.deleteApiKey(keyId);
+      await controller.deleteApiKey(keyId);
 
-      expect(result).toEqual(expectedResponse);
       expect(mockApiKeyService.deleteApiKey).toHaveBeenCalledWith(keyId);
     });
   });
 
   describe('validateApiKey', () => {
-    it('should validate API key', async () => {
-      const validateApiKeyDto = { apiKey: 'sk_live_test123.secret' };
-      const expectedResponse = {
+    it('API 키를 검증해야 함', async () => {
+      const apiKey = 'sk_test_123';
+      const mockValidation = {
         isValid: true,
-        apiKey: { id: 'key123', name: 'Test API Key' },
+        ownerType: OwnerType.PARTNER,
+        ownerId: 'partner123',
         scopes: ['camera:read'],
       };
 
-      mockApiKeyService.validateApiKey.mockResolvedValue(expectedResponse);
+      mockApiKeyService.validateApiKey.mockResolvedValue(mockValidation);
 
-      const result = await controller.validateApiKey(validateApiKeyDto);
+      const result = await controller.validateApiKey({ apiKey });
 
-      expect(result).toEqual(expectedResponse);
-      expect(mockApiKeyService.validateApiKey).toHaveBeenCalledWith(validateApiKeyDto.apiKey);
+      expect(result.success).toBe(true);
+      expect(result.data.isValid).toBe(true);
+      expect(mockApiKeyService.validateApiKey).toHaveBeenCalledWith(apiKey, []);
+    });
+
+    it('유효하지 않은 API 키를 거부해야 함', async () => {
+      const apiKey = 'invalid_key';
+
+      mockApiKeyService.validateApiKey.mockResolvedValue({
+        isValid: false,
+        error: 'Invalid API key',
+      });
+
+      const result = await controller.validateApiKey({ apiKey });
+
+      expect(result.success).toBe(true);
+      expect(result.data.isValid).toBe(false);
+      expect(result.data.error).toBe('Invalid API key');
     });
   });
 });

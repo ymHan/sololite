@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { IsNull } from 'typeorm';
 import { User as UserEntity } from '@libs/entities/auth-service';
 import { ReadWriteSplitService } from '@libs/saga';
 
@@ -29,11 +30,11 @@ export class UserService {
     try {
       return await this.readWriteSplit.runReadQuery(async (manager) => {
         return await manager.findOne(UserEntity, {
-          where: { email, deletedAt: null },
+          where: { email, deletedAt: IsNull() },
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to find user by email ${email}: ${error.message}`);
+      this.logger.error(`Failed to find user by email ${email}: ${(error as Error).message}`);
       return null;
     }
   }
@@ -42,11 +43,11 @@ export class UserService {
     try {
       return await this.readWriteSplit.runReadQuery(async (manager) => {
         return await manager.findOne(UserEntity, {
-          where: { id, deletedAt: null },
+          where: { id, deletedAt: IsNull() },
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to find user by id ${id}: ${error.message}`);
+      this.logger.error(`Failed to find user by id ${id}: ${(error as Error).message}`);
       return null;
     }
   }
@@ -63,7 +64,7 @@ export class UserService {
         return await manager.save(user);
       });
     } catch (error) {
-      this.logger.error(`Failed to create user: ${error.message}`);
+      this.logger.error(`Failed to create user: ${(error as Error).message}`);
       throw error;
     }
   }
@@ -79,7 +80,7 @@ export class UserService {
 
       return await this.findById(id);
     } catch (error) {
-      this.logger.error(`Failed to update user ${id}: ${error.message}`);
+      this.logger.error(`Failed to update user ${id}: ${(error as Error).message}`);
       return null;
     }
   }
@@ -99,7 +100,7 @@ export class UserService {
           .execute();
       });
     } catch (error) {
-      this.logger.error(`Failed to update last login for user ${id}: ${error.message}`);
+      this.logger.error(`Failed to update last login for user ${id}: ${(error as Error).message}`);
     }
   }
 
@@ -118,7 +119,7 @@ export class UserService {
           .execute();
       });
     } catch (error) {
-      this.logger.error(`Failed to update failed login for user ${id}: ${error.message}`);
+      this.logger.error(`Failed to update failed login for user ${id}: ${(error as Error).message}`);
     }
   }
 
@@ -132,7 +133,7 @@ export class UserService {
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to reset failed login count for user ${id}: ${error.message}`);
+      this.logger.error(`Failed to reset failed login count for user ${id}: ${(error as Error).message}`);
     }
   }
 
@@ -146,7 +147,7 @@ export class UserService {
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to change password for user ${id}: ${error.message}`);
+      this.logger.error(`Failed to change password for user ${id}: ${(error as Error).message}`);
       throw error;
     }
   }
@@ -160,7 +161,7 @@ export class UserService {
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to deactivate user ${id}: ${error.message}`);
+      this.logger.error(`Failed to deactivate user ${id}: ${(error as Error).message}`);
       throw error;
     }
   }
@@ -174,7 +175,7 @@ export class UserService {
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to activate user ${id}: ${error.message}`);
+      this.logger.error(`Failed to activate user ${id}: ${(error as Error).message}`);
       throw error;
     }
   }
@@ -188,7 +189,7 @@ export class UserService {
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to soft delete user ${id}: ${error.message}`);
+      this.logger.error(`Failed to soft delete user ${id}: ${(error as Error).message}`);
       throw error;
     }
   }
@@ -197,14 +198,14 @@ export class UserService {
     try {
       return await this.readWriteSplit.runReadQuery(async (manager) => {
         return await manager.find(UserEntity, {
-          where: { deletedAt: null },
+          where: { deletedAt: IsNull() },
           take: limit,
           skip: offset,
           order: { createdAt: 'DESC' },
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to find all users: ${error.message}`);
+      this.logger.error(`Failed to find all users: ${(error as Error).message}`);
       return [];
     }
   }
@@ -213,11 +214,11 @@ export class UserService {
     try {
       return await this.readWriteSplit.runReadQuery(async (manager) => {
         return await manager.count(UserEntity, {
-          where: { deletedAt: null },
+          where: { deletedAt: IsNull() },
         });
       });
     } catch (error) {
-      this.logger.error(`Failed to count users: ${error.message}`);
+      this.logger.error(`Failed to count users: ${(error as Error).message}`);
       return 0;
     }
   }
