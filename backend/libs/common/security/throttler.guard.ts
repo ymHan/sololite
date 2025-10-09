@@ -3,7 +3,7 @@ import { ThrottlerGuard, ThrottlerRequest } from '@nestjs/throttler';
 
 @Injectable()
 export class CustomThrottlerGuard extends ThrottlerGuard {
-  protected async handleRequest(requestProps: ThrottlerRequest): Promise<boolean> {
+  protected override async handleRequest(requestProps: ThrottlerRequest): Promise<boolean> {
     try {
       const result = await super.handleRequest(requestProps);
       return result;

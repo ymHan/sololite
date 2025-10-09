@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict fLEJMPYXFiCSgRLfKOMduVmBtDHJFXNwvITjwlxzFuHTUel8wjXmJzeXt5nJmTd
+\restrict hqN2uYkayLae5nEOtsBdNVA8rgzVFke7631cxIYUj8Dxa8p3RPIIyggKJ9Jq3sC
 
--- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
--- Dumped by pg_dump version 16.10 (Ubuntu 16.10-0ubuntu0.24.04.1)
+-- Dumped from database version 16.10
+-- Dumped by pg_dump version 16.10
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -30,13 +30,6 @@ CREATE SCHEMA saga;
 --
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
-
-
---
--- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
 
 
 --
@@ -329,8 +322,6 @@ END;
 $$;
 
 
-SET default_tablespace = '';
-
 SET default_table_access_method = heap;
 
 --
@@ -342,12 +333,12 @@ CREATE TABLE saga.saga_states (
     data jsonb,
     error text,
     metadata jsonb,
-    "sagaId" character varying(255) NOT NULL,
-    "currentStep" integer DEFAULT 0 NOT NULL,
-    "executedSteps" text[] DEFAULT '{}'::text[] NOT NULL,
-    "createdAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "deletedAt" timestamp without time zone,
+    saga_id character varying(255) NOT NULL,
+    current_step integer DEFAULT 0 NOT NULL,
+    executed_steps text[] DEFAULT '{}'::text[] NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone,
     status public.saga_states_status_enum DEFAULT 'pending'::public.saga_states_status_enum NOT NULL
 );
 
@@ -357,7 +348,7 @@ CREATE TABLE saga.saga_states (
 --
 
 ALTER TABLE ONLY saga.saga_states
-    ADD CONSTRAINT "UQ_e084e65f2ebc8f7f0cf3544dc9a" UNIQUE ("sagaId");
+    ADD CONSTRAINT "UQ_e084e65f2ebc8f7f0cf3544dc9a" UNIQUE (saga_id);
 
 
 --
@@ -372,7 +363,7 @@ ALTER TABLE ONLY saga.saga_states
 -- Name: IDX_1c1f773901119f0163eab016fb; Type: INDEX; Schema: saga; Owner: -
 --
 
-CREATE INDEX "IDX_1c1f773901119f0163eab016fb" ON saga.saga_states USING btree ("createdAt");
+CREATE INDEX "IDX_1c1f773901119f0163eab016fb" ON saga.saga_states USING btree (created_at);
 
 
 --
@@ -386,14 +377,14 @@ CREATE INDEX "IDX_c707d2bbf2290a58023d4f9b16" ON saga.saga_states USING btree (s
 -- Name: IDX_e084e65f2ebc8f7f0cf3544dc9; Type: INDEX; Schema: saga; Owner: -
 --
 
-CREATE UNIQUE INDEX "IDX_e084e65f2ebc8f7f0cf3544dc9" ON saga.saga_states USING btree ("sagaId");
+CREATE UNIQUE INDEX "IDX_e084e65f2ebc8f7f0cf3544dc9" ON saga.saga_states USING btree (saga_id);
 
 
 --
 -- Name: idx_saga_states_status_created; Type: INDEX; Schema: saga; Owner: -
 --
 
-CREATE INDEX idx_saga_states_status_created ON saga.saga_states USING btree (status, "createdAt");
+CREATE INDEX idx_saga_states_status_created ON saga.saga_states USING btree (status, created_at);
 
 
 --
@@ -407,5 +398,5 @@ CREATE TRIGGER update_saga_states_updated_at BEFORE UPDATE ON saga.saga_states F
 -- PostgreSQL database dump complete
 --
 
-\unrestrict fLEJMPYXFiCSgRLfKOMduVmBtDHJFXNwvITjwlxzFuHTUel8wjXmJzeXt5nJmTd
+\unrestrict hqN2uYkayLae5nEOtsBdNVA8rgzVFke7631cxIYUj8Dxa8p3RPIIyggKJ9Jq3sC
 

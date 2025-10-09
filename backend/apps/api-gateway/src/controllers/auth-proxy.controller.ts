@@ -2,6 +2,8 @@ import {
   Controller,
   Post,
   Get,
+  Put,
+  Delete,
   Body,
   Headers,
   HttpCode,
@@ -14,7 +16,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { GatewayService } from '../services/gateway.service';
 
 @ApiTags('auth')
-@Controller('api/auth')
+@Controller('api/v1/auth')
 export class AuthProxyController {
   constructor(private readonly gatewayService: GatewayService) {}
 
@@ -148,5 +150,195 @@ export class AuthProxyController {
       `/auth/sessions/${sessionId}/invalidate`,
       'POST',
     );
+  }
+
+  // ============================================
+  // API 키 관리 엔드포인트
+  // ============================================
+
+  @Post('api-keys')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'API 키 생성 (관리자 전용)' })
+  @ApiResponse({ status: 201, description: 'API 키 생성 성공' })
+  @ApiResponse({ status: 403, description: '권한 없음' })
+  async createApiKey(@Body() body: any, @Headers() headers: Record<string, string>) {
+    return this.gatewayService.proxyRequest('auth', '/api-keys', 'POST', body);
+  }
+
+  @Get('api-keys')
+  @ApiOperation({ summary: 'API 키 목록 조회 (관리자 전용)' })
+  @ApiResponse({ status: 200, description: 'API 키 목록 조회 성공' })
+  async getApiKeys(
+    @Query() query: any,
+    @Headers() headers: Record<string, string>,
+  ) {
+    const queryParams = new URLSearchParams();
+    if (query.ownerType) queryParams.append('ownerType', query.ownerType);
+    if (query.ownerId) queryParams.append('ownerId', query.ownerId);
+    if (query.isActive !== undefined) queryParams.append('isActive', query.isActive);
+    if (query.page) queryParams.append('page', query.page);
+    if (query.limit) queryParams.append('limit', query.limit);
+
+    const path = `/api-keys${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    return this.gatewayService.proxyRequest('auth', path, 'GET');
+  }
+
+  @Get('api-keys/:keyId')
+  @ApiOperation({ summary: 'API 키 상세 조회' })
+  @ApiResponse({ status: 200, description: 'API 키 조회 성공' })
+  @ApiResponse({ status: 404, description: 'API 키를 찾을 수 없음' })
+  async getApiKey(
+    @Param('keyId') keyId: string,
+    @Headers() headers: Record<string, string>,
+  ) {
+    return this.gatewayService.proxyRequest('auth', `/api-keys/${keyId}`, 'GET');
+  }
+
+  @Post('api-keys/validate')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'API 키 검증 (Public)' })
+  @ApiResponse({ status: 200, description: 'API 키 검증 완료' })
+  async validateApiKey(@Body() body: any, @Headers() headers: Record<string, string>) {
+    return this.gatewayService.proxyRequest('auth', '/api-keys/validate', 'POST', body);
+  }
+
+  @Post('api-keys/validate-partner')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: '파트너 API 키 검증' })
+  @ApiResponse({ status: 200, description: '파트너 API 키 검증 완료' })
+  async validatePartnerApiKey(@Body() body: any, @Headers() headers: Record<string, string>) {
+    return this.gatewayService.proxyRequest('auth', '/api-keys/validate-partner', 'POST', body);
+  }
+
+  @Get('api-keys/my-keys')
+  @ApiOperation({ summary: '내 API 키 목록 조회 (파트너 전용)' })
+  @ApiResponse({ status: 200, description: 'API 키 목록 조회 성공' })
+  async getMyApiKeys(@Headers() headers: Record<string, string>) {
+    return this.gatewayService.proxyRequest('auth', '/api-keys/my-keys', 'GET');
+  }
+
+  @Post('api-keys/partner')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: '파트너용 API 키 생성' })
+  @ApiResponse({ status: 201, description: 'API 키 생성 성공' })
+  async createPartnerApiKey(@Body() body: any, @Headers() headers: Record<string, string>) {
+    return this.gatewayService.proxyRequest('auth', '/api-keys/partner', 'POST', body);
+  }
+
+  @Put('api-keys/:keyId')
+  @ApiOperation({ summary: 'API 키 수정' })
+  @ApiResponse({ status: 200, description: 'API 키 수정 성공' })
+  async updateApiKey(
+    @Param('keyId') keyId: string,
+    @Body() body: any,
+    @Headers() headers: Record<string, string>,
+  ) {
+    return this.gatewayService.proxyRequest('auth', `/api-keys/${keyId}`, 'PUT', body);
+  }
+
+  @Delete('api-keys/:keyId/revoke')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'API 키 비활성화 (리보크)' })
+  @ApiResponse({ status: 204, description: 'API 키 비활성화 성공' })
+  async revokeApiKey(
+    @Param('keyId') keyId: string,
+    @Headers() headers: Record<string, string>,
+  ) {
+    return this.gatewayService.proxyRequest('auth', `/api-keys/${keyId}/revoke`, 'DELETE');
+  }
+
+  @Delete('api-keys/:keyId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'API 키 삭제' })
+  @ApiResponse({ status: 204, description: 'API 키 삭제 성공' })
+  async deleteApiKey(
+    @Param('keyId') keyId: string,
+    @Headers() headers: Record<string, string>,
+  ) {
+    return this.gatewayService.proxyRequest('auth', `/api-keys/${keyId}`, 'DELETE');
+  }
+
+  // ============================================
+  // API 키 모니터링 엔드포인트
+  // ============================================
+
+  @Get('api-key-monitoring/stats')
+  @ApiOperation({ summary: 'API 키 통계 조회 (시스템 관리자 전용)' })
+  @ApiResponse({ status: 200, description: '통계 조회 성공' })
+  async getApiKeyStats(
+    @Query() query: any,
+    @Headers() headers: Record<string, string>,
+  ) {
+    const queryParams = new URLSearchParams();
+    if (query.ownerType) queryParams.append('ownerType', query.ownerType);
+    if (query.ownerId) queryParams.append('ownerId', query.ownerId);
+    if (query.startDate) queryParams.append('startDate', query.startDate);
+    if (query.endDate) queryParams.append('endDate', query.endDate);
+    if (query.includeInactive) queryParams.append('includeInactive', query.includeInactive);
+
+    const path = `/api-key-monitoring/stats${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    return this.gatewayService.proxyRequest('auth', path, 'GET');
+  }
+
+  @Get('api-key-monitoring/usage')
+  @ApiOperation({ summary: 'API 키 사용량 상세 조회' })
+  @ApiResponse({ status: 200, description: '사용량 조회 성공' })
+  async getApiKeyUsage(
+    @Query() query: any,
+    @Headers() headers: Record<string, string>,
+  ) {
+    const queryParams = new URLSearchParams();
+    if (query.keyId) queryParams.append('keyId', query.keyId);
+    if (query.ownerType) queryParams.append('ownerType', query.ownerType);
+    if (query.ownerId) queryParams.append('ownerId', query.ownerId);
+    if (query.days) queryParams.append('days', query.days);
+    if (query.limit) queryParams.append('limit', query.limit);
+    if (query.offset) queryParams.append('offset', query.offset);
+
+    const path = `/api-key-monitoring/usage${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    return this.gatewayService.proxyRequest('auth', path, 'GET');
+  }
+
+  @Get('api-key-monitoring/usage-trends')
+  @ApiOperation({ summary: 'API 키 사용량 트렌드 분석' })
+  @ApiResponse({ status: 200, description: '트렌드 조회 성공' })
+  async getApiKeyUsageTrends(
+    @Query() query: any,
+    @Headers() headers: Record<string, string>,
+  ) {
+    const queryParams = new URLSearchParams();
+    if (query.days) queryParams.append('days', query.days);
+    if (query.keyId) queryParams.append('keyId', query.keyId);
+
+    const path = `/api-key-monitoring/usage-trends${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    return this.gatewayService.proxyRequest('auth', path, 'GET');
+  }
+
+  @Get('api-key-monitoring/alerts')
+  @ApiOperation({ summary: 'API 키 보안 알림 조회' })
+  @ApiResponse({ status: 200, description: '알림 조회 성공' })
+  async getApiKeyAlerts(
+    @Query() query: any,
+    @Headers() headers: Record<string, string>,
+  ) {
+    const queryParams = new URLSearchParams();
+    if (query.severity) queryParams.append('severity', query.severity);
+
+    const path = `/api-key-monitoring/alerts${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    return this.gatewayService.proxyRequest('auth', path, 'GET');
+  }
+
+  @Get('api-key-monitoring/performance')
+  @ApiOperation({ summary: 'API 키 성능 메트릭' })
+  @ApiResponse({ status: 200, description: '성능 메트릭 조회 성공' })
+  async getApiKeyPerformance(
+    @Query() query: any,
+    @Headers() headers: Record<string, string>,
+  ) {
+    const queryParams = new URLSearchParams();
+    if (query.timeWindow) queryParams.append('timeWindow', query.timeWindow);
+
+    const path = `/api-key-monitoring/performance${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    return this.gatewayService.proxyRequest('auth', path, 'GET');
   }
 }

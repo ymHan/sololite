@@ -17,10 +17,12 @@ import { VersionController } from './controllers/version.controller';
 import { AuthGuideController } from './controllers/auth-guide.controller';
 import { PostmanController } from './controllers/postman.controller';
 import { SdkController } from './controllers/sdk.controller';
+import { CircuitBreakerController } from './controllers/circuit-breaker.controller';
 import { ServiceRegistryService } from './services/service-registry.service';
 import { GatewayService } from './services/gateway.service';
 import { PostmanCollectionService } from './services/postman-collection.service';
 import { SdkGenerationService } from './services/sdk-generation.service';
+import { CircuitBreakerService } from '@libs/common/circuit-breaker/circuit-breaker.service';
 
 @Module({
   imports: [
@@ -45,8 +47,15 @@ import { SdkGenerationService } from './services/sdk-generation.service';
     AuthGuideController,
     PostmanController,
     SdkController,
+    CircuitBreakerController,
   ],
-  providers: [ServiceRegistryService, GatewayService, PostmanCollectionService, SdkGenerationService],
-  exports: [ServiceRegistryService, GatewayService],
+  providers: [
+    ServiceRegistryService,
+    GatewayService,
+    PostmanCollectionService,
+    SdkGenerationService,
+    CircuitBreakerService,
+  ],
+  exports: [ServiceRegistryService, GatewayService, CircuitBreakerService],
 })
 export class AppModule {}

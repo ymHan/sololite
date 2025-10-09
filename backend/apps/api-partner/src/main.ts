@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
+import * as express from 'express';
 import { AppModule } from './app.module';
 import { WinstonLoggerService, AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
 import { GrpcServerService } from '@libs/grpc';
@@ -8,6 +9,10 @@ async function bootstrap() {
   // 앱 생성
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
+
+  // Body parser 설정 (JSON)
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
 
   // gRPC 서버 설정 (libs/grpc 사용)
   const grpcServerService = app.get(GrpcServerService);

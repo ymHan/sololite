@@ -135,6 +135,11 @@ export class MediaRouterService {
         const aValue = a[sortBy as keyof MediaRoute];
         const bValue = b[sortBy as keyof MediaRoute];
 
+        // undefined 체크
+        if (aValue === undefined || bValue === undefined) {
+          return 0;
+        }
+
         if (sortOrder === 'asc') {
           return aValue > bValue ? 1 : -1;
         } else {

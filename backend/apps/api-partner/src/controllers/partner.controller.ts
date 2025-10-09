@@ -50,6 +50,7 @@ export class PartnerController {
   // HTTP REST API Endpoints for Gateway Integration
   @Post()
   async createPartnerHttp(@Body() body: CreatePartnerRequest) {
+    this.logger.log(`[HTTP] Creating partner: ${JSON.stringify(body)}`);
     return this.createPartner(body);
   }
 
@@ -77,7 +78,8 @@ export class PartnerController {
 
   @Put(':id')
   async updatePartnerHttp(@Param('id') id: string, @Body() body: UpdatePartnerRequest) {
-    return this.updatePartner({ id, ...body });
+    const { id: _bodyId, ...bodyWithoutId } = body as any;
+    return this.updatePartner({ id, ...bodyWithoutId });
   }
 
   @Delete(':id')
@@ -90,9 +92,10 @@ export class PartnerController {
     @Param('id') partnerId: string,
     @Body() body: CreatePartnerSettingRequest,
   ) {
+    const { partner_id: _bodyPartnerId, ...bodyWithoutPartnerId } = body as any;
     return this.createPartnerSetting({
       partner_id: partnerId,
-      ...body,
+      ...bodyWithoutPartnerId,
     });
   }
 
@@ -114,9 +117,10 @@ export class PartnerController {
     @Param('id') partnerId: string,
     @Body() body: CreatePartnerPermissionRequest,
   ) {
+    const { partner_id: _bodyPartnerId, ...bodyWithoutPartnerId } = body as any;
     return this.createPartnerPermission({
       partner_id: partnerId,
-      ...body,
+      ...bodyWithoutPartnerId,
     });
   }
 

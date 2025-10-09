@@ -1,14 +1,57 @@
 {
-  "editor.formatOnSave": true,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "eslint.validate": [
-    "typescript",
-    "javascript"
-  ],
-  "editor.codeActionOnSave": {
-    "source.fixAll.eslint": true
-  },
   "recommendations": [
-    "esbenp.prettier-vscode"
+    // 필수 확장 프로그램
+    "esbenp.prettier-vscode", // 코드 포매팅
+    "dbaeumer.vscode-eslint", // ESLint 지원
+
+    // TypeScript & NestJS
+    "firsttris.vscode-jest-runner", // Jest 테스트 실행
+    "orta.vscode-jest", // Jest 인텔리센스
+
+    // NX 모노레포
+    "nrwl.angular-console", // NX Console (GUI로 NX 명령 실행)
+
+    // Protocol Buffers & gRPC
+    "zxh404.vscode-proto3", // Protobuf 문법 지원
+    "peterj.proto", // Proto 파일 포매팅
+
+    // 데이터베이스
+    "ckolkman.vscode-postgres", // PostgreSQL 클라이언트
+    "mtxr.sqltools", // SQL 도구
+    "mtxr.sqltools-driver-pg", // PostgreSQL 드라이버
+
+    // Docker
+    "ms-azuretools.vscode-docker", // Docker 지원
+    "ms-vscode-remote.remote-containers", // Dev Containers
+
+    // Git
+    "eamodio.gitlens", // Git 히스토리 및 블레임
+    "mhutchie.git-graph", // Git 그래프 시각화
+
+    // 유틸리티
+    "usernamehw.errorlens", // 인라인 에러 표시
+    "wayou.vscode-todo-highlight", // TODO 하이라이트
+    "streetsidesoftware.code-spell-checker", // 스펠 체크
+    "streetsidesoftware.code-spell-checker-korean", // 한글 스펠 체크
+
+    // REST API 테스팅
+    "humao.rest-client", // HTTP 요청 테스트
+    "42crunch.vscode-openapi", // OpenAPI/Swagger 지원
+
+    // 편의 기능
+    "christian-kohler.path-intellisense", // 경로 자동완성
+    "christian-kohler.npm-intellisense", // NPM 패키지 자동완성
+    "gruntfuggly.todo-tree", // TODO 트리 뷰
+    "pkief.material-icon-theme", // 파일 아이콘 테마
+    "redhat.vscode-yaml", // YAML 지원
+    "tamasfe.even-better-toml", // TOML 지원
+
+    // 성능 & 모니터링
+    "wix.vscode-import-cost", // Import 비용 표시
+    "formulahendry.auto-rename-tag", // HTML 태그 자동 리네임
+
+    // Shell Scripts
+    "timonwong.shellcheck", // Shell 스크립트 린트
+    "foxundermoon.shell-format" // Shell 스크립트 포매팅
   ]
 }

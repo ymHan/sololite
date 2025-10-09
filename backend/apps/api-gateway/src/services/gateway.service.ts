@@ -1,11 +1,15 @@
 import { Injectable, Logger, HttpException, HttpStatus } from '@nestjs/common';
 import { ServiceRegistryService } from './service-registry.service';
+import { CircuitBreakerService } from '@libs/common/circuit-breaker/circuit-breaker.service';
 
 @Injectable()
 export class GatewayService {
   private readonly logger = new Logger(GatewayService.name);
 
-  constructor(private readonly serviceRegistry: ServiceRegistryService) {}
+  constructor(
+    private readonly serviceRegistry: ServiceRegistryService,
+    private readonly circuitBreaker: CircuitBreakerService,
+  ) {}
 
   async proxyRequest(
     serviceName: string,
@@ -20,54 +24,46 @@ export class GatewayService {
       throw new HttpException(`Service ${serviceName} not found`, HttpStatus.NOT_FOUND);
     }
 
-    if (service.status !== 'healthy') {
-      this.logger.warn(`Service ${serviceName} is not healthy, attempting request anyway`);
-    }
+    // ✅ Circuit Breaker로 요청 감싸기
+    return this.circuitBreaker.execute(
+      serviceName,
+      async () => {
+        const url = `${service.url}${path}`;
+        this.logger.log(`Proxying ${method} request to ${url}`);
 
-    try {
-      const url = `${service.url}${path}`;
-      this.logger.log(`Proxying ${method} request to ${url}`);
+        const requestOptions: RequestInit = {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            ...headers,
+          },
+        };
 
-      const requestOptions: RequestInit = {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          ...headers,
-        },
-      };
+        if (body && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+          requestOptions.body = JSON.stringify(body);
+        }
 
-      if (body && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
-        requestOptions.body = JSON.stringify(body);
+        const response = await fetch(url, requestOptions);
+
+        if (!response.ok) {
+          throw new HttpException(
+            `Service ${serviceName} returned ${response.status}`,
+            response.status as HttpStatus,
+          );
+        }
+
+        const responseData = await response.json();
+        this.logger.debug(`Successfully proxied request to ${serviceName}`);
+
+        return responseData;
+      },
+      {
+        timeout: 5000,              // 5초 타임아웃
+        errorThresholdPercentage: 50,  // 50% 실패 시 Circuit OPEN
+        resetTimeout: 30000,        // 30초 후 HALF-OPEN으로 재시도
+        rollingCountTimeout: 10000, // 10초 동안의 통계 수집
       }
-
-      const response = await fetch(url, requestOptions);
-
-      if (!response.ok) {
-        throw new HttpException(
-          `Service ${serviceName} returned ${response.status}`,
-          response.status as HttpStatus,
-        );
-      }
-
-      const responseData = await response.json();
-      this.logger.debug(`Successfully proxied request to ${serviceName}`);
-
-      return responseData;
-    } catch (error) {
-      this.logger.error(
-        `Failed to proxy request to ${serviceName}:`,
-        error instanceof Error ? error.message : String(error),
-      );
-
-      if (error instanceof HttpException) {
-        throw error;
-      }
-
-      throw new HttpException(
-        `Failed to communicate with ${serviceName} service`,
-        HttpStatus.SERVICE_UNAVAILABLE,
-      );
-    }
+    );
   }
 
   async proxyAuthRequest(

@@ -47,7 +47,7 @@ export class Admin extends BaseEntity {
   email: string;
 
   /** 표시명 */
-  @Column({ type: 'varchar', length: 100 })
+  @Column({ name: 'display_name', type: 'varchar', length: 100 })
   displayName: string;
 
   /** 상태 */
@@ -59,59 +59,59 @@ export class Admin extends BaseEntity {
   status: AdminStatus;
 
   /** 비밀번호 해시 */
-  @Column({ type: 'text' })
+  @Column({ name: 'password_hash', type: 'text' })
   passwordHash: string;
 
   /** 비밀번호 알고리즘 */
-  @Column({ type: 'varchar', length: 32, default: 'bcrypt' })
+  @Column({ name: 'password_algo', type: 'varchar', length: 32, default: 'bcrypt' })
   passwordAlgo: string;
 
   /** 비밀번호 업데이트 시간 */
-  @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
+  @Column({ name: 'password_updated_at', type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   passwordUpdatedAt: Date;
 
   /** 비밀번호 만료 시간 */
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'password_expires_at', type: 'timestamptz', nullable: true })
   passwordExpiresAt: Date;
 
   /** 마지막 로그인 시간 */
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
   lastLoginAt: Date;
 
   /** 마지막 로그인 IP */
-  @Column({ type: 'inet', nullable: true })
+  @Column({ name: 'last_login_ip', type: 'inet', nullable: true })
   lastLoginIp: string;
 
   /** MFA 시크릿 */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'mfa_secret', type: 'text', nullable: true })
   mfaSecret: string;
 
   /** MFA 활성화 여부 */
-  @Column({ type: 'boolean', default: false })
+  @Column({ name: 'mfa_enabled', type: 'boolean', default: false })
   mfaEnabled: boolean;
 
   /** 실패한 로그인 시도 횟수 */
-  @Column({ type: 'int', default: 0 })
+  @Column({ name: 'failed_login_attempts', type: 'int', default: 0 })
   failedLoginAttempts: number;
 
   /** 계정 잠금 해제 시간 */
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'locked_until', type: 'timestamptz', nullable: true })
   lockedUntil: Date;
 
   /** 슈퍼 관리자 여부 */
-  @Column({ type: 'boolean', default: false })
+  @Column({ name: 'is_super_admin', type: 'boolean', default: false })
   isSuperAdmin: boolean;
 
   /** 생성자 ID */
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdBy: string;
 
   /** 승인자 ID */
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'approved_by', type: 'uuid', nullable: true })
   approvedBy: string;
 
   /** 승인 시간 */
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'approved_at', type: 'timestamptz', nullable: true })
   approvedAt: Date;
 
         // Relations

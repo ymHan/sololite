@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict cFlKjhkLyIIxhMmoU4cc3eTXMgogximqNf6pC6gLbP1QCb1U53Tq0BzxBUwkVUz
+\restrict x0LZIVwFznqiDPEc6XzOy8PzcKP999Cke6YeiHqgk4Jx8WPG9AILrf2OPnh9bqR
 
--- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
--- Dumped by pg_dump version 16.10 (Ubuntu 16.10-0ubuntu0.24.04.1)
+-- Dumped from database version 16.10
+-- Dumped by pg_dump version 16.10
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -54,24 +54,10 @@ CREATE EXTENSION IF NOT EXISTS btree_gin WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION btree_gin; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION btree_gin IS 'support for indexing common datatypes in GIN';
-
-
---
 -- Name: citext; Type: EXTENSION; Schema: -; Owner: -
 --
 
 CREATE EXTENSION IF NOT EXISTS citext WITH SCHEMA public;
-
-
---
--- Name: EXTENSION citext; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION citext IS 'data type for case-insensitive character strings';
 
 
 --
@@ -82,24 +68,10 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
-
-
---
 -- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
 --
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
-
-
---
--- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
 
 
 --
@@ -340,6 +312,50 @@ CREATE FUNCTION public.korean_datetime(timestamp_value timestamp with time zone)
 
 
 --
+-- Name: rename_camelcase_columns(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.rename_camelcase_columns(target_db text, target_schema text) RETURNS void
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    tbl_name TEXT;
+    col_name TEXT;
+    new_col_name TEXT;
+    rename_count INTEGER := 0;
+BEGIN
+    FOR tbl_name, col_name IN 
+        EXECUTE format(
+            'SELECT table_name, column_name 
+             FROM information_schema.columns 
+             WHERE table_schema = %L 
+               AND column_name ~ ''[A-Z]''
+               AND column_name !~ ''^[A-Z]''
+             ORDER BY table_name, column_name',
+            target_schema
+        )
+    LOOP
+        -- Convert to snake_case
+        new_col_name := regexp_replace(col_name, '([A-Z])', '_\1', 'g');
+        new_col_name := lower(new_col_name);
+        
+        RAISE NOTICE '  └─ [%] %.%: % → %', target_db, tbl_name, col_name, col_name, new_col_name;
+        
+        EXECUTE format('ALTER TABLE %I.%I RENAME COLUMN %I TO %I', 
+                      target_schema, tbl_name, col_name, new_col_name);
+        rename_count := rename_count + 1;
+    END LOOP;
+    
+    IF rename_count > 0 THEN
+        RAISE NOTICE '  ✅ % columns renamed in %.%', rename_count, target_db, target_schema;
+    ELSE
+        RAISE NOTICE '  ⏭️  No camelCase columns found in %.%', target_db, target_schema;
+    END IF;
+END;
+$$;
+
+
+--
 -- Name: set_updated_at(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -396,8 +412,6 @@ END;
 $_$;
 
 
-SET default_tablespace = '';
-
 SET default_table_access_method = heap;
 
 --
@@ -406,10 +420,10 @@ SET default_table_access_method = heap;
 
 CREATE TABLE admin.admin_roles (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
-    adminid uuid NOT NULL,
-    roleid uuid NOT NULL,
-    assignedby uuid,
-    createdat timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+    admin_id uuid NOT NULL,
+    role_id uuid NOT NULL,
+    assigned_by uuid,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP
 );
 
 
@@ -419,21 +433,21 @@ CREATE TABLE admin.admin_roles (
 
 CREATE TABLE admin.admin_sessions (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
-    adminid uuid NOT NULL,
-    sessiontokenhash text NOT NULL,
-    refreshtokenhash text,
-    lastseenat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    expiresat timestamp with time zone NOT NULL,
-    useragent text,
-    useragenthash text,
-    ipaddress inet,
-    countrycode character varying(2),
+    admin_id uuid NOT NULL,
+    session_token_hash text NOT NULL,
+    refresh_token_hash text,
+    last_seen_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    expires_at timestamp with time zone NOT NULL,
+    user_agent text,
+    user_agent_hash text,
+    ip_address inet,
+    country_code character varying(2),
     city character varying(100),
-    ismobile boolean DEFAULT false,
-    devicefingerprint text,
-    createdat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    updatedat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    deletedat timestamp with time zone
+    is_mobile boolean DEFAULT false,
+    device_fingerprint text,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    deleted_at timestamp with time zone
 );
 
 
@@ -446,19 +460,19 @@ CREATE TABLE admin.admin_users (
     username character varying(100) NOT NULL,
     email character varying(255) NOT NULL,
     password character varying(255) NOT NULL,
-    firstname character varying(100) NOT NULL,
-    lastname character varying(100) NOT NULL,
+    first_name character varying(100) NOT NULL,
+    last_name character varying(100) NOT NULL,
     role character varying(20) DEFAULT 'VIEWER'::character varying,
-    isactive boolean DEFAULT true,
-    lastloginat timestamp with time zone,
-    lastloginip character varying(45),
+    is_active boolean DEFAULT true,
+    last_login_at timestamp with time zone,
+    last_login_ip character varying(45),
     permissions jsonb,
-    createdby uuid,
-    updatedby uuid,
-    createdat timestamp with time zone DEFAULT now(),
-    updatedat timestamp with time zone DEFAULT now(),
-    deletedat timestamp with time zone,
-    CONSTRAINT admin_users_role_check CHECK (((role)::text = ANY ((ARRAY['SUPER_ADMIN'::character varying, 'ADMIN'::character varying, 'MODERATOR'::character varying, 'VIEWER'::character varying])::text[])))
+    created_by uuid,
+    updated_by uuid,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now(),
+    deleted_at timestamp with time zone,
+    CONSTRAINT admin_users_role_check CHECK (((role)::text = ANY (ARRAY[('SUPER_ADMIN'::character varying)::text, ('ADMIN'::character varying)::text, ('MODERATOR'::character varying)::text, ('VIEWER'::character varying)::text])))
 );
 
 
@@ -469,26 +483,26 @@ CREATE TABLE admin.admin_users (
 CREATE TABLE admin.admins (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
     email public.citext NOT NULL,
-    displayname character varying(100) NOT NULL,
+    display_name character varying(100) NOT NULL,
     status character varying(20) DEFAULT 'pending'::character varying,
-    passwordhash text NOT NULL,
-    passwordalgo character varying(32) DEFAULT 'bcrypt'::character varying,
-    passwordupdatedat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    passwordexpiresat timestamp with time zone,
-    lastloginat timestamp with time zone,
-    lastloginip inet,
-    mfasecret text,
-    mfaenabled boolean DEFAULT false,
-    failedloginattempts integer DEFAULT 0,
-    lockeduntil timestamp with time zone,
-    issuperadmin boolean DEFAULT false,
-    createdby uuid,
-    approvedby uuid,
-    approvedat timestamp with time zone,
-    createdat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    updatedat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    deletedat timestamp with time zone,
-    CONSTRAINT admins_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'active'::character varying, 'inactive'::character varying, 'locked'::character varying, 'suspended'::character varying])::text[])))
+    password_hash text NOT NULL,
+    password_algo character varying(32) DEFAULT 'bcrypt'::character varying,
+    password_updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    password_expires_at timestamp with time zone,
+    last_login_at timestamp with time zone,
+    last_login_ip inet,
+    mfa_secret text,
+    mfa_enabled boolean DEFAULT false,
+    failed_login_attempts integer DEFAULT 0,
+    locked_until timestamp with time zone,
+    is_super_admin boolean DEFAULT false,
+    created_by uuid,
+    approved_by uuid,
+    approved_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    deleted_at timestamp with time zone,
+    CONSTRAINT admins_status_check CHECK (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('active'::character varying)::text, ('inactive'::character varying)::text, ('locked'::character varying)::text, ('suspended'::character varying)::text])))
 );
 
 
@@ -502,11 +516,11 @@ CREATE TABLE admin.permissions (
     name character varying(100) NOT NULL,
     description text,
     category character varying(64),
-    issystempermission boolean DEFAULT false,
-    createdby uuid,
-    createdat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    updatedat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    deletedat timestamp with time zone
+    is_system_permission boolean DEFAULT false,
+    created_by uuid,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    deleted_at timestamp with time zone
 );
 
 
@@ -516,10 +530,10 @@ CREATE TABLE admin.permissions (
 
 CREATE TABLE admin.role_permissions (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
-    roleid uuid NOT NULL,
-    permissionid uuid NOT NULL,
-    grantedby uuid,
-    createdat timestamp with time zone DEFAULT CURRENT_TIMESTAMP
+    role_id uuid NOT NULL,
+    permission_id uuid NOT NULL,
+    granted_by uuid,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP
 );
 
 
@@ -532,12 +546,12 @@ CREATE TABLE admin.roles (
     code character varying(64) NOT NULL,
     name character varying(100) NOT NULL,
     description text,
-    issystemrole boolean DEFAULT false,
+    is_system_role boolean DEFAULT false,
     priority integer DEFAULT 0,
-    createdby uuid,
-    createdat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    updatedat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    deletedat timestamp with time zone
+    created_by uuid,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    deleted_at timestamp with time zone
 );
 
 
@@ -547,21 +561,21 @@ CREATE TABLE admin.roles (
 
 CREATE TABLE audit.admin_audit_logs (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
-    userid uuid NOT NULL,
+    user_id uuid NOT NULL,
     username character varying(100) NOT NULL,
     action character varying(100) NOT NULL,
-    resourcetype character varying(100) NOT NULL,
-    resourceid uuid,
-    oldvalues text,
-    newvalues text,
-    ipaddress character varying(45) NOT NULL,
-    useragent text,
+    resource_type character varying(100) NOT NULL,
+    resource_id uuid,
+    old_values text,
+    new_values text,
+    ip_address character varying(45) NOT NULL,
+    user_agent text,
     description character varying(500),
-    issuccess boolean DEFAULT false,
-    errormessage text,
-    createdat timestamp with time zone DEFAULT now(),
-    updatedat timestamp with time zone DEFAULT now(),
-    deletedat timestamp with time zone
+    is_success boolean DEFAULT false,
+    error_message text,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now(),
+    deleted_at timestamp with time zone
 );
 
 
@@ -571,19 +585,19 @@ CREATE TABLE audit.admin_audit_logs (
 
 CREATE TABLE security.admin_api_keys (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
-    adminid uuid NOT NULL,
+    admin_id uuid NOT NULL,
     name character varying(100) NOT NULL,
-    apikeyhash text NOT NULL,
-    apikeyprefix character varying(10) NOT NULL,
+    api_key_hash text NOT NULL,
+    api_key_prefix character varying(10) NOT NULL,
     scopes text[] DEFAULT '{}'::text[],
-    expiresat timestamp with time zone,
-    lastusedat timestamp with time zone,
-    lastusedip inet,
-    usagecount bigint DEFAULT 0,
-    isactive boolean DEFAULT true,
-    createdat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    updatedat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    deletedat timestamp with time zone
+    expires_at timestamp with time zone,
+    last_used_at timestamp with time zone,
+    last_used_ip inet,
+    usage_count bigint DEFAULT 0,
+    is_active boolean DEFAULT true,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    deleted_at timestamp with time zone
 );
 
 
@@ -593,26 +607,26 @@ CREATE TABLE security.admin_api_keys (
 
 CREATE TABLE security.admin_login_attempts (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
-    adminid uuid,
+    admin_id uuid,
     email public.citext,
     success boolean NOT NULL,
     result character varying(50) NOT NULL,
-    ipaddress inet,
-    useragent text,
-    useragenthash text,
-    countrycode character varying(2),
+    ip_address inet,
+    user_agent text,
+    user_agent_hash text,
+    country_code character varying(2),
     city character varying(100),
-    mfaattempted boolean DEFAULT false,
-    mfasuccess boolean DEFAULT false,
-    errorcode character varying(64),
-    errormessage text,
+    mfa_attempted boolean DEFAULT false,
+    mfa_success boolean DEFAULT false,
+    error_code character varying(64),
+    error_message text,
     sessionid uuid,
-    riskscore integer DEFAULT 0,
+    risk_score integer DEFAULT 0,
     isblocked boolean DEFAULT false,
-    createdat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    updatedat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    deletedat timestamp with time zone,
-    CONSTRAINT admin_login_attempts_result_check CHECK (((result)::text = ANY ((ARRAY['success'::character varying, 'invalid_credentials'::character varying, 'account_locked'::character varying, 'account_suspended'::character varying, 'mfa_required'::character varying, 'mfa_invalid'::character varying, 'rate_limited'::character varying, 'ip_blocked'::character varying, 'session_expired'::character varying])::text[])))
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    deleted_at timestamp with time zone,
+    CONSTRAINT admin_login_attempts_result_check CHECK (((result)::text = ANY (ARRAY[('success'::character varying)::text, ('invalid_credentials'::character varying)::text, ('account_locked'::character varying)::text, ('account_suspended'::character varying)::text, ('mfa_required'::character varying)::text, ('mfa_invalid'::character varying)::text, ('rate_limited'::character varying)::text, ('ip_blocked'::character varying)::text, ('session_expired'::character varying)::text])))
 );
 
 
@@ -622,17 +636,17 @@ CREATE TABLE security.admin_login_attempts (
 
 CREATE TABLE security.ip_access_control (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
-    ipaddress inet NOT NULL,
-    iprange cidr,
+    ip_address inet NOT NULL,
+    ip_range cidr,
     accesstype character varying(20) NOT NULL,
     reason text,
-    expiresat timestamp with time zone,
-    isactive boolean DEFAULT true,
-    createdby uuid,
-    createdat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    updatedat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    deletedat timestamp with time zone,
-    CONSTRAINT ip_access_control_accesstype_check CHECK (((accesstype)::text = ANY ((ARRAY['whitelist'::character varying, 'blacklist'::character varying])::text[])))
+    expires_at timestamp with time zone,
+    is_active boolean DEFAULT true,
+    created_by uuid,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    deleted_at timestamp with time zone,
+    CONSTRAINT ip_access_control_accesstype_check CHECK (((accesstype)::text = ANY (ARRAY[('whitelist'::character varying)::text, ('blacklist'::character varying)::text])))
 );
 
 
@@ -646,11 +660,11 @@ CREATE TABLE security.security_policies (
     description text,
     policytype character varying(64) NOT NULL,
     config jsonb DEFAULT '{}'::jsonb,
-    isactive boolean DEFAULT true,
-    createdby uuid,
-    createdat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    updatedat timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    deletedat timestamp with time zone
+    is_active boolean DEFAULT true,
+    created_by uuid,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    deleted_at timestamp with time zone
 );
 
 
@@ -666,12 +680,12 @@ CREATE TABLE system.system_configs (
     description text,
     valuetype character varying(50) DEFAULT 'string'::character varying,
     isencrypted boolean DEFAULT false,
-    isactive boolean DEFAULT true,
+    is_active boolean DEFAULT true,
     version integer DEFAULT 1,
-    updatedby uuid,
-    createdat timestamp with time zone DEFAULT now(),
-    updatedat timestamp with time zone DEFAULT now(),
-    deletedat timestamp with time zone
+    updated_by uuid,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now(),
+    deleted_at timestamp with time zone
 );
 
 
@@ -680,7 +694,7 @@ CREATE TABLE system.system_configs (
 --
 
 ALTER TABLE ONLY admin.admin_roles
-    ADD CONSTRAINT admin_roles_adminid_roleid_key UNIQUE (adminid, roleid);
+    ADD CONSTRAINT admin_roles_adminid_roleid_key UNIQUE (admin_id, role_id);
 
 
 --
@@ -768,7 +782,7 @@ ALTER TABLE ONLY admin.role_permissions
 --
 
 ALTER TABLE ONLY admin.role_permissions
-    ADD CONSTRAINT role_permissions_roleid_permissionid_key UNIQUE (roleid, permissionid);
+    ADD CONSTRAINT role_permissions_roleid_permissionid_key UNIQUE (role_id, permission_id);
 
 
 --
@@ -855,21 +869,21 @@ ALTER TABLE ONLY system.system_configs
 -- Name: idx_admin_sessions_admin; Type: INDEX; Schema: admin; Owner: -
 --
 
-CREATE INDEX idx_admin_sessions_admin ON admin.admin_sessions USING btree (adminid);
+CREATE INDEX idx_admin_sessions_admin ON admin.admin_sessions USING btree (admin_id);
 
 
 --
 -- Name: idx_admin_sessions_expiry; Type: INDEX; Schema: admin; Owner: -
 --
 
-CREATE INDEX idx_admin_sessions_expiry ON admin.admin_sessions USING btree (expiresat);
+CREATE INDEX idx_admin_sessions_expiry ON admin.admin_sessions USING btree (expires_at);
 
 
 --
 -- Name: idx_admin_sessions_ip; Type: INDEX; Schema: admin; Owner: -
 --
 
-CREATE INDEX idx_admin_sessions_ip ON admin.admin_sessions USING btree (ipaddress);
+CREATE INDEX idx_admin_sessions_ip ON admin.admin_sessions USING btree (ip_address);
 
 
 --
@@ -904,7 +918,7 @@ CREATE INDEX idx_admins_email ON admin.admins USING btree (email);
 -- Name: idx_admins_last_login; Type: INDEX; Schema: admin; Owner: -
 --
 
-CREATE INDEX idx_admins_last_login ON admin.admins USING btree (lastloginat);
+CREATE INDEX idx_admins_last_login ON admin.admins USING btree (last_login_at);
 
 
 --
@@ -953,42 +967,42 @@ CREATE INDEX idx_admin_audit_logs_action ON audit.admin_audit_logs USING btree (
 -- Name: idx_admin_audit_logs_ip; Type: INDEX; Schema: audit; Owner: -
 --
 
-CREATE INDEX idx_admin_audit_logs_ip ON audit.admin_audit_logs USING btree (ipaddress);
+CREATE INDEX idx_admin_audit_logs_ip ON audit.admin_audit_logs USING btree (ip_address);
 
 
 --
 -- Name: idx_admin_audit_logs_resource; Type: INDEX; Schema: audit; Owner: -
 --
 
-CREATE INDEX idx_admin_audit_logs_resource ON audit.admin_audit_logs USING btree (resourcetype, resourceid);
+CREATE INDEX idx_admin_audit_logs_resource ON audit.admin_audit_logs USING btree (resource_type, resource_id);
 
 
 --
 -- Name: idx_admin_audit_logs_user; Type: INDEX; Schema: audit; Owner: -
 --
 
-CREATE INDEX idx_admin_audit_logs_user ON audit.admin_audit_logs USING btree (userid);
+CREATE INDEX idx_admin_audit_logs_user ON audit.admin_audit_logs USING btree (user_id);
 
 
 --
 -- Name: idx_admin_api_keys_active; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX idx_admin_api_keys_active ON security.admin_api_keys USING btree (isactive);
+CREATE INDEX idx_admin_api_keys_active ON security.admin_api_keys USING btree (is_active);
 
 
 --
 -- Name: idx_admin_api_keys_admin; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX idx_admin_api_keys_admin ON security.admin_api_keys USING btree (adminid);
+CREATE INDEX idx_admin_api_keys_admin ON security.admin_api_keys USING btree (admin_id);
 
 
 --
 -- Name: idx_admin_login_attempts_admin; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX idx_admin_login_attempts_admin ON security.admin_login_attempts USING btree (adminid);
+CREATE INDEX idx_admin_login_attempts_admin ON security.admin_login_attempts USING btree (admin_id);
 
 
 --
@@ -1002,7 +1016,7 @@ CREATE INDEX idx_admin_login_attempts_email ON security.admin_login_attempts USI
 -- Name: idx_admin_login_attempts_ip; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX idx_admin_login_attempts_ip ON security.admin_login_attempts USING btree (ipaddress);
+CREATE INDEX idx_admin_login_attempts_ip ON security.admin_login_attempts USING btree (ip_address);
 
 
 --
@@ -1016,7 +1030,7 @@ CREATE INDEX idx_admin_login_attempts_result ON security.admin_login_attempts US
 -- Name: idx_ip_access_control_ip; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX idx_ip_access_control_ip ON security.ip_access_control USING btree (ipaddress);
+CREATE INDEX idx_ip_access_control_ip ON security.ip_access_control USING btree (ip_address);
 
 
 --
@@ -1122,7 +1136,7 @@ CREATE TRIGGER trg_system_configs_updated BEFORE UPDATE ON system.system_configs
 --
 
 ALTER TABLE ONLY admin.admin_roles
-    ADD CONSTRAINT fk_admin_roles_admin FOREIGN KEY (adminid) REFERENCES admin.admins(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_admin_roles_admin FOREIGN KEY (admin_id) REFERENCES admin.admins(id) ON DELETE CASCADE;
 
 
 --
@@ -1130,7 +1144,7 @@ ALTER TABLE ONLY admin.admin_roles
 --
 
 ALTER TABLE ONLY admin.admin_roles
-    ADD CONSTRAINT fk_admin_roles_role FOREIGN KEY (roleid) REFERENCES admin.roles(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_admin_roles_role FOREIGN KEY (role_id) REFERENCES admin.roles(id) ON DELETE CASCADE;
 
 
 --
@@ -1138,7 +1152,7 @@ ALTER TABLE ONLY admin.admin_roles
 --
 
 ALTER TABLE ONLY admin.admin_sessions
-    ADD CONSTRAINT fk_admin_sessions_admin FOREIGN KEY (adminid) REFERENCES admin.admins(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_admin_sessions_admin FOREIGN KEY (admin_id) REFERENCES admin.admins(id) ON DELETE CASCADE;
 
 
 --
@@ -1146,7 +1160,7 @@ ALTER TABLE ONLY admin.admin_sessions
 --
 
 ALTER TABLE ONLY admin.admins
-    ADD CONSTRAINT fk_admins_approved_by FOREIGN KEY (approvedby) REFERENCES admin.admins(id);
+    ADD CONSTRAINT fk_admins_approved_by FOREIGN KEY (approved_by) REFERENCES admin.admins(id);
 
 
 --
@@ -1154,7 +1168,7 @@ ALTER TABLE ONLY admin.admins
 --
 
 ALTER TABLE ONLY admin.admins
-    ADD CONSTRAINT fk_admins_created_by FOREIGN KEY (createdby) REFERENCES admin.admins(id);
+    ADD CONSTRAINT fk_admins_created_by FOREIGN KEY (created_by) REFERENCES admin.admins(id);
 
 
 --
@@ -1162,7 +1176,7 @@ ALTER TABLE ONLY admin.admins
 --
 
 ALTER TABLE ONLY admin.role_permissions
-    ADD CONSTRAINT fk_role_permissions_permission FOREIGN KEY (permissionid) REFERENCES admin.permissions(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_role_permissions_permission FOREIGN KEY (permission_id) REFERENCES admin.permissions(id) ON DELETE CASCADE;
 
 
 --
@@ -1170,7 +1184,7 @@ ALTER TABLE ONLY admin.role_permissions
 --
 
 ALTER TABLE ONLY admin.role_permissions
-    ADD CONSTRAINT fk_role_permissions_role FOREIGN KEY (roleid) REFERENCES admin.roles(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_role_permissions_role FOREIGN KEY (role_id) REFERENCES admin.roles(id) ON DELETE CASCADE;
 
 
 --
@@ -1178,7 +1192,7 @@ ALTER TABLE ONLY admin.role_permissions
 --
 
 ALTER TABLE ONLY security.admin_api_keys
-    ADD CONSTRAINT fk_admin_api_keys_admin FOREIGN KEY (adminid) REFERENCES admin.admins(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_admin_api_keys_admin FOREIGN KEY (admin_id) REFERENCES admin.admins(id) ON DELETE CASCADE;
 
 
 --
@@ -1186,12 +1200,12 @@ ALTER TABLE ONLY security.admin_api_keys
 --
 
 ALTER TABLE ONLY security.admin_login_attempts
-    ADD CONSTRAINT fk_admin_login_attempts_admin FOREIGN KEY (adminid) REFERENCES admin.admins(id);
+    ADD CONSTRAINT fk_admin_login_attempts_admin FOREIGN KEY (admin_id) REFERENCES admin.admins(id);
 
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict cFlKjhkLyIIxhMmoU4cc3eTXMgogximqNf6pC6gLbP1QCb1U53Tq0BzxBUwkVUz
+\unrestrict x0LZIVwFznqiDPEc6XzOy8PzcKP999Cke6YeiHqgk4Jx8WPG9AILrf2OPnh9bqR
 

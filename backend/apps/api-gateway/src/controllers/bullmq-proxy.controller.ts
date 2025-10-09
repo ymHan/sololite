@@ -14,7 +14,7 @@ import {
 import { URLSearchParams } from 'url';
 import { ServiceRegistryService } from '../services/service-registry.service';
 
-@Controller('bullmq')
+@Controller('api/v1/bullmq')
 export class BullMQProxyController {
   private readonly logger = new Logger(BullMQProxyController.name);
 

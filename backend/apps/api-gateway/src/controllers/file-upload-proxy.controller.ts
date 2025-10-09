@@ -6,7 +6,7 @@ import { GatewayService } from '../services/gateway.service';
 import { ServiceRegistryService } from '../services/service-registry.service';
 
 @ApiTags('file-upload')
-@Controller('api/files')
+@Controller('api/v1/files')
 export class FileUploadProxyController {
   constructor(
     private readonly gatewayService: GatewayService,

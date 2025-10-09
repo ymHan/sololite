@@ -39,7 +39,7 @@ export class LoginAttempt extends BaseEntity {
      * @type {string}
      * @description 로그인을 시도한 사용자의 고유 식별자 (성공한 경우)
      */
-    @Column({ type: 'uuid', nullable: true })
+    @Column({ name: 'user_id', type: 'uuid', nullable: true })
   userId: string;
 
   /**
@@ -57,7 +57,7 @@ export class LoginAttempt extends BaseEntity {
    * @type {string}
    * @description 로그인 시도를 한 클라이언트의 IP 주소
    */
-  @Column({ type: 'inet' })
+  @Column({ name: 'ip_address', type: 'inet' })
   ipAddress: string;
 
   /**
@@ -66,7 +66,7 @@ export class LoginAttempt extends BaseEntity {
    * @type {string}
    * @description 클라이언트의 브라우저/앱 정보
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'user_agent', type: 'text', nullable: true })
   userAgent: string;
 
   /**
@@ -84,7 +84,7 @@ export class LoginAttempt extends BaseEntity {
    * @type {string}
    * @description 로그인 실패 시 실패 원인 (예: 'Invalid password', 'Account locked')
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'failure_reason', type: 'text', nullable: true })
   failureReason: string;
 
   /**
@@ -94,7 +94,7 @@ export class LoginAttempt extends BaseEntity {
    * @description 다단계 인증을 시도했는지 여부
    * @default false
    */
-  @Column({ type: 'boolean', default: false })
+  @Column({ name: 'mfa_attempted', type: 'boolean', default: false })
   mfaAttempted: boolean;
 
   /**
@@ -103,7 +103,7 @@ export class LoginAttempt extends BaseEntity {
    * @type {boolean}
    * @description 다단계 인증이 성공했는지 여부
    */
-  @Column({ type: 'boolean', nullable: true })
+  @Column({ name: 'mfa_success', type: 'boolean', nullable: true })
   mfaSuccess: boolean;
 
   /**
@@ -112,7 +112,7 @@ export class LoginAttempt extends BaseEntity {
    * @type {string}
    * @description 접속한 위치의 국가 코드 (ISO 3166-1 alpha-2)
    */
-  @Column({ type: 'char', length: 2, nullable: true })
+  @Column({ name: 'country_code', type: 'char', length: 2, nullable: true })
   countryCode: string;
 
   /**
@@ -131,7 +131,7 @@ export class LoginAttempt extends BaseEntity {
    * @description 로그인 시도의 위험도를 나타내는 점수 (0-100)
    * @default 0
    */
-  @Column({ type: 'int', default: 0 })
+  @Column({ name: 'risk_score', type: 'int', default: 0 })
   riskScore: number;
 
     // Relations

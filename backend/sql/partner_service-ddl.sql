@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict zYLawAqzVx1ceC2vXlHk0ibCfqbeq5HAfLCOnUHLwRfEjXu8Kh72bp0S75JbKaS
+\restrict Ei2T2TefGwkio60jt9QenF2SnKehv43W6UWF8aSk5AT0M0DWXTWQMMfKTmje3tP
 
--- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
--- Dumped by pg_dump version 16.10 (Ubuntu 16.10-0ubuntu0.24.04.1)
+-- Dumped from database version 16.10
+-- Dumped by pg_dump version 16.10
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -33,17 +33,10 @@ CREATE SCHEMA partner;
 
 
 --
--- Name: public; Type: SCHEMA; Schema: -; Owner: -
+-- Name: citext; Type: EXTENSION; Schema: -; Owner: -
 --
 
--- *not* creating schema, since initdb creates it
-
-
---
--- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON SCHEMA public IS '';
+CREATE EXTENSION IF NOT EXISTS citext WITH SCHEMA public;
 
 
 --
@@ -54,13 +47,6 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
-
-
---
 -- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
 --
 
@@ -68,10 +54,28 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
+-- Name: partner_status_enum; Type: TYPE; Schema: partner; Owner: -
 --
 
-COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
+CREATE TYPE partner.partner_status_enum AS ENUM (
+    'ACTIVE',
+    'INACTIVE',
+    'SUSPENDED',
+    'PENDING'
+);
+
+
+--
+-- Name: partner_type_enum; Type: TYPE; Schema: partner; Owner: -
+--
+
+CREATE TYPE partner.partner_type_enum AS ENUM (
+    'ORGANIZATION',
+    'INDIVIDUAL',
+    'ENTERPRISE',
+    'GOVERNMENT',
+    'NON_PROFIT'
+);
 
 
 --
@@ -184,8 +188,6 @@ END;
 $$;
 
 
-SET default_tablespace = '';
-
 SET default_table_access_method = heap;
 
 --
@@ -201,9 +203,9 @@ CREATE TABLE audit.partner_audit_logs (
     new_values jsonb,
     ip_address inet,
     user_agent text,
-    "createdAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "deletedAt" timestamp without time zone
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone
 );
 
 
@@ -216,9 +218,9 @@ CREATE TABLE partner.partner_permissions (
     partner_id uuid NOT NULL,
     permission_key character varying(100) NOT NULL,
     is_granted boolean DEFAULT true NOT NULL,
-    "createdAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "deletedAt" timestamp without time zone
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone
 );
 
 
@@ -231,9 +233,9 @@ CREATE TABLE partner.partner_settings (
     partner_id uuid NOT NULL,
     setting_key character varying(100) NOT NULL,
     setting_value jsonb,
-    "createdAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "deletedAt" timestamp without time zone
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone
 );
 
 
@@ -248,9 +250,9 @@ CREATE TABLE partner.partner_usage (
     video_count integer DEFAULT 0 NOT NULL,
     storage_gb numeric(10,2) DEFAULT 0 NOT NULL,
     api_calls_count integer DEFAULT 0 NOT NULL,
-    "createdAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "deletedAt" timestamp without time zone
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone
 );
 
 
@@ -260,15 +262,24 @@ CREATE TABLE partner.partner_usage (
 
 CREATE TABLE partner.partners (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now(),
+    deleted_at timestamp with time zone,
     name character varying(255) NOT NULL,
     api_key character(64) NOT NULL,
     api_key_expires_at timestamp with time zone,
-    is_active boolean DEFAULT true NOT NULL,
+    is_active boolean DEFAULT true,
     created_by uuid,
     updated_by uuid,
-    "createdAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "updatedAt" timestamp without time zone DEFAULT now() NOT NULL,
-    "deletedAt" timestamp without time zone
+    description text,
+    type partner.partner_type_enum DEFAULT 'ORGANIZATION'::partner.partner_type_enum,
+    contact_email character varying(255),
+    contact_phone character varying(50),
+    address text,
+    website character varying(255),
+    city character varying(100),
+    country character varying(100),
+    status partner.partner_status_enum DEFAULT 'PENDING'::partner.partner_status_enum
 );
 
 
@@ -369,7 +380,7 @@ CREATE INDEX "IDX_aef9f2234ddd53b69b736ff553" ON audit.partner_audit_logs USING 
 -- Name: IDX_d58a7cc76363e70db0814c6d9f; Type: INDEX; Schema: audit; Owner: -
 --
 
-CREATE INDEX "IDX_d58a7cc76363e70db0814c6d9f" ON audit.partner_audit_logs USING btree ("createdAt");
+CREATE INDEX "IDX_d58a7cc76363e70db0814c6d9f" ON audit.partner_audit_logs USING btree (created_at);
 
 
 --
@@ -390,7 +401,7 @@ CREATE INDEX "IDX_0ff995465f214c9c4564a3ebd6" ON partner.partner_usage USING btr
 -- Name: IDX_27505e6d634c216d4b7f6371ab; Type: INDEX; Schema: partner; Owner: -
 --
 
-CREATE INDEX "IDX_27505e6d634c216d4b7f6371ab" ON partner.partner_permissions USING btree ("deletedAt");
+CREATE INDEX "IDX_27505e6d634c216d4b7f6371ab" ON partner.partner_permissions USING btree (deleted_at);
 
 
 --
@@ -408,13 +419,6 @@ CREATE INDEX "IDX_3e50997c039c3f590e4daa2a2f" ON partner.partner_permissions USI
 
 
 --
--- Name: IDX_3eafe348c5434a06b3d7be6bc4; Type: INDEX; Schema: partner; Owner: -
---
-
-CREATE INDEX "IDX_3eafe348c5434a06b3d7be6bc4" ON partner.partners USING btree (api_key);
-
-
---
 -- Name: IDX_43e166de56d428d545402567fd; Type: INDEX; Schema: partner; Owner: -
 --
 
@@ -422,17 +426,10 @@ CREATE INDEX "IDX_43e166de56d428d545402567fd" ON partner.partner_settings USING 
 
 
 --
--- Name: IDX_477b366b19609b695cee1dc1f8; Type: INDEX; Schema: partner; Owner: -
---
-
-CREATE INDEX "IDX_477b366b19609b695cee1dc1f8" ON partner.partners USING btree (is_active);
-
-
---
 -- Name: IDX_9cbed12d9341e804fafc70b5ee; Type: INDEX; Schema: partner; Owner: -
 --
 
-CREATE INDEX "IDX_9cbed12d9341e804fafc70b5ee" ON partner.partner_settings USING btree ("deletedAt");
+CREATE INDEX "IDX_9cbed12d9341e804fafc70b5ee" ON partner.partner_settings USING btree (deleted_at);
 
 
 --
@@ -464,6 +461,20 @@ CREATE INDEX idx_partner_usage_month ON partner.partner_usage USING btree (month
 
 
 --
+-- Name: idx_partners_api_key; Type: INDEX; Schema: partner; Owner: -
+--
+
+CREATE INDEX idx_partners_api_key ON partner.partners USING btree (api_key);
+
+
+--
+-- Name: idx_partners_is_active; Type: INDEX; Schema: partner; Owner: -
+--
+
+CREATE INDEX idx_partners_is_active ON partner.partners USING btree (is_active);
+
+
+--
 -- Name: partner_permissions trg_partner_permissions_update_timestamp; Type: TRIGGER; Schema: partner; Owner: -
 --
 
@@ -485,47 +496,8 @@ CREATE TRIGGER trg_partner_usage_update_timestamp BEFORE UPDATE ON partner.partn
 
 
 --
--- Name: partners trg_partners_update_timestamp; Type: TRIGGER; Schema: partner; Owner: -
---
-
-CREATE TRIGGER trg_partners_update_timestamp BEFORE UPDATE ON partner.partners FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
-
-
---
--- Name: partner_audit_logs FK_aef9f2234ddd53b69b736ff5535; Type: FK CONSTRAINT; Schema: audit; Owner: -
---
-
-ALTER TABLE ONLY audit.partner_audit_logs
-    ADD CONSTRAINT "FK_aef9f2234ddd53b69b736ff5535" FOREIGN KEY (partner_id) REFERENCES partner.partners(id) ON DELETE CASCADE;
-
-
---
--- Name: partner_usage FK_0686b547c6026f3827ec6d39655; Type: FK CONSTRAINT; Schema: partner; Owner: -
---
-
-ALTER TABLE ONLY partner.partner_usage
-    ADD CONSTRAINT "FK_0686b547c6026f3827ec6d39655" FOREIGN KEY (partner_id) REFERENCES partner.partners(id) ON DELETE CASCADE;
-
-
---
--- Name: partner_settings FK_43e166de56d428d545402567fd7; Type: FK CONSTRAINT; Schema: partner; Owner: -
---
-
-ALTER TABLE ONLY partner.partner_settings
-    ADD CONSTRAINT "FK_43e166de56d428d545402567fd7" FOREIGN KEY (partner_id) REFERENCES partner.partners(id) ON DELETE CASCADE;
-
-
---
--- Name: partner_permissions FK_da803e51053e8c7d58ff91dbcc6; Type: FK CONSTRAINT; Schema: partner; Owner: -
---
-
-ALTER TABLE ONLY partner.partner_permissions
-    ADD CONSTRAINT "FK_da803e51053e8c7d58ff91dbcc6" FOREIGN KEY (partner_id) REFERENCES partner.partners(id) ON DELETE CASCADE;
-
-
---
 -- PostgreSQL database dump complete
 --
 
-\unrestrict zYLawAqzVx1ceC2vXlHk0ibCfqbeq5HAfLCOnUHLwRfEjXu8Kh72bp0S75JbKaS
+\unrestrict Ei2T2TefGwkio60jt9QenF2SnKehv43W6UWF8aSk5AT0M0DWXTWQMMfKTmje3tP
 

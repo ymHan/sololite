@@ -210,7 +210,7 @@ export class BullMQController {
       const reservation = await this.bullMQService.updateReservationStatus(
         reservationId,
         data.status,
-        data.updatedBy,
+        data.updatedBy || 'system',
       );
 
       return {
@@ -242,7 +242,7 @@ export class BullMQController {
 
       const reservation = await this.bullMQService.cancelReservation(reservationId, {
         reason: data.reason,
-        cancelledBy: data.cancelledBy,
+        cancelledBy: data.cancelledBy || 'system',
       });
 
       return {
@@ -274,8 +274,8 @@ export class BullMQController {
     },
   ) {
     try {
-      const page = query.page ? parseInt(query.page) : undefined;
-      const limit = query.limit ? parseInt(query.limit) : undefined;
+      const page = query.page ? parseInt(query.page) : 1;
+      const limit = query.limit ? parseInt(query.limit) : 10;
 
       const result = await this.bullMQService.listReservationLogs(reservationId, page, limit);
 
@@ -643,7 +643,7 @@ export class BullMQController {
     try {
       const stats = await this.queueManagerService.getQueueStats(queueName);
 
-      let jobs = [];
+      let jobs: any[] = [];
       const status = query.status;
       const limit = query.limit ? parseInt(query.limit) : 10;
 

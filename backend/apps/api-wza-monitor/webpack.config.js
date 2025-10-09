@@ -5,6 +5,13 @@ const CopyPlugin = require('copy-webpack-plugin');
 module.exports = {
   output: {
     path: join(__dirname, '../../dist/apps/api-wza-monitor'),
+    clean: true,
+  },
+  cache: {
+    type: 'filesystem',
+    buildDependencies: {
+      config: [__filename],
+    },
   },
   plugins: [
     new NxAppWebpackPlugin({
@@ -22,8 +29,14 @@ module.exports = {
           from: '../../libs/proto/wza-monitor-service/*.proto',
           to: '../../dist/libs/proto/wza-monitor-service/[name][ext]',
           context: __dirname,
+          noErrorOnMissing: false,
+          force: true,
         },
       ],
+      options: {
+        concurrency: 1,
+      },
     }),
   ],
+  ignoreWarnings: [/.*/, /Module not found/],
 };

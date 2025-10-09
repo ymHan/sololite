@@ -15,7 +15,7 @@ import { URLSearchParams } from 'url';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { GatewayService } from '../services/gateway.service';
 
-@Controller('wza-monitor')
+@Controller('api/v1/wza-monitor')
 @ApiTags('wza-monitor')
 export class WzaMonitorProxyController {
   private readonly logger = new Logger(WzaMonitorProxyController.name);

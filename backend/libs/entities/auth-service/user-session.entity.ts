@@ -38,7 +38,7 @@ export class UserSession extends BaseEntity {
      * @type {string}
      * @description 세션을 소유한 사용자의 고유 식별자
      */
-    @Column({ type: 'uuid' })
+    @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
   /**
@@ -48,7 +48,7 @@ export class UserSession extends BaseEntity {
    * @description 세션 토큰의 암호화된 해시값
    * @security 민감한 정보이므로 로그에 출력하지 않음
    */
-  @Column({ type: 'text' })
+  @Column({ name: 'session_token_hash', type: 'text' })
   sessionTokenHash: string;
 
   /**
@@ -58,7 +58,7 @@ export class UserSession extends BaseEntity {
    * @description 세션 갱신을 위한 리프레시 토큰의 해시값
    * @security 민감한 정보이므로 로그에 출력하지 않음
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'refresh_token_hash', type: 'text', nullable: true })
   refreshTokenHash: string;
 
   /**
@@ -67,7 +67,7 @@ export class UserSession extends BaseEntity {
    * @type {string}
    * @description 세션을 생성한 클라이언트의 IP 주소
    */
-  @Column({ type: 'inet', nullable: true })
+  @Column({ name: 'ip_address', type: 'inet', nullable: true })
   ipAddress: string;
 
   /**
@@ -76,7 +76,7 @@ export class UserSession extends BaseEntity {
    * @type {string}
    * @description 클라이언트의 브라우저/앱 정보
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'user_agent', type: 'text', nullable: true })
   userAgent: string;
 
   /**
@@ -85,7 +85,7 @@ export class UserSession extends BaseEntity {
    * @type {string}
    * @description 디바이스를 식별하기 위한 고유 지문
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'device_fingerprint', type: 'text', nullable: true })
   deviceFingerprint: string;
 
   /**
@@ -94,7 +94,7 @@ export class UserSession extends BaseEntity {
    * @type {string}
    * @description 접속한 위치의 국가 코드 (ISO 3166-1 alpha-2)
    */
-  @Column({ type: 'char', length: 2, nullable: true })
+  @Column({ name: 'country_code', type: 'char', length: 2, nullable: true })
   countryCode: string;
 
   /**
@@ -113,7 +113,7 @@ export class UserSession extends BaseEntity {
    * @description 모바일 디바이스에서의 접속인지 여부
    * @default false
    */
-  @Column({ type: 'boolean', default: false })
+  @Column({ name: 'is_mobile', type: 'boolean', default: false })
   isMobile: boolean;
 
   /**
@@ -122,7 +122,7 @@ export class UserSession extends BaseEntity {
    * @type {Date}
    * @description 세션이 만료되는 시간
    */
-  @Column({ type: 'timestamptz' })
+  @Column({ name: 'expires_at', type: 'timestamptz' })
   expiresAt: Date;
 
   /**
@@ -132,7 +132,7 @@ export class UserSession extends BaseEntity {
    * @description 세션을 마지막으로 사용한 시간
    * @default 현재 시간
    */
-  @Column({ type: 'timestamptz', default: () => 'now()' })
+  @Column({ name: 'last_accessed_at', type: 'timestamptz', default: () => 'now()' })
   lastAccessedAt: Date;
 
         // Relations

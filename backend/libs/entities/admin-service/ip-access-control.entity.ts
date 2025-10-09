@@ -29,19 +29,17 @@ export enum AccessType {
 @Entity('ip_access_control', { schema: 'admin' })
 export class IpAccessControl extends BaseEntity {
     /** IP 주소 */
-    @Column({ type: 'inet' })
+    @Column({ name: 'ip_address', type: 'inet' })
   ipAddress: string;
 
   /** IP 범위 (CIDR) */
-  @Column({ type: 'cidr', nullable: true })
+  @Column({ name: 'ip_range', type: 'cidr', nullable: true })
   ipRange?: string;
 
   /** 접근 타입 */
-  @Column({ 
-    type: 'varchar', 
+  @Column({ name: 'access_type', type: 'varchar', 
     length: 20,
-    enum: AccessType
-  })
+    enum: AccessType })
   accessType: AccessType;
 
   /** 사유 */
@@ -49,15 +47,15 @@ export class IpAccessControl extends BaseEntity {
   reason?: string;
 
   /** 만료 시간 */
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'expires_at', type: 'timestamptz', nullable: true })
   expiresAt?: Date;
 
   /** 활성화 상태 */
-  @Column({ type: 'boolean', default: true })
+  @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
   /** 생성자 ID */
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'created_by_id', type: 'uuid', nullable: true })
   createdById?: string;
 
   // Relations

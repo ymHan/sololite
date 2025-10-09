@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict aJ4wfF2zY1cfNRDyYE9PhWxIDWov02A4JTDdi02zhSCIZaXYXZNBCMbilKZoyTa
+\restrict DJVMzqkjhHaXBFdhC8O3o5GabPWeMSaLTAgoh20l0zO7wB6YWlHbSFDiqUqq6Jo
 
--- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
--- Dumped by pg_dump version 16.10 (Ubuntu 16.10-0ubuntu0.24.04.1)
+-- Dumped from database version 16.10
+-- Dumped by pg_dump version 16.10
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -26,24 +26,10 @@ CREATE SCHEMA wza_monitor_service;
 
 
 --
--- Name: SCHEMA wza_monitor_service; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON SCHEMA wza_monitor_service IS 'WZA Monitor Service Database Schema';
-
-
---
 -- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
 --
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA wza_monitor_service;
-
-
---
--- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
 
 
 --
@@ -277,8 +263,6 @@ END;
 $$;
 
 
-SET default_tablespace = '';
-
 SET default_table_access_method = heap;
 
 --
@@ -490,13 +474,6 @@ CREATE TABLE wza_monitor_service.alerts (
 
 
 --
--- Name: TABLE alerts; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON TABLE wza_monitor_service.alerts IS 'Monitoring alerts and notifications';
-
-
---
 -- Name: audit_logs; Type: TABLE; Schema: wza_monitor_service; Owner: -
 --
 
@@ -520,90 +497,6 @@ CREATE TABLE wza_monitor_service.audit_logs (
 
 
 --
--- Name: TABLE audit_logs; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON TABLE wza_monitor_service.audit_logs IS 'WZA Monitor Service 감사 로그 테이블';
-
-
---
--- Name: COLUMN audit_logs.action; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.action IS '수행된 작업';
-
-
---
--- Name: COLUMN audit_logs.entity_type; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.entity_type IS '엔티티 타입';
-
-
---
--- Name: COLUMN audit_logs.entity_id; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.entity_id IS '엔티티 ID';
-
-
---
--- Name: COLUMN audit_logs.user_id; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.user_id IS '사용자 ID';
-
-
---
--- Name: COLUMN audit_logs.user_name; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.user_name IS '사용자명';
-
-
---
--- Name: COLUMN audit_logs.ip_address; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.ip_address IS 'IP 주소';
-
-
---
--- Name: COLUMN audit_logs.user_agent; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.user_agent IS 'User Agent';
-
-
---
--- Name: COLUMN audit_logs.old_values; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.old_values IS '변경 전 값들 (JSON)';
-
-
---
--- Name: COLUMN audit_logs.new_values; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.new_values IS '변경 후 값들 (JSON)';
-
-
---
--- Name: COLUMN audit_logs.description; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.description IS '설명';
-
-
---
--- Name: COLUMN audit_logs.level; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON COLUMN wza_monitor_service.audit_logs.level IS '로그 레벨';
-
-
---
 -- Name: metrics; Type: TABLE; Schema: wza_monitor_service; Owner: -
 --
 
@@ -617,13 +510,6 @@ CREATE TABLE wza_monitor_service.metrics (
     "timestamp" timestamp without time zone NOT NULL,
     created_at timestamp without time zone DEFAULT now()
 );
-
-
---
--- Name: TABLE metrics; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON TABLE wza_monitor_service.metrics IS 'Performance metrics collected from servers and streams';
 
 
 --
@@ -648,13 +534,6 @@ CREATE TABLE wza_monitor_service.monitoring_configs (
 
 
 --
--- Name: TABLE monitoring_configs; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON TABLE wza_monitor_service.monitoring_configs IS 'Monitoring configuration settings';
-
-
---
 -- Name: server_health; Type: TABLE; Schema: wza_monitor_service; Owner: -
 --
 
@@ -675,13 +554,6 @@ CREATE TABLE wza_monitor_service.server_health (
 
 
 --
--- Name: TABLE server_health; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON TABLE wza_monitor_service.server_health IS 'Server health monitoring data';
-
-
---
 -- Name: stream_health; Type: TABLE; Schema: wza_monitor_service; Owner: -
 --
 
@@ -698,13 +570,6 @@ CREATE TABLE wza_monitor_service.stream_health (
     last_check timestamp without time zone NOT NULL,
     created_at timestamp without time zone DEFAULT now()
 );
-
-
---
--- Name: TABLE stream_health; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON TABLE wza_monitor_service.stream_health IS 'Stream health monitoring data';
 
 
 --
@@ -734,13 +599,6 @@ CREATE TABLE wza_monitor_service.streams (
 
 
 --
--- Name: TABLE streams; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON TABLE wza_monitor_service.streams IS 'Stream configurations and status';
-
-
---
 -- Name: wowza_servers; Type: TABLE; Schema: wza_monitor_service; Owner: -
 --
 
@@ -763,17 +621,10 @@ CREATE TABLE wza_monitor_service.wowza_servers (
 
 
 --
--- Name: TABLE wowza_servers; Type: COMMENT; Schema: wza_monitor_service; Owner: -
---
-
-COMMENT ON TABLE wza_monitor_service.wowza_servers IS 'Wowza streaming servers configuration and status';
-
-
---
 -- Name: wowza_metric_202509; Type: TABLE ATTACH; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.wowza_metric ATTACH PARTITION public.wowza_metric_202509 FOR VALUES FROM ('2025-09-01 00:00:00+09') TO ('2025-10-01 00:00:00+09');
+ALTER TABLE ONLY public.wowza_metric ATTACH PARTITION public.wowza_metric_202509 FOR VALUES FROM ('2025-08-31 15:00:00+00') TO ('2025-09-30 15:00:00+00');
 
 
 --
@@ -1348,5 +1199,5 @@ ALTER TABLE ONLY wza_monitor_service.streams
 -- PostgreSQL database dump complete
 --
 
-\unrestrict aJ4wfF2zY1cfNRDyYE9PhWxIDWov02A4JTDdi02zhSCIZaXYXZNBCMbilKZoyTa
+\unrestrict DJVMzqkjhHaXBFdhC8O3o5GabPWeMSaLTAgoh20l0zO7wB6YWlHbSFDiqUqq6Jo
 

@@ -8,28 +8,28 @@ export class AuditLog {
   @Column()
   action: string;
 
-  @Column()
+  @Column({ name: 'entity_type' })
   entityType: string;
 
-  @Column()
+  @Column({ name: 'entity_id' })
   entityId: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'user_id', nullable: true })
   userId: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'user_name', nullable: true })
   userName: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'ip_address', nullable: true })
   ipAddress: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'user_agent', nullable: true })
   userAgent: string;
 
-  @Column('json', { nullable: true })
+  @Column({ name: 'old_values', 'json', { nullable: true } })
   oldValues: any;
 
-  @Column('json', { nullable: true })
+  @Column({ name: 'new_values', 'json', { nullable: true } })
   newValues: any;
 
   @Column({ nullable: true })

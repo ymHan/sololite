@@ -197,84 +197,26 @@ export class VersionController {
     };
   }
 
-  @Get('v2')
-  @ApiOperation({ 
-    summary: 'V2 API 상세 정보',
-    description: 'V2 API의 상세 정보와 개발 상태를 조회합니다.'
-  })
-  @ApiResponse({ 
-    status: 200, 
-    description: 'V2 API 정보 조회 성공',
-    schema: {
-      type: 'object',
-      properties: {
-        success: { type: 'boolean', example: true },
-        message: { type: 'string', example: 'V2 API 정보를 성공적으로 조회했습니다.' },
-        data: {
-          type: 'object',
-          properties: {
-            version: { type: 'string', example: '2.0.0' },
-            status: { type: 'string', example: 'development' },
-            releaseDate: { type: 'string', example: '2024-06-01' },
-            description: { type: 'string', example: '차세대 API 버전 (개발 중)' },
-            features: { 
-              type: 'array', 
-              items: { type: 'string' },
-              example: ['GraphQL 지원', '실시간 알림 (WebSocket)'] 
-            },
-            breakingChanges: { 
-              type: 'array', 
-              items: { type: 'string' },
-              example: ['인증 방식 변경 (OAuth 2.0)', '응답 형식 변경'] 
-            },
-            migrationGuide: { type: 'string', example: '/docs/migration/v1-to-v2' },
-            endpoints: {
-              type: 'object',
-              properties: {
-                auth: { type: 'string', example: '/api/v2/auth' },
-                admin: { type: 'string', example: '/api/v2/admin' },
-                camera: { type: 'string', example: '/api/v2/camera' },
-                partner: { type: 'string', example: '/api/v2/partner' },
-                fileUpload: { type: 'string', example: '/api/v2/files' },
-                mediaRouter: { type: 'string', example: '/api/v2/media-router' },
-                wzaMonitor: { type: 'string', example: '/api/v2/wza-monitor' },
-                bullmq: { type: 'string', example: '/api/v2/bullmq' },
-                health: { type: 'string', example: '/api/v2/health' },
-                docs: { type: 'string', example: '/api/docs/v2' },
-                graphql: { type: 'string', example: '/api/v2/graphql' },
-                websocket: { type: 'string', example: '/api/v2/ws' }
-              }
-            }
-          }
-        },
-        timestamp: { type: 'string', format: 'date-time' }
-      }
-    }
-  })
-  getV2Info() {
-    const v2Info = API_VERSION_INFO[API_VERSIONS.V2];
-    
-    return {
-      success: true,
-      message: 'V2 API 정보를 성공적으로 조회했습니다.',
-      data: {
-        ...v2Info,
-        endpoints: {
-          auth: '/api/v2/auth',
-          admin: '/api/v2/admin',
-          camera: '/api/v2/camera',
-          partner: '/api/v2/partner',
-          fileUpload: '/api/v2/files',
-          mediaRouter: '/api/v2/media-router',
-          wzaMonitor: '/api/v2/wza-monitor',
-          bullmq: '/api/v2/bullmq',
-          health: '/api/v2/health',
-          docs: '/api/docs/v2',
-          graphql: '/api/v2/graphql',
-          websocket: '/api/v2/ws',
-        },
-      },
-      timestamp: new Date().toISOString(),
-    };
-  }
+  // 🚧 V2 API는 아직 개발 예정
+  // @Get('v2')
+  // @ApiOperation({ 
+  //   summary: 'V2 API 상세 정보 (개발 예정)',
+  //   description: 'V2 API는 현재 개발 중입니다.'
+  // })
+  // @ApiResponse({ 
+  //   status: 501, 
+  //   description: 'V2 API는 아직 사용 불가'
+  // })
+  // getV2Info() {
+  //   return {
+  //     success: false,
+  //     message: 'V2 API는 아직 개발 중입니다.',
+  //     data: {
+  //       status: 'not_implemented',
+  //       currentVersion: 'v1',
+  //       message: 'V1 API를 사용해주세요.',
+  //     },
+  //     timestamp: new Date().toISOString(),
+  //   };
+  // }
 }

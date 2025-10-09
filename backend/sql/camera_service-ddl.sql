@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict NiclPyXwJ9agKuTO1aSqqF39M1AxdqonTBGWjC1b9QbBc28cd5sLsOivoPH2iqr
+\restrict 4HcZacqgcPiA4mbCVLMtgjdaidaM6ja7ocUaejzRkf3qvikw63bKFehNNQRx1YF
 
--- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
--- Dumped by pg_dump version 16.10 (Ubuntu 16.10-0ubuntu0.24.04.1)
+-- Dumped from database version 16.10
+-- Dumped by pg_dump version 16.10
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -61,24 +61,10 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
-
-
---
 -- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
 --
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
-
-
---
--- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
 
 
 --
@@ -345,8 +331,6 @@ END;
 $$;
 
 
-SET default_tablespace = '';
-
 SET default_table_access_method = heap;
 
 --
@@ -580,128 +564,9 @@ CREATE TABLE camera.camera_sessions (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     deleted_at timestamp with time zone,
-    CONSTRAINT chk_camera_sessions_session_status CHECK (((session_status)::text = ANY ((ARRAY['active'::character varying, 'paused'::character varying, 'terminated'::character varying, 'expired'::character varying])::text[]))),
-    CONSTRAINT chk_camera_sessions_session_type CHECK (((session_type)::text = ANY ((ARRAY['control'::character varying, 'monitoring'::character varying, 'recording'::character varying, 'maintenance'::character varying])::text[])))
+    CONSTRAINT chk_camera_sessions_session_status CHECK (((session_status)::text = ANY (ARRAY[('active'::character varying)::text, ('paused'::character varying)::text, ('terminated'::character varying)::text, ('expired'::character varying)::text]))),
+    CONSTRAINT chk_camera_sessions_session_type CHECK (((session_type)::text = ANY (ARRAY[('control'::character varying)::text, ('monitoring'::character varying)::text, ('recording'::character varying)::text, ('maintenance'::character varying)::text])))
 );
-
-
---
--- Name: TABLE camera_sessions; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON TABLE camera.camera_sessions IS '카메라와의 실시간 제어 세션을 관리하는 테이블';
-
-
---
--- Name: COLUMN camera_sessions.session_id; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.session_id IS '세션 고유 ID';
-
-
---
--- Name: COLUMN camera_sessions.device_id; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.device_id IS '디바이스 ID';
-
-
---
--- Name: COLUMN camera_sessions.partner_id; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.partner_id IS '파트너 ID';
-
-
---
--- Name: COLUMN camera_sessions.session_type; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.session_type IS '세션 타입 (control, monitoring, recording, maintenance)';
-
-
---
--- Name: COLUMN camera_sessions.session_status; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.session_status IS '세션 상태 (active, paused, terminated, expired)';
-
-
---
--- Name: COLUMN camera_sessions.connection_info; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.connection_info IS '연결 정보 (프로토콜, 포트, 인증 정보 등)';
-
-
---
--- Name: COLUMN camera_sessions.current_status; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.current_status IS '현재 상태 정보';
-
-
---
--- Name: COLUMN camera_sessions.current_pan_tilt; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.current_pan_tilt IS '현재 패닐/틸트 위치';
-
-
---
--- Name: COLUMN camera_sessions.current_zoom_focus; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.current_zoom_focus IS '현재 줌/포커스 위치';
-
-
---
--- Name: COLUMN camera_sessions.quality_score; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.quality_score IS '세션 품질 점수 (0-100)';
-
-
---
--- Name: COLUMN camera_sessions.server_ip; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.server_ip IS '서버 IP 주소';
-
-
---
--- Name: COLUMN camera_sessions.client_ip; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.client_ip IS '클라이언트 IP 주소';
-
-
---
--- Name: COLUMN camera_sessions.termination_reason; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.termination_reason IS '세션 종료 사유';
-
-
---
--- Name: COLUMN camera_sessions.timeout_seconds; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.timeout_seconds IS '세션 타임아웃 시간 (초)';
-
-
---
--- Name: COLUMN camera_sessions.notification_settings; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.notification_settings IS '알림 설정';
-
-
---
--- Name: COLUMN camera_sessions.metadata; Type: COMMENT; Schema: camera; Owner: -
---
-
-COMMENT ON COLUMN camera.camera_sessions.metadata IS '세션 메타데이터';
 
 
 --
@@ -1944,5 +1809,5 @@ ALTER TABLE ONLY monitoring.health_checks
 -- PostgreSQL database dump complete
 --
 
-\unrestrict NiclPyXwJ9agKuTO1aSqqF39M1AxdqonTBGWjC1b9QbBc28cd5sLsOivoPH2iqr
+\unrestrict 4HcZacqgcPiA4mbCVLMtgjdaidaM6ja7ocUaejzRkf3qvikw63bKFehNNQRx1YF
 

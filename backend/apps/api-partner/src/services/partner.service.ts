@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import {
   PartnerEntity,
   PartnerSettingEntity,
@@ -53,6 +53,15 @@ export class PartnerService {
 
     const partner = this.writeRepository.create({
       name: dto.name,
+      description: dto.description,
+      type: dto.type,
+      contactEmail: dto.contactEmail,
+      contactPhone: dto.contactPhone,
+      address: dto.address,
+      website: dto.website,
+      city: dto.city,
+      country: dto.country,
+      status: dto.status,
       apiKey: this.generateApiKey(),
       isActive: false, // PENDING 상태
       createdBy: dto.createdBy,
@@ -76,7 +85,7 @@ export class PartnerService {
 
   async getPartner(id: string): Promise<PartnerEntity> {
     const partner = await this.readRepository.findOne({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: IsNull() },
     });
 
     if (!partner) {
@@ -164,7 +173,7 @@ export class PartnerService {
     apiKey: string,
   ): Promise<{ partner: PartnerEntity; permissions: PartnerPermissionEntity[] }> {
     const partner = await this.readRepository.findOne({
-      where: { apiKey, isActive: true, deletedAt: null },
+      where: { apiKey, isActive: true, deletedAt: IsNull() },
     });
 
     if (!partner) {
@@ -314,7 +323,17 @@ export class PartnerService {
     userAgent: string;
   }): Promise<PartnerAuditLogEntity> {
     const auditLog = this.auditWriteRepository.create({
-      ...data,
+      partner_id: data.partnerId,
+      action: data.action,
+      // resourceType과 resourceId는 entity에 없으므로 제거
+      // old_values와 new_values에 저장
+      new_values: {
+        resourceType: data.resourceType,
+        resourceId: data.resourceId,
+        details: data.details,
+      },
+      ip_address: data.ipAddress,
+      user_agent: data.userAgent,
     });
 
     return await this.auditWriteRepository.save(auditLog);

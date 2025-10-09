@@ -25,7 +25,7 @@ export class SecurityPolicy extends BaseEntity {
   description?: string;
 
   /** 정책 타입 */
-  @Column({ type: 'varchar', length: 64 })
+  @Column({ name: 'policy_type', type: 'varchar', length: 64 })
   policyType: string;
 
   /** 정책 설정 (JSON) */
@@ -33,11 +33,11 @@ export class SecurityPolicy extends BaseEntity {
   config: Record<string, any>;
 
   /** 활성화 상태 */
-  @Column({ type: 'boolean', default: true })
+  @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
   /** 생성자 ID */
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'created_by_id', type: 'uuid', nullable: true })
   createdById?: string;
 
   // Relations

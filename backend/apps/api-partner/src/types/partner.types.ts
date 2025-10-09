@@ -12,6 +12,7 @@ export type CreatePartnerDto = {
   website?: string;
   city?: string;
   country?: string;
+  status?: PartnerStatus;
   settings?: string; // JSON string
   createdBy?: string;
   apiKey?: string;

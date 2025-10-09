@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict ObfVXtfeQMh6dGIAT1ouKJaecGpQMI0WQMEHE63dB1DwPQGLmNZHi2bX5S18Fdk
+\restrict 6mTGQkIsjBeCtbWmpsvCrSZd8WpbNZFeY2pZRtvPc7cJcPa4bLldVbrN0mjuBch
 
--- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
--- Dumped by pg_dump version 16.10 (Ubuntu 16.10-0ubuntu0.24.04.1)
+-- Dumped from database version 16.10
+-- Dumped by pg_dump version 16.10
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -40,13 +40,6 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
-
-
---
 -- Name: update_updated_at_column(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -59,8 +52,6 @@ BEGIN
 END;
 $$;
 
-
-SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
@@ -198,5 +189,5 @@ ALTER TABLE ONLY audit.file_access_logs
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ObfVXtfeQMh6dGIAT1ouKJaecGpQMI0WQMEHE63dB1DwPQGLmNZHi2bX5S18Fdk
+\unrestrict 6mTGQkIsjBeCtbWmpsvCrSZd8WpbNZFeY2pZRtvPc7cJcPa4bLldVbrN0mjuBch
 

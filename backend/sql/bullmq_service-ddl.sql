@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict M2mQj6uldMHL7gO8jgeNPXCR75c0a4iRAYVBRxiMHwapoS5o3e1Qt1bqTi27xml
+\restrict ULDdz86qF9PfPNIaZb98pqHYkB09Yp4ahKL4BLpyN8uT9lSvOHaEUaNq8vaHgCw
 
--- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
--- Dumped by pg_dump version 16.10 (Ubuntu 16.10-0ubuntu0.24.04.1)
+-- Dumped from database version 16.10
+-- Dumped by pg_dump version 16.10
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -47,13 +47,6 @@ CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION btree_gist; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION btree_gist IS 'support for indexing common datatypes in GiST';
-
-
---
 -- Name: pgcrypto; Type: EXTENSION; Schema: -; Owner: -
 --
 
@@ -61,24 +54,10 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
-
-
---
 -- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
 --
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
-
-
---
--- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
 
 
 --
@@ -228,8 +207,6 @@ END;
 $$;
 
 
-SET default_tablespace = '';
-
 SET default_table_access_method = heap;
 
 --
@@ -246,13 +223,6 @@ CREATE TABLE queue.channels (
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     deleted_at timestamp with time zone
 );
-
-
---
--- Name: TABLE channels; Type: COMMENT; Schema: queue; Owner: -
---
-
-COMMENT ON TABLE queue.channels IS '녹화 예약이 발생하는 채널(파트너 소속)';
 
 
 --
@@ -280,13 +250,6 @@ CREATE TABLE queue.job_metadata (
 
 
 --
--- Name: TABLE job_metadata; Type: COMMENT; Schema: queue; Owner: -
---
-
-COMMENT ON TABLE queue.job_metadata IS 'BullMQ 작업 메타데이터 및 확장 정보';
-
-
---
 -- Name: queue_settings; Type: TABLE; Schema: queue; Owner: -
 --
 
@@ -303,13 +266,6 @@ CREATE TABLE queue.queue_settings (
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     deleted_at timestamp with time zone
 );
-
-
---
--- Name: TABLE queue_settings; Type: COMMENT; Schema: queue; Owner: -
---
-
-COMMENT ON TABLE queue.queue_settings IS 'BullMQ 큐별 설정 관리';
 
 
 --
@@ -330,13 +286,6 @@ CREATE TABLE queue.queue_statistics (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
-
-
---
--- Name: TABLE queue_statistics; Type: COMMENT; Schema: queue; Owner: -
---
-
-COMMENT ON TABLE queue.queue_statistics IS '큐별 일일 통계 (성능 모니터링)';
 
 
 --
@@ -364,13 +313,6 @@ CREATE TABLE recording.recording_reservations (
 
 
 --
--- Name: TABLE recording_reservations; Type: COMMENT; Schema: recording; Owner: -
---
-
-COMMENT ON TABLE recording.recording_reservations IS '녹화 예약(시작/종료/상태/오버레이)';
-
-
---
 -- Name: reservation_logs; Type: TABLE; Schema: recording; Owner: -
 --
 
@@ -385,13 +327,6 @@ CREATE TABLE recording.reservation_logs (
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     deleted_at timestamp with time zone
 );
-
-
---
--- Name: TABLE reservation_logs; Type: COMMENT; Schema: recording; Owner: -
---
-
-COMMENT ON TABLE recording.reservation_logs IS '예약 상태 변경 로그(이력 추적)';
 
 
 --
@@ -734,5 +669,5 @@ ALTER TABLE ONLY recording.recording_reservations
 -- PostgreSQL database dump complete
 --
 
-\unrestrict M2mQj6uldMHL7gO8jgeNPXCR75c0a4iRAYVBRxiMHwapoS5o3e1Qt1bqTi27xml
+\unrestrict ULDdz86qF9PfPNIaZb98pqHYkB09Yp4ahKL4BLpyN8uT9lSvOHaEUaNq8vaHgCw
 

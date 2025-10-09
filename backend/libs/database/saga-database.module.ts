@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { databaseConfig } from '../config';
+import { SnakeNamingStrategy } from './snake-naming.strategy';
 import { SagaStateEntity } from '@libs/entities/saga-service';
 
 @Module({
@@ -18,6 +19,8 @@ import { SagaStateEntity } from '@libs/entities/saga-service';
           ...config,
           database: process.env['SAGA_DB_NAME'] || 'saga_service',
           entities: [SagaStateEntity],
+          // Snake Case Naming Strategy 적용
+          namingStrategy: new SnakeNamingStrategy(),
           // 마이그레이션 설정
           migrations: ["dist/migrations/saga-service/*.js"],
           migrationsRun: process.env['NODE_ENV'] === "production",
@@ -39,6 +42,8 @@ import { SagaStateEntity } from '@libs/entities/saga-service';
           ...config,
           database: process.env['SAGA_DB_NAME'] || 'saga_service',
           entities: [SagaStateEntity],
+          // Snake Case Naming Strategy 적용
+          namingStrategy: new SnakeNamingStrategy(),
           migrations: ["dist/migrations/saga-service/*.js"],
           migrationsRun: false, // Read connection은 마이그레이션 실행하지 않음
           synchronize: false, // Read connection은 동기화하지 않음

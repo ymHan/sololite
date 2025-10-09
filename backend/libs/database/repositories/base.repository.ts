@@ -15,7 +15,7 @@ export abstract class BaseRepository<T extends BaseEntity> {
   async create(data: Partial<T>): Promise<T> {
     const entity = this.repository.create(data as any);
     const result = await this.repository.save(entity);
-    return Array.isArray(result) ? result[0] : result;
+    return (Array.isArray(result) ? result[0] : result) as T;
   }
 
   async update(id: string, data: Partial<T>): Promise<T | null> {

@@ -53,7 +53,7 @@ export class IpAccessControl extends BaseEntity {
    * @type {string}
    * @description 단일 IP 주소 (IPv4 또는 IPv6)
    */
-  @Column({ type: 'inet', nullable: true })
+  @Column({ name: 'ip_address', type: 'inet', nullable: true })
   ipAddress: string;
 
   /**
@@ -62,7 +62,7 @@ export class IpAccessControl extends BaseEntity {
    * @type {string}
    * @description CIDR 표기법의 IP 범위 (예: '192.168.1.0/24')
    */
-  @Column({ type: 'inet', nullable: true })
+  @Column({ name: 'ip_range', type: 'inet', nullable: true })
   ipRange: string;
 
   /**
@@ -84,7 +84,7 @@ export class IpAccessControl extends BaseEntity {
    * @description 규칙이 활성화되어 있는지 여부
    * @default true
    */
-  @Column({ type: 'boolean', default: true })
+  @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
   /**
@@ -102,7 +102,7 @@ export class IpAccessControl extends BaseEntity {
    * @type {string}
    * @description 규칙을 생성한 사용자의 고유 식별자
    */
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdBy: string;
 
       }

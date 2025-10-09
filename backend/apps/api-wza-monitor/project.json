@@ -7,13 +7,15 @@
     "build": {
       "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
+      "cache": true,
       "options": {
         "target": "node",
         "compiler": "tsc",
         "outputPath": "dist/apps/api-wza-monitor",
         "main": "apps/api-wza-monitor/src/main.ts",
         "tsConfig": "apps/api-wza-monitor/tsconfig.app.json",
-        "webpackConfig": "apps/api-wza-monitor/webpack.config.js"
+        "webpackConfig": "apps/api-wza-monitor/webpack.config.js",
+        "deleteOutputPath": true
       },
       "configurations": {
         "production": {

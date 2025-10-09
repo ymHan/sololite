@@ -99,7 +99,7 @@ export class SecurityPolicy extends BaseEntity {
    * @description 정책이 현재 활성화되어 있는지 여부
    * @default true
    */
-  @Column({ type: 'boolean', default: true })
+  @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
   /**
@@ -108,7 +108,7 @@ export class SecurityPolicy extends BaseEntity {
    * @type {string}
    * @description 정책을 생성한 사용자의 고유 식별자
    */
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdBy: string;
 
       }

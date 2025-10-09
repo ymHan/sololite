@@ -76,7 +76,7 @@ export class FileUploadGrpcService {
       return {
         success: false,
         message: error.message || '파일 업로드에 실패했습니다.',
-        file: null,
+        file: undefined,
       };
     }
   }
@@ -103,7 +103,7 @@ export class FileUploadGrpcService {
       return {
         success: false,
         message: error.message || '파일 조회에 실패했습니다.',
-        file: null,
+        file: undefined,
       };
     }
   }
@@ -183,7 +183,7 @@ export class FileUploadGrpcService {
       return {
         success: false,
         message: error.message || '파일 수정에 실패했습니다.',
-        file: null,
+        file: undefined,
       };
     }
   }

@@ -5,7 +5,7 @@ import { GatewayService } from '../services/gateway.service';
 import { GrpcClientService } from '../../../../libs/grpc/client';
 
 @ApiTags('media-router')
-@Controller('media-router')
+@Controller('api/v1/media-router')
 export class MediaRouterProxyController {
   private readonly logger = new Logger(MediaRouterProxyController.name);
 

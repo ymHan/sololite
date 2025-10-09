@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { databaseConfig } from '../config';
+import { SnakeNamingStrategy } from './snake-naming.strategy';
 import {
   WowzaServer,
   Stream,
@@ -33,6 +34,8 @@ import {
             StreamHealth,
             MonitoringConfig,
           ],
+          // Snake Case Naming Strategy 적용
+          namingStrategy: new SnakeNamingStrategy(),
           // 마이그레이션 설정
           migrations: ["dist/migrations/wza-monitor-service/*.js"],
           migrationsRun: process.env['NODE_ENV'] === "production",
@@ -61,6 +64,8 @@ import {
             StreamHealth,
             MonitoringConfig,
           ],
+          // Snake Case Naming Strategy 적용
+          namingStrategy: new SnakeNamingStrategy(),
           migrations: ["dist/migrations/wza-monitor-service/*.js"],
           migrationsRun: false, // Read connection은 마이그레이션 실행하지 않음
           synchronize: config.synchronize,

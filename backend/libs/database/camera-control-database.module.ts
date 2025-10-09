@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { SnakeNamingStrategy } from './snake-naming.strategy';
 import {
   ApiEndpoint,
   ModelApiSupport,
@@ -31,10 +32,12 @@ import {
           ApiCallLog,
           DeviceEvent,
         ],
+        // Snake Case Naming Strategy 적용
+        namingStrategy: new SnakeNamingStrategy(),
         // 마이그레이션 설정
         migrations: ['dist/migrations/camera-service/*.js'],
         migrationsRun: process.env['NODE_ENV'] === 'production',
-        synchronize: config.synchronize,
+        synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
         logging: configService.get('LOG_LEVEL') === 'debug',
         ssl: configService.get('NODE_ENV') === 'production' ? { rejectUnauthorized: false } : false,
       }),
@@ -56,10 +59,12 @@ import {
           ApiCallLog,
           DeviceEvent,
         ],
+        // Snake Case Naming Strategy 적용
+        namingStrategy: new SnakeNamingStrategy(),
         // 마이그레이션 설정
         migrations: ['dist/migrations/camera-service/*.js'],
         migrationsRun: false, // Read connection은 마이그레이션 실행하지 않음
-        synchronize: config.synchronize,
+        synchronize: false,
         logging: false, // 읽기 전용 연결에서는 로깅 비활성화
         ssl: configService.get('NODE_ENV') === 'production' ? { rejectUnauthorized: false } : false,
       }),

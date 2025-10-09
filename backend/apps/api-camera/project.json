@@ -7,6 +7,7 @@
     "build": {
       "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
+      "cache": true,
       "options": {
         "target": "node",
         "compiler": "tsc",
@@ -15,7 +16,8 @@
         "tsConfig": "apps/api-camera/tsconfig.app.json",
         "assets": [],
         "isolatedConfig": true,
-        "webpackConfig": "apps/api-camera/webpack.config.js"
+        "webpackConfig": "apps/api-camera/webpack.config.js",
+        "deleteOutputPath": true
       },
       "configurations": {
         "production": {

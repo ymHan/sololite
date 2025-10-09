@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException, Logger, Inject } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import {
   Channel,
@@ -391,7 +391,7 @@ export class BullMQService {
   async getQueueSettings(queueName: string): Promise<QueueSettings | null> {
     try {
       return await this.queueSettingsReadRepository.findOne({
-        where: { queueName, deletedAt: null },
+        where: { queueName, deletedAt: IsNull() },
       });
     } catch (error) {
       this.logger.error('Failed to get queue settings:', error);
@@ -405,7 +405,7 @@ export class BullMQService {
   async updateQueueSettings(queueName: string, data: Partial<QueueSettings>): Promise<QueueSettings> {
     try {
       let settings = await this.queueSettingsReadRepository.findOne({
-        where: { queueName, deletedAt: null },
+        where: { queueName, deletedAt: IsNull() },
       });
 
       if (settings) {

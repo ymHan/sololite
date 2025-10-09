@@ -16,7 +16,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam, ApiQuery } from 
 import { GatewayService } from '../services/gateway.service';
 
 @ApiTags('partner')
-@Controller('api/partner')
+@Controller('api/v1/partner')
 export class PartnerProxyController {
   constructor(private readonly gatewayService: GatewayService) {}
 

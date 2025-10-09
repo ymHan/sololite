@@ -24,13 +24,13 @@ export class FileMetadata {
   /**
    * 원본 파일명
    */
-  @Column({ type: 'varchar', length: 255 })
+  @Column({ name: 'original_name', type: 'varchar', length: 255 })
   originalName: string;
 
   /**
    * 저장된 파일명 (UUID 기반)
    */
-  @Column({ type: 'varchar', length: 255, unique: true })
+  @Column({ name: 'stored_name', type: 'varchar', length: 255, unique: true })
   storedName: string;
 
   /**
@@ -42,7 +42,7 @@ export class FileMetadata {
   /**
    * MIME 타입
    */
-  @Column({ type: 'varchar', length: 100 })
+  @Column({ name: 'mime_type', type: 'varchar', length: 100 })
   mimeType: string;
 
   /**
@@ -54,19 +54,19 @@ export class FileMetadata {
   /**
    * 파일 타입 (image, video, document, archive, etc.)
    */
-  @Column({ type: 'varchar', length: 50 })
+  @Column({ name: 'file_type', type: 'varchar', length: 50 })
   fileType: string;
 
   /**
    * 파일 저장 경로
    */
-  @Column({ type: 'varchar', length: 500 })
+  @Column({ name: 'file_path', type: 'varchar', length: 500 })
   filePath: string;
 
   /**
    * 파일 URL (접근 가능한 URL)
    */
-  @Column({ type: 'varchar', length: 500 })
+  @Column({ name: 'file_url', type: 'varchar', length: 500 })
   fileUrl: string;
 
   /**
@@ -78,7 +78,7 @@ export class FileMetadata {
   /**
    * 업로드한 사용자 ID
    */
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'uploaded_by', type: 'uuid', nullable: true })
   uploadedBy: string;
 
   /**
@@ -113,19 +113,19 @@ export class FileMetadata {
   /**
    * 만료일 (선택적)
    */
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ name: 'expires_at', type: 'timestamp', nullable: true })
   expiresAt: Date;
 
   /**
    * 다운로드 횟수
    */
-  @Column({ type: 'int', default: 0 })
+  @Column({ name: 'download_count', type: 'int', default: 0 })
   downloadCount: number;
 
   /**
    * 마지막 접근 시간
    */
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ name: 'last_accessed_at', type: 'timestamp', nullable: true })
   lastAccessedAt: Date;
 
   /**

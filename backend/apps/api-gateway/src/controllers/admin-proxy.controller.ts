@@ -10,7 +10,7 @@ import {
 } from '../types/admin.types';
 
 @ApiTags('admin')
-@Controller('api/admin')
+@Controller('api/v1/admin')
 export class AdminProxyController {
   constructor(private readonly gatewayService: GatewayService) {}
 
@@ -39,7 +39,7 @@ export class AdminProxyController {
   // Admin User Management
   @Post('users')
   @ApiOperation({ summary: 'Create Admin User' })
-  @ApiBody({ type: Object })
+  @ApiBody({ type: CreateAdminUserRequest })
   @ApiResponse({ status: 201, description: 'Admin user created successfully' })
   async createAdminUser(@Body() body: CreateAdminUserRequest) {
     return this.gatewayService.proxyRequest('admin', '/admin/users', 'POST', body);
@@ -85,7 +85,7 @@ export class AdminProxyController {
   @Put('users/:id')
   @ApiOperation({ summary: 'Update Admin User' })
   @ApiParam({ name: 'id', description: 'User ID' })
-  @ApiBody({ type: Object })
+  @ApiBody({ type: UpdateAdminUserRequest })
   @ApiResponse({ status: 200, description: 'Admin user updated successfully' })
   async updateAdminUser(@Param('id') id: string, @Body() body: UpdateAdminUserRequest) {
     return this.gatewayService.proxyRequest('admin', `/admin/users/${id}`, 'PUT', body);
@@ -102,7 +102,7 @@ export class AdminProxyController {
   // System Config Management
   @Post('configs')
   @ApiOperation({ summary: 'Create System Config' })
-  @ApiBody({ type: Object })
+  @ApiBody({ type: CreateSystemConfigRequest })
   @ApiResponse({ status: 201, description: 'System config created successfully' })
   async createSystemConfig(@Body() body: CreateSystemConfigRequest) {
     return this.gatewayService.proxyRequest('admin', '/admin/configs', 'POST', body);
@@ -145,7 +145,7 @@ export class AdminProxyController {
   @Put('configs/:configKey')
   @ApiOperation({ summary: 'Update System Config' })
   @ApiParam({ name: 'configKey', description: 'Config Key' })
-  @ApiBody({ type: Object })
+  @ApiBody({ type: UpdateSystemConfigRequest })
   @ApiResponse({ status: 200, description: 'System config updated successfully' })
   async updateSystemConfig(
     @Param('configKey') configKey: string,

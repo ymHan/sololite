@@ -1,0 +1,129 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "🚀 Start All Services (Dev)",
+      "type": "shell",
+      "command": "pnpm run start:dev",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "🛑 Stop All Services",
+      "type": "shell",
+      "command": "pnpm run stop:dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "📊 Service Status",
+      "type": "shell",
+      "command": "pnpm run status",
+      "problemMatcher": []
+    },
+    {
+      "label": "🔨 Build All",
+      "type": "shell",
+      "command": "pnpm run build:all",
+      "problemMatcher": ["$tsc"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "🧪 Run All Tests",
+      "type": "shell",
+      "command": "pnpm run test:all",
+      "problemMatcher": ["$tsc"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "✨ Lint & Fix",
+      "type": "shell",
+      "command": "pnpm run lint:fix",
+      "problemMatcher": ["$eslint-stylish"]
+    },
+    {
+      "label": "🔄 Compile Proto Files",
+      "type": "shell",
+      "command": "pnpm run proto:compile",
+      "problemMatcher": []
+    },
+    {
+      "label": "👁️ Watch Proto Files",
+      "type": "shell",
+      "command": "pnpm run proto:watch",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "🗄️ Run All Migrations",
+      "type": "shell",
+      "command": "pnpm run migration:run:all",
+      "problemMatcher": []
+    },
+    {
+      "label": "🎯 Start Gateway",
+      "type": "shell",
+      "command": "pnpm run start:gateway",
+      "problemMatcher": ["$tsc"],
+      "isBackground": true
+    },
+    {
+      "label": "🔐 Start Auth Service",
+      "type": "shell",
+      "command": "pnpm run start:auth",
+      "problemMatcher": ["$tsc"],
+      "isBackground": true
+    },
+    {
+      "label": "⚙️ Start Admin Service",
+      "type": "shell",
+      "command": "pnpm run start:admin",
+      "problemMatcher": ["$tsc"],
+      "isBackground": true
+    },
+    {
+      "label": "📹 Start Camera Service",
+      "type": "shell",
+      "command": "pnpm run start:camera",
+      "problemMatcher": ["$tsc"],
+      "isBackground": true
+    },
+    {
+      "label": "🔔 Start BullMQ Service",
+      "type": "shell",
+      "command": "pnpm run start:bullmq",
+      "problemMatcher": ["$tsc"],
+      "isBackground": true
+    },
+    {
+      "label": "🐳 Docker Compose Up",
+      "type": "shell",
+      "command": "docker-compose up -d",
+      "problemMatcher": []
+    },
+    {
+      "label": "🐳 Docker Compose Down",
+      "type": "shell",
+      "command": "docker-compose down",
+      "problemMatcher": []
+    },
+    {
+      "label": "🧹 Clean Cache & Build",
+      "type": "shell",
+      "command": "rm -rf dist .nx node_modules/.cache && pnpm run build:all",
+      "problemMatcher": []
+    }
+  ]
+}

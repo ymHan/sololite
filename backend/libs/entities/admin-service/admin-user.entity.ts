@@ -29,10 +29,10 @@ export class AdminUser extends BaseEntity {
   @Column({ type: 'varchar', length: 255 })
   password: string;
 
-  @Column({ type: 'varchar', length: 100 })
+  @Column({ name: 'first_name', type: 'varchar', length: 100 })
   firstName: string;
 
-  @Column({ type: 'varchar', length: 100 })
+  @Column({ name: 'last_name', type: 'varchar', length: 100 })
   lastName: string;
 
   @Column({ 
@@ -42,21 +42,21 @@ export class AdminUser extends BaseEntity {
   })
   role: string;
 
-  @Column({ type: 'boolean', default: true })
+  @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
-  @Column({ type: 'timestamptz', nullable: true })
+  @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
   lastLoginAt: Date;
 
-  @Column({ type: 'varchar', length: 45, nullable: true })
+  @Column({ name: 'last_login_ip', type: 'varchar', length: 45, nullable: true })
   lastLoginIp: string;
 
   @Column({ type: 'jsonb', nullable: true })
   permissions: any; // JSON 형태로 세부 권한 저장
 
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdBy: string;
 
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'updated_by', type: 'uuid', nullable: true })
   updatedBy: string;
 }

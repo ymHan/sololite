@@ -1,19 +1,7 @@
 import { IsString, IsOptional, IsEnum, IsInt, Min, Max, IsEmail, IsArray } from 'class-validator';
+import { PartnerType, PartnerStatus } from '@libs/entities/partner-service';
 
-export enum PartnerType {
-  ORGANIZATION = 'ORGANIZATION',
-  INDIVIDUAL = 'INDIVIDUAL',
-  ENTERPRISE = 'ENTERPRISE',
-  GOVERNMENT = 'GOVERNMENT',
-  NON_PROFIT = 'NON_PROFIT',
-}
-
-export enum PartnerStatus {
-  ACTIVE = 'ACTIVE',
-  INACTIVE = 'INACTIVE',
-  SUSPENDED = 'SUSPENDED',
-  PENDING = 'PENDING',
-}
+export { PartnerType, PartnerStatus };
 
 export class CreatePartnerDto {
   @IsString()

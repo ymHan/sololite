@@ -62,7 +62,7 @@ export class CorsConfig {
     // CORS_ORIGINS 환경변수에서 가져오기 (쉼표로 구분)
     const corsOrigins = configService.get('CORS_ORIGINS');
     if (corsOrigins) {
-      return corsOrigins.split(',').map(origin => origin.trim());
+      return corsOrigins.split(',').map((origin: string) => origin.trim());
     }
 
     // CORS_ORIGIN 환경변수에서 가져오기 (단일 값)

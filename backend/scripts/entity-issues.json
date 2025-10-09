@@ -1,0 +1,53 @@
+[
+  {
+    "file": "libs/entities/admin-service/audit-log.entity.ts",
+    "issues": [
+      {
+        "property": "resourceType",
+        "suggestedName": "resource_type",
+        "line": 31
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/admin-service/permission.entity.ts",
+    "issues": [
+      {
+        "property": "createdById",
+        "currentName": "created_by",
+        "suggestedName": "created_by_id",
+        "line": 29,
+        "type": "mismatch"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/admin-service/role.entity.ts",
+    "issues": [
+      {
+        "property": "createdById",
+        "currentName": "created_by",
+        "suggestedName": "created_by_id",
+        "line": 46,
+        "type": "mismatch"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/wza-monitor-service/audit-log.entity.ts",
+    "issues": [
+      {
+        "property": "entityType",
+        "currentName": "entity_id",
+        "suggestedName": "entity_type",
+        "line": 11,
+        "type": "mismatch"
+      },
+      {
+        "property": "entityId",
+        "suggestedName": "entity_id",
+        "line": 14
+      }
+    ]
+  }
+]

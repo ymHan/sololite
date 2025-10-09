@@ -146,6 +146,11 @@ export class StreamService {
         const aValue = a[sortBy as keyof Stream];
         const bValue = b[sortBy as keyof Stream];
 
+        // undefined 체크
+        if (aValue === undefined || bValue === undefined) {
+          return 0;
+        }
+
         if (sortOrder === 'asc') {
           return aValue > bValue ? 1 : -1;
         } else {

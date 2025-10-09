@@ -1,0 +1,572 @@
+[
+  {
+    "file": "libs/entities/admin-service/admin-user.entity.ts",
+    "changes": [
+      {
+        "property": "firstName",
+        "from": "firstName",
+        "to": "first_name"
+      },
+      {
+        "property": "lastName",
+        "from": "lastName",
+        "to": "last_name"
+      },
+      {
+        "property": "isActive",
+        "from": "isActive",
+        "to": "is_active"
+      },
+      {
+        "property": "lastLoginAt",
+        "from": "lastLoginAt",
+        "to": "last_login_at"
+      },
+      {
+        "property": "lastLoginIp",
+        "from": "lastLoginIp",
+        "to": "last_login_ip"
+      },
+      {
+        "property": "createdBy",
+        "from": "createdBy",
+        "to": "created_by"
+      },
+      {
+        "property": "updatedBy",
+        "from": "updatedBy",
+        "to": "updated_by"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/admin-service/admin.entity.ts",
+    "changes": [
+      {
+        "property": "displayName",
+        "from": "displayName",
+        "to": "display_name"
+      },
+      {
+        "property": "passwordHash",
+        "from": "passwordHash",
+        "to": "password_hash"
+      },
+      {
+        "property": "passwordAlgo",
+        "from": "passwordAlgo",
+        "to": "password_algo"
+      },
+      {
+        "property": "passwordUpdatedAt",
+        "from": "passwordUpdatedAt",
+        "to": "password_updated_at"
+      },
+      {
+        "property": "passwordExpiresAt",
+        "from": "passwordExpiresAt",
+        "to": "password_expires_at"
+      },
+      {
+        "property": "lastLoginAt",
+        "from": "lastLoginAt",
+        "to": "last_login_at"
+      },
+      {
+        "property": "lastLoginIp",
+        "from": "lastLoginIp",
+        "to": "last_login_ip"
+      },
+      {
+        "property": "mfaSecret",
+        "from": "mfaSecret",
+        "to": "mfa_secret"
+      },
+      {
+        "property": "mfaEnabled",
+        "from": "mfaEnabled",
+        "to": "mfa_enabled"
+      },
+      {
+        "property": "failedLoginAttempts",
+        "from": "failedLoginAttempts",
+        "to": "failed_login_attempts"
+      },
+      {
+        "property": "lockedUntil",
+        "from": "lockedUntil",
+        "to": "locked_until"
+      },
+      {
+        "property": "isSuperAdmin",
+        "from": "isSuperAdmin",
+        "to": "is_super_admin"
+      },
+      {
+        "property": "createdBy",
+        "from": "createdBy",
+        "to": "created_by"
+      },
+      {
+        "property": "approvedBy",
+        "from": "approvedBy",
+        "to": "approved_by"
+      },
+      {
+        "property": "approvedAt",
+        "from": "approvedAt",
+        "to": "approved_at"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/admin-service/audit-log.entity.ts",
+    "changes": [
+      {
+        "property": "userId",
+        "from": "userId",
+        "to": "user_id"
+      },
+      {
+        "property": "resourceType",
+        "from": "resourceType",
+        "to": "resource_type"
+      },
+      {
+        "property": "resourceId",
+        "from": "resourceId",
+        "to": "resource_id"
+      },
+      {
+        "property": "oldValues",
+        "from": "oldValues",
+        "to": "old_values"
+      },
+      {
+        "property": "newValues",
+        "from": "newValues",
+        "to": "new_values"
+      },
+      {
+        "property": "ipAddress",
+        "from": "ipAddress",
+        "to": "ip_address"
+      },
+      {
+        "property": "userAgent",
+        "from": "userAgent",
+        "to": "user_agent"
+      },
+      {
+        "property": "isSuccess",
+        "from": "isSuccess",
+        "to": "is_success"
+      },
+      {
+        "property": "errorMessage",
+        "from": "errorMessage",
+        "to": "error_message"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/admin-service/ip-access-control.entity.ts",
+    "changes": [
+      {
+        "property": "ipAddress",
+        "from": "ipAddress",
+        "to": "ip_address"
+      },
+      {
+        "property": "ipRange",
+        "from": "ipRange",
+        "to": "ip_range"
+      },
+      {
+        "property": "accessType",
+        "from": "accessType",
+        "to": "access_type"
+      },
+      {
+        "property": "expiresAt",
+        "from": "expiresAt",
+        "to": "expires_at"
+      },
+      {
+        "property": "isActive",
+        "from": "isActive",
+        "to": "is_active"
+      },
+      {
+        "property": "createdById",
+        "from": "createdById",
+        "to": "created_by_id"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/admin-service/security-policy.entity.ts",
+    "changes": [
+      {
+        "property": "policyType",
+        "from": "policyType",
+        "to": "policy_type"
+      },
+      {
+        "property": "isActive",
+        "from": "isActive",
+        "to": "is_active"
+      },
+      {
+        "property": "createdById",
+        "from": "createdById",
+        "to": "created_by_id"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/admin-service/system-config.entity.ts",
+    "changes": [
+      {
+        "property": "configKey",
+        "from": "configKey",
+        "to": "config_key"
+      },
+      {
+        "property": "configValue",
+        "from": "configValue",
+        "to": "config_value"
+      },
+      {
+        "property": "valueType",
+        "from": "valueType",
+        "to": "value_type"
+      },
+      {
+        "property": "isEncrypted",
+        "from": "isEncrypted",
+        "to": "is_encrypted"
+      },
+      {
+        "property": "isActive",
+        "from": "isActive",
+        "to": "is_active"
+      },
+      {
+        "property": "updatedBy",
+        "from": "updatedBy",
+        "to": "updated_by"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/auth-service/ip-access-control.entity.ts",
+    "changes": [
+      {
+        "property": "ipAddress",
+        "from": "ipAddress",
+        "to": "ip_address"
+      },
+      {
+        "property": "ipRange",
+        "from": "ipRange",
+        "to": "ip_range"
+      },
+      {
+        "property": "isActive",
+        "from": "isActive",
+        "to": "is_active"
+      },
+      {
+        "property": "createdBy",
+        "from": "createdBy",
+        "to": "created_by"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/auth-service/login-attempt.entity.ts",
+    "changes": [
+      {
+        "property": "userId",
+        "from": "userId",
+        "to": "user_id"
+      },
+      {
+        "property": "ipAddress",
+        "from": "ipAddress",
+        "to": "ip_address"
+      },
+      {
+        "property": "userAgent",
+        "from": "userAgent",
+        "to": "user_agent"
+      },
+      {
+        "property": "failureReason",
+        "from": "failureReason",
+        "to": "failure_reason"
+      },
+      {
+        "property": "mfaAttempted",
+        "from": "mfaAttempted",
+        "to": "mfa_attempted"
+      },
+      {
+        "property": "mfaSuccess",
+        "from": "mfaSuccess",
+        "to": "mfa_success"
+      },
+      {
+        "property": "countryCode",
+        "from": "countryCode",
+        "to": "country_code"
+      },
+      {
+        "property": "riskScore",
+        "from": "riskScore",
+        "to": "risk_score"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/auth-service/security-policy.entity.ts",
+    "changes": [
+      {
+        "property": "isActive",
+        "from": "isActive",
+        "to": "is_active"
+      },
+      {
+        "property": "createdBy",
+        "from": "createdBy",
+        "to": "created_by"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/auth-service/user-session.entity.ts",
+    "changes": [
+      {
+        "property": "userId",
+        "from": "userId",
+        "to": "user_id"
+      },
+      {
+        "property": "sessionTokenHash",
+        "from": "sessionTokenHash",
+        "to": "session_token_hash"
+      },
+      {
+        "property": "refreshTokenHash",
+        "from": "refreshTokenHash",
+        "to": "refresh_token_hash"
+      },
+      {
+        "property": "ipAddress",
+        "from": "ipAddress",
+        "to": "ip_address"
+      },
+      {
+        "property": "userAgent",
+        "from": "userAgent",
+        "to": "user_agent"
+      },
+      {
+        "property": "deviceFingerprint",
+        "from": "deviceFingerprint",
+        "to": "device_fingerprint"
+      },
+      {
+        "property": "countryCode",
+        "from": "countryCode",
+        "to": "country_code"
+      },
+      {
+        "property": "isMobile",
+        "from": "isMobile",
+        "to": "is_mobile"
+      },
+      {
+        "property": "expiresAt",
+        "from": "expiresAt",
+        "to": "expires_at"
+      },
+      {
+        "property": "lastAccessedAt",
+        "from": "lastAccessedAt",
+        "to": "last_accessed_at"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/file-upload-service/file-access-log.entity.ts",
+    "changes": [
+      {
+        "property": "fileId",
+        "from": "fileId",
+        "to": "file_id"
+      },
+      {
+        "property": "userId",
+        "from": "userId",
+        "to": "user_id"
+      },
+      {
+        "property": "userName",
+        "from": "userName",
+        "to": "user_name"
+      },
+      {
+        "property": "ipAddress",
+        "from": "ipAddress",
+        "to": "ip_address"
+      },
+      {
+        "property": "userAgent",
+        "from": "userAgent",
+        "to": "user_agent"
+      },
+      {
+        "property": "requestHeaders",
+        "from": "requestHeaders",
+        "to": "request_headers"
+      },
+      {
+        "property": "statusCode",
+        "from": "statusCode",
+        "to": "status_code"
+      },
+      {
+        "property": "responseTime",
+        "from": "responseTime",
+        "to": "response_time"
+      },
+      {
+        "property": "errorMessage",
+        "from": "errorMessage",
+        "to": "error_message"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/file-upload-service/file-metadata.entity.ts",
+    "changes": [
+      {
+        "property": "originalName",
+        "from": "originalName",
+        "to": "original_name"
+      },
+      {
+        "property": "storedName",
+        "from": "storedName",
+        "to": "stored_name"
+      },
+      {
+        "property": "mimeType",
+        "from": "mimeType",
+        "to": "mime_type"
+      },
+      {
+        "property": "fileType",
+        "from": "fileType",
+        "to": "file_type"
+      },
+      {
+        "property": "filePath",
+        "from": "filePath",
+        "to": "file_path"
+      },
+      {
+        "property": "fileUrl",
+        "from": "fileUrl",
+        "to": "file_url"
+      },
+      {
+        "property": "uploadedBy",
+        "from": "uploadedBy",
+        "to": "uploaded_by"
+      },
+      {
+        "property": "expiresAt",
+        "from": "expiresAt",
+        "to": "expires_at"
+      },
+      {
+        "property": "downloadCount",
+        "from": "downloadCount",
+        "to": "download_count"
+      },
+      {
+        "property": "lastAccessedAt",
+        "from": "lastAccessedAt",
+        "to": "last_accessed_at"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/saga-service/saga-state.entity.ts",
+    "changes": [
+      {
+        "property": "sagaId",
+        "from": "sagaId",
+        "to": "saga_id"
+      },
+      {
+        "property": "currentStep",
+        "from": "currentStep",
+        "to": "current_step"
+      },
+      {
+        "property": "executedSteps",
+        "from": "executedSteps",
+        "to": "executed_steps"
+      }
+    ]
+  },
+  {
+    "file": "libs/entities/wza-monitor-service/audit-log.entity.ts",
+    "changes": [
+      {
+        "property": "entityType",
+        "from": "entityType",
+        "to": "entity_type"
+      },
+      {
+        "property": "entityId",
+        "from": "entityId",
+        "to": "entity_id"
+      },
+      {
+        "property": "userId",
+        "from": "userId",
+        "to": "user_id"
+      },
+      {
+        "property": "userName",
+        "from": "userName",
+        "to": "user_name"
+      },
+      {
+        "property": "ipAddress",
+        "from": "ipAddress",
+        "to": "ip_address"
+      },
+      {
+        "property": "userAgent",
+        "from": "userAgent",
+        "to": "user_agent"
+      },
+      {
+        "property": "oldValues",
+        "from": "oldValues",
+        "to": "old_values"
+      },
+      {
+        "property": "newValues",
+        "from": "newValues",
+        "to": "new_values"
+      }
+    ]
+  }
+]

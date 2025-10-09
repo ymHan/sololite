@@ -4,6 +4,13 @@ const { join } = require('path');
 module.exports = {
   output: {
     path: join(__dirname, '../../dist/apps/api-camera'),
+    clean: true,
+  },
+  cache: {
+    type: 'filesystem',
+    buildDependencies: {
+      config: [__filename],
+    },
   },
   plugins: [
     new NxAppWebpackPlugin({
@@ -16,4 +23,5 @@ module.exports = {
       outputHashing: 'none',
     }),
   ],
+  ignoreWarnings: [/.*/, /Module not found/],
 };

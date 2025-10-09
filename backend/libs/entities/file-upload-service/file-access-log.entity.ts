@@ -26,7 +26,7 @@ export class FileAccessLog {
   /**
    * 파일 ID (외래키)
    */
-  @Column({ type: 'uuid' })
+  @Column({ name: 'file_id', type: 'uuid' })
   fileId: string;
 
   /**
@@ -39,13 +39,13 @@ export class FileAccessLog {
   /**
    * 접근한 사용자 ID
    */
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
   userId: string;
 
   /**
    * 접근한 사용자명
    */
-  @Column({ type: 'varchar', length: 100, nullable: true })
+  @Column({ name: 'user_name', type: 'varchar', length: 100, nullable: true })
   userName: string;
 
   /**
@@ -61,37 +61,37 @@ export class FileAccessLog {
   /**
    * IP 주소
    */
-  @Column({ type: 'varchar', length: 45 })
+  @Column({ name: 'ip_address', type: 'varchar', length: 45 })
   ipAddress: string;
 
   /**
    * User Agent
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'user_agent', type: 'text', nullable: true })
   userAgent: string;
 
   /**
    * 요청 헤더 (JSON)
    */
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ name: 'request_headers', type: 'jsonb', nullable: true })
   requestHeaders: Record<string, any>;
 
   /**
    * 응답 상태 코드
    */
-  @Column({ type: 'int', nullable: true })
+  @Column({ name: 'status_code', type: 'int', nullable: true })
   statusCode: number;
 
   /**
    * 응답 시간 (밀리초)
    */
-  @Column({ type: 'int', nullable: true })
+  @Column({ name: 'response_time', type: 'int', nullable: true })
   responseTime: number;
 
   /**
    * 에러 메시지 (실패 시)
    */
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'error_message', type: 'text', nullable: true })
   errorMessage: string;
 
   /**

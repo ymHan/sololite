@@ -10,7 +10,7 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
 @Index(['status'])
 @Index(['createdAt'])
 export class SagaStateEntity extends BaseEntity {
-    @Column({ type: 'varchar', length: 255, unique: true })
+    @Column({ name: 'saga_id', type: 'varchar', length: 255, unique: true })
   sagaId: string;
 
   @Column({
@@ -20,13 +20,13 @@ export class SagaStateEntity extends BaseEntity {
   })
   status: string;
 
-  @Column({ type: 'int', default: 0 })
+  @Column({ name: 'current_step', type: 'int', default: 0 })
   currentStep: number;
 
   @Column({ type: 'jsonb', nullable: true })
   data: any;
 
-  @Column({ type: 'text', array: true, default: [] })
+  @Column({ name: 'executed_steps', type: 'text', array: true, default: [] })
   executedSteps: string[];
 
   @Column({ type: 'text', nullable: true })

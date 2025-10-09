@@ -16,7 +16,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam, ApiQuery } from 
 import { GatewayService } from '../services/gateway.service';
 
 @ApiTags('camera')
-@Controller('camera')
+@Controller('api/v1/camera')
 export class CameraProxyController {
   constructor(private readonly gatewayService: GatewayService) {}
 

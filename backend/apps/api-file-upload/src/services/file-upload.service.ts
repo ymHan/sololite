@@ -88,10 +88,10 @@ export class FileUploadService {
         description: uploadData.description,
         tags: uploadData.tags || [],
         metadata: uploadData.metadata,
-        expiresAt: uploadData.expiresAt ? new Date(uploadData.expiresAt) : null,
-      });
+        expiresAt: uploadData.expiresAt ? new Date(uploadData.expiresAt) : undefined,
+      } as any);
 
-      const savedFile = await this.fileMetadataWriteRepository.save(fileMetadata);
+      const savedFile = await this.fileMetadataWriteRepository.save(fileMetadata) as any as FileMetadata;
 
       // 접근 로그 기록
       await this.logFileAccess({

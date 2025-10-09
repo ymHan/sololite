@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict 85c4jdQ4FfpWvd2w0NqyBAzULEa4IAxwq7M0GwZEbSjKNzBvXb2XS5zpW1nrLZs
+\restrict 4S16oyMkkEioZE6O8eBfIGieZDvRNm7n1fUZCeygzBPpFu9zTFVybbRUSCK7lcS
 
--- Dumped from database version 16.10 (Ubuntu 16.10-1.pgdg22.04+1)
--- Dumped by pg_dump version 16.10 (Ubuntu 16.10-0ubuntu0.24.04.1)
+-- Dumped from database version 16.10
+-- Dumped by pg_dump version 16.10
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -47,24 +47,10 @@ CREATE EXTENSION IF NOT EXISTS btree_gin WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION btree_gin; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION btree_gin IS 'support for indexing common datatypes in GIN';
-
-
---
 -- Name: citext; Type: EXTENSION; Schema: -; Owner: -
 --
 
 CREATE EXTENSION IF NOT EXISTS citext WITH SCHEMA public;
-
-
---
--- Name: EXTENSION citext; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION citext IS 'data type for case-insensitive character strings';
 
 
 --
@@ -75,24 +61,10 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 
 
 --
--- Name: EXTENSION pgcrypto; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';
-
-
---
 -- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
 --
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
-
-
---
--- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)';
 
 
 --
@@ -196,6 +168,19 @@ CREATE TYPE public.user_status AS ENUM (
     'locked',
     'suspended',
     'pending'
+);
+
+
+--
+-- Name: api_keys_owner_type_enum; Type: TYPE; Schema: security; Owner: -
+--
+
+CREATE TYPE security.api_keys_owner_type_enum AS ENUM (
+    'user',
+    'partner',
+    'system',
+    'service',
+    'admin'
 );
 
 
@@ -438,8 +423,6 @@ END;
 $$;
 
 
-SET default_tablespace = '';
-
 --
 -- Name: audit_logs; Type: TABLE; Schema: audit; Owner: -
 --
@@ -463,13 +446,6 @@ CREATE TABLE audit.audit_logs (
     deleted_at timestamp with time zone
 )
 PARTITION BY RANGE (created_at);
-
-
---
--- Name: TABLE audit_logs; Type: COMMENT; Schema: audit; Owner: -
---
-
-COMMENT ON TABLE audit.audit_logs IS '인증/인가 서비스 내 감사 로그(행위 추적)';
 
 
 --
@@ -517,13 +493,6 @@ CREATE TABLE auth.camera_credentials (
 
 
 --
--- Name: TABLE camera_credentials; Type: COMMENT; Schema: auth; Owner: -
---
-
-COMMENT ON TABLE auth.camera_credentials IS '카메라 장치 접근 자격증명(회전/만료 지원)';
-
-
---
 -- Name: cameras; Type: TABLE; Schema: auth; Owner: -
 --
 
@@ -547,13 +516,6 @@ CREATE TABLE auth.cameras (
 
 
 --
--- Name: TABLE cameras; Type: COMMENT; Schema: auth; Owner: -
---
-
-COMMENT ON TABLE auth.cameras IS '카메라 장치 인증 관리(파트너 소속/상태/모델)';
-
-
---
 -- Name: permissions; Type: TABLE; Schema: auth; Owner: -
 --
 
@@ -574,13 +536,6 @@ CREATE TABLE auth.permissions (
 
 
 --
--- Name: TABLE permissions; Type: COMMENT; Schema: auth; Owner: -
---
-
-COMMENT ON TABLE auth.permissions IS '권한(Permission) 정의 테이블';
-
-
---
 -- Name: role_permissions; Type: TABLE; Schema: auth; Owner: -
 --
 
@@ -590,13 +545,6 @@ CREATE TABLE auth.role_permissions (
     granted_by uuid,
     granted_at timestamp with time zone DEFAULT now() NOT NULL
 );
-
-
---
--- Name: TABLE role_permissions; Type: COMMENT; Schema: auth; Owner: -
---
-
-COMMENT ON TABLE auth.role_permissions IS '역할-권한 매핑(다대다 관계)';
 
 
 --
@@ -620,13 +568,6 @@ CREATE TABLE auth.roles (
 
 
 --
--- Name: TABLE roles; Type: COMMENT; Schema: auth; Owner: -
---
-
-COMMENT ON TABLE auth.roles IS '역할(Role) 정의 테이블';
-
-
---
 -- Name: user_roles; Type: TABLE; Schema: auth; Owner: -
 --
 
@@ -637,13 +578,6 @@ CREATE TABLE auth.user_roles (
     granted_at timestamp with time zone DEFAULT now() NOT NULL,
     expires_at timestamp with time zone
 );
-
-
---
--- Name: TABLE user_roles; Type: COMMENT; Schema: auth; Owner: -
---
-
-COMMENT ON TABLE auth.user_roles IS '사용자-역할 매핑(다대다 관계)';
 
 
 --
@@ -669,13 +603,6 @@ CREATE TABLE auth.user_sessions (
     CONSTRAINT chk_user_sessions_expires_after_created CHECK ((expires_at > created_at)),
     CONSTRAINT chk_user_sessions_last_accessed_after_created CHECK ((last_accessed_at >= created_at))
 );
-
-
---
--- Name: TABLE user_sessions; Type: COMMENT; Schema: auth; Owner: -
---
-
-COMMENT ON TABLE auth.user_sessions IS '사용자 세션 관리';
 
 
 --
@@ -712,13 +639,6 @@ CREATE TABLE auth.users (
 
 
 --
--- Name: TABLE users; Type: COMMENT; Schema: auth; Owner: -
---
-
-COMMENT ON TABLE auth.users IS '사용자 계정(파트너 사용자/시스템 계정 포함)';
-
-
---
 -- Name: active_cameras; Type: VIEW; Schema: public; Owner: -
 --
 
@@ -739,13 +659,6 @@ CREATE VIEW public.active_cameras AS
    FROM (auth.cameras c
      LEFT JOIN auth.camera_credentials cc ON (((c.id = cc.camera_id) AND (cc.deleted_at IS NULL) AND (cc.status = 'active'::public.credential_status) AND ((cc.active_until IS NULL) OR (cc.active_until > now())))))
   WHERE ((c.deleted_at IS NULL) AND (c.status = 'active'::public.device_status));
-
-
---
--- Name: VIEW active_cameras; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON VIEW public.active_cameras IS '활성 카메라 및 자격증명 조회 뷰';
 
 
 --
@@ -775,128 +688,27 @@ CREATE VIEW public.user_permissions AS
 
 
 --
--- Name: VIEW user_permissions; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON VIEW public.user_permissions IS '사용자 권한 조회 뷰 (활성 사용자의 모든 권한)';
-
-
---
 -- Name: api_keys; Type: TABLE; Schema: security; Owner: -
 --
 
 CREATE TABLE security.api_keys (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    owner_type public.owner_type NOT NULL,
     owner_id uuid,
     key_id text NOT NULL,
     key_secret_hash text NOT NULL,
     name text,
-    scopes text[],
+    scopes text[] DEFAULT '{}'::text[] NOT NULL,
     is_active boolean DEFAULT true NOT NULL,
     expires_at timestamp with time zone,
     last_used_at timestamp with time zone,
     last_used_ip inet,
     usage_count bigint DEFAULT 0 NOT NULL,
     rate_limit_per_hour integer,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    deleted_at timestamp with time zone,
-    CONSTRAINT chk_api_keys_key_id_format CHECK ((key_id ~ '^[A-Za-z0-9_-]+$'::text)),
-    CONSTRAINT chk_api_keys_rate_limit_positive CHECK (((rate_limit_per_hour IS NULL) OR (rate_limit_per_hour > 0))),
-    CONSTRAINT chk_api_keys_usage_count_non_negative CHECK ((usage_count >= 0))
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    updated_at timestamp without time zone DEFAULT now() NOT NULL,
+    deleted_at timestamp without time zone,
+    owner_type security.api_keys_owner_type_enum DEFAULT 'user'::security.api_keys_owner_type_enum NOT NULL
 );
-
-
---
--- Name: TABLE api_keys; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON TABLE security.api_keys IS 'API Key 관리(내부/서버 간 인증)';
-
-
---
--- Name: COLUMN api_keys.owner_type; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.owner_type IS '소유자 타입 (user, partner, system, service)';
-
-
---
--- Name: COLUMN api_keys.owner_id; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.owner_id IS '소유자 ID (UUID, nullable)';
-
-
---
--- Name: COLUMN api_keys.key_id; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.key_id IS '공개 키 ID (sk_live_xxxxxxxxxxxx 형식)';
-
-
---
--- Name: COLUMN api_keys.key_secret_hash; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.key_secret_hash IS '비밀 키 해시 (SHA-256)';
-
-
---
--- Name: COLUMN api_keys.name; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.name IS 'API 키 이름/설명';
-
-
---
--- Name: COLUMN api_keys.scopes; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.scopes IS '허용된 스코프 목록 (*는 모든 권한)';
-
-
---
--- Name: COLUMN api_keys.is_active; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.is_active IS '활성 여부';
-
-
---
--- Name: COLUMN api_keys.expires_at; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.expires_at IS '만료 시각 (NULL이면 만료 없음)';
-
-
---
--- Name: COLUMN api_keys.last_used_at; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.last_used_at IS '마지막 사용 시각';
-
-
---
--- Name: COLUMN api_keys.last_used_ip; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.last_used_ip IS '마지막 사용 IP 주소';
-
-
---
--- Name: COLUMN api_keys.usage_count; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.usage_count IS '총 사용 횟수';
-
-
---
--- Name: COLUMN api_keys.rate_limit_per_hour; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON COLUMN security.api_keys.rate_limit_per_hour IS '시간당 요청 제한 (NULL이면 제한 없음)';
 
 
 --
@@ -918,13 +730,6 @@ CREATE TABLE security.ip_access_control (
     CONSTRAINT chk_ip_access_control_ip_or_range CHECK (((ip_address IS NOT NULL) OR (ip_range IS NOT NULL))),
     CONSTRAINT chk_ip_access_control_type_valid CHECK ((type = ANY (ARRAY['whitelist'::text, 'blacklist'::text])))
 );
-
-
---
--- Name: TABLE ip_access_control; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON TABLE security.ip_access_control IS 'IP 접근 제어 규칙 (화이트리스트/블랙리스트)';
 
 
 --
@@ -951,13 +756,6 @@ CREATE TABLE security.login_attempts (
 
 
 --
--- Name: TABLE login_attempts; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON TABLE security.login_attempts IS '로그인 시도 기록 (보안 분석용)';
-
-
---
 -- Name: revoked_tokens; Type: TABLE; Schema: security; Owner: -
 --
 
@@ -973,13 +771,6 @@ CREATE TABLE security.revoked_tokens (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     deleted_at timestamp with time zone
 );
-
-
---
--- Name: TABLE revoked_tokens; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON TABLE security.revoked_tokens IS '리보크된 JWT 토큰 목록(JTI 기준)';
 
 
 --
@@ -999,13 +790,6 @@ CREATE TABLE security.security_policies (
     CONSTRAINT chk_security_policies_name_format CHECK ((name ~ '^[A-Za-z0-9_-]+$'::text)),
     CONSTRAINT chk_security_policies_type_valid CHECK ((type = ANY (ARRAY['password'::text, 'login'::text, 'api'::text, 'mfa'::text, 'session'::text])))
 );
-
-
---
--- Name: TABLE security_policies; Type: COMMENT; Schema: security; Owner: -
---
-
-COMMENT ON TABLE security.security_policies IS '보안 정책 설정 (비밀번호, 로그인, API 정책 등)';
 
 
 --
@@ -1387,94 +1171,38 @@ CREATE INDEX idx_user_sessions_expires ON auth.user_sessions USING btree (expire
 
 
 --
--- Name: idx_api_keys_deleted; Type: INDEX; Schema: security; Owner: -
+-- Name: IDX_03e4b0e2093c9544e9094a612c; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX idx_api_keys_deleted ON security.api_keys USING btree (deleted_at) WHERE (deleted_at IS NOT NULL);
-
-
---
--- Name: idx_api_keys_expires; Type: INDEX; Schema: security; Owner: -
---
-
-CREATE INDEX idx_api_keys_expires ON security.api_keys USING btree (expires_at) WHERE ((expires_at IS NOT NULL) AND (deleted_at IS NULL));
+CREATE INDEX "IDX_03e4b0e2093c9544e9094a612c" ON security.api_keys USING btree (last_used_at);
 
 
 --
--- Name: idx_api_keys_is_active; Type: INDEX; Schema: security; Owner: -
+-- Name: IDX_138cc6196c7bfa61d31412aea7; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX idx_api_keys_is_active ON security.api_keys USING btree (is_active) WHERE (deleted_at IS NULL);
-
-
---
--- Name: idx_api_keys_key_id; Type: INDEX; Schema: security; Owner: -
---
-
-CREATE INDEX idx_api_keys_key_id ON security.api_keys USING btree (key_id);
+CREATE INDEX "IDX_138cc6196c7bfa61d31412aea7" ON security.api_keys USING btree (is_active);
 
 
 --
--- Name: idx_api_keys_last_used; Type: INDEX; Schema: security; Owner: -
+-- Name: IDX_667b5e17c73d70d1649d9265b2; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX idx_api_keys_last_used ON security.api_keys USING btree (last_used_at DESC) WHERE (deleted_at IS NULL);
-
-
---
--- Name: idx_api_keys_last_used_at; Type: INDEX; Schema: security; Owner: -
---
-
-CREATE INDEX idx_api_keys_last_used_at ON security.api_keys USING btree (last_used_at);
+CREATE INDEX "IDX_667b5e17c73d70d1649d9265b2" ON security.api_keys USING btree (expires_at);
 
 
 --
--- Name: idx_api_keys_owner; Type: INDEX; Schema: security; Owner: -
+-- Name: IDX_8250c7755dd77a0e5dabb35eaf; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX idx_api_keys_owner ON security.api_keys USING btree (owner_type, owner_id) WHERE (deleted_at IS NULL);
-
-
---
--- Name: idx_api_keys_scopes; Type: INDEX; Schema: security; Owner: -
---
-
-CREATE INDEX idx_api_keys_scopes ON security.api_keys USING gin (scopes) WHERE ((scopes IS NOT NULL) AND (deleted_at IS NULL));
+CREATE INDEX "IDX_8250c7755dd77a0e5dabb35eaf" ON security.api_keys USING btree (scopes);
 
 
 --
--- Name: idx_auth_api_keys_expires; Type: INDEX; Schema: security; Owner: -
+-- Name: IDX_e431328986dff111de4b53c4f5; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX idx_auth_api_keys_expires ON security.api_keys USING btree (expires_at) WHERE ((expires_at IS NOT NULL) AND (deleted_at IS NULL));
-
-
---
--- Name: idx_auth_api_keys_is_active; Type: INDEX; Schema: security; Owner: -
---
-
-CREATE INDEX idx_auth_api_keys_is_active ON security.api_keys USING btree (is_active) WHERE (deleted_at IS NULL);
-
-
---
--- Name: idx_auth_api_keys_last_used; Type: INDEX; Schema: security; Owner: -
---
-
-CREATE INDEX idx_auth_api_keys_last_used ON security.api_keys USING btree (last_used_at DESC) WHERE (deleted_at IS NULL);
-
-
---
--- Name: idx_auth_api_keys_owner; Type: INDEX; Schema: security; Owner: -
---
-
-CREATE INDEX idx_auth_api_keys_owner ON security.api_keys USING btree (owner_type, owner_id) WHERE (deleted_at IS NULL);
-
-
---
--- Name: idx_auth_api_keys_scopes; Type: INDEX; Schema: security; Owner: -
---
-
-CREATE INDEX idx_auth_api_keys_scopes ON security.api_keys USING gin (scopes) WHERE (scopes IS NOT NULL);
+CREATE INDEX "IDX_e431328986dff111de4b53c4f5" ON security.api_keys USING btree (owner_type, owner_id);
 
 
 --
@@ -1740,5 +1468,5 @@ ALTER TABLE ONLY security.login_attempts
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 85c4jdQ4FfpWvd2w0NqyBAzULEa4IAxwq7M0GwZEbSjKNzBvXb2XS5zpW1nrLZs
+\unrestrict 4S16oyMkkEioZE6O8eBfIGieZDvRNm7n1fUZCeygzBPpFu9zTFVybbRUSCK7lcS
 
