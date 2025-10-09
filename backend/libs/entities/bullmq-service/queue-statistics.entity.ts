@@ -5,7 +5,7 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 
-@Entity('queue_statistics', { schema: 'queue' })
+@Entity('queue_statistics', { schema: 'bullmq_service' })
 @Index(['queueName', 'date'], { unique: true })
 export class QueueStatistics extends BaseEntity {
     @Column({ name: 'queue_name', type: 'varchar', length: 100 })

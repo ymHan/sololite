@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
 import { GrpcServerService } from '@libs/grpc';
 import { AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
+import { CorsConfig } from '@libs/common/security/cors.config';
 import { AppModule } from './app/app.module';
 
 async function bootstrap() {
@@ -28,12 +29,8 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalFilters(new AllExceptionsFilter());
 
-  // CORS 설정
-  app.enableCors({
-    origin: configService.get('CORS_ORIGIN', '*'),
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key'],
-  });
+  // 보안 강화된 CORS 설정 (환경변수 기반)
+  app.enableCors(CorsConfig.createStandardConfig(configService));
 
   // Swagger는 Gateway에서 통합 관리
 

@@ -4,6 +4,7 @@ import { BullMQModule } from './modules/bullmq.module';
 import { GrpcServerService } from '@libs/grpc';
 import { Logger } from '@nestjs/common';
 import { AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
+import { CorsConfig } from '@libs/common/security/cors.config';
 
 /**
  * BullMQ 서비스 애플리케이션 부트스트랩 함수
@@ -22,11 +23,8 @@ async function bootstrap() {
     const app = await NestFactory.create(BullMQModule);
     const configService = app.get(ConfigService);
 
-    // CORS 설정 (모든 오리진 허용, 인증 자격 증명 허용)
-    app.enableCors({
-      origin: true,
-      credentials: true,
-    });
+    // 보안 강화된 CORS 설정 (환경변수 기반)
+    app.enableCors(CorsConfig.createStandardConfig(configService));
 
     // gRPC 서버 설정
     const grpcServerService = app.get(GrpcServerService);

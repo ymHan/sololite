@@ -128,7 +128,7 @@ export class UserService {
       await this.readWriteSplit.runWriteTransaction(async (manager) => {
         await manager.update(UserEntity, id, {
           failedLoginAttempts: 0,
-          lockedUntil: null,
+          lockedUntil: undefined,
           updatedAt: new Date(),
         });
       });

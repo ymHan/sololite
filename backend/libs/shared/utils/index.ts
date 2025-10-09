@@ -31,6 +31,9 @@ export const comparePassword = async (password: string, hash: string): Promise<b
   return bcrypt.compare(password, hash);
 };
 
+// API Key 보안 유틸리티 export
+export { ApiKeyUtils } from './api-key.utils';
+
 export const calculatePagination = (page: number, limit: number, total: number) => {
   const totalPages = Math.ceil(total / limit);
   const skip = (page - 1) * limit;

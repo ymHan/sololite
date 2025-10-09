@@ -17,7 +17,7 @@ export enum ReservationStatus {
   CANCELLED = 'cancelled',
 }
 
-@Entity('recording_reservations', { schema: 'recording' })
+@Entity('recording_reservations', { schema: 'bullmq_service' })
 export class RecordingReservation extends BaseEntity {
     @Column({ name: 'partner_id', type: 'uuid' })
   partnerId: string;

@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException, ForbiddenException } from '@nestjs/c
 import { ApiKey, OwnerType } from '@libs/entities/auth-service/api-key.entity';
 import { Partner } from '@libs/entities/partner-service/partner.entity';
 import { ReadWriteSplitService } from '@libs/saga';
+import { ApiKeyUtils } from '@libs/shared/utils/api-key.utils';
 import * as crypto from 'crypto';
 
 export interface ApiKeyValidationResult {
@@ -73,7 +74,7 @@ export class ApiKeyService {
       }
 
       // 비밀 키 검증
-      if (!this.verifyKeySecret(keySecret, apiKey.keySecretHash)) {
+      if (!(await this.verifyKeySecret(keySecret, apiKey.keySecretHash))) {
         return {
           isValid: false,
           ownerType: OwnerType.USER,
@@ -102,7 +103,7 @@ export class ApiKeyService {
             isValid: false,
             apiKey,
             ownerType: apiKey.ownerType,
-            ownerId: apiKey.ownerId,
+            ownerId: apiKey.ownerId ?? undefined,
             scopes: apiKey.scopes,
             error: 'Insufficient permissions',
           };
@@ -115,11 +116,12 @@ export class ApiKeyService {
       // 파트너 정보 조회 (파트너 타입인 경우)
       let partner: Partner | undefined;
       if (apiKey.ownerType === OwnerType.PARTNER && apiKey.ownerId) {
-        partner = await this.readWriteSplit.runReadQuery(async (manager) => {
+        const foundPartner = await this.readWriteSplit.runReadQuery(async (manager) => {
           return await manager.findOne(Partner, {
-            where: { id: apiKey.ownerId },
+            where: { id: apiKey.ownerId ?? '' },
           });
         });
+        partner = foundPartner ?? undefined;
       }
 
       return {
@@ -127,7 +129,7 @@ export class ApiKeyService {
         apiKey,
         partner,
         ownerType: apiKey.ownerType,
-        ownerId: apiKey.ownerId,
+        ownerId: apiKey.ownerId ?? undefined,
         scopes: apiKey.scopes,
       };
     } catch (error) {
@@ -192,7 +194,7 @@ export class ApiKeyService {
   ): Promise<{ apiKey: ApiKey; keyValue: string }> {
     const keyId = this.generateKeyId();
     const keySecret = this.generateKeySecret();
-    const keySecretHash = this.hashKeySecret(keySecret);
+    const keySecretHash = await this.hashKeySecret(keySecret);
 
     const apiKey = await this.readWriteSplit.runWriteTransaction(async (manager) => {
       const newApiKey = manager.create(ApiKey, {
@@ -254,7 +256,7 @@ export class ApiKeyService {
    */
   private extractKeyId(apiKey: string): string | null {
     const parts = apiKey.split('.');
-    return parts.length === 2 ? parts[0] : null;
+    return parts.length === 2 ? parts[0] ?? null : null;
   }
 
   /**
@@ -264,7 +266,7 @@ export class ApiKeyService {
    */
   private extractKeySecret(apiKey: string): string | null {
     const parts = apiKey.split('.');
-    return parts.length === 2 ? parts[1] : null;
+    return parts.length === 2 ? parts[1] ?? null : null;
   }
 
   /**
@@ -282,7 +284,7 @@ export class ApiKeyService {
    * @returns 생성된 keySecret
    */
   private generateKeySecret(): string {
-    return crypto.randomBytes(36).toString('base64url');
+    return ApiKeyUtils.generateKeySecret();
   }
 
   /**
@@ -290,8 +292,8 @@ export class ApiKeyService {
    * @param keySecret - 원본 keySecret
    * @returns 해시된 keySecret
    */
-  private hashKeySecret(keySecret: string): string {
-    return crypto.createHash('sha256').update(keySecret).digest('hex');
+  private async hashKeySecret(keySecret: string): Promise<string> {
+    return ApiKeyUtils.hashKeySecret(keySecret);
   }
 
   /**
@@ -300,9 +302,8 @@ export class ApiKeyService {
    * @param hash - 저장된 해시
    * @returns 일치하는지 여부
    */
-  private verifyKeySecret(keySecret: string, hash: string): boolean {
-    const computedHash = this.hashKeySecret(keySecret);
-    return computedHash === hash;
+  private async verifyKeySecret(keySecret: string, hash: string): Promise<boolean> {
+    return ApiKeyUtils.verifyKeySecret(keySecret, hash);
   }
 
   /**

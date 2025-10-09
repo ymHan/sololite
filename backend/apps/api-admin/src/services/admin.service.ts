@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import {
   AdminUserEntity,
   SystemConfigEntity,
@@ -90,7 +90,7 @@ export class AdminService {
     this.logger.log(`Getting admin user with ID: ${id}`);
 
     const user = await this.userReadRepository.findOne({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: IsNull() },
     });
 
     if (!user) {

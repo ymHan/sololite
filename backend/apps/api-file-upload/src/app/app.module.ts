@@ -6,6 +6,7 @@ import { redisConfig, jwtConfig, envValidation } from '@libs/config';
 import { LoggerModule } from '@libs/shared';
 import { GrpcModule, GrpcServerModule } from '@libs/grpc';
 import { FileUploadDatabaseModule } from '@libs/database';
+import { SecurityModule } from '@libs/common/security';
 
 // 로컬 모듈들
 import { FileUploadModule } from '../modules/file-upload.module';
@@ -22,6 +23,7 @@ import { FileUploadModule } from '../modules/file-upload.module';
     GrpcModule,
     GrpcServerModule,
     FileUploadDatabaseModule,
+    SecurityModule, // Rate Limiting 및 보안 기능
     FileUploadModule,
   ],
 })

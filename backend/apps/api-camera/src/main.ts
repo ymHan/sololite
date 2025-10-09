@@ -3,16 +3,15 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GrpcServerService } from '@libs/grpc/server';
 import { AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
+import { CorsConfig } from '@libs/common/security/cors.config';
 import { CameraModule } from './modules/camera.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(CameraModule);
+  const configService = app.get(ConfigService);
 
-  // CORS 설정
-  app.enableCors({
-    origin: true,
-    credentials: true,
-  });
+  // 보안 강화된 CORS 설정 (환경변수 기반)
+  app.enableCors(CorsConfig.createStandardConfig(configService));
 
   // gRPC 서버 설정
   const grpcServerService = app.get(GrpcServerService);
@@ -33,7 +32,6 @@ async function bootstrap() {
   app.useGlobalFilters(new AllExceptionsFilter());
 
   // HTTP 서버 시작
-  const configService = app.get(ConfigService);
   const httpPort = configService.get('CAMERA_HTTP_PORT', 3006);
 
   await app.listen(httpPort);

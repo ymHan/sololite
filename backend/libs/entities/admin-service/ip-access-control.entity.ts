@@ -26,7 +26,7 @@ export enum AccessType {
  * @Entity ip_access_control
  * @extends BaseEntity
  */
-@Entity('ip_access_control', { schema: 'security' })
+@Entity('ip_access_control', { schema: 'admin' })
 export class IpAccessControl extends BaseEntity {
     /** IP 주소 */
     @Column({ type: 'inet' })

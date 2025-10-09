@@ -27,7 +27,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       /** 만료된 토큰 무시 여부 (false: 만료된 토큰 거부) */
       ignoreExpiration: false,
       /** JWT 서명 검증에 사용할 비밀키 */
-      secretOrKey: configService.get('jwt.secret'),
+      secretOrKey: configService.get('jwt.secret') || ''
     });
   }
 

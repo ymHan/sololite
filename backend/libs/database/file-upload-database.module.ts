@@ -41,7 +41,7 @@ import {
         return {
           type: 'postgres',
           ...config,
-          database: process.env['FILE_UPLOAD_DB_NAME'] || 'file_upload_service',
+          database: process.env['FILE_UPLOAD_DB_NAME'] || 'sololite', // sololite 데이터베이스의 스키마 사용
           entities: [
             FileMetadata,
             FileAccessLog,
@@ -64,7 +64,7 @@ import {
         return {
           type: 'postgres',
           ...config,
-          database: process.env['FILE_UPLOAD_DB_NAME'] || 'file_upload_service',
+          database: process.env['FILE_UPLOAD_DB_NAME'] || 'sololite', // sololite 데이터베이스의 스키마 사용
           entities: [
             FileMetadata,
             FileAccessLog,

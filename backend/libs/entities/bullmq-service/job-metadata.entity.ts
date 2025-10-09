@@ -14,7 +14,7 @@ export enum JobType {
   NOTIFICATION = 'notification',
 }
 
-@Entity('job_metadata', { schema: 'queue' })
+@Entity('job_metadata', { schema: 'bullmq_service' })
 export class JobMetadata extends BaseEntity {
     @Column({ name: 'job_id', type: 'varchar', length: 100, unique: true })
   jobId: string;

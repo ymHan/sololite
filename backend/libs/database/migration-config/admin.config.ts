@@ -1,18 +1,16 @@
 import { DataSource } from 'typeorm';
 import { join } from 'path';
-import {
-  AdminUserEntity,
-  AdminEntity,
-  AdminSessionEntity,
-  RoleEntity,
-  PermissionEntity,
-  AdminLoginAttemptEntity,
-  AdminApiKeyEntity,
-  IpAccessControlEntity,
-  SecurityPolicyEntity,
-  SystemConfigEntity,
-  AdminAuditLogEntity,
-} from '../../entities/admin-service/index';
+import { AdminUser as AdminUserEntity } from '../../entities/admin-service/admin-user.entity';
+import { Admin as AdminEntity } from '../../entities/admin-service/admin.entity';
+import { AdminSession as AdminSessionEntity } from '../../entities/admin-service/admin-session.entity';
+import { Role as RoleEntity } from '../../entities/admin-service/role.entity';
+import { Permission as PermissionEntity } from '../../entities/admin-service/permission.entity';
+import { AdminLoginAttempt as AdminLoginAttemptEntity } from '../../entities/admin-service/admin-login-attempt.entity';
+import { AdminApiKey as AdminApiKeyEntity } from '../../entities/admin-service/admin-api-key.entity';
+import { IpAccessControl as IpAccessControlEntity } from '../../entities/admin-service/ip-access-control.entity';
+import { SecurityPolicy as SecurityPolicyEntity } from '../../entities/admin-service/security-policy.entity';
+import { SystemConfig as SystemConfigEntity } from '../../entities/admin-service/system-config.entity';
+import { AdminAuditLog as AdminAuditLogEntity } from '../../entities/admin-service/audit-log.entity';
 
 export default new DataSource({
   type: 'postgres',

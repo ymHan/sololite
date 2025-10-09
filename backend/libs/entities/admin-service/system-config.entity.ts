@@ -13,7 +13,7 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
  * - 키-값 형태의 설정 저장
  * - 버전 관리 및 롤백 지원
  */
-@Entity('system_configs', { schema: 'system' })
+@Entity('system_configs', { schema: 'admin' })
 @Index(['configKey'], { unique: true })
 @Index(['category'])
 export class SystemConfig extends BaseEntity {

@@ -3,6 +3,7 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GrpcServerService } from '@libs/grpc/server';
 import { AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
+import { CorsConfig } from '@libs/common/security/cors.config';
 import { WzaMonitorModule } from './modules/wza-monitor.module';
 
 async function bootstrap() {
@@ -23,11 +24,8 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalFilters(new AllExceptionsFilter());
 
-  // CORS configuration
-  app.enableCors({
-    origin: configService.get('CORS_ORIGIN', 'http://localhost:3000'),
-    credentials: configService.get('CORS_CREDENTIALS', true),
-  });
+  // 보안 강화된 CORS 설정 (환경변수 기반)
+  app.enableCors(CorsConfig.createStandardConfig(configService));
 
   // Connect gRPC microservice
   const grpcOptions = grpcServerService.createWzaMonitorServerOptions();

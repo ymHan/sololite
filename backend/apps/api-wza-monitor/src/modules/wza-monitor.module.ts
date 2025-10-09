@@ -5,6 +5,7 @@ import { GrpcModule } from '@libs/grpc';
 import { GrpcServerModule } from '@libs/grpc/server';
 import { ConfigModule } from '@nestjs/config';
 import { envValidation } from '@libs/config';
+import { SecurityModule } from '@libs/common/security';
 import { WzaMonitorController } from '../controllers/wza-monitor.controller';
 import { WzaMonitorService } from '../services/wza-monitor.service';
 import {
@@ -35,6 +36,7 @@ import {
     ),
     GrpcModule,
     GrpcServerModule,
+    SecurityModule, // Rate Limiting 및 보안 기능
   ],
   controllers: [WzaMonitorController],
   providers: [WzaMonitorService],

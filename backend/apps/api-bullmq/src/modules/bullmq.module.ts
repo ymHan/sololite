@@ -17,6 +17,7 @@ import {
 } from '@libs/entities/bullmq-service';
 import { BullMQDatabaseModule } from '@libs/database';
 import { GrpcModule, GrpcServerModule } from '@libs/grpc';
+import { SecurityModule } from '@libs/common/security';
 
 /**
  * BullMQ 메인 모듈
@@ -43,6 +44,9 @@ import { GrpcModule, GrpcServerModule } from '@libs/grpc';
     // gRPC 통신 모듈들
     GrpcModule,
     GrpcServerModule,
+    
+    // 보안 모듈 (Rate Limiting)
+    SecurityModule,
     
     // TypeORM 엔티티 설정 (Write DB - 쓰기 전용)
     TypeOrmModule.forFeature(

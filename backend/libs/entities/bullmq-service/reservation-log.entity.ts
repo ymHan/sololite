@@ -7,7 +7,7 @@ import {
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 import { ReservationStatus } from './recording-reservation.entity';
 
-@Entity('reservation_logs', { schema: 'recording' })
+@Entity('reservation_logs', { schema: 'bullmq_service' })
 export class ReservationLog extends BaseEntity {
       @Column({ name: 'reservation_id', type: 'uuid' })
   reservationId: string;

@@ -23,7 +23,7 @@ import {
         return {
           type: 'postgres',
           ...config,
-          database: process.env['WZA_DB_NAME'] || 'wza_service',
+          database: process.env['WZA_DB_NAME'] || 'sololite', // sololite 데이터베이스의 스키마 사용
           entities: [
             WowzaServer,
             Stream,
@@ -51,7 +51,7 @@ import {
         return {
           type: 'postgres',
           ...config,
-          database: process.env['WZA_DB_NAME'] || 'wza_service',
+          database: process.env['WZA_DB_NAME'] || 'sololite', // sololite 데이터베이스의 스키마 사용
           entities: [
             WowzaServer,
             Stream,

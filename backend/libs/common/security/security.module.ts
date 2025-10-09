@@ -4,6 +4,9 @@ import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CustomThrottlerGuard } from './throttler.guard';
 
+// CORS 설정을 위한 export
+export { CorsConfig } from './cors.config';
+
 @Module({
   imports: [
     ThrottlerModule.forRootAsync({

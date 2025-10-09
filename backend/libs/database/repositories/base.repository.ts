@@ -25,12 +25,12 @@ export abstract class BaseRepository<T extends BaseEntity> {
 
   async delete(id: string): Promise<boolean> {
     const result = await this.repository.delete(id);
-    return result.affected > 0;
+    return (result.affected ?? 0) > 0;
   }
 
   async softDelete(id: string): Promise<boolean> {
     const result = await this.repository.softDelete(id);
-    return result.affected > 0;
+    return (result.affected ?? 0) > 0;
   }
 
   async count(options?: FindManyOptions<T>): Promise<number> {

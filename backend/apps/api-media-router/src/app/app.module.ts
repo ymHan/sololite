@@ -4,6 +4,7 @@ import { envValidation } from '@libs/config';
 import { ApiKeyModule } from '@libs/shared';
 import { SagaModule, SagaOrchestrator } from '@libs/saga';
 import { GrpcServerModule } from '@libs/grpc';
+import { SecurityModule } from '@libs/common/security';
 
 // 로컬 모듈들
 import { MediaRouterController } from '../controllers/media-router.controller';
@@ -24,6 +25,7 @@ import { MediaRouterSagaService } from '../services/media-router-saga.service';
     ApiKeyModule, // API 키 인증 모듈
     SagaModule, // Saga 패턴 모듈
     GrpcServerModule, // gRPC 서버 모듈
+    SecurityModule, // Rate Limiting 및 보안 기능
   ],
   controllers: [
     MediaRouterController,

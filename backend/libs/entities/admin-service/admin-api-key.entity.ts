@@ -16,7 +16,7 @@ import { Admin } from './admin.entity';
  * @Entity admin_api_keys
  * @extends BaseEntity
  */
-@Entity('admin_api_keys', { schema: 'security' })
+@Entity('admin_api_keys', { schema: 'admin' })
 export class AdminApiKey extends BaseEntity {
     /** 관리자 ID */
     @Column({ name: 'admin_id', type: 'uuid' })

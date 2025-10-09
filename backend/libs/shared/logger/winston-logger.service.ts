@@ -27,7 +27,7 @@ export class WinstonLoggerService implements LoggerService {
           service: service || serviceName,
           context: context || 'Application',
           message,
-          ...(stack && { stack }),
+          ...(stack ? { stack } : {}),
           ...(Object.keys(meta).length > 0 && { meta }),
         };
         return JSON.stringify(logObject);

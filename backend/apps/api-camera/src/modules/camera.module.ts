@@ -19,6 +19,7 @@ import {
 import { CameraDatabaseModule } from '@libs/database';
 import { GrpcModule, GrpcServerModule } from '@libs/grpc';
 import { ApiKeyModule } from '@libs/shared';
+import { SecurityModule } from '@libs/common/security';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { ApiKeyModule } from '@libs/shared';
     GrpcModule,
     GrpcServerModule,
     ApiKeyModule,
+    SecurityModule, // Rate Limiting 및 보안 기능
     TypeOrmModule.forFeature(
       [
         Model,

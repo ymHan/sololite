@@ -1,19 +1,17 @@
 import { DataSource } from 'typeorm';
 import { join } from 'path';
-import {
-  UserEntity,
-  UserSessionEntity,
-  UserLoginAttemptEntity,
-  SecurityPolicy,
-  IpAccessControl,
-  ApiKey,
-  AuditLog as AuthAuditLog,
-  CameraCredential,
-  Camera,
-  Permission,
-  RevokedToken,
-  Role,
-} from '../../entities/auth-service/index';
+import { UserEntity } from '../../entities/auth-service/user.entity';
+import { UserSessionEntity } from '../../entities/auth-service/user-session.entity';
+import { UserLoginAttemptEntity } from '../../entities/auth-service/login-attempt.entity';
+import { SecurityPolicy } from '../../entities/auth-service/security-policy.entity';
+import { IpAccessControl } from '../../entities/auth-service/ip-access-control.entity';
+import { ApiKey } from '../../entities/auth-service/api-key.entity';
+import { AuditLog as AuthAuditLog } from '../../entities/auth-service/audit-log.entity';
+import { CameraCredential } from '../../entities/auth-service/camera-credential.entity';
+import { Camera } from '../../entities/auth-service/camera.entity';
+import { Permission } from '../../entities/auth-service/permission.entity';
+import { RevokedToken } from '../../entities/auth-service/revoked-token.entity';
+import { Role } from '../../entities/auth-service/role.entity';
 
 export default new DataSource({
   type: 'postgres',

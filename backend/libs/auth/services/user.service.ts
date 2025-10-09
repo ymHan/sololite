@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { User, UserStatus } from '@libs/entities/auth-service/user.entity';
 import { hashPassword, comparePassword } from '@libs/shared/utils/password.utils';
 import { ReadWriteSplitService } from '@libs/saga';
@@ -302,7 +302,7 @@ export class UserService implements IUserService {
       await this.readWriteSplit.runWriteTransaction(async (manager) => {
         await manager.update(User, id, {
           status: UserStatus.ACTIVE,
-          lockedUntil: null,
+          lockedUntil: undefined,
         });
       });
     } catch (error) {

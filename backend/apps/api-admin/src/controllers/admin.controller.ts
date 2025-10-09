@@ -77,7 +77,7 @@ export class AdminController {
 
   @Put('users/:id')
   async updateAdminUserHttp(@Param('id') id: string, @Body() body: UpdateAdminUserRequest) {
-    return this.updateAdminUser({ id, ...body });
+    return this.updateAdminUser({ ...body, id });
   }
 
   @Delete('users/:id')
@@ -115,7 +115,7 @@ export class AdminController {
     @Param('configKey') configKey: string,
     @Body() body: UpdateSystemConfigRequest,
   ) {
-    return this.updateSystemConfig({ config_key: configKey, ...body });
+    return this.updateSystemConfig({ ...body, config_key: configKey });
   }
 
   @Get('audit-logs')

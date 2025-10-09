@@ -230,9 +230,9 @@ export class ApiKeyMonitoringService {
         const usage = await Promise.all(
           apiKeys.map(async (key) => ({
             keyId: key.keyId,
-            name: key.name,
+            name: key.name || '',
             ownerType: key.ownerType,
-            ownerId: key.ownerId,
+            ownerId: key.ownerId || '',
             usageCount: key.usageCount,
             lastUsedAt: key.lastUsedAt?.toISOString() || new Date().toISOString(),
             lastUsedIp: key.lastUsedIp || '',
@@ -246,7 +246,7 @@ export class ApiKeyMonitoringService {
         return { usage, total };
       });
     } catch (error) {
-      throw new Error(`Failed to get API key usage: ${error.message}`);
+      throw new Error(`Failed to get API key usage: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -291,7 +291,7 @@ export class ApiKeyMonitoringService {
         },
       };
     } catch (error) {
-      throw new Error(`Failed to get API key usage trends: ${error.message}`);
+      throw new Error(`Failed to get API key usage trends: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -326,7 +326,7 @@ export class ApiKeyMonitoringService {
 
       return { alerts, summary };
     } catch (error) {
-      throw new Error(`Failed to get API key alerts: ${error.message}`);
+      throw new Error(`Failed to get API key alerts: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -358,7 +358,7 @@ export class ApiKeyMonitoringService {
 
       return performanceData;
     } catch (error) {
-      throw new Error(`Failed to get API key performance: ${error.message}`);
+      throw new Error(`Failed to get API key performance: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -371,7 +371,7 @@ export class ApiKeyMonitoringService {
       // 현재는 기본값 반환
       return 1000;
     } catch (error) {
-      console.error(`Failed to get rate limit for ${keyPrefix}: ${error.message}`);
+      console.error(`Failed to get rate limit for ${keyPrefix}: ${error instanceof Error ? error.message : String(error)}`);
       return 1000; // 기본값
     }
   }
@@ -385,7 +385,7 @@ export class ApiKeyMonitoringService {
       // 현재는 임시 데이터 반환
       return Math.floor(Math.random() * 100);
     } catch (error) {
-      console.error(`Failed to get current hour usage for ${keyPrefix}: ${error.message}`);
+      console.error(`Failed to get current hour usage for ${keyPrefix}: ${error instanceof Error ? error.message : String(error)}`);
       return 0;
     }
   }
@@ -420,7 +420,7 @@ export class ApiKeyMonitoringService {
 
       return trends;
     } catch (error) {
-      console.error(`Failed to get hourly usage data: ${error.message}`);
+      console.error(`Failed to get hourly usage data: ${error instanceof Error ? error.message : String(error)}`);
       return [];
     }
   }
@@ -477,7 +477,7 @@ export class ApiKeyMonitoringService {
 
       return mockAlerts;
     } catch (error) {
-      console.error(`Failed to get system alerts: ${error.message}`);
+      console.error(`Failed to get system alerts: ${error instanceof Error ? error.message : String(error)}`);
       return [];
     }
   }
@@ -552,7 +552,7 @@ export class ApiKeyMonitoringService {
         hourlyBreakdown,
       };
     } catch (error) {
-      console.error(`Failed to get performance metrics: ${error.message}`);
+      console.error(`Failed to get performance metrics: ${error instanceof Error ? error.message : String(error)}`);
       throw error;
     }
   }
