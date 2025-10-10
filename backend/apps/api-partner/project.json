@@ -43,10 +43,12 @@
       },
       "configurations": {
         "development": {
-          "buildTarget": "api-partner:build:development"
+          "buildTarget": "api-partner:build:development",
+          "watch": true
         },
         "production": {
-          "buildTarget": "api-partner:build:production"
+          "buildTarget": "api-partner:build:production",
+          "watch": false
         }
       }
     },

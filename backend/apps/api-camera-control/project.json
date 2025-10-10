@@ -18,8 +18,20 @@
     },
     "serve": {
       "executor": "@nx/node:serve",
+      "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "api-camera-control:build"
+        "buildTarget": "api-camera-control:build",
+        "watch": false
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "api-camera-control:build",
+          "watch": true
+        },
+        "production": {
+          "buildTarget": "api-camera-control:build:production",
+          "watch": false
+        }
       }
     },
     "lint": {
@@ -30,5 +42,5 @@
       }
     }
   },
-  "tags": ["scope:camera","type:api"]
+  "tags": ["scope:camera", "type:api"]
 }

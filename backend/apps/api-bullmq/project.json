@@ -27,12 +27,19 @@
     },
     "serve": {
       "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "api-bullmq:build"
+        "buildTarget": "api-bullmq:build",
+        "watch": false
       },
       "configurations": {
+        "development": {
+          "buildTarget": "api-bullmq:build",
+          "watch": true
+        },
         "production": {
-          "buildTarget": "api-bullmq:build:production"
+          "buildTarget": "api-bullmq:build:production",
+          "watch": false
         }
       }
     },

@@ -38,10 +38,12 @@
       },
       "configurations": {
         "development": {
-          "buildTarget": "api-gateway:build:development"
+          "buildTarget": "api-gateway:build:development",
+          "watch": true
         },
         "production": {
-          "buildTarget": "api-gateway:build:production"
+          "buildTarget": "api-gateway:build:production",
+          "watch": false
         }
       }
     },

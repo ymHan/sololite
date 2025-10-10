@@ -29,12 +29,19 @@
     },
     "serve": {
       "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "api-camera:build"
+        "buildTarget": "api-camera:build",
+        "watch": false
       },
       "configurations": {
+        "development": {
+          "buildTarget": "api-camera:build",
+          "watch": true
+        },
         "production": {
-          "buildTarget": "api-camera:build:production"
+          "buildTarget": "api-camera:build:production",
+          "watch": false
         }
       }
     },

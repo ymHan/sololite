@@ -32,11 +32,22 @@ async function bootstrap() {
         ? {
             directives: {
               defaultSrc: ["'self'"],
-              styleSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
+              styleSrc: [
+                "'self'",
+                "'unsafe-inline'",
+                'https://cdn.jsdelivr.net',
+                'https://fonts.googleapis.com',
+              ],
               scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
               imgSrc: ["'self'", 'data:', 'https:'],
-              connectSrc: ["'self'"],
-              fontSrc: ["'self'", 'https://cdn.jsdelivr.net'],
+              connectSrc: ["'self'", 'https://cdn.jsdelivr.net'],
+              fontSrc: [
+                "'self'",
+                'https://cdn.jsdelivr.net',
+                'https://fonts.googleapis.com',
+                'https://fonts.gstatic.com',
+                'https://fonts.scalar.com',
+              ],
               objectSrc: ["'none'"],
               mediaSrc: ["'self'"],
               frameSrc: ["'none'"],
@@ -221,9 +232,7 @@ async function bootstrap() {
     app.use(
       '/api/v1/reference',
       apiReference({
-        spec: {
-          content: documentV1,
-        },
+        content: documentV1,
         theme: 'purple',
         layout: 'modern',
         authentication: {
@@ -240,9 +249,7 @@ async function bootstrap() {
     app.use(
       '/api/reference',
       apiReference({
-        spec: {
-          content: documentV1,
-        },
+        content: documentV1,
         theme: 'purple',
         layout: 'modern',
         authentication: {

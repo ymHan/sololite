@@ -39,10 +39,12 @@
       },
       "configurations": {
         "development": {
-          "buildTarget": "api-admin:build:development"
+          "buildTarget": "api-admin:build:development",
+          "watch": true
         },
         "production": {
-          "buildTarget": "api-admin:build:production"
+          "buildTarget": "api-admin:build:production",
+          "watch": false
         }
       }
     },

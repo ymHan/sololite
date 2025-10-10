@@ -36,10 +36,12 @@
       },
       "configurations": {
         "development": {
-          "buildTarget": "api-auth:build"
+          "buildTarget": "api-auth:build",
+          "watch": true
         },
         "production": {
-          "buildTarget": "api-auth:build:production"
+          "buildTarget": "api-auth:build:production",
+          "watch": false
         }
       }
     },

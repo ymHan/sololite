@@ -27,12 +27,19 @@
     },
     "serve": {
       "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "api-wza-monitor:build"
+        "buildTarget": "api-wza-monitor:build",
+        "watch": false
       },
       "configurations": {
+        "development": {
+          "buildTarget": "api-wza-monitor:build",
+          "watch": true
+        },
         "production": {
-          "buildTarget": "api-wza-monitor:build:production"
+          "buildTarget": "api-wza-monitor:build:production",
+          "watch": false
         }
       }
     },
