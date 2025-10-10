@@ -14,13 +14,21 @@ import {
 import { URLSearchParams } from 'url';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { GatewayService } from '../services/gateway.service';
+import {
+  CreatePartnerDto,
+  UpdatePartnerDto,
+  ListPartnersQueryDto,
+  CreatePartnerSettingDto,
+  CreatePartnerPermissionDto,
+  ValidatePartnerApiKeyDto,
+} from '../dto/partner.dto';
 
-@ApiTags('partner')
 @Controller('api/v1/partner')
 export class PartnerProxyController {
   constructor(private readonly gatewayService: GatewayService) {}
 
   @Get('health')
+  @ApiTags('Partner - Management')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Partner Service Health Check' })
   @ApiResponse({ status: 200, description: 'Service is healthy' })
@@ -29,6 +37,7 @@ export class PartnerProxyController {
   }
 
   @Post()
+  @ApiTags('Partner - Management')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: '파트너 생성' })
   @ApiResponse({ status: 201, description: '파트너 생성 성공' })
@@ -50,11 +59,12 @@ export class PartnerProxyController {
       required: ['name', 'type', 'created_by'],
     },
   })
-  async createPartner(@Body() body: any, @Headers() headers: Record<string, string>) {
+  async createPartner(@Body() body: CreatePartnerDto, @Headers() headers: Record<string, string>) {
     return this.gatewayService.proxyPartnerRequest('/partner', 'POST', body, headers);
   }
 
   @Get(':id')
+  @ApiTags('Partner - Management')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 조회' })
   @ApiResponse({ status: 200, description: '파트너 조회 성공' })
@@ -65,6 +75,7 @@ export class PartnerProxyController {
   }
 
   @Get()
+  @ApiTags('Partner - Management')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 목록 조회' })
   @ApiResponse({ status: 200, description: '파트너 목록 조회 성공' })
@@ -75,24 +86,21 @@ export class PartnerProxyController {
   @ApiQuery({ name: 'type', required: false, description: '타입' })
   async listPartners(
     @Headers() headers: Record<string, string>,
-    @Query('page') page?: number,
-    @Query('limit') limit?: number,
-    @Query('search') search?: string,
-    @Query('status') status?: number,
-    @Query('type') type?: number,
+    @Query() query: ListPartnersQueryDto,
   ) {
     const queryParams = new URLSearchParams();
-    if (page) queryParams.append('page', page.toString());
-    if (limit) queryParams.append('limit', limit.toString());
-    if (search) queryParams.append('search', search);
-    if (status) queryParams.append('status', status.toString());
-    if (type) queryParams.append('type', type.toString());
+    if (query.page) queryParams.append('page', query.page.toString());
+    if (query.limit) queryParams.append('limit', query.limit.toString());
+    if (query.search) queryParams.append('search', query.search);
+    if (query.status) queryParams.append('status', query.status.toString());
+    if (query.type) queryParams.append('type', query.type.toString());
 
     const path = `/partner${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
     return this.gatewayService.proxyPartnerRequest(path, 'GET', undefined, headers);
   }
 
   @Put(':id')
+  @ApiTags('Partner - Management')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 수정' })
   @ApiResponse({ status: 200, description: '파트너 수정 성공' })
@@ -115,13 +123,14 @@ export class PartnerProxyController {
   })
   async updatePartner(
     @Param('id') id: string,
-    @Body() body: any,
+    @Body() body: UpdatePartnerDto,
     @Headers() headers: Record<string, string>,
   ) {
     return this.gatewayService.proxyPartnerRequest(`/partner/${id}`, 'PUT', body, headers);
   }
 
   @Delete(':id')
+  @ApiTags('Partner - Management')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 삭제' })
   @ApiResponse({ status: 200, description: '파트너 삭제 성공' })
@@ -133,6 +142,7 @@ export class PartnerProxyController {
 
   // Partner Settings
   @Post(':id/settings')
+  @ApiTags('Partner - Management')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: '파트너 설정 생성' })
   @ApiResponse({ status: 201, description: '파트너 설정 생성 성공' })
@@ -150,7 +160,7 @@ export class PartnerProxyController {
   })
   async createPartnerSetting(
     @Param('id') id: string,
-    @Body() body: any,
+    @Body() body: CreatePartnerSettingDto,
     @Headers() headers: Record<string, string>,
   ) {
     return this.gatewayService.proxyPartnerRequest(
@@ -162,6 +172,7 @@ export class PartnerProxyController {
   }
 
   @Get(':id/settings')
+  @ApiTags('Partner - Management')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 설정 목록 조회' })
   @ApiResponse({ status: 200, description: '파트너 설정 목록 조회 성공' })
@@ -184,6 +195,7 @@ export class PartnerProxyController {
 
   // Partner Permissions
   @Post(':id/permissions')
+  @ApiTags('Partner - Permissions')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: '파트너 권한 생성' })
   @ApiResponse({ status: 201, description: '파트너 권한 생성 성공' })
@@ -201,7 +213,7 @@ export class PartnerProxyController {
   })
   async createPartnerPermission(
     @Param('id') id: string,
-    @Body() body: any,
+    @Body() body: CreatePartnerPermissionDto,
     @Headers() headers: Record<string, string>,
   ) {
     return this.gatewayService.proxyPartnerRequest(
@@ -213,6 +225,7 @@ export class PartnerProxyController {
   }
 
   @Get(':id/permissions')
+  @ApiTags('Partner - Permissions')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 권한 목록 조회' })
   @ApiResponse({ status: 200, description: '파트너 권한 목록 조회 성공' })
@@ -235,6 +248,7 @@ export class PartnerProxyController {
 
   // Partner Usage
   @Get(':id/usage')
+  @ApiTags('Partner - Statistics')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 사용량 조회' })
   @ApiResponse({ status: 200, description: '파트너 사용량 조회 성공' })
@@ -257,6 +271,7 @@ export class PartnerProxyController {
 
   // API Key Validation
   @Post('validate-api-key')
+  @ApiTags('Partner - Permissions')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'API 키 검증' })
   @ApiResponse({ status: 200, description: 'API 키 검증 성공' })
@@ -270,7 +285,10 @@ export class PartnerProxyController {
       required: ['api_key'],
     },
   })
-  async validateApiKey(@Body() body: any, @Headers() headers: Record<string, string>) {
+  async validateApiKey(
+    @Body() body: ValidatePartnerApiKeyDto,
+    @Headers() headers: Record<string, string>,
+  ) {
     return this.gatewayService.proxyPartnerRequest(
       '/partner/validate-api-key',
       'POST',
@@ -281,6 +299,7 @@ export class PartnerProxyController {
 
   // Audit Logs
   @Get(':id/audit-logs')
+  @ApiTags('Partner - Statistics')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 감사 로그 조회' })
   @ApiResponse({ status: 200, description: '파트너 감사 로그 조회 성공' })

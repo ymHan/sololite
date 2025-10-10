@@ -149,7 +149,6 @@ export class CameraService {
   async getDevice(id: string): Promise<Device> {
     const device = await this.deviceReadRepository.findOne({
       where: { id },
-      relations: ['model'],
     });
 
     if (!device) {
@@ -166,9 +165,7 @@ export class CameraService {
     status?: string,
     partnerId?: string,
   ): Promise<{ devices: Device[]; total: number }> {
-    const queryBuilder = this.deviceReadRepository
-      .createQueryBuilder('device')
-      .leftJoinAndSelect('device.model', 'model');
+    const queryBuilder = this.deviceReadRepository.createQueryBuilder('device');
 
     if (search) {
       queryBuilder.where(

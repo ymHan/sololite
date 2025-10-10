@@ -76,7 +76,7 @@ export class PartnerService {
       resourceType: 'PARTNER',
       resourceId: savedPartner.id,
       details: JSON.stringify({ name: dto.name, type: dto.type }),
-      ipAddress: 'system',
+      ipAddress: '127.0.0.1', // Internal system IP
       userAgent: 'partner-service',
     });
 
@@ -144,7 +144,7 @@ export class PartnerService {
       resourceType: 'PARTNER',
       resourceId: updatedPartner.id,
       details: JSON.stringify(dto),
-      ipAddress: 'system',
+      ipAddress: '127.0.0.1', // Internal system IP
       userAgent: 'partner-service',
     });
 
@@ -164,7 +164,7 @@ export class PartnerService {
       resourceType: 'PARTNER',
       resourceId: partner.id,
       details: JSON.stringify({ name: partner.name }),
-      ipAddress: 'system',
+      ipAddress: '127.0.0.1', // Internal system IP
       userAgent: 'partner-service',
     });
   }

@@ -1,15 +1,17 @@
 import { Controller, Get, Post, Param, HttpException, HttpStatus } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { CircuitBreakerService } from '@libs/common/circuit-breaker/circuit-breaker.service';
 
+@ApiTags('Circuit Breaker - 서킷 브레이커')
 @Controller('circuit-breaker')
 export class CircuitBreakerController {
   constructor(private readonly circuitBreaker: CircuitBreakerService) {}
 
   /**
    * 모든 Circuit Breaker 상태 조회
-   * 
+   *
    * @returns 모든 서비스의 Circuit Breaker 상태
-   * 
+   *
    * @example
    * GET /circuit-breaker/status
    * Response:
@@ -34,10 +36,10 @@ export class CircuitBreakerController {
 
   /**
    * 특정 서비스의 Circuit Breaker 상태 조회
-   * 
+   *
    * @param serviceName 조회할 서비스 이름
    * @returns 해당 서비스의 Circuit Breaker 상태
-   * 
+   *
    * @example
    * GET /circuit-breaker/status/auth
    * Response:
@@ -50,7 +52,7 @@ export class CircuitBreakerController {
   @Get('status/:serviceName')
   getStatus(@Param('serviceName') serviceName: string) {
     const status = this.circuitBreaker.getStatus(serviceName);
-    
+
     if (!status) {
       throw new HttpException(
         `Circuit breaker not found for service: ${serviceName}`,
@@ -67,10 +69,10 @@ export class CircuitBreakerController {
 
   /**
    * Circuit Breaker 강제 리셋 (특정 서비스)
-   * 
+   *
    * @param serviceName 리셋할 서비스 이름
    * @returns 리셋 결과
-   * 
+   *
    * @example
    * POST /circuit-breaker/reset/auth
    * Response:
@@ -82,7 +84,7 @@ export class CircuitBreakerController {
   @Post('reset/:serviceName')
   reset(@Param('serviceName') serviceName: string) {
     this.circuitBreaker.reset(serviceName);
-    
+
     return {
       message: `Circuit breaker reset for ${serviceName}`,
       service: serviceName,
@@ -92,9 +94,9 @@ export class CircuitBreakerController {
 
   /**
    * 모든 Circuit Breaker 강제 리셋
-   * 
+   *
    * @returns 리셋 결과
-   * 
+   *
    * @example
    * POST /circuit-breaker/reset
    * Response:
@@ -106,11 +108,10 @@ export class CircuitBreakerController {
   @Post('reset')
   resetAll() {
     this.circuitBreaker.resetAll();
-    
+
     return {
       message: 'All circuit breakers reset',
       timestamp: new Date().toISOString(),
     };
   }
 }
-

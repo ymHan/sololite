@@ -29,7 +29,17 @@ import {
   UpdateSystemConfigResponse,
   ListAuditLogsRequest,
   ListAuditLogsResponse,
+  AdminRole,
+  ConfigValueType,
+  AdminUserProto,
+  SystemConfigProto,
+  AuditLogProto,
 } from '../types/admin.types';
+import {
+  AdminUserEntity,
+  SystemConfigEntity,
+  AdminAuditLogEntity,
+} from '@libs/entities/admin-service';
 
 @Controller('admin')
 export class AdminController {
@@ -151,7 +161,7 @@ export class AdminController {
         password: request.password,
         firstName: request.first_name,
         lastName: request.last_name,
-        role: request.role as any,
+        role: request.role as AdminRole,
         permissions: request.permissions ? JSON.parse(request.permissions) : undefined,
         createdBy: request.created_by,
       };
@@ -236,7 +246,7 @@ export class AdminController {
         email: request.email,
         firstName: request.first_name,
         lastName: request.last_name,
-        role: request.role as any,
+        role: request.role as AdminRole,
         permissions: request.permissions ? JSON.parse(request.permissions) : undefined,
         isActive: request.is_active,
       };
@@ -289,7 +299,7 @@ export class AdminController {
         category: request.category,
         configValue: request.config_value,
         description: request.description,
-        valueType: request.value_type as any,
+        valueType: request.value_type as ConfigValueType,
         isEncrypted: request.is_encrypted,
       };
 
@@ -427,7 +437,7 @@ export class AdminController {
   }
 
   // Helper methods to map entities to proto messages
-  private mapUserEntityToProto(entity: any): any {
+  private mapUserEntityToProto(entity: AdminUserEntity): AdminUserProto {
     return {
       id: entity.id,
       username: entity.username,
@@ -446,7 +456,7 @@ export class AdminController {
     };
   }
 
-  private mapConfigEntityToProto(entity: any): any {
+  private mapConfigEntityToProto(entity: SystemConfigEntity): SystemConfigProto {
     return {
       id: entity.id,
       config_key: entity.configKey,
@@ -463,7 +473,7 @@ export class AdminController {
     };
   }
 
-  private mapAuditLogEntityToProto(entity: any): any {
+  private mapAuditLogEntityToProto(entity: AdminAuditLogEntity): AuditLogProto {
     return {
       id: entity.id,
       user_id: entity.userId,

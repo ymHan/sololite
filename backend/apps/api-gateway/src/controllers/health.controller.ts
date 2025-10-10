@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { Public } from '@libs/shared';
 import { GatewayService } from '../services/gateway.service';
 
-@ApiTags('health')
+@ApiTags('Health - 헬스체크')
 @Controller('health')
 export class HealthController {
   constructor(private readonly gatewayService: GatewayService) {}

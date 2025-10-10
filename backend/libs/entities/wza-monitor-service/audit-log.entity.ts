@@ -26,10 +26,10 @@ export class AuditLog {
   @Column({ name: 'user_agent', nullable: true })
   userAgent: string;
 
-  @Column({ name: 'old_values', 'json', { nullable: true } })
+  @Column({ name: 'old_values', type: 'json', nullable: true })
   oldValues: any;
 
-  @Column({ name: 'new_values', 'json', { nullable: true } })
+  @Column({ name: 'new_values', type: 'json', nullable: true })
   newValues: any;
 
   @Column({ nullable: true })

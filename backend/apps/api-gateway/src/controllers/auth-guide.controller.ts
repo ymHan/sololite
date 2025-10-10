@@ -1,17 +1,16 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { CommonResponseDto } from '@libs/shared';
 
-@ApiTags('auth-guide')
+@ApiTags('Auth Guide - 인증 가이드')
 @Controller('api/auth-guide')
 export class AuthGuideController {
   @Get()
-  @ApiOperation({ 
+  @ApiOperation({
     summary: '인증 가이드 개요',
-    description: 'SoloLite API의 인증 방식과 사용법에 대한 종합 가이드입니다.'
+    description: 'SoloLite API의 인증 방식과 사용법에 대한 종합 가이드입니다.',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: '인증 가이드 조회 성공',
     schema: {
       type: 'object',
@@ -26,34 +25,34 @@ export class AuthGuideController {
               properties: {
                 title: { type: 'string', example: 'SoloLite API 인증 가이드' },
                 description: { type: 'string', example: 'JWT 토큰과 API 키를 통한 인증 방식' },
-                supportedMethods: { 
-                  type: 'array', 
+                supportedMethods: {
+                  type: 'array',
                   items: { type: 'string' },
-                  example: ['JWT Bearer Token', 'API Key'] 
-                }
-              }
+                  example: ['JWT Bearer Token', 'API Key'],
+                },
+              },
             },
             quickStart: {
               type: 'object',
               properties: {
                 jwt: { type: 'string', example: '/api/auth-guide/jwt' },
                 apiKey: { type: 'string', example: '/api/auth-guide/api-key' },
-                examples: { type: 'string', example: '/api/auth-guide/examples' }
-              }
+                examples: { type: 'string', example: '/api/auth-guide/examples' },
+              },
             },
             documentation: {
               type: 'object',
               properties: {
                 swagger: { type: 'string', example: '/api/docs' },
                 postman: { type: 'string', example: '/api/docs/postman' },
-                sdk: { type: 'string', example: '/api/docs/sdk' }
-              }
-            }
-          }
+                sdk: { type: 'string', example: '/api/docs/sdk' },
+              },
+            },
+          },
         },
-        timestamp: { type: 'string', format: 'date-time' }
-      }
-    }
+        timestamp: { type: 'string', format: 'date-time' },
+      },
+    },
   })
   getAuthGuide() {
     return {
@@ -81,12 +80,12 @@ export class AuthGuideController {
   }
 
   @Get('jwt')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'JWT 인증 가이드',
-    description: 'JWT 토큰을 사용한 인증 방법과 토큰 발급, 갱신, 사용법을 설명합니다.'
+    description: 'JWT 토큰을 사용한 인증 방법과 토큰 발급, 갱신, 사용법을 설명합니다.',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'JWT 인증 가이드 조회 성공',
     schema: {
       type: 'object',
@@ -111,11 +110,11 @@ export class AuthGuideController {
                     type: 'object',
                     properties: {
                       request: { type: 'object' },
-                      response: { type: 'object' }
-                    }
-                  }
-                }
-              }
+                      response: { type: 'object' },
+                    },
+                  },
+                },
+              },
             },
             tokenTypes: {
               type: 'object',
@@ -125,18 +124,18 @@ export class AuthGuideController {
                   properties: {
                     purpose: { type: 'string', example: 'API 접근 인증' },
                     expiresIn: { type: 'string', example: '1시간' },
-                    format: { type: 'string', example: 'Bearer <token>' }
-                  }
+                    format: { type: 'string', example: 'Bearer <token>' },
+                  },
                 },
                 refreshToken: {
                   type: 'object',
                   properties: {
                     purpose: { type: 'string', example: '액세스 토큰 갱신' },
                     expiresIn: { type: 'string', example: '7일' },
-                    format: { type: 'string', example: 'Bearer <token>' }
-                  }
-                }
-              }
+                    format: { type: 'string', example: 'Bearer <token>' },
+                  },
+                },
+              },
             },
             security: {
               type: 'array',
@@ -145,14 +144,14 @@ export class AuthGuideController {
                 '토큰은 HTTPS를 통해서만 전송하세요',
                 '토큰을 안전한 곳에 저장하세요',
                 '만료된 토큰은 즉시 삭제하세요',
-                '의심스러운 활동 시 토큰을 무효화하세요'
-              ]
-            }
-          }
+                '의심스러운 활동 시 토큰을 무효화하세요',
+              ],
+            },
+          },
         },
-        timestamp: { type: 'string', format: 'date-time' }
-      }
-    }
+        timestamp: { type: 'string', format: 'date-time' },
+      },
+    },
   })
   getJwtGuide() {
     return {
@@ -171,7 +170,7 @@ export class AuthGuideController {
               request: {
                 email: 'user@example.com',
                 password: 'password123',
-                name: '홍길동'
+                name: '홍길동',
               },
               response: {
                 success: true,
@@ -180,10 +179,10 @@ export class AuthGuideController {
                   id: 'uuid-string',
                   email: 'user@example.com',
                   name: '홍길동',
-                  createdAt: '2024-01-01T00:00:00.000Z'
-                }
-              }
-            }
+                  createdAt: '2024-01-01T00:00:00.000Z',
+                },
+              },
+            },
           },
           {
             step: 2,
@@ -193,7 +192,7 @@ export class AuthGuideController {
             example: {
               request: {
                 email: 'user@example.com',
-                password: 'password123'
+                password: 'password123',
               },
               response: {
                 success: true,
@@ -202,16 +201,16 @@ export class AuthGuideController {
                   accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
                   refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
                   tokenType: 'Bearer',
-                  expiresIn: 3600
+                  expiresIn: 3600,
                 },
                 user: {
                   id: 'uuid-string',
                   email: 'user@example.com',
                   name: '홍길동',
-                  status: 'active'
-                }
-              }
-            }
+                  status: 'active',
+                },
+              },
+            },
           },
           {
             step: 3,
@@ -220,8 +219,8 @@ export class AuthGuideController {
             endpoint: 'GET /api/camera/models',
             example: {
               headers: {
-                'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-                'Content-Type': 'application/json'
+                Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+                'Content-Type': 'application/json',
               },
               response: {
                 success: true,
@@ -229,11 +228,11 @@ export class AuthGuideController {
                   {
                     id: 'model-1',
                     name: 'Camera Model A',
-                    manufacturer: 'Company A'
-                  }
-                ]
-              }
-            }
+                    manufacturer: 'Company A',
+                  },
+                ],
+              },
+            },
           },
           {
             step: 4,
@@ -242,7 +241,7 @@ export class AuthGuideController {
             endpoint: 'POST /api/auth/refresh',
             example: {
               request: {
-                refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+                refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
               },
               response: {
                 success: true,
@@ -250,42 +249,42 @@ export class AuthGuideController {
                   accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
                   refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
                   tokenType: 'Bearer',
-                  expiresIn: 3600
-                }
-              }
-            }
-          }
+                  expiresIn: 3600,
+                },
+              },
+            },
+          },
         ],
         tokenTypes: {
           accessToken: {
             purpose: 'API 접근 인증',
             expiresIn: '1시간',
-            format: 'Bearer <token>'
+            format: 'Bearer <token>',
           },
           refreshToken: {
             purpose: '액세스 토큰 갱신',
             expiresIn: '7일',
-            format: 'Bearer <token>'
-          }
+            format: 'Bearer <token>',
+          },
         },
         security: [
           '토큰은 HTTPS를 통해서만 전송하세요',
           '토큰을 안전한 곳에 저장하세요',
           '만료된 토큰은 즉시 삭제하세요',
-          '의심스러운 활동 시 토큰을 무효화하세요'
-        ]
+          '의심스러운 활동 시 토큰을 무효화하세요',
+        ],
       },
       timestamp: new Date().toISOString(),
     };
   }
 
   @Get('api-key')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'API 키 인증 가이드',
-    description: 'API 키를 사용한 인증 방법과 키 생성, 관리, 사용법을 설명합니다.'
+    description: 'API 키를 사용한 인증 방법과 키 생성, 관리, 사용법을 설명합니다.',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'API 키 인증 가이드 조회 성공',
     schema: {
       type: 'object',
@@ -310,24 +309,24 @@ export class AuthGuideController {
                     type: 'object',
                     properties: {
                       request: { type: 'object' },
-                      response: { type: 'object' }
-                    }
-                  }
-                }
-              }
+                      response: { type: 'object' },
+                    },
+                  },
+                },
+              },
             },
             usage: {
               type: 'object',
               properties: {
                 header: { type: 'string', example: 'X-API-Key' },
                 format: { type: 'string', example: 'sk-xxxxxxxxxxxxxxxx' },
-                example: { type: 'string', example: 'X-API-Key: sk-1234567890abcdef' }
-              }
+                example: { type: 'string', example: 'X-API-Key: sk-1234567890abcdef' },
+              },
             },
             permissions: {
               type: 'array',
               items: { type: 'string' },
-              example: ['read', 'write', 'admin']
+              example: ['read', 'write', 'admin'],
             },
             security: {
               type: 'array',
@@ -336,14 +335,14 @@ export class AuthGuideController {
                 'API 키를 안전하게 보관하세요',
                 '키를 코드에 하드코딩하지 마세요',
                 '정기적으로 키를 로테이션하세요',
-                '사용하지 않는 키는 즉시 삭제하세요'
-              ]
-            }
-          }
+                '사용하지 않는 키는 즉시 삭제하세요',
+              ],
+            },
+          },
         },
-        timestamp: { type: 'string', format: 'date-time' }
-      }
-    }
+        timestamp: { type: 'string', format: 'date-time' },
+      },
+    },
   })
   getApiKeyGuide() {
     return {
@@ -363,7 +362,7 @@ export class AuthGuideController {
                 name: 'My API Key',
                 description: '개발용 API 키',
                 permissions: ['read', 'write'],
-                expiresAt: '2024-12-31'
+                expiresAt: '2024-12-31',
               },
               response: {
                 success: true,
@@ -374,10 +373,10 @@ export class AuthGuideController {
                   key: 'sk-1234567890abcdef',
                   permissions: ['read', 'write'],
                   createdAt: '2024-01-01T00:00:00.000Z',
-                  expiresAt: '2024-12-31T23:59:59.000Z'
-                }
-              }
-            }
+                  expiresAt: '2024-12-31T23:59:59.000Z',
+                },
+              },
+            },
           },
           {
             step: 2,
@@ -387,7 +386,7 @@ export class AuthGuideController {
             example: {
               headers: {
                 'X-API-Key': 'sk-1234567890abcdef',
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
               },
               response: {
                 success: true,
@@ -395,11 +394,11 @@ export class AuthGuideController {
                   {
                     id: 'model-1',
                     name: 'Camera Model A',
-                    manufacturer: 'Company A'
-                  }
-                ]
-              }
-            }
+                    manufacturer: 'Company A',
+                  },
+                ],
+              },
+            },
           },
           {
             step: 3,
@@ -415,37 +414,37 @@ export class AuthGuideController {
                     name: 'My API Key',
                     key: 'sk-****...****',
                     status: 'active',
-                    lastUsedAt: '2024-01-01T00:00:00.000Z'
-                  }
-                ]
-              }
-            }
-          }
+                    lastUsedAt: '2024-01-01T00:00:00.000Z',
+                  },
+                ],
+              },
+            },
+          },
         ],
         usage: {
           header: 'X-API-Key',
           format: 'sk-xxxxxxxxxxxxxxxx',
-          example: 'X-API-Key: sk-1234567890abcdef'
+          example: 'X-API-Key: sk-1234567890abcdef',
         },
         permissions: ['read', 'write', 'admin'],
         security: [
           'API 키를 안전하게 보관하세요',
           '키를 코드에 하드코딩하지 마세요',
           '정기적으로 키를 로테이션하세요',
-          '사용하지 않는 키는 즉시 삭제하세요'
-        ]
+          '사용하지 않는 키는 즉시 삭제하세요',
+        ],
       },
       timestamp: new Date().toISOString(),
     };
   }
 
   @Get('examples')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: '인증 예제 모음',
-    description: '다양한 프로그래밍 언어와 도구에서 인증을 사용하는 예제를 제공합니다.'
+    description: '다양한 프로그래밍 언어와 도구에서 인증을 사용하는 예제를 제공합니다.',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: '인증 예제 조회 성공',
     schema: {
       type: 'object',
@@ -469,12 +468,12 @@ export class AuthGuideController {
                       properties: {
                         title: { type: 'string' },
                         description: { type: 'string' },
-                        code: { type: 'string' }
-                      }
-                    }
-                  }
-                }
-              }
+                        code: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
             },
             tools: {
               type: 'object',
@@ -490,18 +489,18 @@ export class AuthGuideController {
                       properties: {
                         title: { type: 'string' },
                         description: { type: 'string' },
-                        code: { type: 'string' }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
+                        code: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
-        timestamp: { type: 'string', format: 'date-time' }
-      }
-    }
+        timestamp: { type: 'string', format: 'date-time' },
+      },
+    },
   })
   getAuthExamples() {
     return {
@@ -530,7 +529,7 @@ api.defaults.headers.common['Authorization'] = 'Bearer ' + accessToken;
 
 // API 호출
 const response = await api.get('/api/camera/models');
-console.log(response.data);`
+console.log(response.data);`,
               },
               {
                 title: 'API 키로 인증',
@@ -547,9 +546,9 @@ const api = axios.create({
 
 // API 호출
 const response = await api.get('/api/camera/models');
-console.log(response.data);`
-              }
-            ]
+console.log(response.data);`,
+              },
+            ],
           },
           python: {
             name: 'Python',
@@ -569,7 +568,7 @@ response = requests.get(
     headers=headers
 )
 
-print(response.json())`
+print(response.json())`,
               },
               {
                 title: 'API 키로 인증',
@@ -586,9 +585,9 @@ response = requests.get(
     headers=headers
 )
 
-print(response.json())`
-              }
-            ]
+print(response.json())`,
+              },
+            ],
           },
           curl: {
             name: 'cURL',
@@ -598,17 +597,17 @@ print(response.json())`
                 description: 'cURL을 사용한 JWT 인증',
                 code: `curl -X GET "https://api.aisportstv.co.kr/api/camera/models" \\
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \\
-  -H "Content-Type: application/json"`
+  -H "Content-Type: application/json"`,
               },
               {
                 title: 'API 키로 인증',
                 description: 'cURL을 사용한 API 키 인증',
                 code: `curl -X GET "https://api.aisportstv.co.kr/api/camera/models" \\
   -H "X-API-Key: sk-1234567890abcdef" \\
-  -H "Content-Type: application/json"`
-              }
-            ]
-          }
+  -H "Content-Type: application/json"`,
+              },
+            ],
+          },
         },
         tools: {
           postman: {
@@ -622,7 +621,7 @@ print(response.json())`
 2. Authorization 탭 선택
 3. Type을 "Bearer Token"으로 설정
 4. Token 필드에 JWT 토큰 입력
-5. 요청 전송`
+5. 요청 전송`,
               },
               {
                 title: 'API 키 설정',
@@ -633,9 +632,9 @@ print(response.json())`
 4. Key: X-API-Key
 5. Value: sk-1234567890abcdef
 6. Add to: Header
-7. 요청 전송`
-              }
-            ]
+7. 요청 전송`,
+              },
+            ],
           },
           swagger: {
             name: 'Swagger UI',
@@ -649,7 +648,7 @@ print(response.json())`
 3. JWT-auth 섹션에서 "Authorize" 클릭
 4. "Bearer " + 토큰 입력 (예: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...)
 5. "Authorize" 클릭
-6. API 테스트`
+6. API 테스트`,
               },
               {
                 title: 'API 키 인증',
@@ -659,11 +658,11 @@ print(response.json())`
 3. api-key 섹션에서 "Authorize" 클릭
 4. API 키 입력 (예: sk-1234567890abcdef)
 5. "Authorize" 클릭
-6. API 테스트`
-              }
-            ]
-          }
-        }
+6. API 테스트`,
+              },
+            ],
+          },
+        },
       },
       timestamp: new Date().toISOString(),
     };

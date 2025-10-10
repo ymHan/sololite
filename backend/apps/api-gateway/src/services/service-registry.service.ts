@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import axios from 'axios';
 
 export interface ServiceConfig {
   name: string;
@@ -15,6 +16,7 @@ export class ServiceRegistryService {
   private readonly logger = new Logger(ServiceRegistryService.name);
   private services: Map<string, ServiceConfig> = new Map();
 
+  // eslint-disable-next-line no-unused-vars
   constructor(private readonly configService: ConfigService) {
     this.initializeServices();
   }
@@ -43,8 +45,8 @@ export class ServiceRegistryService {
     // Camera Service
     this.services.set('camera', {
       name: 'camera',
-      url: this.configService.get('CAMERA_SERVICE_URL', 'http://localhost:3006'),
-      port: this.configService.get('CAMERA_SERVICE_PORT', 50056),
+      url: this.configService.get('CAMERA_SERVICE_URL', 'http://localhost:3004'),
+      port: this.configService.get('CAMERA_SERVICE_PORT', 50054),
       healthCheck: '/camera/health',
       status: 'unknown',
       lastCheck: new Date(),
@@ -142,11 +144,11 @@ export class ServiceRegistryService {
     }
 
     try {
-      const response = await fetch(`${service.url}${service.healthCheck}`, {
-        method: 'GET',
+      const response = await axios.get(`${service.url}${service.healthCheck}`, {
+        timeout: 5000, // 5초 타임아웃
       });
 
-      const isHealthy = response.ok;
+      const isHealthy = response.status >= 200 && response.status < 300;
       this.updateServiceStatus(serviceName, isHealthy ? 'healthy' : 'unhealthy');
       return isHealthy;
     } catch (error) {

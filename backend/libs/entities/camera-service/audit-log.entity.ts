@@ -1,8 +1,4 @@
-import {
-  Entity,
-  Column,
-  Index
-} from 'typeorm';
+import { Entity, Column, Index } from 'typeorm';
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 export enum AuditAction {
@@ -20,17 +16,17 @@ export enum AuditAction {
 
 @Entity('audit_logs', { schema: 'audit' })
 export class AuditLog extends BaseEntity {
-    @Column({ name: 'entity_type' })
-    entityType: string; // 'device', 'model', 'firmware', etc.
+  @Column({ name: 'entity_type' })
+  entityType: string; // 'device', 'model', 'firmware', etc.
 
   @Column({ name: 'entity_id' })
-    entityId: string;
+  entityId: string;
 
   @Column({ name: 'action', type: 'enum', enum: AuditAction })
-    action: AuditAction;
+  action: AuditAction;
 
   @Column({ name: 'user_id', nullable: true })
-    userId: string;
+  userId: string;
 
   @Column({ name: 'user_name', nullable: true })
   userName: string;

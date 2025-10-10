@@ -3,7 +3,10 @@ import { ConfigModule } from '@nestjs/config';
 import { envValidation } from '@libs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CameraService } from '../services/camera.service';
+import { FirmwareService } from '../services/firmware.service';
+import { CameraHttpService } from '../services/camera-http.service';
 import { CameraController } from '../controllers/camera.controller';
+import { FirmwareController } from '../controllers/firmware.controller';
 import {
   Model,
   Device,
@@ -12,6 +15,7 @@ import {
   PublishTarget,
   ModelCapabilities,
   Firmware,
+  FirmwareUpdate,
   HealthCheck,
   AuditLog,
   DeviceStatusHistory,
@@ -42,6 +46,7 @@ import { SecurityModule } from '@libs/common/security';
         PublishTarget,
         ModelCapabilities,
         Firmware,
+        FirmwareUpdate,
         HealthCheck,
         AuditLog,
         DeviceStatusHistory,
@@ -57,6 +62,7 @@ import { SecurityModule } from '@libs/common/security';
         PublishTarget,
         ModelCapabilities,
         Firmware,
+        FirmwareUpdate,
         HealthCheck,
         AuditLog,
         DeviceStatusHistory,
@@ -64,8 +70,8 @@ import { SecurityModule } from '@libs/common/security';
       'read',
     ),
   ],
-  providers: [CameraService],
-  controllers: [CameraController],
-  exports: [CameraService],
+  providers: [CameraService, FirmwareService, CameraHttpService],
+  controllers: [CameraController, FirmwareController],
+  exports: [CameraService, FirmwareService, CameraHttpService],
 })
 export class CameraModule {}

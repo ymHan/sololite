@@ -1,4 +1,5 @@
 import { IsString, IsOptional, IsEnum, IsInt, Min, Max, IsIP, IsUrl } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export enum CameraStatus {
   ACTIVE = 'ACTIVE',
@@ -136,15 +137,19 @@ export class ListCamerasDto {
 }
 
 export class CameraRegistryDto {
+  @ApiProperty({ description: '카메라 ID', example: 'admin' })
   @IsString()
   camera_id: string;
 
+  @ApiProperty({ description: '카메라 비밀번호', example: 'password123' })
   @IsString()
   camera_pwd: string;
 
+  @ApiProperty({ description: '카메라 IP 주소', example: '192.168.1.100' })
   @IsIP()
   camera_ip: string;
 
+  @ApiProperty({ description: '카메라 포트 번호', example: 80, minimum: 1, maximum: 65535 })
   @IsInt()
   @Min(1)
   @Max(65535)
@@ -166,39 +171,49 @@ export class CameraRegistryResponseDto {
 }
 
 export class CameraPtzControlDto {
+  @ApiProperty({ description: '카메라 ID', example: 'admin' })
   @IsString()
   camera_id: string;
 
+  @ApiProperty({ description: '카메라 비밀번호', example: 'password123' })
   @IsString()
   camera_pwd: string;
 
+  @ApiProperty({ description: '카메라 IP 주소', example: '192.168.1.100' })
   @IsIP()
   camera_ip: string;
 
+  @ApiProperty({ description: '카메라 포트 번호', example: 80, minimum: 1, maximum: 65535 })
   @IsInt()
   @Min(1)
   @Max(65535)
   camera_port: number;
 
+  @ApiProperty({ description: 'PTZ 동작', example: 'start', enum: ['start', 'stop'] })
   @IsString()
   action: string; // start, stop
 
+  @ApiProperty({ description: 'PTZ 제어 코드', example: 'ZoomTele', enum: ['ZoomTele', 'ZoomWide', 'TiltUp', 'TiltDown', 'PanLeft', 'PanRight'] })
   @IsString()
   code: string; // ZoomTele, ZoomWide, TiltUp, TiltDown, PanLeft, PanRight, etc.
 
+  @ApiPropertyOptional({ description: '채널 번호', example: 1, default: 1, minimum: 1 })
   @IsOptional()
   @IsInt()
   @Min(1)
   channel?: number = 1;
 
+  @ApiPropertyOptional({ description: 'PTZ 인자 1', example: 0, default: 0 })
   @IsOptional()
   @IsInt()
   arg1?: number = 0;
 
+  @ApiPropertyOptional({ description: 'PTZ 인자 2', example: 0, default: 0 })
   @IsOptional()
   @IsInt()
   arg2?: number = 0;
 
+  @ApiPropertyOptional({ description: 'PTZ 인자 3', example: 0, default: 0 })
   @IsOptional()
   @IsInt()
   arg3?: number = 0;

@@ -74,8 +74,9 @@ describe('ApiKeyMonitoringController', () => {
       const result = await controller.getApiKeyStats(query);
 
       expect(result.success).toBe(true);
-      expect(result.data.stats).toEqual(mockStats);
-      expect(result.data.filters).toEqual(query);
+      expect(result.data).toBeDefined();
+      expect(result.data!.stats).toEqual(mockStats);
+      expect(result.data!.filters).toEqual(query);
       expect(mockApiKeyMonitoringService.getApiKeyStats).toHaveBeenCalledWith(
         query.ownerType,
         query.ownerId,
@@ -128,8 +129,9 @@ describe('ApiKeyMonitoringController', () => {
       const result = await controller.getApiKeyUsage(query);
 
       expect(result.success).toBe(true);
-      expect(result.data.usage).toEqual(mockUsage);
-      expect(result.data.pagination.total).toBe(1);
+      expect(result.data).toBeDefined();
+      expect(result.data!.usage).toEqual(mockUsage);
+      expect(result.data!.pagination.total).toBe(1);
       expect(mockApiKeyMonitoringService.getApiKeyUsage).toHaveBeenCalledWith(
         query.keyId,
         query.ownerType,
@@ -153,10 +155,11 @@ describe('ApiKeyMonitoringController', () => {
       const result = await controller.getApiKeyUsage(query);
 
       expect(result.success).toBe(true);
-      expect(result.data.pagination.limit).toBe(10);
-      expect(result.data.pagination.offset).toBe(20);
-      expect(result.data.pagination.total).toBe(100);
-      expect(result.data.pagination.hasMore).toBe(true);
+      expect(result.data).toBeDefined();
+      expect(result.data!.pagination.limit).toBe(10);
+      expect(result.data!.pagination.offset).toBe(20);
+      expect(result.data!.pagination.total).toBe(100);
+      expect(result.data!.pagination.hasMore).toBe(true);
     });
   });
 
@@ -186,8 +189,9 @@ describe('ApiKeyMonitoringController', () => {
       const result = await controller.getApiKeyUsageTrends(query);
 
       expect(result.success).toBe(true);
-      expect(result.data.trends).toEqual(mockTrends);
-      expect(result.data.summary).toEqual(mockSummary);
+      expect(result.data).toBeDefined();
+      expect(result.data!.trends).toEqual(mockTrends);
+      expect(result.data!.summary).toEqual(mockSummary);
       expect(mockApiKeyMonitoringService.getApiKeyUsageTrends).toHaveBeenCalledWith(
         query.days,
         query.keyId,
@@ -243,8 +247,9 @@ describe('ApiKeyMonitoringController', () => {
       const result = await controller.getApiKeyAlerts(query);
 
       expect(result.success).toBe(true);
-      expect(result.data.alerts).toEqual(mockAlerts);
-      expect(result.data.summary).toEqual(mockSummary);
+      expect(result.data).toBeDefined();
+      expect(result.data!.alerts).toEqual(mockAlerts);
+      expect(result.data!.summary).toEqual(mockSummary);
       expect(mockApiKeyMonitoringService.getApiKeyAlerts).toHaveBeenCalledWith(query.severity);
     });
 
@@ -311,9 +316,10 @@ describe('ApiKeyMonitoringController', () => {
       const result = await controller.getApiKeyPerformance(query);
 
       expect(result.success).toBe(true);
-      expect(result.data.performance).toEqual(mockPerformance);
-      expect(result.data.topSlowestKeys).toEqual(mockTopSlowestKeys);
-      expect(result.data.errorBreakdown).toEqual(mockErrorBreakdown);
+      expect(result.data).toBeDefined();
+      expect(result.data!.performance).toEqual(mockPerformance);
+      expect(result.data!.topSlowestKeys).toEqual(mockTopSlowestKeys);
+      expect(result.data!.errorBreakdown).toEqual(mockErrorBreakdown);
       expect(mockApiKeyMonitoringService.getApiKeyPerformance).toHaveBeenCalledWith(
         query.timeWindow,
       );

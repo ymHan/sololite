@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { GrpcServerService } from '@libs/grpc/server';
 import { AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
 import { CorsConfig } from '@libs/common/security/cors.config';
@@ -31,6 +32,24 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalFilters(new AllExceptionsFilter());
 
+  // Swagger 설정
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Camera Service API')
+    .setDescription('카메라 관리 및 제어를 위한 API 문서')
+    .setVersion('1.0')
+    .addTag('Camera', '카메라 관리 및 제어')
+    .addBearerAuth()
+    .build();
+
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api/docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+      tagsSorter: 'alpha',
+      operationsSorter: 'alpha',
+    },
+  });
+
   // HTTP 서버 시작
   const httpPort = configService.get('CAMERA_HTTP_PORT', 3006);
 
@@ -39,6 +58,7 @@ async function bootstrap() {
   console.log(
     `🚀 Camera Service is running on gRPC port ${configService.get('CAMERA_SERVICE_PORT', 50056)} and HTTP port ${httpPort}`,
   );
+  console.log(`📚 Swagger documentation available at http://localhost:${httpPort}/api/docs`);
 }
 
 bootstrap().catch((error) => {

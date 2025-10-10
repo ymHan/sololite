@@ -37,6 +37,9 @@ export class PartnerController {
 
   constructor(private readonly partnerService: PartnerService) {}
 
+  // HTTP REST API Endpoints for Gateway Integration
+  // Note: More specific routes must come before dynamic routes in NestJS
+  
   @Get('health')
   getHealth() {
     return {
@@ -47,19 +50,7 @@ export class PartnerController {
     };
   }
 
-  // HTTP REST API Endpoints for Gateway Integration
-  @Post()
-  async createPartnerHttp(@Body() body: CreatePartnerRequest) {
-    this.logger.log(`[HTTP] Creating partner: ${JSON.stringify(body)}`);
-    return this.createPartner(body);
-  }
-
-  @Get(':id')
-  async getPartnerHttp(@Param('id') id: string) {
-    return this.getPartner({ id });
-  }
-
-  @Get('list')
+  @Get()
   async listPartnersHttp(
     @Query('page') page?: number,
     @Query('limit') limit?: number,
@@ -74,6 +65,17 @@ export class PartnerController {
       status,
       type,
     });
+  }
+
+  @Get(':id')
+  async getPartnerHttp(@Param('id') id: string) {
+    return this.getPartner({ id });
+  }
+
+  @Post()
+  async createPartnerHttp(@Body() body: CreatePartnerRequest) {
+    this.logger.log(`[HTTP] Creating partner: ${JSON.stringify(body)}`);
+    return this.createPartner(body);
   }
 
   @Put(':id')

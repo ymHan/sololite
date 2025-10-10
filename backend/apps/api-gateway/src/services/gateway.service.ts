@@ -1,13 +1,16 @@
 import { Injectable, Logger, HttpException, HttpStatus } from '@nestjs/common';
 import { ServiceRegistryService } from './service-registry.service';
 import { CircuitBreakerService } from '@libs/common/circuit-breaker/circuit-breaker.service';
+import axios, { AxiosError } from 'axios';
 
 @Injectable()
 export class GatewayService {
   private readonly logger = new Logger(GatewayService.name);
 
   constructor(
+    // eslint-disable-next-line no-unused-vars
     private readonly serviceRegistry: ServiceRegistryService,
+    // eslint-disable-next-line no-unused-vars
     private readonly circuitBreaker: CircuitBreakerService,
   ) {}
 
@@ -31,38 +34,38 @@ export class GatewayService {
         const url = `${service.url}${path}`;
         this.logger.log(`Proxying ${method} request to ${url}`);
 
-        const requestOptions: RequestInit = {
-          method,
-          headers: {
-            'Content-Type': 'application/json',
-            ...headers,
-          },
-        };
+        try {
+          const requestHeaders: Record<string, string> = { ...headers };
+          
+          // POST, PUT, PATCH 요청에만 Content-Type 설정
+          if (['POST', 'PUT', 'PATCH'].includes(method.toUpperCase()) && body) {
+            requestHeaders['Content-Type'] = 'application/json';
+          }
 
-        if (body && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
-          requestOptions.body = JSON.stringify(body);
+          const response = await axios({
+            method: method.toLowerCase() as any,
+            url,
+            data: body,
+            headers: requestHeaders,
+          });
+
+          this.logger.debug(`Successfully proxied request to ${serviceName}`);
+          return response.data;
+        } catch (error) {
+          if (axios.isAxiosError(error)) {
+            const axiosError = error as AxiosError;
+            const status = axiosError.response?.status || HttpStatus.INTERNAL_SERVER_ERROR;
+            throw new HttpException(`Service ${serviceName} returned ${status}`, status);
+          }
+          throw error;
         }
-
-        const response = await fetch(url, requestOptions);
-
-        if (!response.ok) {
-          throw new HttpException(
-            `Service ${serviceName} returned ${response.status}`,
-            response.status as HttpStatus,
-          );
-        }
-
-        const responseData = await response.json();
-        this.logger.debug(`Successfully proxied request to ${serviceName}`);
-
-        return responseData;
       },
       {
-        timeout: 5000,              // 5초 타임아웃
-        errorThresholdPercentage: 50,  // 50% 실패 시 Circuit OPEN
-        resetTimeout: 30000,        // 30초 후 HALF-OPEN으로 재시도
+        timeout: 5000, // 5초 타임아웃
+        errorThresholdPercentage: 50, // 50% 실패 시 Circuit OPEN
+        resetTimeout: 30000, // 30초 후 HALF-OPEN으로 재시도
         rollingCountTimeout: 10000, // 10초 동안의 통계 수집
-      }
+      },
     );
   }
 

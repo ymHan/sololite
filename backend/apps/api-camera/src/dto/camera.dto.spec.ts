@@ -153,7 +153,7 @@ describe('Camera DTOs', () => {
 
       expect(() => {
         const ipRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-        if (!ipRegex.test(dto.ipAddress)) {
+        if (dto.ipAddress && !ipRegex.test(dto.ipAddress)) {
           throw new Error('Invalid IP address format');
         }
       }).toThrow('Invalid IP address format');
@@ -167,7 +167,7 @@ describe('Camera DTOs', () => {
       dto.port = 99999;
 
       expect(() => {
-        if (dto.port < 1 || dto.port > 65535) {
+        if (dto.port && (dto.port < 1 || dto.port > 65535)) {
           throw new Error('Port must be between 1 and 65535');
         }
       }).toThrow('Port must be between 1 and 65535');
@@ -182,7 +182,7 @@ describe('Camera DTOs', () => {
       dto.type = 'INVALID_TYPE' as any;
 
       expect(() => {
-        if (!Object.values(CameraType).includes(dto.type)) {
+        if (dto.type && !Object.values(CameraType).includes(dto.type)) {
           throw new Error('Invalid camera type');
         }
       }).toThrow('Invalid camera type');
@@ -194,8 +194,8 @@ describe('Camera DTOs', () => {
       dto.limit = 0;
 
       expect(() => {
-        if (dto.page < 1) throw new Error('Page must be greater than 0');
-        if (dto.limit < 1) throw new Error('Limit must be greater than 0');
+        if (dto.page && dto.page < 1) throw new Error('Page must be greater than 0');
+        if (dto.limit && dto.limit < 1) throw new Error('Limit must be greater than 0');
       }).toThrow();
     });
   });

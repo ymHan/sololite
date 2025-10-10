@@ -148,7 +148,7 @@ describe('Partner DTOs', () => {
 
       expect(() => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(dto.contactEmail)) {
+        if (dto.contactEmail && !emailRegex.test(dto.contactEmail)) {
           throw new Error('Invalid email format');
         }
       }).toThrow('Invalid email format');
@@ -174,8 +174,8 @@ describe('Partner DTOs', () => {
       dto.limit = 0;
 
       expect(() => {
-        if (dto.page < 1) throw new Error('Page must be greater than 0');
-        if (dto.limit < 1) throw new Error('Limit must be greater than 0');
+        if (dto.page && dto.page < 1) throw new Error('Page must be greater than 0');
+        if (dto.limit && dto.limit < 1) throw new Error('Limit must be greater than 0');
       }).toThrow();
     });
 

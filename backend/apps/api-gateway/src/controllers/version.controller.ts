@@ -1,17 +1,24 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { API_VERSIONS, API_VERSION_INFO, API_COMPATIBILITY, API_LIMITS, API_SECURITY, CommonResponseDto } from '@libs/shared';
+import {
+  API_VERSIONS,
+  API_VERSION_INFO,
+  API_COMPATIBILITY,
+  API_LIMITS,
+  API_SECURITY,
+} from '@libs/shared';
 
-@ApiTags('version')
+@ApiTags('Version - API 버전')
 @Controller('api/version')
 export class VersionController {
   @Get()
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'API 버전 정보 조회',
-    description: '현재 지원되는 API 버전과 각 버전의 상세 정보를 조회합니다.'
+    description: '현재 지원되는 API 버전과 각 버전의 상세 정보를 조회합니다.',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'API 버전 정보 조회 성공',
     schema: {
       type: 'object',
@@ -22,10 +29,10 @@ export class VersionController {
           type: 'object',
           properties: {
             currentVersion: { type: 'string', example: 'v1' },
-            supportedVersions: { 
-              type: 'array', 
+            supportedVersions: {
+              type: 'array',
               items: { type: 'string' },
-              example: ['v1'] 
+              example: ['v1'],
             },
             versions: {
               type: 'object',
@@ -46,8 +53,8 @@ export class VersionController {
                       deprecated: { type: 'boolean' },
                       securityUpdates: { type: 'boolean' },
                       featureUpdates: { type: 'boolean' },
-                      bugFixes: { type: 'boolean' }
-                    }
+                      bugFixes: { type: 'boolean' },
+                    },
                   },
                   limits: {
                     type: 'object',
@@ -56,13 +63,13 @@ export class VersionController {
                         type: 'object',
                         properties: {
                           requests: { type: 'number' },
-                          window: { type: 'string' }
-                        }
+                          window: { type: 'string' },
+                        },
                       },
                       payloadSize: { type: 'string' },
                       timeout: { type: 'number' },
-                      maxConnections: { type: 'number' }
-                    }
+                      maxConnections: { type: 'number' },
+                    },
                   },
                   security: {
                     type: 'object',
@@ -73,24 +80,24 @@ export class VersionController {
                       cors: { type: 'boolean' },
                       rateLimit: { type: 'boolean' },
                       auditLog: { type: 'boolean' },
-                      mfa: { type: 'boolean' }
-                    }
-                  }
-                }
-              }
-            }
-          }
+                      mfa: { type: 'boolean' },
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
-        timestamp: { type: 'string', format: 'date-time' }
-      }
-    }
+        timestamp: { type: 'string', format: 'date-time' },
+      },
+    },
   })
   getVersionInfo() {
     const supportedVersions = Object.values(API_VERSIONS);
     const versions: Record<string, any> = {};
 
     // 각 버전의 상세 정보 구성
-    Object.values(API_VERSIONS).forEach(version => {
+    Object.values(API_VERSIONS).forEach((version) => {
       if (version !== API_VERSIONS.LATEST) {
         versions[version] = {
           ...API_VERSION_INFO[version as keyof typeof API_VERSION_INFO],
@@ -114,12 +121,12 @@ export class VersionController {
   }
 
   @Get('v1')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'V1 API 상세 정보',
-    description: 'V1 API의 상세 정보와 사용법을 조회합니다.'
+    description: 'V1 API의 상세 정보와 사용법을 조회합니다.',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'V1 API 정보 조회 성공',
     schema: {
       type: 'object',
@@ -133,10 +140,10 @@ export class VersionController {
             status: { type: 'string', example: 'stable' },
             releaseDate: { type: 'string', example: '2024-01-01' },
             description: { type: 'string', example: '초기 안정 버전' },
-            features: { 
-              type: 'array', 
+            features: {
+              type: 'array',
               items: { type: 'string' },
-              example: ['사용자 인증 및 권한 관리', '카메라 모델 및 디바이스 관리'] 
+              example: ['사용자 인증 및 권한 관리', '카메라 모델 및 디바이스 관리'],
             },
             endpoints: {
               type: 'object',
@@ -150,26 +157,26 @@ export class VersionController {
                 wzaMonitor: { type: 'string', example: '/api/v1/wza-monitor' },
                 bullmq: { type: 'string', example: '/api/v1/bullmq' },
                 health: { type: 'string', example: '/api/v1/health' },
-                docs: { type: 'string', example: '/api/docs/v1' }
-              }
+                docs: { type: 'string', example: '/api/docs/v1' },
+              },
             },
             documentation: {
               type: 'object',
               properties: {
                 swagger: { type: 'string', example: '/api/docs/v1' },
                 postman: { type: 'string', example: '/api/docs/v1/postman' },
-                openapi: { type: 'string', example: '/api/docs/v1/openapi.json' }
-              }
-            }
-          }
+                openapi: { type: 'string', example: '/api/docs/v1/openapi.json' },
+              },
+            },
+          },
         },
-        timestamp: { type: 'string', format: 'date-time' }
-      }
-    }
+        timestamp: { type: 'string', format: 'date-time' },
+      },
+    },
   })
   getV1Info() {
     const v1Info = API_VERSION_INFO[API_VERSIONS.V1];
-    
+
     return {
       success: true,
       message: 'V1 API 정보를 성공적으로 조회했습니다.',
@@ -199,12 +206,12 @@ export class VersionController {
 
   // 🚧 V2 API는 아직 개발 예정
   // @Get('v2')
-  // @ApiOperation({ 
+  // @ApiOperation({
   //   summary: 'V2 API 상세 정보 (개발 예정)',
   //   description: 'V2 API는 현재 개발 중입니다.'
   // })
-  // @ApiResponse({ 
-  //   status: 501, 
+  // @ApiResponse({
+  //   status: 501,
   //   description: 'V2 API는 아직 사용 불가'
   // })
   // getV2Info() {

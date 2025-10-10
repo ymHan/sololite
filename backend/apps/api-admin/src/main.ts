@@ -32,7 +32,10 @@ async function bootstrap() {
   const logger = app.get(WinstonLoggerService);
   const grpcPort = configService.get('ADMIN_SERVICE_PORT', 50059);
 
-  logger.log(`🚀 Admin Service is running on gRPC port ${grpcPort} and HTTP port ${httpPort}`, 'Bootstrap');
+  logger.log(
+    `🚀 Admin Service is running on gRPC port ${grpcPort} and HTTP port ${httpPort}`,
+    'Bootstrap',
+  );
 }
 
 bootstrap().catch((error) => {

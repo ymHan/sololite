@@ -1,12 +1,66 @@
 // Admin Service 관련 타입 정의
 
+// Type definitions
+export type AdminRole = 'SUPER_ADMIN' | 'ADMIN' | 'MODERATOR' | 'VIEWER';
+export type ConfigValueType = 'string' | 'number' | 'boolean' | 'json';
+
+// Proto Message Types
+export interface AdminUserProto {
+  id: string;
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role: string;
+  is_active: boolean;
+  permissions?: any;
+  last_login_at?: string;
+  last_login_ip?: string;
+  created_by?: string;
+  created_at?: string;
+  updated_at?: string;
+  deleted_at?: string;
+}
+
+export interface SystemConfigProto {
+  id: string;
+  config_key: string;
+  category: string;
+  config_value: string;
+  description?: string;
+  value_type: string;
+  is_encrypted: boolean;
+  is_active: boolean;
+  version: number;
+  updated_by?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface AuditLogProto {
+  id: string;
+  user_id: string;
+  username: string;
+  action: string;
+  resource_type: string;
+  resource_id?: string;
+  old_values?: string;
+  new_values?: string;
+  ip_address: string;
+  user_agent?: string;
+  description?: string;
+  is_success: boolean;
+  error_message?: string;
+  created_at?: string;
+}
+
 export interface CreateAdminUserDto {
   username: string;
   email: string;
   password: string;
   firstName: string;
   lastName: string;
-  role: 'SUPER_ADMIN' | 'ADMIN' | 'MODERATOR' | 'VIEWER';
+  role: AdminRole;
   permissions?: any;
   createdBy: string;
 }
@@ -16,7 +70,7 @@ export interface UpdateAdminUserDto {
   email?: string;
   firstName?: string;
   lastName?: string;
-  role?: 'SUPER_ADMIN' | 'ADMIN' | 'MODERATOR' | 'VIEWER';
+  role?: AdminRole;
   permissions?: any;
   isActive?: boolean;
 }
@@ -34,7 +88,7 @@ export interface CreateSystemConfigDto {
   category: string;
   configValue: string;
   description?: string;
-  valueType?: 'string' | 'number' | 'boolean' | 'json';
+  valueType?: ConfigValueType;
   isEncrypted?: boolean;
 }
 
@@ -76,7 +130,7 @@ export interface CreateAdminUserRequest {
 export interface CreateAdminUserResponse {
   success: boolean;
   message: string;
-  user?: any;
+  user?: AdminUserProto;
 }
 
 export interface GetAdminUserRequest {
@@ -86,7 +140,7 @@ export interface GetAdminUserRequest {
 export interface GetAdminUserResponse {
   success: boolean;
   message: string;
-  user?: any;
+  user?: AdminUserProto;
 }
 
 export interface ListAdminUsersRequest {
@@ -100,7 +154,7 @@ export interface ListAdminUsersRequest {
 export interface ListAdminUsersResponse {
   success: boolean;
   message: string;
-  users: any[];
+  users: AdminUserProto[];
   total: number;
 }
 
@@ -118,7 +172,7 @@ export interface UpdateAdminUserRequest {
 export interface UpdateAdminUserResponse {
   success: boolean;
   message: string;
-  user?: any;
+  user?: AdminUserProto;
 }
 
 export interface DeleteAdminUserRequest {
@@ -142,7 +196,7 @@ export interface CreateSystemConfigRequest {
 export interface CreateSystemConfigResponse {
   success: boolean;
   message: string;
-  config?: any;
+  config?: SystemConfigProto;
 }
 
 export interface GetSystemConfigRequest {
@@ -152,7 +206,7 @@ export interface GetSystemConfigRequest {
 export interface GetSystemConfigResponse {
   success: boolean;
   message: string;
-  config?: any;
+  config?: SystemConfigProto;
 }
 
 export interface ListSystemConfigsRequest {
@@ -165,7 +219,7 @@ export interface ListSystemConfigsRequest {
 export interface ListSystemConfigsResponse {
   success: boolean;
   message: string;
-  configs: any[];
+  configs: SystemConfigProto[];
   total: number;
 }
 
@@ -179,7 +233,7 @@ export interface UpdateSystemConfigRequest {
 export interface UpdateSystemConfigResponse {
   success: boolean;
   message: string;
-  config?: any;
+  config?: SystemConfigProto;
 }
 
 export interface ListAuditLogsRequest {
@@ -195,6 +249,6 @@ export interface ListAuditLogsRequest {
 export interface ListAuditLogsResponse {
   success: boolean;
   message: string;
-  logs: any[];
+  logs: AuditLogProto[];
   total: number;
 }

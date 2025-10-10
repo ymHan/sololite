@@ -3,15 +3,15 @@ import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class PostmanCollectionService {
+  // eslint-disable-next-line no-unused-vars
   constructor(private readonly configService: ConfigService) {}
 
   /**
    * Postman 컬렉션을 생성합니다.
    */
   generatePostmanCollection(): any {
-    const baseUrl = this.configService.get('GATEWAY_PORT', 3000);
     const isDevelopment = this.configService.get('NODE_ENV', 'development') === 'development';
-    
+
     return {
       info: {
         name: 'SoloLite API Collection',
@@ -45,7 +45,7 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
         `,
         schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
         version: '1.0.0',
-        _postman_id: 'sololite-api-collection'
+        _postman_id: 'sololite-api-collection',
       },
       auth: {
         type: 'bearer',
@@ -53,34 +53,34 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
           {
             key: 'token',
             value: '{{jwt_token}}',
-            type: 'string'
-          }
-        ]
+            type: 'string',
+          },
+        ],
       },
       variable: [
         {
           key: 'base_url',
           value: isDevelopment ? 'http://localhost:3000' : 'https://api.aisportstv.co.kr',
-          type: 'string'
+          type: 'string',
         },
         {
           key: 'jwt_token',
           value: '',
           type: 'string',
-          description: 'JWT 토큰 (로그인 후 자동 설정)'
+          description: 'JWT 토큰 (로그인 후 자동 설정)',
         },
         {
           key: 'api_key',
           value: '',
           type: 'string',
-          description: 'API 키 (선택사항)'
+          description: 'API 키 (선택사항)',
         },
         {
           key: 'refresh_token',
           value: '',
           type: 'string',
-          description: '리프레시 토큰 (로그인 후 자동 설정)'
-        }
+          description: '리프레시 토큰 (로그인 후 자동 설정)',
+        },
       ],
       item: [
         this.createAuthFolder(),
@@ -93,7 +93,7 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
         this.createBullMQFolder(),
         this.createHealthFolder(),
         this.createVersionFolder(),
-        this.createAuthGuideFolder()
+        this.createAuthGuideFolder(),
       ],
       event: [
         {
@@ -104,9 +104,9 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
               '// JWT 토큰이 없으면 로그인 요청 안내',
               'if (!pm.environment.get("jwt_token") && pm.info.requestName !== "User Login") {',
               '    console.log("JWT 토큰이 없습니다. 먼저 User Login을 수행하세요.");',
-              '}'
-            ]
-          }
+              '}',
+            ],
+          },
         },
         {
           listen: 'test',
@@ -136,11 +136,11 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
               '        pm.environment.set("refresh_token", responseJson.tokens.refreshToken);',
               '        console.log("JWT 토큰이 자동으로 설정되었습니다.");',
               '    }',
-              '}'
-            ]
-          }
-        }
-      ]
+              '}',
+            ],
+          },
+        },
+      ],
     };
   }
 
@@ -156,26 +156,30 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Content-Type',
-                value: 'application/json'
-              }
+                value: 'application/json',
+              },
             ],
             body: {
               mode: 'raw',
-              raw: JSON.stringify({
-                email: 'user@example.com',
-                password: 'password123',
-                name: '홍길동',
-                phone: '010-1234-5678'
-              }, null, 2)
+              raw: JSON.stringify(
+                {
+                  email: 'user@example.com',
+                  password: 'password123',
+                  name: '홍길동',
+                  phone: '010-1234-5678',
+                },
+                null,
+                2,
+              ),
             },
             url: {
               raw: '{{base_url}}/api/auth/register',
               host: ['{{base_url}}'],
-              path: ['api', 'auth', 'register']
+              path: ['api', 'auth', 'register'],
             },
-            description: '새로운 사용자 계정을 생성합니다.'
+            description: '새로운 사용자 계정을 생성합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'User Login',
@@ -184,24 +188,28 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Content-Type',
-                value: 'application/json'
-              }
+                value: 'application/json',
+              },
             ],
             body: {
               mode: 'raw',
-              raw: JSON.stringify({
-                email: 'user@example.com',
-                password: 'password123'
-              }, null, 2)
+              raw: JSON.stringify(
+                {
+                  email: 'user@example.com',
+                  password: 'password123',
+                },
+                null,
+                2,
+              ),
             },
             url: {
               raw: '{{base_url}}/api/auth/login',
               host: ['{{base_url}}'],
-              path: ['api', 'auth', 'login']
+              path: ['api', 'auth', 'login'],
             },
-            description: '이메일과 비밀번호로 로그인하여 JWT 토큰을 발급받습니다.'
+            description: '이메일과 비밀번호로 로그인하여 JWT 토큰을 발급받습니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Refresh Token',
@@ -210,23 +218,27 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Content-Type',
-                value: 'application/json'
-              }
+                value: 'application/json',
+              },
             ],
             body: {
               mode: 'raw',
-              raw: JSON.stringify({
-                refreshToken: '{{refresh_token}}'
-              }, null, 2)
+              raw: JSON.stringify(
+                {
+                  refreshToken: '{{refresh_token}}',
+                },
+                null,
+                2,
+              ),
             },
             url: {
               raw: '{{base_url}}/api/auth/refresh',
               host: ['{{base_url}}'],
-              path: ['api', 'auth', 'refresh']
+              path: ['api', 'auth', 'refresh'],
             },
-            description: '리프레시 토큰을 사용하여 새로운 액세스 토큰을 발급받습니다.'
+            description: '리프레시 토큰을 사용하여 새로운 액세스 토큰을 발급받습니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Create API Key',
@@ -235,30 +247,34 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Content-Type',
-                value: 'application/json'
+                value: 'application/json',
               },
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             body: {
               mode: 'raw',
-              raw: JSON.stringify({
-                name: 'My API Key',
-                description: '개발용 API 키',
-                permissions: ['read', 'write'],
-                expiresAt: '2024-12-31'
-              }, null, 2)
+              raw: JSON.stringify(
+                {
+                  name: 'My API Key',
+                  description: '개발용 API 키',
+                  permissions: ['read', 'write'],
+                  expiresAt: '2024-12-31',
+                },
+                null,
+                2,
+              ),
             },
             url: {
               raw: '{{base_url}}/api/auth/api-keys',
               host: ['{{base_url}}'],
-              path: ['api', 'auth', 'api-keys']
+              path: ['api', 'auth', 'api-keys'],
             },
-            description: '새로운 API 키를 생성합니다.'
+            description: '새로운 API 키를 생성합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Get API Keys',
@@ -267,19 +283,19 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/auth/api-keys',
               host: ['{{base_url}}'],
-              path: ['api', 'auth', 'api-keys']
+              path: ['api', 'auth', 'api-keys'],
             },
-            description: 'API 키 목록을 조회합니다.'
+            description: 'API 키 목록을 조회합니다.',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 
@@ -295,17 +311,17 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/camera/models',
               host: ['{{base_url}}'],
-              path: ['api', 'camera', 'models']
+              path: ['api', 'camera', 'models'],
             },
-            description: '카메라 모델 목록을 조회합니다.'
+            description: '카메라 모델 목록을 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Create Camera Model',
@@ -314,35 +330,39 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Content-Type',
-                value: 'application/json'
+                value: 'application/json',
               },
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             body: {
               mode: 'raw',
-              raw: JSON.stringify({
-                name: 'Camera Model A',
-                manufacturer: 'Company A',
-                modelNumber: 'CMA-001',
-                description: '고해상도 카메라 모델',
-                specifications: {
-                  resolution: '4K',
-                  frameRate: 30,
-                  connectivity: ['WiFi', 'Ethernet']
-                }
-              }, null, 2)
+              raw: JSON.stringify(
+                {
+                  name: 'Camera Model A',
+                  manufacturer: 'Company A',
+                  modelNumber: 'CMA-001',
+                  description: '고해상도 카메라 모델',
+                  specifications: {
+                    resolution: '4K',
+                    frameRate: 30,
+                    connectivity: ['WiFi', 'Ethernet'],
+                  },
+                },
+                null,
+                2,
+              ),
             },
             url: {
               raw: '{{base_url}}/api/camera/models',
               host: ['{{base_url}}'],
-              path: ['api', 'camera', 'models']
+              path: ['api', 'camera', 'models'],
             },
-            description: '새로운 카메라 모델을 생성합니다.'
+            description: '새로운 카메라 모델을 생성합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Get Camera Devices',
@@ -351,17 +371,17 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/camera/devices',
               host: ['{{base_url}}'],
-              path: ['api', 'camera', 'devices']
+              path: ['api', 'camera', 'devices'],
             },
-            description: '카메라 디바이스 목록을 조회합니다.'
+            description: '카메라 디바이스 목록을 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Create Camera Device',
@@ -370,36 +390,40 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Content-Type',
-                value: 'application/json'
+                value: 'application/json',
               },
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             body: {
               mode: 'raw',
-              raw: JSON.stringify({
-                name: 'Camera Device 1',
-                modelId: 'model-uuid',
-                ipAddress: '192.168.1.100',
-                port: 8080,
-                username: 'admin',
-                password: 'password123',
-                location: 'Building A - Floor 1',
-                description: '입구 카메라'
-              }, null, 2)
+              raw: JSON.stringify(
+                {
+                  name: 'Camera Device 1',
+                  modelId: 'model-uuid',
+                  ipAddress: '192.168.1.100',
+                  port: 8080,
+                  username: 'admin',
+                  password: 'password123',
+                  location: 'Building A - Floor 1',
+                  description: '입구 카메라',
+                },
+                null,
+                2,
+              ),
             },
             url: {
               raw: '{{base_url}}/api/camera/devices',
               host: ['{{base_url}}'],
-              path: ['api', 'camera', 'devices']
+              path: ['api', 'camera', 'devices'],
             },
-            description: '새로운 카메라 디바이스를 생성합니다.'
+            description: '새로운 카메라 디바이스를 생성합니다.',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 
@@ -415,8 +439,8 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             body: {
               mode: 'formdata',
@@ -425,30 +449,30 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
                   key: 'file',
                   type: 'file',
                   src: [],
-                  description: '업로드할 파일'
+                  description: '업로드할 파일',
                 },
                 {
                   key: 'description',
                   value: '업로드할 파일 설명',
                   type: 'text',
-                  description: '파일 설명'
+                  description: '파일 설명',
                 },
                 {
                   key: 'category',
                   value: 'document',
                   type: 'text',
-                  description: '파일 카테고리'
-                }
-              ]
+                  description: '파일 카테고리',
+                },
+              ],
             },
             url: {
               raw: '{{base_url}}/api/files/upload',
               host: ['{{base_url}}'],
-              path: ['api', 'files', 'upload']
+              path: ['api', 'files', 'upload'],
             },
-            description: '파일을 업로드합니다.'
+            description: '파일을 업로드합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Get File Info',
@@ -457,8 +481,8 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/files/:id',
@@ -468,13 +492,13 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
                 {
                   key: 'id',
                   value: 'file-uuid',
-                  description: '파일 ID'
-                }
-              ]
+                  description: '파일 ID',
+                },
+              ],
             },
-            description: '파일 정보를 조회합니다.'
+            description: '파일 정보를 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Get Files List',
@@ -483,8 +507,8 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/files?page=1&limit=10&category=document',
@@ -494,25 +518,25 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
                 {
                   key: 'page',
                   value: '1',
-                  description: '페이지 번호'
+                  description: '페이지 번호',
                 },
                 {
                   key: 'limit',
                   value: '10',
-                  description: '페이지당 항목 수'
+                  description: '페이지당 항목 수',
                 },
                 {
                   key: 'category',
                   value: 'document',
-                  description: '파일 카테고리'
-                }
-              ]
+                  description: '파일 카테고리',
+                },
+              ],
             },
-            description: '파일 목록을 조회합니다.'
+            description: '파일 목록을 조회합니다.',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 
@@ -528,17 +552,17 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/partner/partners',
               host: ['{{base_url}}'],
-              path: ['api', 'partner', 'partners']
+              path: ['api', 'partner', 'partners'],
             },
-            description: '파트너 목록을 조회합니다.'
+            description: '파트너 목록을 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Create Partner',
@@ -547,35 +571,39 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Content-Type',
-                value: 'application/json'
+                value: 'application/json',
               },
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             body: {
               mode: 'raw',
-              raw: JSON.stringify({
-                name: 'Partner Company',
-                email: 'partner@example.com',
-                description: '파트너 회사 설명',
-                contactPerson: '김파트너',
-                phone: '02-1234-5678',
-                address: '서울시 강남구 테헤란로 123',
-                businessType: 'technology'
-              }, null, 2)
+              raw: JSON.stringify(
+                {
+                  name: 'Partner Company',
+                  email: 'partner@example.com',
+                  description: '파트너 회사 설명',
+                  contactPerson: '김파트너',
+                  phone: '02-1234-5678',
+                  address: '서울시 강남구 테헤란로 123',
+                  businessType: 'technology',
+                },
+                null,
+                2,
+              ),
             },
             url: {
               raw: '{{base_url}}/api/partner/partners',
               host: ['{{base_url}}'],
-              path: ['api', 'partner', 'partners']
+              path: ['api', 'partner', 'partners'],
             },
-            description: '새로운 파트너를 생성합니다.'
+            description: '새로운 파트너를 생성합니다.',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 
@@ -591,17 +619,17 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/admin/users',
               host: ['{{base_url}}'],
-              path: ['api', 'admin', 'users']
+              path: ['api', 'admin', 'users'],
             },
-            description: '관리자 사용자 목록을 조회합니다.'
+            description: '관리자 사용자 목록을 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Create Admin User',
@@ -610,33 +638,37 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Content-Type',
-                value: 'application/json'
+                value: 'application/json',
               },
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             body: {
               mode: 'raw',
-              raw: JSON.stringify({
-                email: 'admin@example.com',
-                password: 'admin123',
-                name: '관리자',
-                role: 'admin',
-                permissions: ['read', 'write', 'admin']
-              }, null, 2)
+              raw: JSON.stringify(
+                {
+                  email: 'admin@example.com',
+                  password: 'admin123',
+                  name: '관리자',
+                  role: 'admin',
+                  permissions: ['read', 'write', 'admin'],
+                },
+                null,
+                2,
+              ),
             },
             url: {
               raw: '{{base_url}}/api/admin/users',
               host: ['{{base_url}}'],
-              path: ['api', 'admin', 'users']
+              path: ['api', 'admin', 'users'],
             },
-            description: '새로운 관리자 사용자를 생성합니다.'
+            description: '새로운 관리자 사용자를 생성합니다.',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 
@@ -652,17 +684,17 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/media-router/routes',
               host: ['{{base_url}}'],
-              path: ['api', 'media-router', 'routes']
+              path: ['api', 'media-router', 'routes'],
             },
-            description: '미디어 라우트 목록을 조회합니다.'
+            description: '미디어 라우트 목록을 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Create Route',
@@ -671,33 +703,37 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Content-Type',
-                value: 'application/json'
+                value: 'application/json',
               },
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             body: {
               mode: 'raw',
-              raw: JSON.stringify({
-                name: 'Stream Route 1',
-                sourceUrl: 'rtmp://source.example.com/live/stream',
-                destinationUrl: 'rtmp://destination.example.com/live/stream',
-                description: '스트림 라우트 설명',
-                enabled: true
-              }, null, 2)
+              raw: JSON.stringify(
+                {
+                  name: 'Stream Route 1',
+                  sourceUrl: 'rtmp://source.example.com/live/stream',
+                  destinationUrl: 'rtmp://destination.example.com/live/stream',
+                  description: '스트림 라우트 설명',
+                  enabled: true,
+                },
+                null,
+                2,
+              ),
             },
             url: {
               raw: '{{base_url}}/api/media-router/routes',
               host: ['{{base_url}}'],
-              path: ['api', 'media-router', 'routes']
+              path: ['api', 'media-router', 'routes'],
             },
-            description: '새로운 미디어 라우트를 생성합니다.'
+            description: '새로운 미디어 라우트를 생성합니다.',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 
@@ -713,17 +749,17 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/wza-monitor/status',
               host: ['{{base_url}}'],
-              path: ['api', 'wza-monitor', 'status']
+              path: ['api', 'wza-monitor', 'status'],
             },
-            description: 'WZA 서버 상태를 조회합니다.'
+            description: 'WZA 서버 상태를 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Get WZA Applications',
@@ -732,19 +768,19 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/wza-monitor/applications',
               host: ['{{base_url}}'],
-              path: ['api', 'wza-monitor', 'applications']
+              path: ['api', 'wza-monitor', 'applications'],
             },
-            description: 'WZA 애플리케이션 목록을 조회합니다.'
+            description: 'WZA 애플리케이션 목록을 조회합니다.',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 
@@ -760,17 +796,17 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/bullmq/queues',
               host: ['{{base_url}}'],
-              path: ['api', 'bullmq', 'queues']
+              path: ['api', 'bullmq', 'queues'],
             },
-            description: 'BullMQ 큐 목록을 조회합니다.'
+            description: 'BullMQ 큐 목록을 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Get Queue Jobs',
@@ -779,8 +815,8 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             header: [
               {
                 key: 'Authorization',
-                value: 'Bearer {{jwt_token}}'
-              }
+                value: 'Bearer {{jwt_token}}',
+              },
             ],
             url: {
               raw: '{{base_url}}/api/bullmq/queues/:queueName/jobs',
@@ -790,15 +826,15 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
                 {
                   key: 'queueName',
                   value: 'default',
-                  description: '큐 이름'
-                }
-              ]
+                  description: '큐 이름',
+                },
+              ],
             },
-            description: '특정 큐의 작업 목록을 조회합니다.'
+            description: '특정 큐의 작업 목록을 조회합니다.',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 
@@ -814,11 +850,11 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             url: {
               raw: '{{base_url}}/api/health',
               host: ['{{base_url}}'],
-              path: ['api', 'health']
+              path: ['api', 'health'],
             },
-            description: 'API Gateway 헬스체크'
+            description: 'API Gateway 헬스체크',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Service Health',
@@ -827,13 +863,13 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             url: {
               raw: '{{base_url}}/api/health/services',
               host: ['{{base_url}}'],
-              path: ['api', 'health', 'services']
+              path: ['api', 'health', 'services'],
             },
-            description: '모든 서비스 헬스체크'
+            description: '모든 서비스 헬스체크',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 
@@ -849,11 +885,11 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             url: {
               raw: '{{base_url}}/api/version',
               host: ['{{base_url}}'],
-              path: ['api', 'version']
+              path: ['api', 'version'],
             },
-            description: 'API 버전 정보를 조회합니다.'
+            description: 'API 버전 정보를 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Get V1 Info',
@@ -862,13 +898,13 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             url: {
               raw: '{{base_url}}/api/version/v1',
               host: ['{{base_url}}'],
-              path: ['api', 'version', 'v1']
+              path: ['api', 'version', 'v1'],
             },
-            description: 'V1 API 상세 정보를 조회합니다.'
+            description: 'V1 API 상세 정보를 조회합니다.',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 
@@ -884,11 +920,11 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             url: {
               raw: '{{base_url}}/api/auth-guide',
               host: ['{{base_url}}'],
-              path: ['api', 'auth-guide']
+              path: ['api', 'auth-guide'],
             },
-            description: '인증 가이드 개요를 조회합니다.'
+            description: '인증 가이드 개요를 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Get JWT Guide',
@@ -897,11 +933,11 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             url: {
               raw: '{{base_url}}/api/auth-guide/jwt',
               host: ['{{base_url}}'],
-              path: ['api', 'auth-guide', 'jwt']
+              path: ['api', 'auth-guide', 'jwt'],
             },
-            description: 'JWT 인증 가이드를 조회합니다.'
+            description: 'JWT 인증 가이드를 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Get API Key Guide',
@@ -910,11 +946,11 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             url: {
               raw: '{{base_url}}/api/auth-guide/api-key',
               host: ['{{base_url}}'],
-              path: ['api', 'auth-guide', 'api-key']
+              path: ['api', 'auth-guide', 'api-key'],
             },
-            description: 'API 키 인증 가이드를 조회합니다.'
+            description: 'API 키 인증 가이드를 조회합니다.',
           },
-          response: []
+          response: [],
         },
         {
           name: 'Get Auth Examples',
@@ -923,13 +959,13 @@ SoloLite 마이크로서비스 통합 API 컬렉션입니다.
             url: {
               raw: '{{base_url}}/api/auth-guide/examples',
               host: ['{{base_url}}'],
-              path: ['api', 'auth-guide', 'examples']
+              path: ['api', 'auth-guide', 'examples'],
             },
-            description: '인증 예제를 조회합니다.'
+            description: '인증 예제를 조회합니다.',
           },
-          response: []
-        }
-      ]
+          response: [],
+        },
+      ],
     };
   }
 }

@@ -1,21 +1,15 @@
-import {
-  Entity,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Index
-} from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 /**
  * API 호출 로그 엔티티
- * 
+ *
  * 카메라 API 호출에 대한 상세한 로그를 관리하는 엔티티입니다.
  * 요청/응답 정보, 성능 메트릭, 에러 정보 등을 저장합니다.
- * 
+ *
  * @Entity api_call_logs
  * @extends BaseEntity
- * 
+ *
  * @example
  * ```typescript
  * const log = new ApiCallLog();
@@ -34,7 +28,7 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
 export class ApiCallLog extends BaseEntity {
   /**
    * 디바이스 ID
-   * 
+   *
    * @type {string}
    * @description API를 호출한 카메라 디바이스의 고유 식별자
    */
@@ -43,7 +37,7 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * API ID
-   * 
+   *
    * @type {number}
    * @description 호출된 API 엔드포인트의 고유 식별자
    */
@@ -52,7 +46,7 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * 요청 메서드
-   * 
+   *
    * @type {string}
    * @description HTTP 요청 메서드 (GET, POST, PUT, DELETE)
    */
@@ -61,7 +55,7 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * 요청 경로
-   * 
+   *
    * @type {string}
    * @description API 요청 경로
    */
@@ -70,7 +64,7 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * 요청 파라미터
-   * 
+   *
    * @type {any}
    * @description API 요청에 사용된 파라미터들
    */
@@ -79,7 +73,7 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * 요청 본문
-   * 
+   *
    * @type {any}
    * @description API 요청 본문 데이터
    */
@@ -88,7 +82,7 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * 상태 코드
-   * 
+   *
    * @type {number}
    * @description HTTP 응답 상태 코드
    */
@@ -97,7 +91,7 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * 응답 본문
-   * 
+   *
    * @type {any}
    * @description API 응답 본문 데이터
    */
@@ -106,7 +100,7 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * 지연 시간 (밀리초)
-   * 
+   *
    * @type {number}
    * @description API 호출에 소요된 시간
    */
@@ -115,17 +109,21 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * 성공 여부
-   * 
+   *
    * @type {boolean}
    * @description API 호출이 성공했는지 여부 (상태 코드 200-299)
    * @generated
    */
-  @Column({ type: 'boolean', generatedType: 'STORED', asExpression: 'status_code >= 200 AND status_code <= 299' })
+  @Column({
+    type: 'boolean',
+    generatedType: 'STORED',
+    asExpression: 'status_code >= 200 AND status_code <= 299',
+  })
   ok: boolean;
 
   /**
    * 에러 메시지
-   * 
+   *
    * @type {string}
    * @description API 호출 실패 시 에러 메시지
    */
@@ -134,7 +132,7 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * 호출 시간
-   * 
+   *
    * @type {Date}
    * @description API가 호출된 시간
    * @default now()
@@ -145,7 +143,7 @@ export class ApiCallLog extends BaseEntity {
   // Relations
   /**
    * 카메라 디바이스 정보
-   * 
+   *
    * @type {any}
    * @description API를 호출한 카메라 디바이스
    */
@@ -158,7 +156,7 @@ export class ApiCallLog extends BaseEntity {
 
   /**
    * API 엔드포인트 정보
-   * 
+   *
    * @type {any}
    * @description 호출된 API 엔드포인트
    */

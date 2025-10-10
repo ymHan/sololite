@@ -7,6 +7,7 @@ export * from './stream-profile.entity';
 export * from './publish-target.entity';
 export * from './model-capabilities.entity';
 export * from './firmware.entity';
+export * from './firmware-update.entity';
 export * from './health-check.entity';
 export * from './audit-log.entity';
 export * from './device-status-history.entity';

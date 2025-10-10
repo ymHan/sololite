@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Readable } from 'stream';
 
 export interface SdkGenerationOptions {
   language: string;
@@ -10,11 +9,12 @@ export interface SdkGenerationOptions {
 
 @Injectable()
 export class SdkGenerationService {
+  // eslint-disable-next-line no-unused-vars
   constructor(private readonly configService: ConfigService) {}
 
   async generateSdk(options: SdkGenerationOptions): Promise<Buffer> {
     const { language, packageName, version } = options;
-    
+
     switch (language.toLowerCase()) {
       case 'typescript':
         return this.generateTypeScriptSdk(packageName, version);
@@ -47,27 +47,27 @@ export class SdkGenerationService {
             build: 'tsc',
             test: 'jest',
             lint: 'eslint src/**/*.ts',
-            'lint:fix': 'eslint src/**/*.ts --fix'
+            'lint:fix': 'eslint src/**/*.ts --fix',
           },
           dependencies: {
-            'axios': '^1.6.0'
+            axios: '^1.6.0',
           },
           devDependencies: {
             '@types/node': '^20.0.0',
-            'typescript': '^5.0.0',
-            'jest': '^29.0.0',
+            typescript: '^5.0.0',
+            jest: '^29.0.0',
             '@types/jest': '^29.0.0',
-            'eslint': '^8.0.0',
+            eslint: '^8.0.0',
             '@typescript-eslint/eslint-plugin': '^6.0.0',
-            '@typescript-eslint/parser': '^6.0.0'
+            '@typescript-eslint/parser': '^6.0.0',
           },
           keywords: ['sololite', 'api', 'sdk', 'typescript'],
           author: 'SoloLite Team',
           license: 'MIT',
           repository: {
             type: 'git',
-            url: 'https://github.com/sololite/sololite-api-client-ts.git'
-          }
+            url: 'https://github.com/sololite/sololite-api-client-ts.git',
+          },
         },
         'README.md': this.generateTypeScriptReadme(packageName, version),
         'src/index.ts': this.generateTypeScriptIndex(),
@@ -75,14 +75,15 @@ export class SdkGenerationService {
         'src/types.ts': this.generateTypeScriptTypes(),
         'src/services/auth.service.ts': this.generateTypeScriptAuthService(),
         'src/services/camera.service.ts': this.generateTypeScriptCameraService(),
-        'src/services/file.service.ts': this.generateTypeScriptFileService()
-      }
+        'src/services/file.service.ts': this.generateTypeScriptFileService(),
+      },
     };
 
     return Buffer.from(JSON.stringify(sdkInfo, null, 2));
   }
 
-  private generateTypeScriptReadme(packageName: string, version: string): string {
+  // eslint-disable-next-line no-unused-vars
+  private generateTypeScriptReadme(packageName: string, _version: string): string {
     return `# ${packageName}
 
 TypeScript SDK for SoloLite API
@@ -663,28 +664,29 @@ export class FileService {
           scripts: {
             build: 'babel src -d dist',
             test: 'jest',
-            lint: 'eslint src/**/*.js'
+            lint: 'eslint src/**/*.js',
           },
           dependencies: {
-            'axios': '^1.6.0'
+            axios: '^1.6.0',
           },
           devDependencies: {
             '@babel/cli': '^7.0.0',
             '@babel/core': '^7.0.0',
             '@babel/preset-env': '^7.0.0',
-            'jest': '^29.0.0',
-            'eslint': '^8.0.0'
-          }
+            jest: '^29.0.0',
+            eslint: '^8.0.0',
+          },
         },
         'README.md': this.generateJavaScriptReadme(packageName, version),
-        'src/index.js': this.generateJavaScriptIndex()
-      }
+        'src/index.js': this.generateJavaScriptIndex(),
+      },
     };
 
     return Buffer.from(JSON.stringify(sdkInfo, null, 2));
   }
 
-  private generateJavaScriptReadme(packageName: string, version: string): string {
+  // eslint-disable-next-line no-unused-vars
+  private generateJavaScriptReadme(packageName: string, _version: string): string {
     return `# ${packageName}
 
 JavaScript SDK for SoloLite API
@@ -769,8 +771,8 @@ module.exports = { SoloLiteClient, SoloLiteError };
         'setup.py': this.generatePythonSetup(packageName, version),
         'README.md': this.generatePythonReadme(packageName, version),
         'sololite_client/__init__.py': this.generatePythonInit(),
-        'sololite_client/client.py': this.generatePythonClient()
-      }
+        'sololite_client/client.py': this.generatePythonClient(),
+      },
     };
 
     return Buffer.from(JSON.stringify(sdkInfo, null, 2));
@@ -821,7 +823,8 @@ setup(
 `;
   }
 
-  private generatePythonReadme(packageName: string, version: string): string {
+  // eslint-disable-next-line no-unused-vars
+  private generatePythonReadme(packageName: string, _version: string): string {
     return `# ${packageName}
 
 Python SDK for SoloLite API
@@ -978,8 +981,8 @@ class SoloLiteClient:
       description: 'Java SDK for SoloLite API',
       files: {
         'pom.xml': this.generateJavaPom(packageName, version),
-        'README.md': this.generateJavaReadme(packageName, version)
-      }
+        'README.md': this.generateJavaReadme(packageName, version),
+      },
     };
 
     return Buffer.from(JSON.stringify(sdkInfo, null, 2));
