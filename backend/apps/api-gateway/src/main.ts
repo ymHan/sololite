@@ -4,6 +4,7 @@ import { AppModule } from './app.module';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AllExceptionsFilter, LoggingInterceptor } from '@libs/shared';
+import { apiReference } from '@scalar/nestjs-api-reference';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import basicAuth from 'express-basic-auth';
@@ -11,8 +12,6 @@ import {
   SWAGGER_V1_DESCRIPTION,
   SWAGGER_TAGS,
   SWAGGER_SERVERS,
-  SWAGGER_CUSTOM_CSS,
-  SWAGGER_UI_OPTIONS,
   SWAGGER_DEFAULT_CONFIG,
 } from './config/swagger.config';
 
@@ -33,14 +32,15 @@ async function bootstrap() {
         ? {
             directives: {
               defaultSrc: ["'self'"],
-              styleSrc: ["'self'", "'unsafe-inline'"],
-              scriptSrc: ["'self'"],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
+              scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
               imgSrc: ["'self'", 'data:', 'https:'],
               connectSrc: ["'self'"],
-              fontSrc: ["'self'"],
+              fontSrc: ["'self'", 'https://cdn.jsdelivr.net'],
               objectSrc: ["'none'"],
               mediaSrc: ["'self'"],
               frameSrc: ["'none'"],
+              workerSrc: ["'self'", 'blob:'],
             },
           }
         : false,
@@ -140,7 +140,7 @@ async function bootstrap() {
     exposedHeaders: ['X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset'],
   });
 
-  // Swagger 설정 - V1 API (설정 파일에서 가져오기)
+  // Scalar API Reference 설정
   let configV1Builder = new DocumentBuilder()
     .setTitle('SoloLite API Gateway v1')
     .setDescription(SWAGGER_V1_DESCRIPTION)
@@ -159,7 +159,7 @@ async function bootstrap() {
         scheme: 'bearer',
         bearerFormat: 'JWT',
         name: 'JWT',
-        description: 'JWT 토큰을 입력하세요. 예: Bearer <token>',
+        description: 'JWT 토큰을 입력하세요',
         in: 'header',
       },
       'JWT-auth',
@@ -181,61 +181,86 @@ async function bootstrap() {
 
   const configV1 = configV1Builder.build();
 
-  // Swagger 문서 보안 설정 (.env 파일 또는 기본값 사용)
-  const swaggerUser = configService.get('SWAGGER_USER', SWAGGER_DEFAULT_CONFIG.USER);
-  const swaggerPassword = configService.get('SWAGGER_PASSWORD', SWAGGER_DEFAULT_CONFIG.PASSWORD);
-  const swaggerEnabled = configService.get('SWAGGER_ENABLED', SWAGGER_DEFAULT_CONFIG.ENABLED);
-  const swaggerAuthEnabled = configService.get(
+  // API 문서 보안 설정
+  const apiDocsUser = configService.get('SWAGGER_USER', SWAGGER_DEFAULT_CONFIG.USER);
+  const apiDocsPassword = configService.get('SWAGGER_PASSWORD', SWAGGER_DEFAULT_CONFIG.PASSWORD);
+  const apiDocsEnabled = configService.get('SWAGGER_ENABLED', SWAGGER_DEFAULT_CONFIG.ENABLED);
+  const apiDocsAuthEnabled = configService.get(
     'SWAGGER_AUTH_ENABLED',
     SWAGGER_DEFAULT_CONFIG.AUTH_ENABLED,
   );
 
-  if (!swaggerEnabled) {
-    logger.warn('⚠️  Swagger UI is DISABLED');
+  if (!apiDocsEnabled) {
+    logger.warn('⚠️  API Documentation is DISABLED');
   } else {
-    logger.log(`📚 Swagger UI is enabled`);
-    if (swaggerAuthEnabled) {
-      logger.log(`🔐 Swagger authentication enabled (user: ${swaggerUser})`);
+    logger.log(`📚 Scalar API Reference is enabled`);
+    if (apiDocsAuthEnabled) {
+      logger.log(`🔐 API Docs authentication enabled (user: ${apiDocsUser})`);
     }
   }
 
-  // V1 API 문서 생성
+  // OpenAPI 문서 생성 (Scalar가 사용)
   const documentV1 = SwaggerModule.createDocument(app, configV1);
 
-  // V1 문서 경로: /api/v1/docs
-  if (swaggerEnabled) {
+  // Scalar API Reference 설정
+  if (apiDocsEnabled) {
     // 인증이 활성화된 경우에만 미들웨어 적용
-    if (swaggerAuthEnabled) {
-      const swaggerAuthMiddleware = basicAuth({
-        users: { [swaggerUser]: swaggerPassword },
+    if (apiDocsAuthEnabled) {
+      const apiDocsAuthMiddleware = basicAuth({
+        users: { [apiDocsUser]: apiDocsPassword },
         challenge: true,
         realm: 'SoloLite API Documentation',
       });
-      app.use(['/api/v1/docs', '/api/v1/docs-json'], swaggerAuthMiddleware);
+      app.use(
+        ['/api/v1/docs', '/api/docs', '/api/v1/reference', '/api/reference'],
+        apiDocsAuthMiddleware,
+      );
     }
 
-    SwaggerModule.setup('api/v1/docs', app, documentV1, {
-      swaggerOptions: SWAGGER_UI_OPTIONS,
-      customSiteTitle: 'SoloLite API Documentation v1',
-      customfavIcon: '/favicon.ico',
-      customCss: SWAGGER_CUSTOM_CSS,
+    // Scalar API Reference (v1)
+    app.use(
+      '/api/v1/reference',
+      apiReference({
+        spec: {
+          content: documentV1,
+        },
+        theme: 'purple',
+        layout: 'modern',
+        authentication: {
+          preferredSecurityScheme: 'JWT-auth',
+        },
+        darkMode: true,
+        metaData: {
+          title: 'SoloLite API Reference v1',
+        },
+      }),
+    );
+
+    // Scalar API Reference (레거시 경로)
+    app.use(
+      '/api/reference',
+      apiReference({
+        spec: {
+          content: documentV1,
+        },
+        theme: 'purple',
+        layout: 'modern',
+        authentication: {
+          preferredSecurityScheme: 'JWT-auth',
+        },
+        darkMode: true,
+        metaData: {
+          title: 'SoloLite API Reference',
+        },
+      }),
+    );
+
+    // OpenAPI JSON 제공 (하위 호환성)
+    app.use('/api/v1/docs-json', (_req, res) => {
+      res.json(documentV1);
     });
-
-    // 기본 문서 경로도 v1 문서로 설정 (하위 호환성)
-    if (swaggerAuthEnabled) {
-      const swaggerAuthMiddleware = basicAuth({
-        users: { [swaggerUser]: swaggerPassword },
-        challenge: true,
-        realm: 'SoloLite API Documentation',
-      });
-      app.use(['/api/docs', '/api/docs-json'], swaggerAuthMiddleware);
-    }
-
-    SwaggerModule.setup('api/docs', app, documentV1, {
-      swaggerOptions: SWAGGER_UI_OPTIONS,
-      customSiteTitle: 'SoloLite API Documentation',
-      customfavIcon: '/favicon.ico',
-      customCss: SWAGGER_CUSTOM_CSS,
+    app.use('/api/docs-json', (_req, res) => {
+      res.json(documentV1);
     });
   }
 
@@ -257,16 +282,21 @@ async function bootstrap() {
     await app.listen(port);
     logger.log(`🚀 API Gateway is running on port ${port}`);
 
-    if (swaggerEnabled) {
-      logger.log(`📚 Swagger UI (v1) available at http://localhost:${port}/api/v1/docs`);
-      logger.log(`📚 Swagger UI (legacy) available at http://localhost:${port}/api/docs`);
-      if (swaggerAuthEnabled) {
-        logger.log(`🔐 Swagger credentials: ${swaggerUser} / ${swaggerPassword}`);
+    if (apiDocsEnabled) {
+      logger.log(
+        `📚 Scalar API Reference (v1) available at http://localhost:${port}/api/v1/reference`,
+      );
+      logger.log(
+        `📚 Scalar API Reference (legacy) available at http://localhost:${port}/api/reference`,
+      );
+      logger.log(`📄 OpenAPI JSON available at http://localhost:${port}/api/v1/docs-json`);
+      if (apiDocsAuthEnabled) {
+        logger.log(`🔐 API Docs credentials: ${apiDocsUser} / ${apiDocsPassword}`);
       } else {
-        logger.log(`🔓 Swagger authentication is DISABLED`);
+        logger.log(`🔓 API Docs authentication is DISABLED`);
       }
     } else {
-      logger.log(`📚 Swagger UI is disabled in ${nodeEnv} environment`);
+      logger.log(`📚 API Documentation is disabled in ${nodeEnv} environment`);
     }
   } catch (error: unknown) {
     if (error instanceof Error && 'code' in error && error.code === 'EADDRINUSE') {
@@ -275,13 +305,18 @@ async function bootstrap() {
       await app.listen(nextPort);
       logger.log(`🚀 API Gateway is running on port ${nextPort}`);
 
-      if (swaggerEnabled) {
-        logger.log(`📚 Swagger UI (v1) available at http://localhost:${nextPort}/api/v1/docs`);
-        logger.log(`📚 Swagger UI (legacy) available at http://localhost:${nextPort}/api/docs`);
-        if (swaggerAuthEnabled) {
-          logger.log(`🔐 Swagger credentials: ${swaggerUser} / ${swaggerPassword}`);
+      if (apiDocsEnabled) {
+        logger.log(
+          `📚 Scalar API Reference (v1) available at http://localhost:${nextPort}/api/v1/reference`,
+        );
+        logger.log(
+          `📚 Scalar API Reference (legacy) available at http://localhost:${nextPort}/api/reference`,
+        );
+        logger.log(`📄 OpenAPI JSON available at http://localhost:${nextPort}/api/v1/docs-json`);
+        if (apiDocsAuthEnabled) {
+          logger.log(`🔐 API Docs credentials: ${apiDocsUser} / ${apiDocsPassword}`);
         } else {
-          logger.log(`🔓 Swagger authentication is DISABLED`);
+          logger.log(`🔓 API Docs authentication is DISABLED`);
         }
       }
     } else {
