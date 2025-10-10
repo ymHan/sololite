@@ -59,59 +59,52 @@ SoloLite 마이크로서비스 통합 API 문서 (v2.0.0)
  */
 export const SWAGGER_TAGS = [
   // Auth - 인증 서비스
-  { name: 'Auth - Login', description: '로그인 및 토큰 발급' },
-  { name: 'Auth - Register', description: '사용자 회원가입 및 등록' },
-  { name: 'Auth - Token', description: 'JWT 토큰 관리 (갱신, 검증, 폐기)' },
-  { name: 'Auth - API Keys', description: 'API 키 생성 및 관리' },
-  { name: 'Auth - Password', description: '비밀번호 변경 및 재설정' },
-  { name: 'Auth - Profile', description: '사용자 프로필 조회 및 수정' },
+  { name: 'Auth - 회원가입', description: '사용자 회원가입 및 등록' },
+  { name: 'Auth - 로그인', description: '로그인 및 로그아웃' },
+  { name: 'Auth - 토큰', description: 'JWT 토큰 관리 (갱신, 검증, 세션)' },
+  { name: 'Auth - 프로필', description: '사용자 프로필 조회 및 수정' },
+  { name: 'Auth - API 키', description: 'API 키 생성 및 관리' },
 
   // Admin - 관리자 서비스
-  { name: 'Admin - Dashboard', description: '관리자 대시보드 및 통계' },
-  { name: 'Admin - Users', description: '사용자 계정 관리 (CRUD)' },
-  { name: 'Admin - Roles', description: '역할 및 권한 관리' },
-  { name: 'Admin - Settings', description: '시스템 설정 및 환경 변수' },
-  { name: 'Admin - Logs', description: '시스템 로그 조회 및 감사' },
-  { name: 'Admin - Notifications', description: '관리자 알림 및 공지사항' },
+  { name: 'Admin - 관리', description: '관리자 대시보드 및 일반 관리' },
+  { name: 'Admin - 사용자', description: '사용자 계정 관리 (CRUD)' },
+  { name: 'Admin - 시스템 설정', description: '시스템 설정 및 환경 변수' },
+  { name: 'Admin - 감사 로그', description: '시스템 로그 조회 및 감사' },
 
   // Partner - 파트너 서비스
-  { name: 'Partner - Management', description: '파트너 계정 등록 및 관리' },
-  { name: 'Partner - Permissions', description: '파트너 권한 및 접근 제어' },
-  { name: 'Partner - Billing', description: '파트너 요금 및 결제 관리' },
-  { name: 'Partner - Statistics', description: '파트너 통계 및 리포트' },
+  { name: 'Partner - 관리', description: '파트너 계정 등록 및 관리' },
+  { name: 'Partner - 권한', description: '파트너 권한 및 접근 제어' },
+  { name: 'Partner - 통계', description: '파트너 통계 및 리포트' },
 
   // BullMQ - 큐 관리 서비스
-  { name: 'BullMQ - Queues', description: '큐 생성, 조회, 관리' },
-  { name: 'BullMQ - Jobs', description: '작업 추가, 조회, 상태 관리' },
-  { name: 'BullMQ - Workers', description: '워커 관리 및 모니터링' },
-  { name: 'BullMQ - Scheduling', description: '스케줄링 및 반복 작업' },
-  { name: 'BullMQ - Monitoring', description: '큐 상태 모니터링 및 통계' },
+  { name: 'BullMQ - 큐', description: '큐 생성, 조회, 관리' },
+  { name: 'BullMQ - 작업', description: '작업 추가, 조회, 상태 관리' },
+  { name: 'BullMQ - 스케줄링', description: '스케줄링 및 반복 작업' },
+  { name: 'BullMQ - 모니터링', description: '큐 상태 모니터링 및 통계' },
 
   // File Upload - 파일 업로드 서비스
-  { name: 'File Upload - Upload', description: '파일 업로드 (단일/멀티)' },
-  { name: 'File Upload - Download', description: '파일 다운로드 및 스트리밍' },
-  { name: 'File Upload - Management', description: '파일 목록, 검색, 삭제' },
-  { name: 'File Upload - Metadata', description: '파일 메타데이터 관리' },
-  { name: 'File Upload - Storage', description: '스토리지 용량 및 정책 관리' },
+  { name: 'File Upload - 업로드', description: '파일 업로드 (단일/멀티)' },
+  { name: 'File Upload - 다운로드', description: '파일 다운로드 및 스트리밍' },
+  { name: 'File Upload - 관리', description: '파일 목록, 검색, 삭제' },
+  { name: 'File Upload - 메타데이터', description: '파일 메타데이터 관리' },
+  { name: 'File Upload - 저장소', description: '스토리지 용량 및 정책 관리' },
 
   // Media Router - 미디어 라우터 서비스
-  { name: 'Media Router - Routing', description: '미디어 스트림 라우팅 및 관리' },
-  { name: 'Media Router - Monitoring', description: '스트림 모니터링 및 품질 관리' },
+  { name: 'Media Router - 미디어 라우터', description: '미디어 스트림 라우팅 및 관리' },
 
   // WZA Monitor - Wowza 모니터링 서비스
-  { name: 'WZA Monitor - Status', description: 'Wowza 서버 상태 모니터링' },
-  { name: 'WZA Monitor - Streams', description: '스트림 모니터링 및 관리' },
+  { name: 'WZA Monitor - 모니터링', description: 'Wowza 서버 및 스트림 모니터링' },
 
   // Camera - 카메라 서비스
-  { name: 'Camera - Health & Basic', description: '카메라 서비스 기본 기능 및 헬스체크' },
-  { name: 'Camera - Models', description: '카메라 모델 등록 및 관리' },
-  { name: 'Camera - Devices', description: '카메라 디바이스 등록, 관리, 일괄 등록' },
-  { name: 'Camera - Network', description: '네트워크 인터페이스 설정' },
-  { name: 'Camera - Stream Profiles', description: '스트림 프로필 설정' },
-  { name: 'Camera - Publish Targets', description: '스트림 송출 목적지 관리' },
-  { name: 'Camera - Monitoring', description: '디바이스 모니터링 및 감사 로그' },
-  { name: 'Camera - Firmware Management', description: '펌웨어 버전 관리' },
-  { name: 'Camera - Firmware Updates', description: '펌웨어 업데이트 및 롤백' },
+  { name: 'Camera - 헬스체크', description: '카메라 서비스 기본 기능 및 헬스체크' },
+  { name: 'Camera - 모델 관리', description: '카메라 모델 등록 및 관리' },
+  { name: 'Camera - 장치 관리', description: '카메라 디바이스 등록, 관리, 일괄 등록' },
+  { name: 'Camera - 네트워크', description: '네트워크 인터페이스 설정' },
+  { name: 'Camera - 스트림 프로필', description: '스트림 프로필 설정' },
+  { name: 'Camera - 발행 대상', description: '스트림 송출 목적지 관리' },
+  { name: 'Camera - 모니터링', description: '디바이스 모니터링 및 감사 로그' },
+  { name: 'Camera - 펌웨어 관리', description: '펌웨어 버전 관리' },
+  { name: 'Camera - 펌웨어 업데이트', description: '펌웨어 업데이트 및 롤백' },
 
   // System - 시스템 공통
   { name: 'Health - 헬스체크', description: 'Gateway 및 서비스 상태 확인' },

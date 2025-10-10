@@ -84,20 +84,20 @@ export class BullMQProxyController {
 
   // Health Check
   @Get('health')
-  @ApiTags('BullMQ - Monitoring')
+  @ApiTags('BullMQ - 모니터링')
   async healthCheck() {
     return this.proxyRequest('GET', '/bullmq/health');
   }
 
   // Channel Management
   @Post('channels')
-  @ApiTags('BullMQ - Queues')
+  @ApiTags('BullMQ - 큐')
   async createChannel(@Body() channelData: CreateChannelDto) {
     return this.proxyRequest('POST', '/bullmq/channels', channelData);
   }
 
   @Get('channels')
-  @ApiTags('BullMQ - Queues')
+  @ApiTags('BullMQ - 큐')
   async getChannels(@Query() query: GetChannelsQueryDto) {
     const endpoint = query.partnerId
       ? `/bullmq/channels?partnerId=${query.partnerId}`
@@ -106,32 +106,32 @@ export class BullMQProxyController {
   }
 
   @Get('channels/:id')
-  @ApiTags('BullMQ - Queues')
+  @ApiTags('BullMQ - 큐')
   async getChannel(@Param('id') id: string) {
     return this.proxyRequest('GET', `/bullmq/channels/${id}`);
   }
 
   @Put('channels/:id')
-  @ApiTags('BullMQ - Queues')
+  @ApiTags('BullMQ - 큐')
   async updateChannel(@Param('id') id: string, @Body() channelData: UpdateChannelDto) {
     return this.proxyRequest('PUT', `/bullmq/channels/${id}`, channelData);
   }
 
   @Delete('channels/:id')
-  @ApiTags('BullMQ - Queues')
+  @ApiTags('BullMQ - 큐')
   async deleteChannel(@Param('id') id: string) {
     return this.proxyRequest('DELETE', `/bullmq/channels/${id}`);
   }
 
   // Recording Reservation Management
   @Post('reservations')
-  @ApiTags('BullMQ - Scheduling')
+  @ApiTags('BullMQ - 스케줄링')
   async createReservation(@Body() reservationData: CreateReservationDto) {
     return this.proxyRequest('POST', '/bullmq/reservations', reservationData);
   }
 
   @Get('reservations')
-  @ApiTags('BullMQ - Scheduling')
+  @ApiTags('BullMQ - 스케줄링')
   async getReservations(@Query() query: GetReservationsQueryDto) {
     let endpoint = '/bullmq/reservations';
     const params = new URLSearchParams();
@@ -143,44 +143,44 @@ export class BullMQProxyController {
   }
 
   @Get('reservations/:id')
-  @ApiTags('BullMQ - Scheduling')
+  @ApiTags('BullMQ - 스케줄링')
   async getReservation(@Param('id') id: string) {
     return this.proxyRequest('GET', `/bullmq/reservations/${id}`);
   }
 
   @Put('reservations/:id')
-  @ApiTags('BullMQ - Scheduling')
+  @ApiTags('BullMQ - 스케줄링')
   async updateReservation(@Param('id') id: string, @Body() reservationData: UpdateReservationDto) {
     return this.proxyRequest('PUT', `/bullmq/reservations/${id}`, reservationData);
   }
 
   @Delete('reservations/:id')
-  @ApiTags('BullMQ - Scheduling')
+  @ApiTags('BullMQ - 스케줄링')
   async deleteReservation(@Param('id') id: string) {
     return this.proxyRequest('DELETE', `/bullmq/reservations/${id}`);
   }
 
   // Queue Management
   @Get('queues')
-  @ApiTags('BullMQ - Queues')
+  @ApiTags('BullMQ - 큐')
   async getQueues() {
     return this.proxyRequest('GET', '/bullmq/queues');
   }
 
   @Get('queues/:name/stats')
-  @ApiTags('BullMQ - Monitoring')
+  @ApiTags('BullMQ - 모니터링')
   async getQueueStats(@Param('name') name: string) {
     return this.proxyRequest('GET', `/bullmq/queues/${name}/stats`);
   }
 
   @Post('queues/:name/jobs')
-  @ApiTags('BullMQ - Jobs')
+  @ApiTags('BullMQ - 작업')
   async addJob(@Param('name') name: string, @Body() jobData: AddJobDto) {
     return this.proxyRequest('POST', `/bullmq/queues/${name}/jobs`, jobData);
   }
 
   @Get('queues/:name/jobs')
-  @ApiTags('BullMQ - Jobs')
+  @ApiTags('BullMQ - 작업')
   async getJobs(@Param('name') name: string, @Query() query: GetJobsQueryDto) {
     const endpoint = query.status
       ? `/bullmq/queues/${name}/jobs?status=${query.status}`
@@ -189,33 +189,33 @@ export class BullMQProxyController {
   }
 
   @Delete('queues/:name/jobs/:jobId')
-  @ApiTags('BullMQ - Jobs')
+  @ApiTags('BullMQ - 작업')
   async removeJob(@Param('name') name: string, @Param('jobId') jobId: string) {
     return this.proxyRequest('DELETE', `/bullmq/queues/${name}/jobs/${jobId}`);
   }
 
   // Queue Settings
   @Get('settings')
-  @ApiTags('BullMQ - Monitoring')
+  @ApiTags('BullMQ - 모니터링')
   async getQueueSettings() {
     return this.proxyRequest('GET', '/bullmq/settings');
   }
 
   @Put('settings')
-  @ApiTags('BullMQ - Monitoring')
+  @ApiTags('BullMQ - 모니터링')
   async updateQueueSettings(@Body() settings: UpdateQueueSettingsDto) {
     return this.proxyRequest('PUT', '/bullmq/settings', settings);
   }
 
   // Job Metadata
   @Get('jobs/:id/metadata')
-  @ApiTags('BullMQ - Jobs')
+  @ApiTags('BullMQ - 작업')
   async getJobMetadata(@Param('id') id: string) {
     return this.proxyRequest('GET', `/bullmq/jobs/${id}/metadata`);
   }
 
   @Put('jobs/:id/metadata')
-  @ApiTags('BullMQ - Jobs')
+  @ApiTags('BullMQ - 작업')
   async updateJobMetadata(@Param('id') id: string, @Body() metadata: UpdateJobMetadataDto) {
     return this.proxyRequest('PUT', `/bullmq/jobs/${id}/metadata`, metadata);
   }

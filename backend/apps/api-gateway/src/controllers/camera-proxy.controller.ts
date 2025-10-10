@@ -22,7 +22,7 @@ export class CameraProxyController {
 
   // Health Check
   @Get('health')
-  @ApiTags('Camera - Health & Basic')
+  @ApiTags('Camera - 헬스체크')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: '카메라 서비스 헬스 체크',
@@ -76,7 +76,7 @@ export class CameraProxyController {
   // Camera Registry
   @Post('registry')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Health & Basic')
+  @ApiTags('Camera - 헬스체크')
   @ApiOperation({
     summary: '카메라 등록 (ONVIF 정보 추출)',
     description: `ONVIF 프로토콜을 사용하여 카메라의 상세 정보를 자동으로 추출합니다.
@@ -184,7 +184,7 @@ export class CameraProxyController {
   // PTZ Control
   @Post('ptz/control')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Health & Basic')
+  @ApiTags('Camera - 헬스체크')
   @ApiOperation({
     summary: 'PTZ 카메라 원격 제어',
     description: `PTZ(Pan-Tilt-Zoom) 카메라를 원격으로 제어합니다.
@@ -333,7 +333,7 @@ export class CameraProxyController {
   // Model Management
   @Post('models')
   @HttpCode(HttpStatus.CREATED)
-  @ApiTags('Camera - Models')
+  @ApiTags('Camera - 모델 관리')
   @ApiOperation({
     summary: '카메라 모델 등록',
     description: `새로운 카메라 모델을 시스템에 등록합니다.
@@ -419,7 +419,7 @@ export class CameraProxyController {
   // Model Management (목록 조회를 :id 조회보다 먼저 선언)
   @Get('models')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Models')
+  @ApiTags('Camera - 모델 관리')
   @ApiOperation({
     summary: '카메라 모델 목록 조회',
     description:
@@ -501,7 +501,7 @@ export class CameraProxyController {
 
   @Get('models/:id')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Models')
+  @ApiTags('Camera - 모델 관리')
   @ApiOperation({
     summary: '카메라 모델 상세 조회',
     description: '특정 카메라 모델의 상세 정보를 조회합니다.',
@@ -547,7 +547,7 @@ export class CameraProxyController {
 
   @Put('models/:id')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Models')
+  @ApiTags('Camera - 모델 관리')
   @ApiOperation({
     summary: '카메라 모델 수정',
     description: '카메라 모델의 정보를 수정합니다. 수정하려는 필드만 전송하면 됩니다.',
@@ -588,7 +588,7 @@ export class CameraProxyController {
 
   @Delete('models/:id')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Models')
+  @ApiTags('Camera - 모델 관리')
   @ApiOperation({
     summary: '카메라 모델 삭제',
     description:
@@ -616,7 +616,7 @@ export class CameraProxyController {
   // Device Management
   @Post('devices')
   @HttpCode(HttpStatus.CREATED)
-  @ApiTags('Camera - Devices')
+  @ApiTags('Camera - 장치 관리')
   @ApiOperation({
     summary: '카메라 디바이스 등록',
     description: `새로운 카메라 디바이스를 시스템에 등록합니다.
@@ -703,7 +703,7 @@ export class CameraProxyController {
   // Device Management (목록 조회를 :id 조회보다 먼저 선언)
   @Get('devices')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Devices')
+  @ApiTags('Camera - 장치 관리')
   @ApiOperation({
     summary: '카메라 디바이스 목록 조회',
     description:
@@ -790,7 +790,7 @@ export class CameraProxyController {
 
   @Get('devices/:id')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Devices')
+  @ApiTags('Camera - 장치 관리')
   @ApiOperation({
     summary: '카메라 디바이스 상세 조회',
     description: '특정 카메라 디바이스의 상세 정보를 조회합니다.',
@@ -804,7 +804,7 @@ export class CameraProxyController {
 
   @Put('devices/:id')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Devices')
+  @ApiTags('Camera - 장치 관리')
   @ApiOperation({
     summary: '카메라 디바이스 정보 수정',
     description: `등록된 카메라 디바이스의 정보를 수정합니다.
@@ -840,7 +840,7 @@ export class CameraProxyController {
 
   @Put('devices/:id/status')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Devices')
+  @ApiTags('Camera - 장치 관리')
   @ApiOperation({
     summary: '카메라 디바이스 상태 변경',
     description: `카메라 디바이스의 작동 상태를 변경합니다.
@@ -880,7 +880,7 @@ export class CameraProxyController {
 
   @Delete('devices/:id')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Devices')
+  @ApiTags('Camera - 장치 관리')
   @ApiOperation({
     summary: '카메라 디바이스 삭제',
     description: '디바이스를 시스템에서 삭제합니다.',
@@ -894,7 +894,7 @@ export class CameraProxyController {
 
   @Post('devices/bulk-import')
   @HttpCode(HttpStatus.CREATED)
-  @ApiTags('Camera - Devices')
+  @ApiTags('Camera - 장치 관리')
   @ApiOperation({
     summary: '엑셀 파일로 디바이스 일괄 등록',
     description: `file-upload 서비스에 업로드된 엑셀 파일 ID를 사용하여 여러 카메라 디바이스를 한 번에 등록합니다.
@@ -994,7 +994,7 @@ export class CameraProxyController {
   // Network Interface Management
   @Post('devices/:deviceId/network-interfaces')
   @HttpCode(HttpStatus.CREATED)
-  @ApiTags('Camera - Network')
+  @ApiTags('Camera - 네트워크')
   @ApiOperation({
     summary: '네트워크 인터페이스 등록',
     description: `카메라 디바이스의 네트워크 인터페이스를 등록합니다.
@@ -1047,7 +1047,7 @@ export class CameraProxyController {
 
   @Get('devices/:deviceId/network-interfaces')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Network')
+  @ApiTags('Camera - 네트워크')
   @ApiOperation({
     summary: '네트워크 인터페이스 목록',
     description: '카메라 디바이스의 네트워크 인터페이스 목록을 조회합니다.',
@@ -1065,7 +1065,7 @@ export class CameraProxyController {
   // Stream Profile Management
   @Post('devices/:deviceId/stream-profiles')
   @HttpCode(HttpStatus.CREATED)
-  @ApiTags('Camera - Stream Profiles')
+  @ApiTags('Camera - 스트림 프로필')
   @ApiOperation({
     summary: '스트림 프로필 생성',
     description: `카메라의 스트림 프로필을 생성합니다.
@@ -1124,7 +1124,7 @@ export class CameraProxyController {
 
   @Get('devices/:deviceId/stream-profiles')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Stream Profiles')
+  @ApiTags('Camera - 스트림 프로필')
   @ApiOperation({
     summary: '스트림 프로필 목록',
     description: '카메라의 스트림 프로필 목록을 조회합니다.',
@@ -1142,7 +1142,7 @@ export class CameraProxyController {
   // Publish Target Management
   @Post('devices/:deviceId/publish-targets')
   @HttpCode(HttpStatus.CREATED)
-  @ApiTags('Camera - Publish Targets')
+  @ApiTags('Camera - 발행 대상')
   @ApiOperation({
     summary: '퍼블리시 타겟 생성 (스트림 송출 목적지)',
     description: `카메라 스트림을 전송할 목적지를 설정합니다.
@@ -1211,7 +1211,7 @@ export class CameraProxyController {
 
   @Get('devices/:deviceId/publish-targets')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Publish Targets')
+  @ApiTags('Camera - 발행 대상')
   @ApiOperation({
     summary: '퍼블리시 타겟 목록',
     description: '카메라의 퍼블리시 타겟 목록을 조회합니다.',
@@ -1229,7 +1229,7 @@ export class CameraProxyController {
   // Health Check Management
   @Get('devices/:deviceId/health-checks')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Monitoring')
+  @ApiTags('Camera - 모니터링')
   @ApiOperation({
     summary: '헬스체크 이력 조회',
     description: '카메라 디바이스의 헬스체크 이력을 조회합니다.',
@@ -1247,7 +1247,7 @@ export class CameraProxyController {
   // Audit Log Management
   @Get('audit-logs')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Monitoring')
+  @ApiTags('Camera - 모니터링')
   @ApiOperation({
     summary: '감사 로그 목록',
     description: '카메라 시스템의 모든 변경 사항에 대한 감사 로그를 조회합니다.',
@@ -1298,7 +1298,7 @@ export class CameraProxyController {
   // Device Status History
   @Get('devices/:deviceId/status-history')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Monitoring')
+  @ApiTags('Camera - 모니터링')
   @ApiOperation({
     summary: '디바이스 상태 이력 조회',
     description:
@@ -1360,7 +1360,7 @@ export class CameraProxyController {
 
   @Post('firmwares')
   @HttpCode(HttpStatus.CREATED)
-  @ApiTags('Camera - Firmware Management')
+  @ApiTags('Camera - 펌웨어 관리')
   @ApiOperation({
     summary: '펌웨어 등록',
     description: `새로운 카메라 펌웨어 버전을 시스템에 등록합니다.
@@ -1428,7 +1428,7 @@ export class CameraProxyController {
 
   @Get('firmwares/models/:modelId/list')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Firmware Management')
+  @ApiTags('Camera - 펌웨어 관리')
   @ApiOperation({
     summary: '모델별 펌웨어 목록 조회',
     description: `특정 카메라 모델의 펌웨어 버전 목록을 조회합니다.
@@ -1501,7 +1501,7 @@ export class CameraProxyController {
 
   @Get('firmwares/distribution')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Firmware Management')
+  @ApiTags('Camera - 펌웨어 관리')
   @ApiOperation({
     summary: '펌웨어 버전 분포 조회',
     description: `디바이스들의 펌웨어 버전 분포를 조회합니다.
@@ -1556,7 +1556,7 @@ export class CameraProxyController {
 
   @Get('firmwares/dashboard')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Firmware Management')
+  @ApiTags('Camera - 펌웨어 관리')
   @ApiOperation({
     summary: '펌웨어 업데이트 대시보드',
     description: `전체 펌웨어 업데이트 현황을 한눈에 조회합니다.
@@ -1611,7 +1611,7 @@ export class CameraProxyController {
 
   @Get('firmwares/:id')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Firmware Management')
+  @ApiTags('Camera - 펌웨어 관리')
   @ApiOperation({
     summary: '펌웨어 상세 조회',
     description: '특정 펌웨어의 상세 정보를 조회합니다.',
@@ -1649,7 +1649,7 @@ export class CameraProxyController {
 
   @Put('firmwares/:id/mark-latest')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Firmware Management')
+  @ApiTags('Camera - 펌웨어 관리')
   @ApiOperation({
     summary: '펌웨어를 최신 버전으로 설정',
     description: `특정 펌웨어를 최신 버전으로 표시합니다.
@@ -1675,7 +1675,7 @@ export class CameraProxyController {
 
   @Post('firmwares/devices/:deviceId/update')
   @HttpCode(HttpStatus.ACCEPTED)
-  @ApiTags('Camera - Firmware Updates')
+  @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
     summary: '디바이스 펌웨어 업데이트',
     description: `특정 디바이스의 펌웨어를 업데이트합니다.
@@ -1715,7 +1715,7 @@ export class CameraProxyController {
 
   @Post('firmwares/batch-update')
   @HttpCode(HttpStatus.ACCEPTED)
-  @ApiTags('Camera - Firmware Updates')
+  @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
     summary: '일괄 펌웨어 업데이트',
     description: `여러 디바이스의 펌웨어를 동시에 업데이트합니다.
@@ -1774,7 +1774,7 @@ export class CameraProxyController {
 
   @Get('firmwares/updates/:updateId')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Firmware Updates')
+  @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
     summary: '펌웨어 업데이트 상태 조회',
     description: `펌웨어 업데이트의 현재 상태를 조회합니다.
@@ -1819,7 +1819,7 @@ export class CameraProxyController {
 
   @Get('firmwares/devices/:deviceId/update-history')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Firmware Updates')
+  @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
     summary: '디바이스 펌웨어 업데이트 이력',
     description: `특정 디바이스의 펌웨어 업데이트 이력을 조회합니다.
@@ -1884,7 +1884,7 @@ export class CameraProxyController {
 
   @Post('firmwares/updates/:updateId/cancel')
   @HttpCode(HttpStatus.OK)
-  @ApiTags('Camera - Firmware Updates')
+  @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
     summary: '펌웨어 업데이트 취소',
     description: `진행 중인 펌웨어 업데이트를 취소합니다.
@@ -1911,7 +1911,7 @@ export class CameraProxyController {
 
   @Post('firmwares/updates/:updateId/retry')
   @HttpCode(HttpStatus.ACCEPTED)
-  @ApiTags('Camera - Firmware Updates')
+  @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
     summary: '펌웨어 업데이트 재시도',
     description: `실패한 펌웨어 업데이트를 재시도합니다.
@@ -1937,7 +1937,7 @@ export class CameraProxyController {
 
   @Post('firmwares/updates/:updateId/rollback')
   @HttpCode(HttpStatus.ACCEPTED)
-  @ApiTags('Camera - Firmware Updates')
+  @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
     summary: '펌웨어 롤백',
     description: `펌웨어를 이전 버전으로 롤백합니다.

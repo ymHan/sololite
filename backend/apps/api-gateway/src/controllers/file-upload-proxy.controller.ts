@@ -36,7 +36,7 @@ export class FileUploadProxyController {
   ) {}
 
   @Post('upload')
-  @ApiTags('File Upload - Upload')
+  @ApiTags('File Upload - 업로드')
   @UseInterceptors(FileInterceptor('file'))
   @ApiOperation({
     summary: '파일 업로드',
@@ -159,7 +159,7 @@ export class FileUploadProxyController {
   }
 
   @Get(':id')
-  @ApiTags('File Upload - Management')
+  @ApiTags('File Upload - 관리')
   @ApiOperation({ summary: '파일 정보 조회' })
   @ApiParam({ name: 'id', description: '파일 ID (UUID)' })
   @ApiResponse({
@@ -211,7 +211,7 @@ export class FileUploadProxyController {
   }
 
   @Get()
-  @ApiTags('File Upload - Management')
+  @ApiTags('File Upload - 관리')
   @ApiOperation({
     summary: '파일 목록 조회',
     description: '페이지네이션, 필터링, 정렬을 지원하는 파일 목록을 조회합니다.',
@@ -311,7 +311,7 @@ export class FileUploadProxyController {
   }
 
   @Put(':id')
-  @ApiTags('File Upload - Metadata')
+  @ApiTags('File Upload - 메타데이터')
   @ApiOperation({
     summary: '파일 메타데이터 수정',
     description:
@@ -377,7 +377,7 @@ export class FileUploadProxyController {
   }
 
   @Delete(':id')
-  @ApiTags('File Upload - Management')
+  @ApiTags('File Upload - 관리')
   @ApiOperation({
     summary: '파일 삭제',
     description: '파일을 삭제합니다. 실제 파일과 메타데이터가 모두 삭제됩니다.',
@@ -415,7 +415,7 @@ export class FileUploadProxyController {
   }
 
   @Get(':id/download')
-  @ApiTags('File Upload - Download')
+  @ApiTags('File Upload - 다운로드')
   @ApiOperation({
     summary: '파일 다운로드',
     description: '파일을 다운로드합니다. 응답은 파일 스트림으로 반환됩니다.',
@@ -454,7 +454,7 @@ export class FileUploadProxyController {
   }
 
   @Get(':id/access-logs')
-  @ApiTags('File Upload - Metadata')
+  @ApiTags('File Upload - 메타데이터')
   @ApiOperation({
     summary: '파일 접근 로그 조회',
     description: '파일의 접근 이력(조회, 다운로드 등)을 조회합니다.',
@@ -524,7 +524,7 @@ export class FileUploadProxyController {
   }
 
   @Get('stats/overview')
-  @ApiTags('File Upload - Storage')
+  @ApiTags('File Upload - 저장소')
   @ApiOperation({
     summary: '전체 파일 통계 조회',
     description: '전체 파일의 통계 정보(총 개수, 크기, 타입별 분포 등)를 조회합니다.',
@@ -583,7 +583,7 @@ export class FileUploadProxyController {
   }
 
   @Get('stats/user/:userId')
-  @ApiTags('File Upload - Storage')
+  @ApiTags('File Upload - 저장소')
   @ApiOperation({
     summary: '사용자별 파일 통계 조회',
     description: '특정 사용자가 업로드한 파일의 통계 정보를 조회합니다.',
@@ -640,7 +640,7 @@ export class FileUploadProxyController {
   }
 
   @Get('popular')
-  @ApiTags('File Upload - Management')
+  @ApiTags('File Upload - 관리')
   @ApiOperation({
     summary: '인기 파일 목록 조회',
     description: '다운로드 및 조회 횟수가 많은 인기 파일 목록을 조회합니다.',
@@ -699,7 +699,7 @@ export class FileUploadProxyController {
   }
 
   @Get('recent')
-  @ApiTags('File Upload - Management')
+  @ApiTags('File Upload - 관리')
   @ApiOperation({
     summary: '최근 업로드 파일 목록 조회',
     description: '최근에 업로드된 파일 목록을 조회합니다.',

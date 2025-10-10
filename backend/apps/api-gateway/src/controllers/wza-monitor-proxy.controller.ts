@@ -16,7 +16,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { GatewayService } from '../services/gateway.service';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-@ApiTags('WZA Monitor - Wowza 모니터링')
+@ApiTags('WZA Monitor - 모니터링')
 @Controller('api/v1/wza-monitor')
 export class WzaMonitorProxyController {
   private readonly logger = new Logger(WzaMonitorProxyController.name);

@@ -28,7 +28,7 @@ export class PartnerProxyController {
   constructor(private readonly gatewayService: GatewayService) {}
 
   @Get('health')
-  @ApiTags('Partner - Management')
+  @ApiTags('Partner - 관리')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Partner Service Health Check' })
   @ApiResponse({ status: 200, description: 'Service is healthy' })
@@ -37,7 +37,7 @@ export class PartnerProxyController {
   }
 
   @Post()
-  @ApiTags('Partner - Management')
+  @ApiTags('Partner - 관리')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: '파트너 생성' })
   @ApiResponse({ status: 201, description: '파트너 생성 성공' })
@@ -64,7 +64,7 @@ export class PartnerProxyController {
   }
 
   @Get(':id')
-  @ApiTags('Partner - Management')
+  @ApiTags('Partner - 관리')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 조회' })
   @ApiResponse({ status: 200, description: '파트너 조회 성공' })
@@ -75,7 +75,7 @@ export class PartnerProxyController {
   }
 
   @Get()
-  @ApiTags('Partner - Management')
+  @ApiTags('Partner - 관리')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 목록 조회' })
   @ApiResponse({ status: 200, description: '파트너 목록 조회 성공' })
@@ -100,7 +100,7 @@ export class PartnerProxyController {
   }
 
   @Put(':id')
-  @ApiTags('Partner - Management')
+  @ApiTags('Partner - 관리')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 수정' })
   @ApiResponse({ status: 200, description: '파트너 수정 성공' })
@@ -130,7 +130,7 @@ export class PartnerProxyController {
   }
 
   @Delete(':id')
-  @ApiTags('Partner - Management')
+  @ApiTags('Partner - 관리')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 삭제' })
   @ApiResponse({ status: 200, description: '파트너 삭제 성공' })
@@ -142,7 +142,7 @@ export class PartnerProxyController {
 
   // Partner Settings
   @Post(':id/settings')
-  @ApiTags('Partner - Management')
+  @ApiTags('Partner - 관리')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: '파트너 설정 생성' })
   @ApiResponse({ status: 201, description: '파트너 설정 생성 성공' })
@@ -172,7 +172,7 @@ export class PartnerProxyController {
   }
 
   @Get(':id/settings')
-  @ApiTags('Partner - Management')
+  @ApiTags('Partner - 관리')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 설정 목록 조회' })
   @ApiResponse({ status: 200, description: '파트너 설정 목록 조회 성공' })
@@ -195,7 +195,7 @@ export class PartnerProxyController {
 
   // Partner Permissions
   @Post(':id/permissions')
-  @ApiTags('Partner - Permissions')
+  @ApiTags('Partner - 권한')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: '파트너 권한 생성' })
   @ApiResponse({ status: 201, description: '파트너 권한 생성 성공' })
@@ -225,7 +225,7 @@ export class PartnerProxyController {
   }
 
   @Get(':id/permissions')
-  @ApiTags('Partner - Permissions')
+  @ApiTags('Partner - 권한')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 권한 목록 조회' })
   @ApiResponse({ status: 200, description: '파트너 권한 목록 조회 성공' })
@@ -248,7 +248,7 @@ export class PartnerProxyController {
 
   // Partner Usage
   @Get(':id/usage')
-  @ApiTags('Partner - Statistics')
+  @ApiTags('Partner - 통계')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 사용량 조회' })
   @ApiResponse({ status: 200, description: '파트너 사용량 조회 성공' })
@@ -271,7 +271,7 @@ export class PartnerProxyController {
 
   // API Key Validation
   @Post('validate-api-key')
-  @ApiTags('Partner - Permissions')
+  @ApiTags('Partner - 권한')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'API 키 검증' })
   @ApiResponse({ status: 200, description: 'API 키 검증 성공' })
@@ -299,7 +299,7 @@ export class PartnerProxyController {
 
   // Audit Logs
   @Get(':id/audit-logs')
-  @ApiTags('Partner - Statistics')
+  @ApiTags('Partner - 통계')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '파트너 감사 로그 조회' })
   @ApiResponse({ status: 200, description: '파트너 감사 로그 조회 성공' })

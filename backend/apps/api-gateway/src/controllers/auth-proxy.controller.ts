@@ -36,7 +36,7 @@ export class AuthProxyController {
   constructor(private readonly gatewayService: GatewayService) {}
 
   @Post('register')
-  @ApiTags('Auth - Register')
+  @ApiTags('Auth - 회원가입')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: '사용자 회원가입',
@@ -102,7 +102,7 @@ export class AuthProxyController {
   }
 
   @Post('login')
-  @ApiTags('Auth - Login')
+  @ApiTags('Auth - 로그인')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '사용자 로그인' })
   @ApiResponse({ status: 200, description: '로그인 성공' })
@@ -122,7 +122,7 @@ export class AuthProxyController {
   }
 
   @Post('refresh')
-  @ApiTags('Auth - Token')
+  @ApiTags('Auth - 토큰')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Access Token 갱신',
@@ -156,7 +156,7 @@ export class AuthProxyController {
   }
 
   @Post('logout')
-  @ApiTags('Auth - Login')
+  @ApiTags('Auth - 로그인')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: '사용자 로그아웃',
@@ -186,7 +186,7 @@ export class AuthProxyController {
   }
 
   @Get('profile')
-  @ApiTags('Auth - Profile')
+  @ApiTags('Auth - 프로필')
   @ApiOperation({
     summary: '사용자 프로필 조회',
     description: '현재 로그인한 사용자의 프로필 정보를 조회합니다. JWT 토큰 필요.',
@@ -218,7 +218,7 @@ export class AuthProxyController {
   }
 
   @Get('validate')
-  @ApiTags('Auth - Token')
+  @ApiTags('Auth - 토큰')
   @ApiOperation({
     summary: 'JWT 토큰 검증',
     description: 'JWT 토큰의 유효성을 검증합니다.',
@@ -249,7 +249,7 @@ export class AuthProxyController {
   }
 
   @Get('sessions')
-  @ApiTags('Auth - Token')
+  @ApiTags('Auth - 토큰')
   @ApiOperation({
     summary: '사용자 세션 목록 조회',
     description: '현재 사용자의 활성 세션 목록을 조회합니다.',
@@ -288,7 +288,7 @@ export class AuthProxyController {
   }
 
   @Post('sessions/:sessionId/invalidate')
-  @ApiTags('Auth - Token')
+  @ApiTags('Auth - 토큰')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: '세션 무효화',
@@ -320,7 +320,7 @@ export class AuthProxyController {
   // ============================================
 
   @Post('api-keys')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'API 키 생성 (관리자 전용)',
@@ -372,7 +372,7 @@ export class AuthProxyController {
   }
 
   @Get('api-keys')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @ApiOperation({
     summary: 'API 키 목록 조회 (관리자 전용)',
     description: '페이지네이션을 지원하는 API 키 목록을 조회합니다.',
@@ -421,7 +421,7 @@ export class AuthProxyController {
   }
 
   @Get('api-keys/:keyId')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @ApiOperation({
     summary: 'API 키 상세 조회',
     description: '특정 API 키의 상세 정보를 조회합니다. 사용 통계 포함.',
@@ -461,7 +461,7 @@ export class AuthProxyController {
   }
 
   @Post('api-keys/validate')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'API 키 검증 (Public)',
@@ -503,7 +503,7 @@ export class AuthProxyController {
   }
 
   @Post('api-keys/validate-partner')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: '파트너 API 키 검증',
@@ -538,7 +538,7 @@ export class AuthProxyController {
   }
 
   @Get('api-keys/my-keys')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @ApiOperation({
     summary: '내 API 키 목록 조회 (파트너 전용)',
     description: '현재 로그인한 사용자/파트너의 API 키 목록을 조회합니다.',
@@ -572,7 +572,7 @@ export class AuthProxyController {
   }
 
   @Post('api-keys/partner')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: '파트너용 API 키 생성',
@@ -614,7 +614,7 @@ export class AuthProxyController {
   }
 
   @Put('api-keys/:keyId')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @ApiOperation({
     summary: 'API 키 수정',
     description: 'API 키의 이름, 스코프, Rate Limit 등을 수정합니다.',
@@ -655,7 +655,7 @@ export class AuthProxyController {
   }
 
   @Delete('api-keys/:keyId/revoke')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'API 키 비활성화 (리보크)',
@@ -669,7 +669,7 @@ export class AuthProxyController {
   }
 
   @Delete('api-keys/:keyId')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'API 키 삭제',
@@ -687,7 +687,7 @@ export class AuthProxyController {
   // ============================================
 
   @Get('api-key-monitoring/stats')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @ApiOperation({
     summary: 'API 키 통계 조회 (시스템 관리자 전용)',
     description: `API 키 사용 통계를 조회합니다.
@@ -736,7 +736,7 @@ export class AuthProxyController {
   }
 
   @Get('api-key-monitoring/usage')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @ApiOperation({
     summary: 'API 키 사용량 상세 조회',
     description: `API 키별 사용량 상세 내역을 조회합니다.
@@ -798,7 +798,7 @@ export class AuthProxyController {
   }
 
   @Get('api-key-monitoring/usage-trends')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @ApiOperation({
     summary: 'API 키 사용량 트렌드 분석',
     description: `시간대별 API 키 사용량 트렌드를 분석합니다.
@@ -852,7 +852,7 @@ export class AuthProxyController {
   }
 
   @Get('api-key-monitoring/alerts')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @ApiOperation({
     summary: 'API 키 보안 알림 조회',
     description: `API 키 관련 보안 알림 및 경고를 조회합니다.
@@ -909,7 +909,7 @@ export class AuthProxyController {
   }
 
   @Get('api-key-monitoring/performance')
-  @ApiTags('Auth - API Keys')
+  @ApiTags('Auth - API 키')
   @ApiOperation({
     summary: 'API 키 성능 메트릭',
     description: `API 키별 성능 메트릭을 조회합니다.

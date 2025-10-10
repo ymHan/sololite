@@ -20,7 +20,7 @@ export class AdminProxyController {
   constructor(private readonly gatewayService: GatewayService) {}
 
   @Get('health')
-  @ApiTags('Admin - Management')
+  @ApiTags('Admin - 관리')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Admin Service Health Check' })
   @ApiResponse({ status: 200, description: 'Service is healthy' })
@@ -30,7 +30,7 @@ export class AdminProxyController {
 
   // Admin Users Management
   @Post('users')
-  @ApiTags('Admin - Users')
+  @ApiTags('Admin - 사용자')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: '관리자 사용자 생성' })
   @ApiResponse({ status: 201, description: '관리자 생성 성공' })
@@ -59,7 +59,7 @@ export class AdminProxyController {
   }
 
   @Get('users/:id')
-  @ApiTags('Admin - Users')
+  @ApiTags('Admin - 사용자')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '관리자 사용자 조회' })
   @ApiResponse({ status: 200, description: '관리자 조회 성공' })
@@ -76,7 +76,7 @@ export class AdminProxyController {
   }
 
   @Get('users')
-  @ApiTags('Admin - Users')
+  @ApiTags('Admin - 사용자')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '관리자 사용자 목록 조회' })
   @ApiResponse({ status: 200, description: '관리자 목록 조회 성공' })
@@ -105,7 +105,7 @@ export class AdminProxyController {
   }
 
   @Put('users/:id')
-  @ApiTags('Admin - Users')
+  @ApiTags('Admin - 사용자')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '관리자 사용자 수정' })
   @ApiResponse({ status: 200, description: '관리자 수정 성공' })
@@ -134,7 +134,7 @@ export class AdminProxyController {
   }
 
   @Delete('users/:id')
-  @ApiTags('Admin - Users')
+  @ApiTags('Admin - 사용자')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '관리자 사용자 삭제' })
   @ApiResponse({ status: 200, description: '관리자 삭제 성공' })
@@ -152,7 +152,7 @@ export class AdminProxyController {
 
   // System Configs Management
   @Post('configs')
-  @ApiTags('Admin - System Configs')
+  @ApiTags('Admin - 시스템 설정')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: '시스템 설정 생성' })
   @ApiResponse({ status: 201, description: '시스템 설정 생성 성공' })
@@ -183,7 +183,7 @@ export class AdminProxyController {
   }
 
   @Get('configs/:configKey')
-  @ApiTags('Admin - System Configs')
+  @ApiTags('Admin - 시스템 설정')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '시스템 설정 조회' })
   @ApiResponse({ status: 200, description: '시스템 설정 조회 성공' })
@@ -203,7 +203,7 @@ export class AdminProxyController {
   }
 
   @Get('configs')
-  @ApiTags('Admin - System Configs')
+  @ApiTags('Admin - 시스템 설정')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '시스템 설정 목록 조회' })
   @ApiResponse({ status: 200, description: '시스템 설정 목록 조회 성공' })
@@ -229,7 +229,7 @@ export class AdminProxyController {
   }
 
   @Put('configs/:configKey')
-  @ApiTags('Admin - System Configs')
+  @ApiTags('Admin - 시스템 설정')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '시스템 설정 수정' })
   @ApiResponse({ status: 200, description: '시스템 설정 수정 성공' })
@@ -261,7 +261,7 @@ export class AdminProxyController {
 
   // Audit Logs
   @Get('audit-logs')
-  @ApiTags('Admin - Audit Logs')
+  @ApiTags('Admin - 감사 로그')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '감사 로그 목록 조회' })
   @ApiResponse({ status: 200, description: '감사 로그 목록 조회 성공' })
