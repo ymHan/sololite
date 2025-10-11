@@ -14,7 +14,10 @@ import {
   SWAGGER_TAGS,
   SWAGGER_SERVERS,
   SWAGGER_DEFAULT_CONFIG,
+  SWAGGER_CUSTOM_CSS,
+  SWAGGER_UI_OPTIONS,
 } from './config/swagger.config';
+import { SCALAR_CUSTOM_CSS } from './config/scalar.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -233,7 +236,7 @@ async function bootstrap() {
       );
     }
 
-    // Scalar API Reference (v1)
+    // Scalar API Reference (v1) - Enhanced UI
     app.use(
       '/api/v1/reference',
       apiReference({
@@ -244,13 +247,18 @@ async function bootstrap() {
           preferredSecurityScheme: 'JWT-auth',
         },
         darkMode: true,
+        showSidebar: true,
+        searchHotKey: '/',
         metaData: {
-          title: 'SoloLite API Reference v1',
+          title: 'SoloLite API Reference v1 ✨',
+          description: '현대적이고 아름다운 API 문서',
+          favicon: '/favicon.ico',
         },
+        customCss: SCALAR_CUSTOM_CSS,
       }),
     );
 
-    // Scalar API Reference (레거시 경로)
+    // Scalar API Reference (레거시 경로) - Enhanced UI
     app.use(
       '/api/reference',
       apiReference({
@@ -261,11 +269,31 @@ async function bootstrap() {
           preferredSecurityScheme: 'JWT-auth',
         },
         darkMode: true,
+        showSidebar: true,
+        searchHotKey: '/',
         metaData: {
-          title: 'SoloLite API Reference',
+          title: 'SoloLite API Reference ✨',
+          description: '현대적이고 아름다운 API 문서',
+          favicon: '/favicon.ico',
         },
+        customCss: SCALAR_CUSTOM_CSS,
       }),
     );
+
+    // Swagger UI 설정 (Classic UI with Modern Theme)
+    SwaggerModule.setup('api/v1/docs', app, documentV1, {
+      customCss: SWAGGER_CUSTOM_CSS,
+      customSiteTitle: 'SoloLite API Docs ✨',
+      customfavIcon: '/favicon.ico',
+      swaggerOptions: SWAGGER_UI_OPTIONS,
+    });
+
+    SwaggerModule.setup('api/docs', app, documentV1, {
+      customCss: SWAGGER_CUSTOM_CSS,
+      customSiteTitle: 'SoloLite API Docs ✨',
+      customfavIcon: '/favicon.ico',
+      swaggerOptions: SWAGGER_UI_OPTIONS,
+    });
 
     // OpenAPI JSON 제공 (하위 호환성)
     app.use('/api/v1/docs-json', (_req, res) => {
@@ -295,18 +323,20 @@ async function bootstrap() {
     logger.log(`🚀 API Gateway is running on port ${port}`);
 
     if (apiDocsEnabled) {
-      logger.log(
-        `📚 Scalar API Reference (v1) available at http://localhost:${port}/api/v1/reference`,
-      );
-      logger.log(
-        `📚 Scalar API Reference (legacy) available at http://localhost:${port}/api/reference`,
-      );
-      logger.log(`📄 OpenAPI JSON available at http://localhost:${port}/api/v1/docs-json`);
+      logger.log('');
+      logger.log('✨ ===================================');
+      logger.log('✨   API 문서 (Enhanced UI)');
+      logger.log('✨ ===================================');
+      logger.log(`✨ Scalar (Modern): http://localhost:${port}/api/v1/reference`);
+      logger.log(`📚 Swagger (Classic): http://localhost:${port}/api/v1/docs`);
+      logger.log(`📄 OpenAPI JSON: http://localhost:${port}/api/v1/docs-json`);
       if (apiDocsAuthEnabled) {
-        logger.log(`🔐 API Docs credentials: ${apiDocsUser} / ${apiDocsPassword}`);
+        logger.log(`🔐 인증: ${apiDocsUser} / ${apiDocsPassword}`);
       } else {
-        logger.log(`🔓 API Docs authentication is DISABLED`);
+        logger.log(`🔓 인증 비활성화`);
       }
+      logger.log('✨ ===================================');
+      logger.log('');
     } else {
       logger.log(`📚 API Documentation is disabled in ${nodeEnv} environment`);
     }

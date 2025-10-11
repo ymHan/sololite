@@ -66,10 +66,7 @@ export const SWAGGER_TAGS = [
   { name: 'Auth - API 키', description: 'API 키 생성 및 관리' },
 
   // Admin - 관리자 서비스
-  { name: 'Admin - 관리', description: '관리자 대시보드 및 일반 관리' },
-  { name: 'Admin - 사용자', description: '사용자 계정 관리 (CRUD)' },
-  { name: 'Admin - 시스템 설정', description: '시스템 설정 및 환경 변수' },
-  { name: 'Admin - 감사 로그', description: '시스템 로그 조회 및 감사' },
+  { name: 'Admin', description: '관리자 서비스 - RBAC, 보안, 세션, API 키 관리' },
 
   // Partner - 파트너 서비스
   { name: 'Partner - 관리', description: '파트너 계정 등록 및 관리' },
@@ -126,13 +123,226 @@ export const SWAGGER_SERVERS = [
 ];
 
 /**
- * Swagger CSS 커스터마이징
+ * Swagger CSS 커스터마이징 (Modern Theme)
  */
 export const SWAGGER_CUSTOM_CSS = `
-  .swagger-ui .topbar { display: none; }
-  .swagger-ui .info { margin: 20px 0; }
-  .swagger-ui .info .title { color: #3b82f6; }
-  .swagger-ui .info .description { margin: 20px 0; }
+  /* 전체 배경 및 레이아웃 */
+  .swagger-ui {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    min-height: 100vh;
+  }
+
+  /* TopBar 숨기기 */
+  .swagger-ui .topbar {
+    display: none;
+  }
+
+  /* 메인 컨테이너 */
+  .swagger-ui .wrapper {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* Information 섹션 */
+  .swagger-ui .information-container {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    margin-bottom: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+
+  .swagger-ui .info {
+    margin: 0;
+  }
+
+  .swagger-ui .info .title {
+    color: #667eea !important;
+    font-size: 2.5rem !important;
+    font-weight: 800 !important;
+    margin-bottom: 20px !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .swagger-ui .info .description {
+    color: #4a5568 !important;
+    font-size: 1rem !important;
+    line-height: 1.8 !important;
+  }
+
+  /* Operation 블록 */
+  .swagger-ui .opblock {
+    background: white;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0 !important;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+  }
+
+  .swagger-ui .opblock:hover {
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+    transform: translateY(-2px);
+  }
+
+  /* HTTP Method 태그 */
+  .swagger-ui .opblock.opblock-post {
+    border-left: 5px solid #10b981 !important;
+  }
+
+  .swagger-ui .opblock.opblock-get {
+    border-left: 5px solid #3b82f6 !important;
+  }
+
+  .swagger-ui .opblock.opblock-put {
+    border-left: 5px solid #f59e0b !important;
+  }
+
+  .swagger-ui .opblock.opblock-delete {
+    border-left: 5px solid #ef4444 !important;
+  }
+
+  .swagger-ui .opblock-summary-method {
+    border-radius: 8px;
+    font-weight: 700;
+    min-width: 80px;
+    text-align: center;
+  }
+
+  /* POST 메서드 */
+  .swagger-ui .opblock-post .opblock-summary-method {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+  }
+
+  /* GET 메서드 */
+  .swagger-ui .opblock-get .opblock-summary-method {
+    background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+  }
+
+  /* PUT 메서드 */
+  .swagger-ui .opblock-put .opblock-summary-method {
+    background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  }
+
+  /* DELETE 메서드 */
+  .swagger-ui .opblock-delete .opblock-summary-method {
+    background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+  }
+
+  /* 태그 섹션 */
+  .swagger-ui .opblock-tag {
+    background: white !important;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .swagger-ui .opblock-tag-section {
+    margin-bottom: 24px;
+  }
+
+  /* 버튼 스타일 */
+  .swagger-ui .btn {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
+  }
+
+  .swagger-ui .btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2) !important;
+    border: none !important;
+  }
+
+  .swagger-ui .btn-primary:hover {
+    background: linear-gradient(135deg, #764ba2, #667eea) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+
+  /* Try it out 버튼 */
+  .swagger-ui .try-out__btn {
+    background: #667eea !important;
+    color: white !important;
+    border-radius: 8px !important;
+  }
+
+  /* 인증 섹션 */
+  .swagger-ui .auth-wrapper {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+
+  /* 입력 필드 */
+  .swagger-ui input[type=text],
+  .swagger-ui input[type=password],
+  .swagger-ui textarea {
+    border-radius: 8px !important;
+    border: 2px solid #e2e8f0 !important;
+    padding: 12px 16px !important;
+    transition: all 0.2s ease !important;
+  }
+
+  .swagger-ui input[type=text]:focus,
+  .swagger-ui input[type=password]:focus,
+  .swagger-ui textarea:focus {
+    border-color: #667eea !important;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+    outline: none !important;
+  }
+
+  /* 응답 코드 */
+  .swagger-ui .response-col_status {
+    font-weight: 700;
+  }
+
+  .swagger-ui .response-col_status .response-undocumented {
+    color: #10b981 !important;
+  }
+
+  /* 스크롤바 */
+  .swagger-ui ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .swagger-ui ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+  }
+
+  .swagger-ui ::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 10px;
+  }
+
+  .swagger-ui ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #764ba2, #667eea);
+  }
+
+  /* 모델 박스 */
+  .swagger-ui .model-box {
+    background: #f8fafc !important;
+    border-radius: 8px !important;
+    border: 2px solid #e2e8f0 !important;
+  }
+
+  /* 애니메이션 */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .swagger-ui .opblock {
+    animation: fadeIn 0.3s ease;
+  }
 `;
 
 /**
@@ -146,4 +356,12 @@ export const SWAGGER_UI_OPTIONS = {
   showExtensions: true,
   showCommonExtensions: true,
   tryItOutEnabled: true,
+  syntaxHighlight: {
+    activate: true,
+    theme: 'monokai',
+  },
+  defaultModelsExpandDepth: 3,
+  defaultModelExpandDepth: 3,
+  displayOperationId: false,
+  showMutatedRequest: true,
 };
