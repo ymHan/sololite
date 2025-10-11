@@ -1810,11 +1810,11 @@ POST /api/v1/camera/devices/{deviceId}/network-interfaces
     );
   }
 
-  @Post('firmwares/batch-update')
-  @HttpCode(HttpStatus.ACCEPTED)
+  @Post('firmware-updates/batch')
+  @HttpCode(HttpStatus.CREATED)
   @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
-    summary: '일괄 펌웨어 업데이트',
+    summary: '배치 펌웨어 업데이트',
     description: `여러 디바이스의 펌웨어를 동시에 업데이트합니다.
 
 **사용 시나리오:**
@@ -1843,13 +1843,13 @@ POST /api/v1/camera/devices/{deviceId}/network-interfaces
     },
   })
   @ApiResponse({
-    status: 202,
-    description: '일괄 업데이트 요청 접수',
+    status: 201,
+    description: '배치 업데이트 시작됨',
     schema: {
       type: 'object',
       properties: {
         success: { type: 'boolean', example: true },
-        message: { type: 'string', example: 'Batch update initiated' },
+        message: { type: 'string', example: 'Batch update started' },
         data: {
           type: 'object',
           properties: {
@@ -1860,16 +1860,16 @@ POST /api/v1/camera/devices/{deviceId}/network-interfaces
       },
     },
   })
-  async batchUpdateFirmware(@Body() body: any) {
+  async batchFirmwareUpdate(@Body() body: any) {
     return this.gatewayService.proxyRequest(
       'camera',
-      '/camera/firmwares/batch-update',
+      '/camera/firmware-updates/batch',
       'POST',
       body,
     );
   }
 
-  @Get('firmwares/updates/:updateId')
+  @Get('firmware-updates/:id')
   @HttpCode(HttpStatus.OK)
   @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
@@ -1882,7 +1882,7 @@ POST /api/v1/camera/devices/{deviceId}/network-interfaces
 - 오류 메시지 (실패 시)
 - 시작/완료 시간`,
   })
-  @ApiParam({ name: 'updateId', type: String, description: '업데이트 ID (UUID)' })
+  @ApiParam({ name: 'id', type: String, description: '업데이트 ID (UUID)' })
   @ApiResponse({
     status: 200,
     description: '업데이트 상태 조회 성공',
@@ -1906,15 +1906,11 @@ POST /api/v1/camera/devices/{deviceId}/network-interfaces
       },
     },
   })
-  async getUpdateStatus(@Param('updateId') updateId: string) {
-    return this.gatewayService.proxyRequest(
-      'camera',
-      `/camera/firmwares/updates/${updateId}`,
-      'GET',
-    );
+  async getFirmwareUpdate(@Param('id') id: string) {
+    return this.gatewayService.proxyRequest('camera', `/camera/firmware-updates/${id}`, 'GET');
   }
 
-  @Get('firmwares/devices/:deviceId/update-history')
+  @Get('devices/:deviceId/firmware-updates')
   @HttpCode(HttpStatus.OK)
   @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
@@ -1963,23 +1959,23 @@ POST /api/v1/camera/devices/{deviceId}/network-interfaces
       },
     },
   })
-  async getDeviceUpdateHistory(
+  async getDeviceFirmwareUpdates(
     @Param('deviceId') deviceId: string,
     @Headers() headers: any,
-    @Query('limit') limit?: number,
+    @Query('limit') limit?: string,
   ) {
     const queryParams = new URLSearchParams();
-    if (limit) queryParams.append('limit', limit.toString());
+    if (limit) queryParams.append('limit', limit);
 
     const queryString = queryParams.toString();
     const url = queryString
-      ? `/camera/firmwares/devices/${deviceId}/update-history?${queryString}`
-      : `/camera/firmwares/devices/${deviceId}/update-history`;
+      ? `/camera/devices/${deviceId}/firmware-updates?${queryString}`
+      : `/camera/devices/${deviceId}/firmware-updates`;
 
     return this.gatewayService.proxyRequest('camera', url, 'GET', null, headers);
   }
 
-  @Post('firmwares/updates/:updateId/cancel')
+  @Delete('firmware-updates/:id')
   @HttpCode(HttpStatus.OK)
   @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
@@ -1995,19 +1991,15 @@ POST /api/v1/camera/devices/{deviceId}/network-interfaces
 - completed (완료)
 - failed (실패)`,
   })
-  @ApiParam({ name: 'updateId', type: String, description: '업데이트 ID (UUID)' })
+  @ApiParam({ name: 'id', type: String, description: '업데이트 ID (UUID)' })
   @ApiResponse({ status: 200, description: '업데이트 취소 성공' })
   @ApiResponse({ status: 400, description: '취소할 수 없는 상태' })
-  async cancelUpdate(@Param('updateId') updateId: string) {
-    return this.gatewayService.proxyRequest(
-      'camera',
-      `/camera/firmwares/updates/${updateId}/cancel`,
-      'POST',
-    );
+  async cancelFirmwareUpdate(@Param('id') id: string) {
+    return this.gatewayService.proxyRequest('camera', `/camera/firmware-updates/${id}`, 'DELETE');
   }
 
-  @Post('firmwares/updates/:updateId/retry')
-  @HttpCode(HttpStatus.ACCEPTED)
+  @Post('firmware-updates/:id/retry')
+  @HttpCode(HttpStatus.OK)
   @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
     summary: '펌웨어 업데이트 재시도',
@@ -2021,19 +2013,19 @@ POST /api/v1/camera/devices/{deviceId}/network-interfaces
 - 새로운 업데이트 레코드 생성
 - 처음부터 다시 시작`,
   })
-  @ApiParam({ name: 'updateId', type: String, description: '업데이트 ID (UUID)' })
-  @ApiResponse({ status: 202, description: '재시도 요청 접수' })
+  @ApiParam({ name: 'id', type: String, description: '업데이트 ID (UUID)' })
+  @ApiResponse({ status: 200, description: '재시도 성공' })
   @ApiResponse({ status: 400, description: '재시도할 수 없는 상태' })
-  async retryUpdate(@Param('updateId') updateId: string) {
+  async retryFirmwareUpdate(@Param('id') id: string) {
     return this.gatewayService.proxyRequest(
       'camera',
-      `/camera/firmwares/updates/${updateId}/retry`,
+      `/camera/firmware-updates/${id}/retry`,
       'POST',
     );
   }
 
-  @Post('firmwares/updates/:updateId/rollback')
-  @HttpCode(HttpStatus.ACCEPTED)
+  @Post('firmware-updates/:id/rollback')
+  @HttpCode(HttpStatus.OK)
   @ApiTags('Camera - 펌웨어 업데이트')
   @ApiOperation({
     summary: '펌웨어 롤백',
@@ -2049,15 +2041,15 @@ POST /api/v1/camera/devices/{deviceId}/network-interfaces
 - 데이터 손실 가능성
 - 재부팅 필요`,
   })
-  @ApiParam({ name: 'updateId', type: String, description: '업데이트 ID (UUID)' })
+  @ApiParam({ name: 'id', type: String, description: '업데이트 ID (UUID)' })
   @ApiResponse({
-    status: 202,
-    description: '롤백 요청 접수',
+    status: 200,
+    description: '롤백 성공',
     schema: {
       type: 'object',
       properties: {
         success: { type: 'boolean', example: true },
-        message: { type: 'string', example: 'Rollback initiated' },
+        message: { type: 'string', example: 'Rollback successful' },
         data: {
           type: 'object',
           properties: {
@@ -2065,17 +2057,17 @@ POST /api/v1/camera/devices/{deviceId}/network-interfaces
             deviceId: { type: 'string', format: 'uuid' },
             fromVersion: { type: 'string' },
             toVersion: { type: 'string' },
-            status: { type: 'string', example: 'pending' },
+            status: { type: 'string', example: 'rolled_back' },
           },
         },
       },
     },
   })
   @ApiResponse({ status: 400, description: '롤백할 수 없는 상태' })
-  async rollbackUpdate(@Param('updateId') updateId: string) {
+  async rollbackFirmwareUpdate(@Param('id') id: string) {
     return this.gatewayService.proxyRequest(
       'camera',
-      `/camera/firmwares/updates/${updateId}/rollback`,
+      `/camera/firmware-updates/${id}/rollback`,
       'POST',
     );
   }

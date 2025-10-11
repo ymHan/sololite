@@ -12,7 +12,8 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CameraService } from '../services/camera.service';
-import { Model, Device } from '@libs/entities/camera-service';
+import { FirmwareService } from '../services/firmware.service';
+import { Model, Device, Firmware, FirmwareUpdate } from '@libs/entities/camera-service';
 import { Logger } from '@nestjs/common';
 import {
   CameraRegistryDto,
@@ -22,6 +23,7 @@ import {
 } from '../dto/camera.dto';
 import { CreateDeviceDto } from '../dto/create-device.dto';
 import { CreateModelDto } from '../dto/create-model.dto';
+import { CreateFirmwareDto, UpdateFirmwareDto, BatchUpdateDto } from '../dto/firmware.dto';
 import * as XLSX from 'xlsx';
 
 @ApiTags('Camera')
@@ -29,7 +31,10 @@ import * as XLSX from 'xlsx';
 export class CameraController {
   private readonly logger = new Logger(CameraController.name);
 
-  constructor(private readonly cameraService: CameraService) {}
+  constructor(
+    private readonly cameraService: CameraService,
+    private readonly firmwareService: FirmwareService,
+  ) {}
 
   // =====================================================================
   // Health Check
@@ -1030,6 +1035,337 @@ POST /camera/devices/{deviceId}/network-interfaces`,
         success: false,
         message: (error as Error).message || 'Failed to bulk import devices',
       };
+    }
+  }
+
+  // =====================================================================
+  // Firmware Management
+  // =====================================================================
+
+  @Post('firmwares')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: '펌웨어 버전 등록',
+    description: '새로운 펌웨어 버전을 등록합니다.',
+  })
+  @ApiBody({ type: CreateFirmwareDto })
+  async createFirmware(@Body() data: CreateFirmwareDto) {
+    try {
+      this.logger.log(`Creating firmware: ${JSON.stringify(data)}`);
+      const firmware = await this.firmwareService.createFirmware(data);
+      return {
+        success: true,
+        message: 'Firmware created successfully',
+        data: firmware,
+      };
+    } catch (error) {
+      this.logger.error('Failed to create firmware:', error);
+      throw error;
+    }
+  }
+
+  @Get('firmwares')
+  @ApiOperation({
+    summary: '펌웨어 버전 목록',
+    description: '펌웨어 버전 목록을 조회합니다.',
+  })
+  @ApiQuery({ name: 'modelId', required: false, description: '모델 ID' })
+  @ApiQuery({ name: 'stableOnly', required: false, type: Boolean, description: '안정 버전만' })
+  @ApiQuery({ name: 'latest', required: false, type: Boolean, description: '최신 버전만' })
+  async listFirmwares(
+    @Query('modelId') modelId?: string,
+    @Query('stableOnly') stableOnly?: string,
+    @Query('latest') latest?: string,
+  ) {
+    try {
+      this.logger.log(`Listing firmwares for model: ${modelId}`);
+      const firmwares = modelId
+        ? await this.firmwareService.listByModel(modelId, stableOnly === 'true', latest === 'true')
+        : [];
+      return {
+        success: true,
+        message: 'Firmwares retrieved successfully',
+        data: firmwares,
+      };
+    } catch (error) {
+      this.logger.error('Failed to list firmwares:', error);
+      throw error;
+    }
+  }
+
+  @Get('models/:modelId/firmwares')
+  @ApiOperation({
+    summary: '모델별 펌웨어 목록',
+    description: '특정 모델의 펌웨어 버전 목록을 조회합니다.',
+  })
+  @ApiParam({ name: 'modelId', description: '모델 ID' })
+  @ApiQuery({ name: 'stableOnly', required: false, type: Boolean, description: '안정 버전만' })
+  @ApiQuery({ name: 'latest', required: false, type: Boolean, description: '최신 버전만' })
+  async listModelFirmwares(
+    @Param('modelId') modelId: string,
+    @Query('stableOnly') stableOnly?: string,
+    @Query('latest') latest?: string,
+  ) {
+    try {
+      this.logger.log(`Listing firmwares for model: ${modelId}`);
+      const firmwares = await this.firmwareService.listByModel(
+        modelId,
+        stableOnly === 'true',
+        latest === 'true',
+      );
+      return {
+        success: true,
+        message: 'Firmwares retrieved successfully',
+        data: firmwares,
+      };
+    } catch (error) {
+      this.logger.error('Failed to list model firmwares:', error);
+      throw error;
+    }
+  }
+
+  @Get('firmwares/:id')
+  @ApiOperation({
+    summary: '펌웨어 버전 상세',
+    description: '펌웨어 버전 상세 정보를 조회합니다.',
+  })
+  @ApiParam({ name: 'id', description: '펌웨어 ID' })
+  async getFirmware(@Param('id') id: string) {
+    try {
+      this.logger.log(`Getting firmware: ${id}`);
+      const firmware = await this.firmwareService.getFirmware(id);
+      return {
+        success: true,
+        message: 'Firmware retrieved successfully',
+        data: firmware,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get firmware:', error);
+      throw error;
+    }
+  }
+
+  @Put('firmwares/:id/mark-latest')
+  @ApiOperation({
+    summary: '최신 버전 표시',
+    description: '펌웨어 버전을 최신으로 표시합니다.',
+  })
+  @ApiParam({ name: 'id', description: '펌웨어 ID' })
+  async markFirmwareAsLatest(@Param('id') id: string) {
+    try {
+      this.logger.log(`Marking firmware as latest: ${id}`);
+      const firmware = await this.firmwareService.markAsLatest(id);
+      return {
+        success: true,
+        message: 'Firmware marked as latest successfully',
+        data: firmware,
+      };
+    } catch (error) {
+      this.logger.error('Failed to mark firmware as latest:', error);
+      throw error;
+    }
+  }
+
+  @Get('firmwares/distribution')
+  @ApiOperation({
+    summary: '펌웨어 배포 현황',
+    description: '펌웨어 버전별 배포 현황을 조회합니다.',
+  })
+  @ApiQuery({ name: 'modelId', required: false, description: '모델 ID' })
+  async getFirmwareDistribution(@Query('modelId') modelId?: string) {
+    try {
+      this.logger.log(`Getting firmware distribution for model: ${modelId}`);
+      const distribution = await this.firmwareService.getDistribution(modelId);
+      return {
+        success: true,
+        message: 'Firmware distribution retrieved successfully',
+        data: distribution,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get firmware distribution:', error);
+      throw error;
+    }
+  }
+
+  // =====================================================================
+  // Firmware Update Management
+  // =====================================================================
+
+  @Post('devices/:deviceId/firmware-updates')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: '펌웨어 업데이트 시작',
+    description: '디바이스의 펌웨어 업데이트를 시작합니다.',
+  })
+  @ApiParam({ name: 'deviceId', description: '디바이스 ID' })
+  @ApiBody({ type: UpdateFirmwareDto })
+  async startFirmwareUpdate(@Param('deviceId') deviceId: string, @Body() data: UpdateFirmwareDto) {
+    try {
+      this.logger.log(`Starting firmware update for device: ${deviceId}`);
+      const update = await this.firmwareService.updateDevice(deviceId, data);
+      return {
+        success: true,
+        message: 'Firmware update started successfully',
+        data: update,
+      };
+    } catch (error) {
+      this.logger.error('Failed to start firmware update:', error);
+      throw error;
+    }
+  }
+
+  @Post('firmware-updates/batch')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: '배치 펌웨어 업데이트',
+    description: '여러 디바이스의 펌웨어를 일괄 업데이트합니다.',
+  })
+  @ApiBody({ type: BatchUpdateDto })
+  async batchFirmwareUpdate(@Body() data: BatchUpdateDto) {
+    try {
+      this.logger.log(`Starting batch firmware update: ${JSON.stringify(data)}`);
+      const updates = await this.firmwareService.batchUpdate(data);
+      return {
+        success: true,
+        message: 'Batch firmware update started successfully',
+        data: updates,
+      };
+    } catch (error) {
+      this.logger.error('Failed to start batch firmware update:', error);
+      throw error;
+    }
+  }
+
+  @Get('devices/:deviceId/firmware-updates')
+  @ApiOperation({
+    summary: '디바이스 업데이트 이력',
+    description: '디바이스의 펌웨어 업데이트 이력을 조회합니다.',
+  })
+  @ApiParam({ name: 'deviceId', description: '디바이스 ID' })
+  @ApiQuery({ name: 'limit', required: false, type: Number, description: '조회 개수' })
+  async getDeviceFirmwareUpdates(
+    @Param('deviceId') deviceId: string,
+    @Query('limit') limit?: string,
+  ) {
+    try {
+      this.logger.log(`Getting firmware update history for device: ${deviceId}`);
+      const updates = await this.firmwareService.getUpdateHistory(
+        deviceId,
+        limit ? parseInt(limit) : 10,
+      );
+      return {
+        success: true,
+        message: 'Firmware update history retrieved successfully',
+        data: updates,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get firmware update history:', error);
+      throw error;
+    }
+  }
+
+  @Get('firmware-updates/:id')
+  @ApiOperation({
+    summary: '업데이트 상세',
+    description: '펌웨어 업데이트 상세 정보를 조회합니다.',
+  })
+  @ApiParam({ name: 'id', description: '업데이트 ID' })
+  async getFirmwareUpdate(@Param('id') id: string) {
+    try {
+      this.logger.log(`Getting firmware update: ${id}`);
+      const update = await this.firmwareService.getUpdateStatus(id);
+      return {
+        success: true,
+        message: 'Firmware update retrieved successfully',
+        data: update,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get firmware update:', error);
+      throw error;
+    }
+  }
+
+  @Delete('firmware-updates/:id')
+  @ApiOperation({
+    summary: '업데이트 취소',
+    description: '펌웨어 업데이트를 취소합니다.',
+  })
+  @ApiParam({ name: 'id', description: '업데이트 ID' })
+  async cancelFirmwareUpdate(@Param('id') id: string) {
+    try {
+      this.logger.log(`Cancelling firmware update: ${id}`);
+      await this.firmwareService.cancelUpdate(id);
+      return {
+        success: true,
+        message: 'Firmware update cancelled successfully',
+        data: null,
+      };
+    } catch (error) {
+      this.logger.error('Failed to cancel firmware update:', error);
+      throw error;
+    }
+  }
+
+  @Post('firmware-updates/:id/retry')
+  @ApiOperation({
+    summary: '업데이트 재시도',
+    description: '실패한 펌웨어 업데이트를 재시도합니다.',
+  })
+  @ApiParam({ name: 'id', description: '업데이트 ID' })
+  async retryFirmwareUpdate(@Param('id') id: string) {
+    try {
+      this.logger.log(`Retrying firmware update: ${id}`);
+      const update = await this.firmwareService.retryUpdate(id);
+      return {
+        success: true,
+        message: 'Firmware update retried successfully',
+        data: update,
+      };
+    } catch (error) {
+      this.logger.error('Failed to retry firmware update:', error);
+      throw error;
+    }
+  }
+
+  @Post('firmware-updates/:id/rollback')
+  @ApiOperation({
+    summary: '업데이트 롤백',
+    description: '펌웨어 업데이트를 이전 버전으로 롤백합니다.',
+  })
+  @ApiParam({ name: 'id', description: '업데이트 ID' })
+  async rollbackFirmwareUpdate(@Param('id') id: string) {
+    try {
+      this.logger.log(`Rolling back firmware update: ${id}`);
+      const update = await this.firmwareService.rollback(id);
+      return {
+        success: true,
+        message: 'Firmware update rolled back successfully',
+        data: update,
+      };
+    } catch (error) {
+      this.logger.error('Failed to rollback firmware update:', error);
+      throw error;
+    }
+  }
+
+  @Get('firmware-updates/dashboard')
+  @ApiOperation({
+    summary: '펌웨어 업데이트 대시보드',
+    description: '펌웨어 업데이트 현황 대시보드를 조회합니다.',
+  })
+  @ApiQuery({ name: 'status', required: false, description: '상태 필터' })
+  async getFirmwareUpdateDashboard(@Query('status') status?: string) {
+    try {
+      this.logger.log(`Getting firmware update dashboard`);
+      const dashboard = await this.firmwareService.getDashboard(status);
+      return {
+        success: true,
+        message: 'Firmware update dashboard retrieved successfully',
+        data: dashboard,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get firmware update dashboard:', error);
+      throw error;
     }
   }
 }

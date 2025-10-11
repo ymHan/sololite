@@ -51,11 +51,11 @@ export class FirmwareService {
    * 펌웨어 등록
    */
   async createFirmware(dto: CreateFirmwareDto): Promise<Firmware> {
-    this.logger.log(`Creating firmware: ${dto.version} for model: ${dto.model_id}`);
+    this.logger.log(`Creating firmware: ${dto.version} for model: ${dto.modelId}`);
 
     // 1. 모델 존재 확인
     const model = await this.modelReadRepo.findOne({
-      where: { id: dto.model_id },
+      where: { id: dto.modelId },
     });
 
     if (!model) {
@@ -65,7 +65,7 @@ export class FirmwareService {
     // 2. 동일 버전 중복 체크
     const existing = await this.firmwareReadRepo.findOne({
       where: {
-        modelId: dto.model_id,
+        modelId: dto.modelId,
         version: dto.version,
       },
     });
@@ -74,29 +74,26 @@ export class FirmwareService {
       throw new ConflictException('Firmware version already exists for this model');
     }
 
-    // 3. is_latest = true인 경우 다른 펌웨어들을 false로 변경
-    if (dto.is_latest) {
-      await this.firmwareRepo.update(
-        { modelId: dto.model_id, isLatest: true },
-        { isLatest: false },
-      );
+    // 3. isLatest = true인 경우 다른 펌웨어들을 false로 변경
+    if (dto.isLatest) {
+      await this.firmwareRepo.update({ modelId: dto.modelId, isLatest: true }, { isLatest: false });
     }
 
     // 4. 펌웨어 생성
     const firmware = this.firmwareRepo.create({
-      modelId: dto.model_id,
+      modelId: dto.modelId,
       version: dto.version,
-      buildNumber: dto.build_number,
-      releaseDate: new Date(dto.release_date),
-      fileSizeBytes: dto.file_size_bytes,
-      checksumMd5: dto.checksum_md5,
-      checksumSha256: dto.checksum_sha256,
-      downloadUrl: dto.download_url,
-      isStable: dto.is_stable ?? true,
-      isLatest: dto.is_latest ?? false,
-      releaseNotes: dto.release_notes,
-      compatibilityMatrix: dto.compatibility_matrix,
-      installationInstructions: dto.installation_instructions,
+      buildNumber: dto.buildNumber,
+      releaseDate: new Date(dto.releaseDate),
+      fileSizeBytes: dto.fileSizeBytes,
+      checksumMd5: dto.checksumMd5,
+      checksumSha256: dto.checksumSha256,
+      downloadUrl: dto.downloadUrl,
+      isStable: dto.isStable ?? true,
+      isLatest: dto.isLatest ?? false,
+      releaseNotes: dto.releaseNotes,
+      compatibilityMatrix: dto.compatibilityMatrix,
+      installationInstructions: dto.installationInstructions,
     });
 
     const saved = await this.firmwareRepo.save(firmware);
@@ -221,18 +218,18 @@ export class FirmwareService {
     // 2. 타겟 펌웨어 결정
     let targetFirmware: Firmware | null = null;
 
-    if (dto.firmware_id) {
+    if (dto.firmwareId) {
       targetFirmware = await this.firmwareReadRepo.findOne({
-        where: { id: dto.firmware_id },
+        where: { id: dto.firmwareId },
       });
-    } else if (dto.target_version) {
+    } else if (dto.targetVersion) {
       targetFirmware = await this.firmwareReadRepo.findOne({
         where: {
           modelId: device.modelId,
-          version: dto.target_version,
+          version: dto.targetVersion,
         },
       });
-    } else if (dto.update_to_latest) {
+    } else if (dto.updateToLatest) {
       targetFirmware = await this.firmwareReadRepo.findOne({
         where: {
           modelId: device.modelId,
@@ -256,13 +253,13 @@ export class FirmwareService {
       firmwareId: targetFirmware.id,
       fromVersion: firmwareVersion,
       toVersion: targetFirmware.version,
-      status: dto.scheduled_at ? FirmwareUpdateStatus.PENDING : FirmwareUpdateStatus.DOWNLOADING,
-      scheduledAt: dto.scheduled_at ? new Date(dto.scheduled_at) : null,
+      status: dto.scheduledAt ? FirmwareUpdateStatus.PENDING : FirmwareUpdateStatus.DOWNLOADING,
+      scheduledAt: dto.scheduledAt ? new Date(dto.scheduledAt) : null,
       initiatedBy: userId || null,
       downloadUrl: targetFirmware.downloadUrl || null,
       metadata: {
-        backup_first: dto.backup_first ?? true,
-        auto_rollback: dto.auto_rollback ?? true,
+        backupFirst: dto.backupFirst ?? true,
+        autoRollback: dto.autoRollback ?? true,
         force: dto.force ?? false,
       },
     } as any);
@@ -272,7 +269,7 @@ export class FirmwareService {
     this.logger.log(`Firmware update created: ${saved.id}`);
 
     // 4. 즉시 업데이트인 경우 백그라운드 작업 시작
-    if (!dto.scheduled_at) {
+    if (!dto.scheduledAt) {
       this.executeUpdate(saved.id).catch((err) => {
         this.logger.error('Update execution failed', err);
       });
@@ -286,28 +283,28 @@ export class FirmwareService {
    */
   async batchUpdate(dto: BatchUpdateDto, userId?: string): Promise<FirmwareUpdate[]> {
     const updates: FirmwareUpdate[] = [];
-    const intervalMs = (dto.stagger_interval_minutes || 0) * 60 * 1000;
+    const intervalMs = (dto.staggerIntervalMinutes || 0) * 60 * 1000;
 
-    for (let i = 0; i < dto.device_ids.length; i++) {
-      const scheduledAt = dto.scheduled_at
-        ? new Date(new Date(dto.scheduled_at).getTime() + i * intervalMs)
+    for (let i = 0; i < dto.deviceIds.length; i++) {
+      const scheduledAt = dto.scheduledAt
+        ? new Date(new Date(dto.scheduledAt).getTime() + i * intervalMs)
         : null;
 
       try {
         const update = await this.updateDevice(
-          dto.device_ids[i],
+          dto.deviceIds[i],
           {
-            firmware_id: dto.firmware_id,
-            scheduled_at: scheduledAt?.toISOString(),
-            backup_first: dto.backup_first,
-            auto_rollback: dto.auto_rollback,
+            firmwareId: dto.firmwareId,
+            scheduledAt: scheduledAt?.toISOString(),
+            backupFirst: dto.backupFirst,
+            autoRollback: dto.autoRollback,
           },
           userId,
         );
 
         updates.push(update);
       } catch (error) {
-        this.logger.error(`Failed to create update for device ${dto.device_ids[i]}`, error);
+        this.logger.error(`Failed to create update for device ${dto.deviceIds[i]}`, error);
       }
     }
 

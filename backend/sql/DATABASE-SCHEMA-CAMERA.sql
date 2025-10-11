@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict iqZTSOk9azgf6hoc8BpZRIfyWd4DfS7jPiw7djq9zcsP5miwOapXwoLIJecSY70
+\restrict tVsS27SIbJt7PLyIItESubQgzOHKTkHeJ8muzZe4oZNGI2UHG3uvGVTI3ZROder
 
 -- Dumped from database version 16.10
 -- Dumped by pg_dump version 16.10
@@ -23,13 +23,6 @@ SET row_security = off;
 --
 
 CREATE SCHEMA audit;
-
-
---
--- Name: auth; Type: SCHEMA; Schema: -; Owner: -
---
-
-CREATE SCHEMA auth;
 
 
 --
@@ -372,102 +365,6 @@ CREATE TABLE audit.audit_logs (
     deleted_at timestamp without time zone,
     CONSTRAINT audit_logs_action_check CHECK ((action = ANY (ARRAY['create'::text, 'update'::text, 'delete'::text, 'read'::text, 'login'::text, 'logout'::text])))
 );
-
-
---
--- Name: camera_credentials; Type: TABLE; Schema: auth; Owner: -
---
-
-CREATE TABLE auth.camera_credentials (
-    id uuid DEFAULT public.generate_uuid() NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    deleted_at timestamp with time zone,
-    camera_id uuid NOT NULL,
-    username text NOT NULL,
-    password_hash text NOT NULL,
-    status public.credential_status DEFAULT 'active'::public.credential_status NOT NULL,
-    active_from timestamp with time zone DEFAULT now() NOT NULL,
-    active_until timestamp with time zone,
-    wowza_synced_at timestamp with time zone,
-    CONSTRAINT camera_credentials_active_period_check CHECK (((active_until IS NULL) OR (active_until > active_from))),
-    CONSTRAINT camera_credentials_camera_id_check CHECK ((camera_id IS NOT NULL)),
-    CONSTRAINT camera_credentials_password_hash_check CHECK ((char_length(password_hash) >= 1)),
-    CONSTRAINT camera_credentials_username_check CHECK ((char_length(username) >= 1))
-);
-
-
---
--- Name: cameras; Type: TABLE; Schema: auth; Owner: -
---
-
-CREATE TABLE auth.cameras (
-    id uuid DEFAULT public.generate_uuid() NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    deleted_at timestamp with time zone,
-    partner_id uuid NOT NULL,
-    camera_key text NOT NULL,
-    model text,
-    status public.device_status DEFAULT 'active'::public.device_status NOT NULL,
-    note text,
-    CONSTRAINT cameras_camera_key_length_check CHECK ((char_length(camera_key) >= 1)),
-    CONSTRAINT cameras_partner_id_check CHECK ((partner_id IS NOT NULL))
-);
-
-
---
--- Name: v_active_camera_credentials; Type: VIEW; Schema: auth; Owner: -
---
-
-CREATE VIEW auth.v_active_camera_credentials AS
- SELECT c.id AS camera_id,
-    c.partner_id,
-    c.camera_key,
-    c.model,
-    c.status AS camera_status,
-    c.note,
-    cc.id AS credential_id,
-    cc.username,
-    cc.status AS credential_status,
-    cc.active_from,
-    cc.active_until,
-    cc.wowza_synced_at,
-    c.created_at,
-    c.updated_at
-   FROM (auth.cameras c
-     LEFT JOIN auth.camera_credentials cc ON (((c.id = cc.camera_id) AND (cc.status = 'active'::public.credential_status) AND (cc.deleted_at IS NULL))))
-  WHERE ((c.status = 'active'::public.device_status) AND (c.deleted_at IS NULL))
-  ORDER BY c.created_at DESC;
-
-
---
--- Name: v_partner_camera_summary; Type: VIEW; Schema: auth; Owner: -
---
-
-CREATE VIEW auth.v_partner_camera_summary AS
- SELECT partner_id,
-    count(*) AS total_cameras,
-    count(
-        CASE
-            WHEN (status = 'active'::public.device_status) THEN 1
-            ELSE NULL::integer
-        END) AS active_cameras,
-    count(
-        CASE
-            WHEN (status = 'inactive'::public.device_status) THEN 1
-            ELSE NULL::integer
-        END) AS inactive_cameras,
-    count(
-        CASE
-            WHEN (status = 'revoked'::public.device_status) THEN 1
-            ELSE NULL::integer
-        END) AS revoked_cameras,
-    min(created_at) AS first_camera_created,
-    max(created_at) AS last_camera_created
-   FROM auth.cameras
-  WHERE (deleted_at IS NULL)
-  GROUP BY partner_id;
 
 
 --
@@ -1169,30 +1066,6 @@ ALTER TABLE ONLY audit.audit_logs
 
 
 --
--- Name: camera_credentials camera_credentials_pkey; Type: CONSTRAINT; Schema: auth; Owner: -
---
-
-ALTER TABLE ONLY auth.camera_credentials
-    ADD CONSTRAINT camera_credentials_pkey PRIMARY KEY (id);
-
-
---
--- Name: cameras cameras_camera_key_key; Type: CONSTRAINT; Schema: auth; Owner: -
---
-
-ALTER TABLE ONLY auth.cameras
-    ADD CONSTRAINT cameras_camera_key_key UNIQUE (camera_key);
-
-
---
--- Name: cameras cameras_pkey; Type: CONSTRAINT; Schema: auth; Owner: -
---
-
-ALTER TABLE ONLY auth.cameras
-    ADD CONSTRAINT cameras_pkey PRIMARY KEY (id);
-
-
---
 -- Name: api_call_logs api_call_logs_pkey; Type: CONSTRAINT; Schema: camera; Owner: -
 --
 
@@ -1376,83 +1249,6 @@ CREATE INDEX idx_audit_logs_entity_type_id ON audit.audit_logs USING btree (enti
 --
 
 CREATE INDEX idx_audit_logs_user_id ON audit.audit_logs USING btree (user_id);
-
-
---
--- Name: idx_camera_credentials_active_from; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_camera_credentials_active_from ON auth.camera_credentials USING btree (active_from);
-
-
---
--- Name: idx_camera_credentials_active_until; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_camera_credentials_active_until ON auth.camera_credentials USING btree (active_until);
-
-
---
--- Name: idx_camera_credentials_camera_id; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_camera_credentials_camera_id ON auth.camera_credentials USING btree (camera_id);
-
-
---
--- Name: idx_camera_credentials_camera_status; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_camera_credentials_camera_status ON auth.camera_credentials USING btree (camera_id, status);
-
-
---
--- Name: idx_camera_credentials_deleted_at; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_camera_credentials_deleted_at ON auth.camera_credentials USING btree (deleted_at);
-
-
---
--- Name: idx_camera_credentials_status; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_camera_credentials_status ON auth.camera_credentials USING btree (status);
-
-
---
--- Name: idx_cameras_camera_key; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_cameras_camera_key ON auth.cameras USING btree (camera_key);
-
-
---
--- Name: idx_cameras_deleted_at; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_cameras_deleted_at ON auth.cameras USING btree (deleted_at);
-
-
---
--- Name: idx_cameras_partner_id; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_cameras_partner_id ON auth.cameras USING btree (partner_id);
-
-
---
--- Name: idx_cameras_partner_status; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_cameras_partner_status ON auth.cameras USING btree (partner_id, status);
-
-
---
--- Name: idx_cameras_status; Type: INDEX; Schema: auth; Owner: -
---
-
-CREATE INDEX idx_cameras_status ON auth.cameras USING btree (status);
 
 
 --
@@ -1806,20 +1602,6 @@ CREATE TRIGGER update_audit_logs_updated_at BEFORE UPDATE ON audit.audit_logs FO
 
 
 --
--- Name: camera_credentials update_camera_credentials_updated_at; Type: TRIGGER; Schema: auth; Owner: -
---
-
-CREATE TRIGGER update_camera_credentials_updated_at BEFORE UPDATE ON auth.camera_credentials FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
-
-
---
--- Name: cameras update_cameras_updated_at; Type: TRIGGER; Schema: auth; Owner: -
---
-
-CREATE TRIGGER update_cameras_updated_at BEFORE UPDATE ON auth.cameras FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
-
-
---
 -- Name: api_endpoints trg_touch_api_endpoints; Type: TRIGGER; Schema: camera; Owner: -
 --
 
@@ -1894,14 +1676,6 @@ CREATE TRIGGER update_device_status_history_updated_at BEFORE UPDATE ON monitori
 --
 
 CREATE TRIGGER update_health_checks_updated_at BEFORE UPDATE ON monitoring.health_checks FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
-
-
---
--- Name: camera_credentials camera_credentials_camera_id_fkey; Type: FK CONSTRAINT; Schema: auth; Owner: -
---
-
-ALTER TABLE ONLY auth.camera_credentials
-    ADD CONSTRAINT camera_credentials_camera_id_fkey FOREIGN KEY (camera_id) REFERENCES auth.cameras(id) ON DELETE CASCADE;
 
 
 --
@@ -2036,5 +1810,5 @@ ALTER TABLE ONLY monitoring.health_checks
 -- PostgreSQL database dump complete
 --
 
-\unrestrict iqZTSOk9azgf6hoc8BpZRIfyWd4DfS7jPiw7djq9zcsP5miwOapXwoLIJecSY70
+\unrestrict tVsS27SIbJt7PLyIItESubQgzOHKTkHeJ8muzZe4oZNGI2UHG3uvGVTI3ZROder
 

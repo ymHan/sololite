@@ -19,11 +19,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export class CreateFirmwareDto {
   @ApiProperty({
     description: '모델 ID',
-    example: 'uuid',
+    example: '7eadc7c7-4333-4f4c-a970-4ad200276e26',
   })
   @IsUUID()
   @IsNotEmpty()
-  model_id: string;
+  modelId: string;
 
   @ApiProperty({
     description: '펌웨어 버전',
@@ -39,15 +39,15 @@ export class CreateFirmwareDto {
   })
   @IsString()
   @IsOptional()
-  build_number?: string;
+  buildNumber?: string;
 
   @ApiProperty({
-    description: '릴리즈 날짜 (ISO 8601)',
+    description: '릴리즈 날짜 (YYYY-MM-DD)',
     example: '2024-01-15',
   })
   @IsDateString()
   @IsNotEmpty()
-  release_date: string;
+  releaseDate: string;
 
   @ApiProperty({
     description: '파일 크기 (바이트)',
@@ -56,7 +56,7 @@ export class CreateFirmwareDto {
   @IsNumber()
   @Min(0)
   @IsNotEmpty()
-  file_size_bytes: number;
+  fileSizeBytes: number;
 
   @ApiPropertyOptional({
     description: 'MD5 체크섬',
@@ -64,7 +64,7 @@ export class CreateFirmwareDto {
   })
   @IsString()
   @IsOptional()
-  checksum_md5?: string;
+  checksumMd5?: string;
 
   @ApiPropertyOptional({
     description: 'SHA256 체크섬',
@@ -72,7 +72,7 @@ export class CreateFirmwareDto {
   })
   @IsString()
   @IsOptional()
-  checksum_sha256?: string;
+  checksumSha256?: string;
 
   @ApiPropertyOptional({
     description: '다운로드 URL',
@@ -80,7 +80,7 @@ export class CreateFirmwareDto {
   })
   @IsUrl()
   @IsOptional()
-  download_url?: string;
+  downloadUrl?: string;
 
   @ApiPropertyOptional({
     description: '안정 버전 여부',
@@ -89,7 +89,7 @@ export class CreateFirmwareDto {
   })
   @IsBoolean()
   @IsOptional()
-  is_stable?: boolean;
+  isStable?: boolean;
 
   @ApiPropertyOptional({
     description: '최신 버전 여부',
@@ -98,7 +98,7 @@ export class CreateFirmwareDto {
   })
   @IsBoolean()
   @IsOptional()
-  is_latest?: boolean;
+  isLatest?: boolean;
 
   @ApiPropertyOptional({
     description: '릴리즈 노트',
@@ -106,18 +106,18 @@ export class CreateFirmwareDto {
   })
   @IsString()
   @IsOptional()
-  release_notes?: string;
+  releaseNotes?: string;
 
   @ApiPropertyOptional({
     description: '호환성 매트릭스 (JSON)',
     example: {
-      min_hardware_version: '1.0',
-      supported_models: ['DH-IPC-HFW4841T-ZAS', 'DH-IPC-HFW4841R-ZAS'],
+      minHardwareVersion: '1.0',
+      supportedModels: ['DH-IPC-HFW4841T-ZAS', 'DH-IPC-HFW4841R-ZAS'],
     },
   })
   @IsObject()
   @IsOptional()
-  compatibility_matrix?: any;
+  compatibilityMatrix?: Record<string, unknown>;
 
   @ApiPropertyOptional({
     description: '설치 안내',
@@ -125,7 +125,7 @@ export class CreateFirmwareDto {
   })
   @IsString()
   @IsOptional()
-  installation_instructions?: string;
+  installationInstructions?: string;
 }
 
 /**
@@ -138,7 +138,7 @@ export class UpdateFirmwareDto {
   })
   @IsUUID()
   @IsOptional()
-  firmware_id?: string;
+  firmwareId?: string;
 
   @ApiPropertyOptional({
     description: '특정 버전으로 업데이트',
@@ -146,7 +146,7 @@ export class UpdateFirmwareDto {
   })
   @IsString()
   @IsOptional()
-  target_version?: string;
+  targetVersion?: string;
 
   @ApiPropertyOptional({
     description: '최신 버전으로 업데이트',
@@ -154,7 +154,7 @@ export class UpdateFirmwareDto {
   })
   @IsBoolean()
   @IsOptional()
-  update_to_latest?: boolean;
+  updateToLatest?: boolean;
 
   @ApiPropertyOptional({
     description: '예약 업데이트 시간 (ISO 8601)',
@@ -162,7 +162,7 @@ export class UpdateFirmwareDto {
   })
   @IsDateString()
   @IsOptional()
-  scheduled_at?: string;
+  scheduledAt?: string;
 
   @ApiPropertyOptional({
     description: '강제 업데이트 (다운그레이드 허용)',
@@ -180,7 +180,7 @@ export class UpdateFirmwareDto {
   })
   @IsBoolean()
   @IsOptional()
-  backup_first?: boolean;
+  backupFirst?: boolean;
 
   @ApiPropertyOptional({
     description: '실패 시 자동 롤백',
@@ -189,7 +189,7 @@ export class UpdateFirmwareDto {
   })
   @IsBoolean()
   @IsOptional()
-  auto_rollback?: boolean;
+  autoRollback?: boolean;
 }
 
 /**
@@ -203,7 +203,7 @@ export class BatchUpdateDto {
   @IsArray()
   @IsUUID('4', { each: true })
   @IsNotEmpty()
-  device_ids: string[];
+  deviceIds: string[];
 
   @ApiProperty({
     description: '펌웨어 ID',
@@ -211,7 +211,7 @@ export class BatchUpdateDto {
   })
   @IsUUID()
   @IsNotEmpty()
-  firmware_id: string;
+  firmwareId: string;
 
   @ApiPropertyOptional({
     description: '예약 시간 (ISO 8601)',
@@ -219,7 +219,7 @@ export class BatchUpdateDto {
   })
   @IsDateString()
   @IsOptional()
-  scheduled_at?: string;
+  scheduledAt?: string;
 
   @ApiPropertyOptional({
     description: '순차 업데이트 간격 (분)',
@@ -229,7 +229,7 @@ export class BatchUpdateDto {
   @IsNumber()
   @Min(0)
   @IsOptional()
-  stagger_interval_minutes?: number;
+  staggerIntervalMinutes?: number;
 
   @ApiPropertyOptional({
     description: '업데이트 전 백업 생성',
@@ -238,7 +238,7 @@ export class BatchUpdateDto {
   })
   @IsBoolean()
   @IsOptional()
-  backup_first?: boolean;
+  backupFirst?: boolean;
 
   @ApiPropertyOptional({
     description: '실패 시 자동 롤백',
@@ -247,6 +247,6 @@ export class BatchUpdateDto {
   })
   @IsBoolean()
   @IsOptional()
-  auto_rollback?: boolean;
+  autoRollback?: boolean;
 }
 
