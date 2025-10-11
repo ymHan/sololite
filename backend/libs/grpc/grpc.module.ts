@@ -17,7 +17,7 @@ import { GrpcClientService } from './client';
           options: {
             package: 'auth',
             protoPath: join(process.cwd(), 'dist/libs/proto/auth-service/auth.proto'),
-            url: configService.get('AUTH_SERVICE_URL', 'localhost:50051'),
+            url: configService.get('AUTH_GRPC_URL', 'localhost:50052'),
             loader: {
               keepCase: true,
               longs: String,
@@ -37,7 +37,7 @@ import { GrpcClientService } from './client';
           options: {
             package: 'admin',
             protoPath: join(process.cwd(), 'dist/libs/proto/admin-service/admin.proto'),
-            url: configService.get('ADMIN_SERVICE_URL', 'localhost:50052'),
+            url: configService.get('ADMIN_GRPC_URL', 'localhost:50051'),
             loader: {
               keepCase: true,
               longs: String,
@@ -57,7 +57,7 @@ import { GrpcClientService } from './client';
           options: {
             package: 'camera',
             protoPath: join(process.cwd(), 'dist/libs/proto/camera-service/camera.proto'),
-            url: configService.get('CAMERA_SERVICE_URL', 'localhost:50053'),
+            url: configService.get('CAMERA_GRPC_URL', 'localhost:50054'),
             loader: {
               keepCase: true,
               longs: String,
@@ -77,7 +77,7 @@ import { GrpcClientService } from './client';
           options: {
             package: 'partner',
             protoPath: join(process.cwd(), 'dist/libs/proto/partner-service/partner.proto'),
-            url: configService.get('PARTNER_SERVICE_URL', 'localhost:50054'),
+            url: configService.get('PARTNER_GRPC_URL', 'localhost:50056'),
             loader: {
               keepCase: true,
               longs: String,
@@ -97,7 +97,7 @@ import { GrpcClientService } from './client';
           options: {
             package: 'bullmq',
             protoPath: join(process.cwd(), 'dist/libs/proto/bullmq-service/bullmq.proto'),
-            url: configService.get('BULLMQ_SERVICE_URL', 'localhost:50055'),
+            url: configService.get('BULLMQ_GRPC_URL', 'localhost:50053'),
             loader: {
               keepCase: true,
               longs: String,
@@ -116,8 +116,11 @@ import { GrpcClientService } from './client';
           transport: Transport.GRPC,
           options: {
             package: 'media_router',
-            protoPath: join(process.cwd(), 'dist/libs/proto/media-router-service/media-router.proto'),
-            url: configService.get('MEDIA_ROUTER_SERVICE_URL', 'localhost:50056'),
+            protoPath: join(
+              process.cwd(),
+              'dist/libs/proto/media-router-service/media-router.proto',
+            ),
+            url: configService.get('MEDIA_ROUTER_GRPC_URL', 'localhost:50055'),
             loader: {
               keepCase: true,
               longs: String,

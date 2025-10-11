@@ -491,4 +491,53 @@ export class AdminController {
       created_at: entity.createdAt?.toISOString(),
     };
   }
+
+  @GrpcMethod('AdminService', 'ValidateAdmin')
+  async validateAdmin(request: { email: string; password: string }) {
+    try {
+      this.logger.log(`Validating admin via gRPC: ${request.email}`);
+
+      const { admin, permissions } = await this.adminService.validateAdmin(
+        request.email,
+        request.password,
+      );
+
+      this.logger.log(`Admin DB status value: ${admin.status} (type: ${typeof admin.status})`);
+
+      // AdminStatus enum 매핑
+      const statusMap: Record<string, number> = {
+        active: 1, // ADMIN_STATUS_ACTIVE
+        locked: 2, // ADMIN_STATUS_LOCKED
+        suspended: 3, // ADMIN_STATUS_SUSPENDED
+        pending: 4, // ADMIN_STATUS_PENDING
+        expired: 5, // ADMIN_STATUS_EXPIRED
+      };
+
+      const statusEnum = statusMap[admin.status] || 0;
+      this.logger.log(`Mapped status enum: ${statusEnum}`);
+
+      return {
+        success: true,
+        message: 'Admin validated successfully',
+        admin: {
+          id: admin.id,
+          email: admin.email,
+          display_name: admin.displayName,
+          status: statusEnum,
+          is_super_admin: admin.isSuperAdmin,
+          last_login_at: admin.lastLoginAt?.toISOString(),
+          created_at: admin.createdAt?.toISOString(),
+        },
+        permissions,
+      };
+    } catch (error) {
+      this.logger.error(`Failed to validate admin: ${(error as Error).message}`);
+      return {
+        success: false,
+        message: (error as Error).message,
+        admin: undefined,
+        permissions: [],
+      };
+    }
+  }
 }

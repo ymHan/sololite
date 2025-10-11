@@ -1,12 +1,20 @@
-import { Injectable, Logger, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import {
   AdminUserEntity,
+  AdminEntity,
+  RoleEntity,
   SystemConfigEntity,
   AdminAuditLogEntity,
 } from '@libs/entities/admin-service';
-import { hashPassword } from '@libs/shared';
+import { hashPassword, comparePassword } from '@libs/shared';
 import {
   CreateAdminUserDto,
   UpdateAdminUserDto,
@@ -22,11 +30,21 @@ export class AdminService {
   private readonly logger = new Logger(AdminService.name);
 
   constructor(
-    // Admin Users
+    // Admin Users (deprecated)
     @InjectRepository(AdminUserEntity, 'write')
     private userWriteRepository: Repository<AdminUserEntity>,
     @InjectRepository(AdminUserEntity, 'read')
     private userReadRepository: Repository<AdminUserEntity>,
+
+    // Admins (RBAC)
+    @InjectRepository(AdminEntity, 'write')
+    private adminWriteRepository: Repository<AdminEntity>,
+    @InjectRepository(AdminEntity, 'read')
+    private adminReadRepository: Repository<AdminEntity>,
+
+    // Roles
+    @InjectRepository(RoleEntity, 'read')
+    private roleReadRepository: Repository<RoleEntity>,
 
     // System Configs
     @InjectRepository(SystemConfigEntity, 'write')
@@ -335,5 +353,79 @@ export class AdminService {
     });
 
     return await this.auditWriteRepository.save(auditLog);
+  }
+
+  /**
+   * Auth Service에서 호출하는 Admin 검증 메서드
+   * @param email Admin 이메일
+   * @param password 비밀번호
+   * @returns Admin 정보 및 권한 목록
+   */
+  async validateAdmin(
+    email: string,
+    password: string,
+  ): Promise<{
+    admin: AdminEntity;
+    permissions: string[];
+  }> {
+    this.logger.log(`Validating admin: ${email}`);
+
+    // 1. Admin 조회 (roles와 permissions 포함)
+    const admin = await this.adminReadRepository.findOne({
+      where: { email, deletedAt: IsNull() },
+      relations: ['roles', 'roles.permissions'],
+    });
+
+    if (!admin) {
+      this.logger.warn(`Admin not found: ${email}`);
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    // 2. 계정 상태 확인
+    if (admin.status === 'locked') {
+      throw new UnauthorizedException('Account is locked');
+    }
+
+    if (admin.status === 'suspended') {
+      throw new UnauthorizedException('Account is suspended');
+    }
+
+    if (admin.status !== 'active') {
+      throw new UnauthorizedException('Account is not active');
+    }
+
+    // 3. 비밀번호 검증
+    const isPasswordValid = await comparePassword(password, admin.passwordHash);
+    if (!isPasswordValid) {
+      this.logger.warn(`Invalid password for admin: ${email}`);
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    this.logger.log(
+      `Admin roles type: ${typeof admin.roles}, isArray: ${Array.isArray(admin.roles)}, value: ${JSON.stringify(admin.roles)?.substring(0, 200)}`,
+    );
+
+    // 4. 권한 목록 추출
+    const permissions: string[] = [];
+    if (admin.roles && Array.isArray(admin.roles)) {
+      this.logger.log(`Processing ${admin.roles.length} roles`);
+      for (const role of admin.roles as Array<{ permissions?: Array<{ code: string }> }>) {
+        const permCount = role.permissions ? role.permissions.length : 0;
+        this.logger.log(`Role has ${permCount} permissions`);
+        if (role.permissions && Array.isArray(role.permissions)) {
+          for (const permission of role.permissions) {
+            if (permission.code && !permissions.includes(permission.code)) {
+              permissions.push(permission.code);
+            }
+          }
+        }
+      }
+    }
+
+    this.logger.log(
+      `Admin validated successfully: ${email} with ${permissions.length} permissions`,
+    );
+
+    return { admin, permissions };
   }
 }

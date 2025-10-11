@@ -30,12 +30,12 @@ async function bootstrap() {
   await app.startAllMicroservices();
 
   // HTTP 서버 시작 (Gateway 통합용)
-  const httpPort = configService.get('PARTNER_HTTP_PORT', 3002);
+  const httpPort = configService.get('PARTNER_HTTP_PORT', 3006);
   await app.listen(httpPort);
 
   // Winston 로거 사용
   const logger = app.get(WinstonLoggerService);
-  const grpcPort = configService.get('PARTNER_SERVICE_PORT', 50052);
+  const grpcPort = configService.get('PARTNER_SERVICE_PORT', 50056);
 
   logger.log(
     `🚀 Partner Service is running on gRPC port ${grpcPort} and HTTP port ${httpPort}`,

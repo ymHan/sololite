@@ -1,16 +1,22 @@
 import {
   Entity,
   Column,
-  Index
+  Index,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn
 } from 'typeorm';
-import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 @Entity('saga_states', { schema: 'saga' })
 @Index(['sagaId'], { unique: true })
 @Index(['status'])
 @Index(['createdAt'])
-export class SagaStateEntity extends BaseEntity {
-    @Column({ name: 'saga_id', type: 'varchar', length: 255, unique: true })
+export class SagaStateEntity {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ name: 'saga_id', type: 'varchar', length: 255, unique: true })
   sagaId: string;
 
   @Column({
@@ -35,4 +41,12 @@ export class SagaStateEntity extends BaseEntity {
   @Column({ type: 'jsonb', nullable: true })
   metadata: any;
 
-      }
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt: Date;
+}

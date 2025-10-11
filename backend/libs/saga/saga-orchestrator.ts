@@ -29,11 +29,11 @@ export class SagaOrchestrator {
 
   async executeSaga<T>(
     definition: SagaDefinition<T>,
-    initialData: T
+    initialData: T,
   ): Promise<SagaExecutionResult<T>> {
     const sagaId = definition.sagaId;
     const startTime = Date.now();
-    
+
     this.logger.log(`Starting saga execution: ${sagaId}`);
 
     // Create saga context
@@ -44,7 +44,7 @@ export class SagaOrchestrator {
       currentStep: 0,
       data: initialData,
     };
-    
+
     try {
       // Save initial state
       await this.sagaStateService.saveSagaState(sagaId, {
@@ -66,12 +66,15 @@ export class SagaOrchestrator {
         executedSteps.push(stepResult);
 
         if (!stepResult.success) {
-          this.logger.error(`Step ${step.name} failed, starting compensation`);
-          
+          this.logger.error(
+            `Step ${step.name} failed: ${stepResult.error?.message || 'Unknown error'}`,
+            stepResult.error?.stack,
+          );
+
           // Execute compensation for all executed steps in reverse order
           const compensatedSteps = await this.compensateExecutedSteps(
             definition.steps.slice(0, i),
-            initialData
+            initialData,
           );
 
           return {
@@ -93,7 +96,7 @@ export class SagaOrchestrator {
         await this.sagaStateService.updateSagaState(sagaId, {
           currentStep: i + 1,
           data: currentData,
-          executedSteps: executedSteps.map(s => s.stepName),
+          executedSteps: executedSteps.map((s) => s.stepName),
         });
       }
 
@@ -112,32 +115,28 @@ export class SagaOrchestrator {
         compensatedSteps: [],
         totalExecutionTime: Date.now() - startTime,
       };
-
     } catch (error) {
       this.logger.error(`Saga ${sagaId} failed with unexpected error:`, error);
-      
+
       // Cleanup saga state
       await this.sagaStateService.deleteSagaState(sagaId);
-      
+
       throw error;
     }
   }
 
-  private async compensateExecutedSteps<T>(
-    steps: SagaStep<T>[],
-    data: T
-  ): Promise<string[]> {
+  private async compensateExecutedSteps<T>(steps: SagaStep<T>[], data: T): Promise<string[]> {
     const compensatedSteps: string[] = [];
-    
+
     // Execute compensation in reverse order
     for (let i = steps.length - 1; i >= 0; i--) {
       const step = steps[i];
       this.logger.log(`Compensating step: ${step.name}`);
-      
+
       await this.stepExecutor.compensateStep(step, data);
       compensatedSteps.push(step.name);
     }
-    
+
     return compensatedSteps;
   }
 

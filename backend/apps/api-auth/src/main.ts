@@ -8,7 +8,7 @@ import rateLimit from 'express-rate-limit';
 
 /**
  * 애플리케이션 부트스트랩 함수
- * 
+ *
  * 인증 서비스의 초기화 및 설정을 담당합니다.
  * - 보안 미들웨어 설정 (Helmet, Rate Limiting)
  * - gRPC 서버 설정 및 마이크로서비스 연결
@@ -25,27 +25,31 @@ async function bootstrap() {
   const helmetHstsIncludeSubdomains = configService.get('HELMET_HSTS_INCLUDE_SUBDOMAINS', true);
   const helmetHstsPreload = configService.get('HELMET_HSTS_PRELOAD', true);
 
-  app.use(helmet({
-    contentSecurityPolicy: helmetCspEnabled ? {
-      directives: {
-        defaultSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
-        scriptSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:', 'https:'],
-        connectSrc: ["'self'"],
-        fontSrc: ["'self'"],
-        objectSrc: ["'none'"],
-        mediaSrc: ["'self'"],
-        frameSrc: ["'none'"],
+  app.use(
+    helmet({
+      contentSecurityPolicy: helmetCspEnabled
+        ? {
+            directives: {
+              defaultSrc: ["'self'"],
+              styleSrc: ["'self'", "'unsafe-inline'"],
+              scriptSrc: ["'self'"],
+              imgSrc: ["'self'", 'data:', 'https:'],
+              connectSrc: ["'self'"],
+              fontSrc: ["'self'"],
+              objectSrc: ["'none'"],
+              mediaSrc: ["'self'"],
+              frameSrc: ["'none'"],
+            },
+          }
+        : false,
+      crossOriginEmbedderPolicy: false,
+      hsts: {
+        maxAge: helmetHstsMaxAge,
+        includeSubDomains: helmetHstsIncludeSubdomains,
+        preload: helmetHstsPreload,
       },
-    } : false,
-    crossOriginEmbedderPolicy: false,
-    hsts: {
-      maxAge: helmetHstsMaxAge,
-      includeSubDomains: helmetHstsIncludeSubdomains,
-      preload: helmetHstsPreload,
-    },
-  }));
+    }),
+  );
 
   // 인증 API Rate Limiting (환경변수 기반)
   const rateLimitWindowMs = configService.get('RATE_LIMIT_WINDOW_MS', 900000);
@@ -79,12 +83,12 @@ async function bootstrap() {
 
   // 모든 마이크로서비스 시작
   await app.startAllMicroservices();
-  await app.listen(configService.get('AUTH_HTTP_PORT', 3008));
+  await app.listen(configService.get('AUTH_HTTP_PORT', 3002));
 
   // Winston 로거 사용
   const logger = app.get(WinstonLoggerService);
-  const grpcPort = configService.get('AUTH_SERVICE_PORT', 50058);
-  const httpPort = configService.get('AUTH_HTTP_PORT', 3008);
+  const grpcPort = configService.get('AUTH_SERVICE_PORT', 50052);
+  const httpPort = configService.get('AUTH_HTTP_PORT', 3002);
 
   logger.log(
     `🚀 Auth Service is running on gRPC port ${grpcPort} and HTTP port ${httpPort}`,

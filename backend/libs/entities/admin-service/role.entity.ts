@@ -1,7 +1,6 @@
 import { Entity, Column, ManyToMany, JoinTable, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 import { Permission } from './permission.entity';
-import { Admin } from './admin.entity';
 
 /**
  * 관리자 역할 엔티티
@@ -36,7 +35,7 @@ export class Role extends BaseEntity {
   priority: number;
 
   /** 생성자 ID */
-  @Column({ name: 'created_by_id', type: 'uuid', nullable: true })
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdById?: string;
 
   // Relations
@@ -44,17 +43,18 @@ export class Role extends BaseEntity {
   @ManyToMany(() => Permission)
   @JoinTable({
     name: 'role_permissions',
+    schema: 'admin',
     joinColumn: { name: 'role_id', referencedColumnName: 'id' },
     inverseJoinColumn: { name: 'permission_id', referencedColumnName: 'id' },
   })
   permissions: Permission[];
 
   /** 관리자 목록 */
-  @ManyToMany(() => Admin, (admin) => admin.roles)
-  admins: Admin[];
+  @ManyToMany('Admin', (admin: unknown) => (admin as { roles: unknown }).roles, { lazy: true })
+  admins: unknown[];
 
   /** 생성자 정보 */
-  @ManyToOne(() => Admin, { nullable: true })
-  @JoinColumn({ name: 'created_by_id' })
-  createdBy?: Admin;
+  @ManyToOne('Admin', { nullable: true })
+  @JoinColumn({ name: 'created_by' })
+  createdBy?: unknown;
 }

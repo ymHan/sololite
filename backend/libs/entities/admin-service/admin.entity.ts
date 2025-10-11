@@ -5,13 +5,14 @@ import {
   OneToMany,
   ManyToMany,
   JoinColumn,
-  Index
+  JoinTable,
+  Index,
 } from 'typeorm';
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 
 /**
  * 관리자 상태를 나타내는 열거형
- * 
+ *
  * @enum {string}
  */
 export enum AdminStatus {
@@ -29,11 +30,11 @@ export enum AdminStatus {
 
 /**
  * 관리자 엔티티
- * 
+ *
  * 시스템 관리자 계정 정보를 관리하는 엔티티입니다.
  * 이메일, 비밀번호, MFA, 로그인 시도 등을 포함하며,
  * 계정 상태와 보안 설정을 추적합니다.
- * 
+ *
  * @Entity admins
  * @extends BaseEntity
  */
@@ -42,8 +43,8 @@ export enum AdminStatus {
 @Index(['status'], { where: 'deletedAt IS NULL' })
 @Index(['lastLoginAt'], { where: 'deletedAt IS NULL' })
 export class Admin extends BaseEntity {
-    /** 이메일 주소 */
-    @Column({ type: 'citext', unique: true })
+  /** 이메일 주소 */
+  @Column({ type: 'citext', unique: true })
   email: string;
 
   /** 표시명 */
@@ -114,30 +115,36 @@ export class Admin extends BaseEntity {
   @Column({ name: 'approved_at', type: 'timestamptz', nullable: true })
   approvedAt: Date;
 
-        // Relations
+  // Relations
   /** 세션 목록 */
   @OneToMany('AdminSession', 'admin')
-  sessions: any[];
+  sessions: unknown[];
 
   /** API 키 목록 */
   @OneToMany('AdminApiKey', 'admin')
-  apiKeys: any[];
+  apiKeys: unknown[];
 
   /** 로그인 시도 목록 */
   @OneToMany('AdminLoginAttempt', 'admin')
-  loginAttempts: any[];
+  loginAttempts: unknown[];
 
   /** 역할 목록 */
-  @ManyToMany('Role', 'admins')
-  roles: any[];
+  @ManyToMany('Role', (role: unknown) => (role as { admins: unknown }).admins)
+  @JoinTable({
+    name: 'admin_roles',
+    schema: 'admin',
+    joinColumn: { name: 'admin_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'role_id', referencedColumnName: 'id' },
+  })
+  roles?: unknown[];
 
   /** 생성자 정보 */
   @ManyToOne(() => Admin, { onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'createdBy' })
+  @JoinColumn({ name: 'created_by' })
   creator: Admin;
 
   /** 승인자 정보 */
   @ManyToOne(() => Admin, { onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'approvedBy' })
+  @JoinColumn({ name: 'approved_by' })
   approver: Admin;
 }

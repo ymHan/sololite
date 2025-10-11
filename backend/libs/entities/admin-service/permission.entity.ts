@@ -1,7 +1,6 @@
 import { Entity, Column, ManyToMany, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseEntity } from '@libs/shared/entities/base.entity';
 import { Role } from './role.entity';
-import { Admin } from './admin.entity';
 
 @Entity('permissions', { schema: 'admin' })
 export class Permission extends BaseEntity {
@@ -20,14 +19,14 @@ export class Permission extends BaseEntity {
   @Column({ name: 'is_system_permission', type: 'boolean', default: false })
   isSystemPermission: boolean;
 
-  @Column({ name: 'created_by_id', type: 'uuid', nullable: true })
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdById?: string;
 
   // Relations
   @ManyToMany(() => Role, (role) => role.permissions)
   roles: Role[];
 
-  @ManyToOne(() => Admin, { nullable: true })
-  @JoinColumn({ name: 'created_by_id' })
-  createdBy?: Admin;
+  @ManyToOne('Admin', { nullable: true })
+  @JoinColumn({ name: 'created_by' })
+  createdBy?: unknown;
 }

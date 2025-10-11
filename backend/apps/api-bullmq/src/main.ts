@@ -8,7 +8,7 @@ import { CorsConfig } from '@libs/common/security/cors.config';
 
 /**
  * BullMQ 서비스 애플리케이션 부트스트랩 함수
- * 
+ *
  * 기능:
  * - HTTP 서버 생성 (REST API)
  * - gRPC 서버 설정 및 시작
@@ -42,11 +42,11 @@ async function bootstrap() {
     await app.startAllMicroservices();
 
     // 환경변수에서 포트 설정
-    const httpPort = configService.get('BULLMQ_HTTP_PORT', 3007);
+    const httpPort = configService.get('BULLMQ_HTTP_PORT', 3003);
     await app.listen(httpPort);
 
-    const grpcPort = configService.get('BULLMQ_SERVICE_PORT', 50057);
-    
+    const grpcPort = configService.get('BULLMQ_SERVICE_PORT', 50053);
+
     // 서비스 시작 로그 출력
     logger.log(`🚀 BullMQ Service is running on gRPC port ${grpcPort} and HTTP port ${httpPort}`);
   } catch (error) {

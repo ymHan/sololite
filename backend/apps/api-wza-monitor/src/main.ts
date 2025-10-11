@@ -35,10 +35,13 @@ async function bootstrap() {
   await app.startAllMicroservices();
 
   // Start HTTP server
-  const httpPort = configService.get('WZA_MONITOR_HTTP_PORT', 3001);
+  const httpPort = configService.get('WZA_MONITOR_HTTP_PORT', 3007);
+  const grpcPort = configService.get('WZA_MONITOR_SERVICE_PORT', 50057);
   await app.listen(httpPort);
 
-  logger.log(`🚀 WZA Monitor Service is running on gRPC port 50051 and HTTP port ${httpPort}`);
+  logger.log(
+    `🚀 WZA Monitor Service is running on gRPC port ${grpcPort} and HTTP port ${httpPort}`,
+  );
 }
 
 bootstrap().catch((error) => {

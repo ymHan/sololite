@@ -25,10 +25,10 @@ async function bootstrap() {
 
   // Swagger는 Gateway에서 통합 관리
 
-  const port = configService.get('FILE_UPLOAD_HTTP_PORT', 3004);
+  const port = configService.get('FILE_UPLOAD_SERVICE_PORT', 3008);
   await app.listen(port);
-  
-  console.log(`🚀 File Upload Service is running on gRPC port 50054 and HTTP port ${port}`);
+
+  console.log(`🚀 File Upload Service is running on HTTP port ${port}`);
   console.log(`📚 API Documentation: http://localhost:${port}/api/docs`);
 }
 

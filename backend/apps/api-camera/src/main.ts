@@ -51,12 +51,12 @@ async function bootstrap() {
   });
 
   // HTTP 서버 시작
-  const httpPort = configService.get('CAMERA_HTTP_PORT', 3006);
+  const httpPort = configService.get('CAMERA_HTTP_PORT', 3004);
 
   await app.listen(httpPort);
 
   console.log(
-    `🚀 Camera Service is running on gRPC port ${configService.get('CAMERA_SERVICE_PORT', 50056)} and HTTP port ${httpPort}`,
+    `🚀 Camera Service is running on gRPC port ${configService.get('CAMERA_SERVICE_PORT', 50054)} and HTTP port ${httpPort}`,
   );
   console.log(`📚 Swagger documentation available at http://localhost:${httpPort}/api/docs`);
 }

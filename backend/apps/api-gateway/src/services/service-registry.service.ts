@@ -95,8 +95,8 @@ export class ServiceRegistryService {
     // File Upload Service
     this.services.set('api-file-upload', {
       name: 'api-file-upload',
-      url: this.configService.get('FILE_UPLOAD_SERVICE_URL', 'http://localhost:3004'),
-      port: this.configService.get('FILE_UPLOAD_SERVICE_PORT', 50054),
+      url: this.configService.get('FILE_UPLOAD_SERVICE_URL', 'http://localhost:3005'),
+      port: this.configService.get('FILE_UPLOAD_SERVICE_PORT', 50055),
       healthCheck: '/health',
       status: 'unknown',
       lastCheck: new Date(),

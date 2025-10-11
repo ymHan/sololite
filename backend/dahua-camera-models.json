@@ -28,7 +28,7 @@
     "vendor": "Dahua",
     "family": "IPC-HFW4841",
     "modelCode": "DH-IPC-HFW4841R-ZAS",
-    "mount": "bullet",
+    "mount": "dom",
     "sensorInches": 0.33,
     "maxResolution": "3840x2160",
     "maxFpsMain": 20,

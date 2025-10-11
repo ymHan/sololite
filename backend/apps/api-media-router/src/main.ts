@@ -42,8 +42,8 @@ async function bootstrap() {
   await app.startAllMicroservices();
 
   // 포트 설정
-  const port = configService.get('MEDIA_ROUTER_HTTP_PORT', 3003);
-  const grpcPort = configService.get('MEDIA_ROUTER_GRPC_PORT', 50053);
+  const port = configService.get('MEDIA_ROUTER_HTTP_PORT', 3005);
+  const grpcPort = configService.get('MEDIA_ROUTER_SERVICE_PORT', 50055);
   await app.listen(port);
 
   Logger.log(`🚀 Media Router service is running on gRPC port ${grpcPort} and HTTP port ${port}`);

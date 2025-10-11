@@ -296,6 +296,19 @@ message ListAuditLogsResponse {
   int32 total = 4;
 }
 
+// Auth Service에서 사용할 Admin 검증
+message ValidateAdminRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message ValidateAdminResponse {
+  bool success = 1;
+  string message = 2;
+  Admin admin = 3;
+  repeated string permissions = 4; // 권한 코드 리스트
+}
+
 // =====================================================================
 // 서비스 정의
 // =====================================================================
@@ -312,6 +325,9 @@ service AdminService {
   rpc Login(LoginRequest) returns (LoginResponse);
   rpc Logout(LogoutRequest) returns (LogoutResponse);
   rpc ValidateSession(ValidateSessionRequest) returns (ValidateSessionResponse);
+  
+  // Auth Service 연동
+  rpc ValidateAdmin(ValidateAdminRequest) returns (ValidateAdminResponse);
   
   // 역할 관리
   rpc CreateRole(CreateRoleRequest) returns (CreateRoleResponse);

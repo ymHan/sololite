@@ -5012,6 +5012,235 @@ export namespace admin {
             return ListAuditLogsResponse.deserialize(bytes);
         }
     }
+    export class ValidateAdminRequest extends pb_1.Message {
+        #one_of_decls: number[][] = [];
+        constructor(data?: any[] | {
+            email?: string;
+            password?: string;
+        }) {
+            super();
+            pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
+            if (!Array.isArray(data) && typeof data == "object") {
+                if ("email" in data && data.email != undefined) {
+                    this.email = data.email;
+                }
+                if ("password" in data && data.password != undefined) {
+                    this.password = data.password;
+                }
+            }
+        }
+        get email() {
+            return pb_1.Message.getFieldWithDefault(this, 1, "") as string;
+        }
+        set email(value: string) {
+            pb_1.Message.setField(this, 1, value);
+        }
+        get password() {
+            return pb_1.Message.getFieldWithDefault(this, 2, "") as string;
+        }
+        set password(value: string) {
+            pb_1.Message.setField(this, 2, value);
+        }
+        static fromObject(data: {
+            email?: string;
+            password?: string;
+        }): ValidateAdminRequest {
+            const message = new ValidateAdminRequest({});
+            if (data.email != null) {
+                message.email = data.email;
+            }
+            if (data.password != null) {
+                message.password = data.password;
+            }
+            return message;
+        }
+        toObject() {
+            const data: {
+                email?: string;
+                password?: string;
+            } = {};
+            if (this.email != null) {
+                data.email = this.email;
+            }
+            if (this.password != null) {
+                data.password = this.password;
+            }
+            return data;
+        }
+        serialize(): Uint8Array;
+        serialize(w: pb_1.BinaryWriter): void;
+        serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+            const writer = w || new pb_1.BinaryWriter();
+            if (this.email.length)
+                writer.writeString(1, this.email);
+            if (this.password.length)
+                writer.writeString(2, this.password);
+            if (!w)
+                return writer.getResultBuffer();
+        }
+        static deserialize(bytes: Uint8Array | pb_1.BinaryReader): ValidateAdminRequest {
+            const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new ValidateAdminRequest();
+            while (reader.nextField()) {
+                if (reader.isEndGroup())
+                    break;
+                switch (reader.getFieldNumber()) {
+                    case 1:
+                        message.email = reader.readString();
+                        break;
+                    case 2:
+                        message.password = reader.readString();
+                        break;
+                    default: reader.skipField();
+                }
+            }
+            return message;
+        }
+        serializeBinary(): Uint8Array {
+            return this.serialize();
+        }
+        static deserializeBinary(bytes: Uint8Array): ValidateAdminRequest {
+            return ValidateAdminRequest.deserialize(bytes);
+        }
+    }
+    export class ValidateAdminResponse extends pb_1.Message {
+        #one_of_decls: number[][] = [];
+        constructor(data?: any[] | {
+            success?: boolean;
+            message?: string;
+            admin?: Admin;
+            permissions?: string[];
+        }) {
+            super();
+            pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [4], this.#one_of_decls);
+            if (!Array.isArray(data) && typeof data == "object") {
+                if ("success" in data && data.success != undefined) {
+                    this.success = data.success;
+                }
+                if ("message" in data && data.message != undefined) {
+                    this.message = data.message;
+                }
+                if ("admin" in data && data.admin != undefined) {
+                    this.admin = data.admin;
+                }
+                if ("permissions" in data && data.permissions != undefined) {
+                    this.permissions = data.permissions;
+                }
+            }
+        }
+        get success() {
+            return pb_1.Message.getFieldWithDefault(this, 1, false) as boolean;
+        }
+        set success(value: boolean) {
+            pb_1.Message.setField(this, 1, value);
+        }
+        get message() {
+            return pb_1.Message.getFieldWithDefault(this, 2, "") as string;
+        }
+        set message(value: string) {
+            pb_1.Message.setField(this, 2, value);
+        }
+        get admin() {
+            return pb_1.Message.getWrapperField(this, Admin, 3) as Admin;
+        }
+        set admin(value: Admin) {
+            pb_1.Message.setWrapperField(this, 3, value);
+        }
+        get has_admin() {
+            return pb_1.Message.getField(this, 3) != null;
+        }
+        get permissions() {
+            return pb_1.Message.getFieldWithDefault(this, 4, []) as string[];
+        }
+        set permissions(value: string[]) {
+            pb_1.Message.setField(this, 4, value);
+        }
+        static fromObject(data: {
+            success?: boolean;
+            message?: string;
+            admin?: ReturnType<typeof Admin.prototype.toObject>;
+            permissions?: string[];
+        }): ValidateAdminResponse {
+            const message = new ValidateAdminResponse({});
+            if (data.success != null) {
+                message.success = data.success;
+            }
+            if (data.message != null) {
+                message.message = data.message;
+            }
+            if (data.admin != null) {
+                message.admin = Admin.fromObject(data.admin);
+            }
+            if (data.permissions != null) {
+                message.permissions = data.permissions;
+            }
+            return message;
+        }
+        toObject() {
+            const data: {
+                success?: boolean;
+                message?: string;
+                admin?: ReturnType<typeof Admin.prototype.toObject>;
+                permissions?: string[];
+            } = {};
+            if (this.success != null) {
+                data.success = this.success;
+            }
+            if (this.message != null) {
+                data.message = this.message;
+            }
+            if (this.admin != null) {
+                data.admin = this.admin.toObject();
+            }
+            if (this.permissions != null) {
+                data.permissions = this.permissions;
+            }
+            return data;
+        }
+        serialize(): Uint8Array;
+        serialize(w: pb_1.BinaryWriter): void;
+        serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+            const writer = w || new pb_1.BinaryWriter();
+            if (this.success != false)
+                writer.writeBool(1, this.success);
+            if (this.message.length)
+                writer.writeString(2, this.message);
+            if (this.has_admin)
+                writer.writeMessage(3, this.admin, () => this.admin.serialize(writer));
+            if (this.permissions.length)
+                writer.writeRepeatedString(4, this.permissions);
+            if (!w)
+                return writer.getResultBuffer();
+        }
+        static deserialize(bytes: Uint8Array | pb_1.BinaryReader): ValidateAdminResponse {
+            const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new ValidateAdminResponse();
+            while (reader.nextField()) {
+                if (reader.isEndGroup())
+                    break;
+                switch (reader.getFieldNumber()) {
+                    case 1:
+                        message.success = reader.readBool();
+                        break;
+                    case 2:
+                        message.message = reader.readString();
+                        break;
+                    case 3:
+                        reader.readMessage(message.admin, () => message.admin = Admin.deserialize(reader));
+                        break;
+                    case 4:
+                        pb_1.Message.addToRepeatedField(message, 4, reader.readString());
+                        break;
+                    default: reader.skipField();
+                }
+            }
+            return message;
+        }
+        serializeBinary(): Uint8Array {
+            return this.serialize();
+        }
+        static deserializeBinary(bytes: Uint8Array): ValidateAdminResponse {
+            return ValidateAdminResponse.deserialize(bytes);
+        }
+    }
     interface GrpcUnaryServiceInterface<P, R> {
         (message: P, metadata: grpc_1.Metadata, options: grpc_1.CallOptions, callback: grpc_1.requestCallback<R>): grpc_1.ClientUnaryCall;
         (message: P, metadata: grpc_1.Metadata, callback: grpc_1.requestCallback<R>): grpc_1.ClientUnaryCall;
@@ -5110,6 +5339,15 @@ export namespace admin {
                 responseSerialize: (message: ValidateSessionResponse) => Buffer.from(message.serialize()),
                 responseDeserialize: (bytes: Buffer) => ValidateSessionResponse.deserialize(new Uint8Array(bytes))
             },
+            ValidateAdmin: {
+                path: "/admin.AdminService/ValidateAdmin",
+                requestStream: false,
+                responseStream: false,
+                requestSerialize: (message: ValidateAdminRequest) => Buffer.from(message.serialize()),
+                requestDeserialize: (bytes: Buffer) => ValidateAdminRequest.deserialize(new Uint8Array(bytes)),
+                responseSerialize: (message: ValidateAdminResponse) => Buffer.from(message.serialize()),
+                responseDeserialize: (bytes: Buffer) => ValidateAdminResponse.deserialize(new Uint8Array(bytes))
+            },
             CreateRole: {
                 path: "/admin.AdminService/CreateRole",
                 requestStream: false,
@@ -5165,6 +5403,7 @@ export namespace admin {
         abstract Login(call: grpc_1.ServerUnaryCall<LoginRequest, LoginResponse>, callback: grpc_1.sendUnaryData<LoginResponse>): void;
         abstract Logout(call: grpc_1.ServerUnaryCall<LogoutRequest, LogoutResponse>, callback: grpc_1.sendUnaryData<LogoutResponse>): void;
         abstract ValidateSession(call: grpc_1.ServerUnaryCall<ValidateSessionRequest, ValidateSessionResponse>, callback: grpc_1.sendUnaryData<ValidateSessionResponse>): void;
+        abstract ValidateAdmin(call: grpc_1.ServerUnaryCall<ValidateAdminRequest, ValidateAdminResponse>, callback: grpc_1.sendUnaryData<ValidateAdminResponse>): void;
         abstract CreateRole(call: grpc_1.ServerUnaryCall<CreateRoleRequest, CreateRoleResponse>, callback: grpc_1.sendUnaryData<CreateRoleResponse>): void;
         abstract ListRoles(call: grpc_1.ServerUnaryCall<ListRolesRequest, ListRolesResponse>, callback: grpc_1.sendUnaryData<ListRolesResponse>): void;
         abstract CreatePermission(call: grpc_1.ServerUnaryCall<CreatePermissionRequest, CreatePermissionResponse>, callback: grpc_1.sendUnaryData<CreatePermissionResponse>): void;
@@ -5198,6 +5437,9 @@ export namespace admin {
         };
         ValidateSession: GrpcUnaryServiceInterface<ValidateSessionRequest, ValidateSessionResponse> = (message: ValidateSessionRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<ValidateSessionResponse>, options?: grpc_1.CallOptions | grpc_1.requestCallback<ValidateSessionResponse>, callback?: grpc_1.requestCallback<ValidateSessionResponse>): grpc_1.ClientUnaryCall => {
             return super.ValidateSession(message, metadata, options, callback);
+        };
+        ValidateAdmin: GrpcUnaryServiceInterface<ValidateAdminRequest, ValidateAdminResponse> = (message: ValidateAdminRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<ValidateAdminResponse>, options?: grpc_1.CallOptions | grpc_1.requestCallback<ValidateAdminResponse>, callback?: grpc_1.requestCallback<ValidateAdminResponse>): grpc_1.ClientUnaryCall => {
+            return super.ValidateAdmin(message, metadata, options, callback);
         };
         CreateRole: GrpcUnaryServiceInterface<CreateRoleRequest, CreateRoleResponse> = (message: CreateRoleRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<CreateRoleResponse>, options?: grpc_1.CallOptions | grpc_1.requestCallback<CreateRoleResponse>, callback?: grpc_1.requestCallback<CreateRoleResponse>): grpc_1.ClientUnaryCall => {
             return super.CreateRole(message, metadata, options, callback);

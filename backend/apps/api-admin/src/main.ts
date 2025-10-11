@@ -25,12 +25,12 @@ async function bootstrap() {
   await app.startAllMicroservices();
 
   // HTTP 서버 시작
-  const httpPort = configService.get('ADMIN_HTTP_PORT', 3009);
+  const httpPort = configService.get('ADMIN_HTTP_PORT', 3001);
   await app.listen(httpPort);
 
   // Winston 로거 사용
   const logger = app.get(WinstonLoggerService);
-  const grpcPort = configService.get('ADMIN_SERVICE_PORT', 50059);
+  const grpcPort = configService.get('ADMIN_SERVICE_PORT', 50051);
 
   logger.log(
     `🚀 Admin Service is running on gRPC port ${grpcPort} and HTTP port ${httpPort}`,
