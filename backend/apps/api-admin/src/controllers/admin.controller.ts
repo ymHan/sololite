@@ -39,7 +39,31 @@ import {
   AdminUserEntity,
   SystemConfigEntity,
   AdminAuditLogEntity,
+  // PermissionEntity,
+  // RoleEntity,
 } from '@libs/entities/admin-service';
+import {
+  CreatePermissionDto,
+  UpdatePermissionDto,
+  ListPermissionsDto,
+} from '../dto/permission.dto';
+import {
+  CreateRoleDto,
+  UpdateRoleDto,
+  ListRolesDto,
+  AddPermissionsToRoleDto,
+  AssignRolesToAdminDto,
+} from '../dto/role.dto';
+import { CreateAdminDto, UpdateAdminDto, ListAdminsDto } from '../dto/admin.dto';
+import { ListSessionsDto, ListLoginAttemptsDto } from '../dto/session.dto';
+import {
+  CreateApiKeyDto,
+  UpdateApiKeyDto,
+  CreateIpAccessControlDto,
+  UpdateIpAccessControlDto,
+  CreateSecurityPolicyDto,
+  UpdateSecurityPolicyDto,
+} from '../dto/security.dto';
 
 @Controller('admin')
 export class AdminController {
@@ -538,6 +562,791 @@ export class AdminController {
         admin: undefined,
         permissions: [],
       };
+    }
+  }
+
+  // =====================================================================
+  // Permissions Management
+  // =====================================================================
+
+  @Post('permissions')
+  async createPermission(@Body() body: CreatePermissionDto) {
+    try {
+      this.logger.log(`Creating permission: ${body.code}`);
+      const permission = await this.adminService.createPermission(body);
+      return {
+        success: true,
+        message: 'Permission created successfully',
+        data: permission,
+      };
+    } catch (error) {
+      this.logger.error('Failed to create permission:', error);
+      throw error;
+    }
+  }
+
+  @Get('permissions')
+  async listPermissions(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('resource') resource?: string,
+    @Query('action') action?: string,
+    @Query('isSystem') isSystem?: string,
+  ) {
+    try {
+      const dto: ListPermissionsDto = {
+        page: page ? parseInt(page) : 1,
+        limit: limit ? parseInt(limit) : 20,
+        search,
+        resource,
+        action,
+        isSystem: isSystem === 'true',
+      };
+      const result = await this.adminService.listPermissions(dto);
+      return {
+        success: true,
+        message: 'Permissions retrieved successfully',
+        data: result.permissions,
+        total: result.total,
+      };
+    } catch (error) {
+      this.logger.error('Failed to list permissions:', error);
+      throw error;
+    }
+  }
+
+  @Get('permissions/:id')
+  async getPermission(@Param('id') id: string) {
+    try {
+      this.logger.log(`Getting permission: ${id}`);
+      const permission = await this.adminService.getPermission(id);
+      return {
+        success: true,
+        message: 'Permission retrieved successfully',
+        data: permission,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get permission:', error);
+      throw error;
+    }
+  }
+
+  @Put('permissions/:id')
+  async updatePermission(@Param('id') id: string, @Body() body: UpdatePermissionDto) {
+    try {
+      this.logger.log(`Updating permission: ${id}`);
+      const permission = await this.adminService.updatePermission(id, body);
+      return {
+        success: true,
+        message: 'Permission updated successfully',
+        data: permission,
+      };
+    } catch (error) {
+      this.logger.error('Failed to update permission:', error);
+      throw error;
+    }
+  }
+
+  @Delete('permissions/:id')
+  async deletePermission(@Param('id') id: string) {
+    try {
+      this.logger.log(`Deleting permission: ${id}`);
+      await this.adminService.deletePermission(id);
+      return {
+        success: true,
+        message: 'Permission deleted successfully',
+        data: null,
+      };
+    } catch (error) {
+      this.logger.error('Failed to delete permission:', error);
+      throw error;
+    }
+  }
+
+  // =====================================================================
+  // Roles Management
+  // =====================================================================
+
+  @Post('roles')
+  async createRole(@Body() body: CreateRoleDto) {
+    try {
+      this.logger.log(`Creating role: ${body.code}`);
+      const role = await this.adminService.createRole(body);
+      return {
+        success: true,
+        message: 'Role created successfully',
+        data: role,
+      };
+    } catch (error) {
+      this.logger.error('Failed to create role:', error);
+      throw error;
+    }
+  }
+
+  @Get('roles')
+  async listRoles(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('isSystem') isSystem?: string,
+  ) {
+    try {
+      const dto: ListRolesDto = {
+        page: page ? parseInt(page) : 1,
+        limit: limit ? parseInt(limit) : 20,
+        search,
+        isSystem: isSystem === 'true',
+      };
+      const result = await this.adminService.listRoles(dto);
+      return {
+        success: true,
+        message: 'Roles retrieved successfully',
+        data: result.roles,
+        total: result.total,
+      };
+    } catch (error) {
+      this.logger.error('Failed to list roles:', error);
+      throw error;
+    }
+  }
+
+  @Get('roles/:id')
+  async getRole(@Param('id') id: string) {
+    try {
+      this.logger.log(`Getting role: ${id}`);
+      const role = await this.adminService.getRole(id);
+      return {
+        success: true,
+        message: 'Role retrieved successfully',
+        data: role,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get role:', error);
+      throw error;
+    }
+  }
+
+  @Put('roles/:id')
+  async updateRole(@Param('id') id: string, @Body() body: UpdateRoleDto) {
+    try {
+      this.logger.log(`Updating role: ${id}`);
+      const role = await this.adminService.updateRole(id, body);
+      return {
+        success: true,
+        message: 'Role updated successfully',
+        data: role,
+      };
+    } catch (error) {
+      this.logger.error('Failed to update role:', error);
+      throw error;
+    }
+  }
+
+  @Delete('roles/:id')
+  async deleteRole(@Param('id') id: string) {
+    try {
+      this.logger.log(`Deleting role: ${id}`);
+      await this.adminService.deleteRole(id);
+      return {
+        success: true,
+        message: 'Role deleted successfully',
+        data: null,
+      };
+    } catch (error) {
+      this.logger.error('Failed to delete role:', error);
+      throw error;
+    }
+  }
+
+  // =====================================================================
+  // Role-Permission Mapping
+  // =====================================================================
+
+  @Get('roles/:roleId/permissions')
+  async getRolePermissions(@Param('roleId') roleId: string) {
+    try {
+      this.logger.log(`Getting permissions for role: ${roleId}`);
+      const permissions = await this.adminService.getRolePermissions(roleId);
+      return {
+        success: true,
+        message: 'Role permissions retrieved successfully',
+        data: permissions,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get role permissions:', error);
+      throw error;
+    }
+  }
+
+  @Post('roles/:roleId/permissions')
+  async addPermissionsToRole(
+    @Param('roleId') roleId: string,
+    @Body() body: AddPermissionsToRoleDto,
+  ) {
+    try {
+      this.logger.log(`Adding permissions to role: ${roleId}`);
+      const role = await this.adminService.addPermissionsToRole(roleId, body);
+      return {
+        success: true,
+        message: 'Permissions added to role successfully',
+        data: role,
+      };
+    } catch (error) {
+      this.logger.error('Failed to add permissions to role:', error);
+      throw error;
+    }
+  }
+
+  @Delete('roles/:roleId/permissions/:permissionId')
+  async removePermissionFromRole(
+    @Param('roleId') roleId: string,
+    @Param('permissionId') permissionId: string,
+  ) {
+    try {
+      this.logger.log(`Removing permission ${permissionId} from role: ${roleId}`);
+      await this.adminService.removePermissionFromRole(roleId, permissionId);
+      return {
+        success: true,
+        message: 'Permission removed from role successfully',
+        data: null,
+      };
+    } catch (error) {
+      this.logger.error('Failed to remove permission from role:', error);
+      throw error;
+    }
+  }
+
+  // =====================================================================
+  // Admin-Role Mapping
+  // =====================================================================
+
+  @Get('admins/:adminId/roles')
+  async getAdminRoles(@Param('adminId') adminId: string) {
+    try {
+      this.logger.log(`Getting roles for admin: ${adminId}`);
+      const roles = await this.adminService.getAdminRoles(adminId);
+      return {
+        success: true,
+        message: 'Admin roles retrieved successfully',
+        data: roles,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get admin roles:', error);
+      throw error;
+    }
+  }
+
+  @Post('admins/:adminId/roles')
+  async assignRolesToAdmin(@Param('adminId') adminId: string, @Body() body: AssignRolesToAdminDto) {
+    try {
+      this.logger.log(`Assigning roles to admin: ${adminId}`);
+      const admin = await this.adminService.assignRolesToAdmin(adminId, body);
+      return {
+        success: true,
+        message: 'Roles assigned to admin successfully',
+        data: admin,
+      };
+    } catch (error) {
+      this.logger.error('Failed to assign roles to admin:', error);
+      throw error;
+    }
+  }
+
+  @Delete('admins/:adminId/roles/:roleId')
+  async removeRoleFromAdmin(@Param('adminId') adminId: string, @Param('roleId') roleId: string) {
+    try {
+      this.logger.log(`Removing role ${roleId} from admin: ${adminId}`);
+      await this.adminService.removeRoleFromAdmin(adminId, roleId);
+      return {
+        success: true,
+        message: 'Role removed from admin successfully',
+        data: null,
+      };
+    } catch (error) {
+      this.logger.error('Failed to remove role from admin:', error);
+      throw error;
+    }
+  }
+
+  // =====================================================================
+  // Admin Management (RBAC)
+  // =====================================================================
+
+  @Post('admins')
+  async createAdmin(@Body() body: CreateAdminDto) {
+    try {
+      this.logger.log(`Creating admin (RBAC): ${body.email}`);
+      const admin = await this.adminService.createAdmin(body);
+      return {
+        success: true,
+        message: 'Admin created successfully',
+        data: admin,
+      };
+    } catch (error) {
+      this.logger.error('Failed to create admin:', error);
+      throw error;
+    }
+  }
+
+  @Get('admins')
+  async listAdmins(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
+  ) {
+    try {
+      const dto: ListAdminsDto = {
+        page: page ? parseInt(page) : 1,
+        limit: limit ? parseInt(limit) : 20,
+        search,
+        status: status as any,
+      };
+      const result = await this.adminService.listAdmins(dto);
+      return {
+        success: true,
+        message: 'Admins retrieved successfully',
+        data: result.admins,
+        total: result.total,
+      };
+    } catch (error) {
+      this.logger.error('Failed to list admins:', error);
+      throw error;
+    }
+  }
+
+  @Get('admins/:id')
+  async getAdmin(@Param('id') id: string) {
+    try {
+      this.logger.log(`Getting admin: ${id}`);
+      const admin = await this.adminService.getAdmin(id);
+      return {
+        success: true,
+        message: 'Admin retrieved successfully',
+        data: admin,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get admin:', error);
+      throw error;
+    }
+  }
+
+  @Put('admins/:id')
+  async updateAdmin(@Param('id') id: string, @Body() body: UpdateAdminDto) {
+    try {
+      this.logger.log(`Updating admin: ${id}`);
+      const admin = await this.adminService.updateAdmin(id, body);
+      return {
+        success: true,
+        message: 'Admin updated successfully',
+        data: admin,
+      };
+    } catch (error) {
+      this.logger.error('Failed to update admin:', error);
+      throw error;
+    }
+  }
+
+  @Delete('admins/:id')
+  async deleteAdmin(@Param('id') id: string) {
+    try {
+      this.logger.log(`Deleting admin: ${id}`);
+      await this.adminService.deleteAdmin(id);
+      return {
+        success: true,
+        message: 'Admin deleted successfully',
+        data: null,
+      };
+    } catch (error) {
+      this.logger.error('Failed to delete admin:', error);
+      throw error;
+    }
+  }
+
+  // =====================================================================
+  // Admin Sessions
+  // =====================================================================
+
+  @Get('sessions')
+  async listSessions(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('adminId') adminId?: string,
+    @Query('isActive') isActive?: string,
+  ) {
+    try {
+      const dto: ListSessionsDto = {
+        page: page ? parseInt(page) : 1,
+        limit: limit ? parseInt(limit) : 20,
+        adminId,
+        isActive: isActive === 'true',
+      };
+      const result = await this.adminService.listSessions(dto);
+      return {
+        success: true,
+        message: 'Sessions retrieved successfully',
+        data: result.sessions,
+        total: result.total,
+      };
+    } catch (error) {
+      this.logger.error('Failed to list sessions:', error);
+      throw error;
+    }
+  }
+
+  @Get('sessions/:id')
+  async getSession(@Param('id') id: string) {
+    try {
+      this.logger.log(`Getting session: ${id}`);
+      const session = await this.adminService.getSession(id);
+      return {
+        success: true,
+        message: 'Session retrieved successfully',
+        data: session,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get session:', error);
+      throw error;
+    }
+  }
+
+  @Delete('sessions/:id')
+  async deleteSession(@Param('id') id: string) {
+    try {
+      this.logger.log(`Deleting session: ${id}`);
+      await this.adminService.deleteSession(id);
+      return {
+        success: true,
+        message: 'Session deleted successfully',
+        data: null,
+      };
+    } catch (error) {
+      this.logger.error('Failed to delete session:', error);
+      throw error;
+    }
+  }
+
+  // =====================================================================
+  // Admin API Keys
+  // =====================================================================
+
+  @Post('api-keys')
+  async createApiKey(@Body() body: CreateApiKeyDto) {
+    try {
+      this.logger.log(`Creating API key: ${body.name}`);
+      const result = await this.adminService.createApiKey(body);
+      return {
+        success: true,
+        message: 'API key created successfully',
+        data: {
+          apiKey: result.apiKey,
+          plainKey: result.plainKey,
+        },
+      };
+    } catch (error) {
+      this.logger.error('Failed to create API key:', error);
+      throw error;
+    }
+  }
+
+  @Get('api-keys')
+  async listApiKeys(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('adminId') adminId?: string,
+  ) {
+    try {
+      const result = await this.adminService.listApiKeys(
+        adminId,
+        page ? parseInt(page) : 1,
+        limit ? parseInt(limit) : 20,
+      );
+      return {
+        success: true,
+        message: 'API keys retrieved successfully',
+        data: result.apiKeys,
+        total: result.total,
+      };
+    } catch (error) {
+      this.logger.error('Failed to list API keys:', error);
+      throw error;
+    }
+  }
+
+  @Get('api-keys/:id')
+  async getApiKey(@Param('id') id: string) {
+    try {
+      this.logger.log(`Getting API key: ${id}`);
+      const apiKey = await this.adminService.getApiKey(id);
+      return {
+        success: true,
+        message: 'API key retrieved successfully',
+        data: apiKey,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get API key:', error);
+      throw error;
+    }
+  }
+
+  @Put('api-keys/:id')
+  async updateApiKey(@Param('id') id: string, @Body() body: UpdateApiKeyDto) {
+    try {
+      this.logger.log(`Updating API key: ${id}`);
+      const apiKey = await this.adminService.updateApiKey(id, body);
+      return {
+        success: true,
+        message: 'API key updated successfully',
+        data: apiKey,
+      };
+    } catch (error) {
+      this.logger.error('Failed to update API key:', error);
+      throw error;
+    }
+  }
+
+  @Delete('api-keys/:id')
+  async deleteApiKey(@Param('id') id: string) {
+    try {
+      this.logger.log(`Deleting API key: ${id}`);
+      await this.adminService.deleteApiKey(id);
+      return {
+        success: true,
+        message: 'API key deleted successfully',
+        data: null,
+      };
+    } catch (error) {
+      this.logger.error('Failed to delete API key:', error);
+      throw error;
+    }
+  }
+
+  // =====================================================================
+  // Login Attempts
+  // =====================================================================
+
+  @Get('login-attempts')
+  async listLoginAttempts(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('email') email?: string,
+    @Query('adminId') adminId?: string,
+    @Query('success') success?: string,
+  ) {
+    try {
+      const dto: ListLoginAttemptsDto = {
+        page: page ? parseInt(page) : 1,
+        limit: limit ? parseInt(limit) : 20,
+        email,
+        adminId,
+        success: success === 'true',
+      };
+      const result = await this.adminService.listLoginAttempts(dto);
+      return {
+        success: true,
+        message: 'Login attempts retrieved successfully',
+        data: result.attempts,
+        total: result.total,
+      };
+    } catch (error) {
+      this.logger.error('Failed to list login attempts:', error);
+      throw error;
+    }
+  }
+
+  @Get('login-attempts/:id')
+  async getLoginAttempt(@Param('id') id: string) {
+    try {
+      this.logger.log(`Getting login attempt: ${id}`);
+      const attempt = await this.adminService.getLoginAttempt(id);
+      return {
+        success: true,
+        message: 'Login attempt retrieved successfully',
+        data: attempt,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get login attempt:', error);
+      throw error;
+    }
+  }
+
+  // =====================================================================
+  // IP Access Control
+  // =====================================================================
+
+  @Post('ip-access-control')
+  async createIpAccessControl(@Body() body: CreateIpAccessControlDto) {
+    try {
+      this.logger.log(`Creating IP access control: ${body.ipAddress}`);
+      const control = await this.adminService.createIpAccessControl(body);
+      return {
+        success: true,
+        message: 'IP access control created successfully',
+        data: control,
+      };
+    } catch (error) {
+      this.logger.error('Failed to create IP access control:', error);
+      throw error;
+    }
+  }
+
+  @Get('ip-access-control')
+  async listIpAccessControls(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('ruleType') ruleType?: string,
+  ) {
+    try {
+      const result = await this.adminService.listIpAccessControls(
+        page ? parseInt(page) : 1,
+        limit ? parseInt(limit) : 20,
+        ruleType,
+      );
+      return {
+        success: true,
+        message: 'IP access controls retrieved successfully',
+        data: result.controls,
+        total: result.total,
+      };
+    } catch (error) {
+      this.logger.error('Failed to list IP access controls:', error);
+      throw error;
+    }
+  }
+
+  @Get('ip-access-control/:id')
+  async getIpAccessControl(@Param('id') id: string) {
+    try {
+      this.logger.log(`Getting IP access control: ${id}`);
+      const control = await this.adminService.getIpAccessControl(id);
+      return {
+        success: true,
+        message: 'IP access control retrieved successfully',
+        data: control,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get IP access control:', error);
+      throw error;
+    }
+  }
+
+  @Put('ip-access-control/:id')
+  async updateIpAccessControl(@Param('id') id: string, @Body() body: UpdateIpAccessControlDto) {
+    try {
+      this.logger.log(`Updating IP access control: ${id}`);
+      const control = await this.adminService.updateIpAccessControl(id, body);
+      return {
+        success: true,
+        message: 'IP access control updated successfully',
+        data: control,
+      };
+    } catch (error) {
+      this.logger.error('Failed to update IP access control:', error);
+      throw error;
+    }
+  }
+
+  @Delete('ip-access-control/:id')
+  async deleteIpAccessControl(@Param('id') id: string) {
+    try {
+      this.logger.log(`Deleting IP access control: ${id}`);
+      await this.adminService.deleteIpAccessControl(id);
+      return {
+        success: true,
+        message: 'IP access control deleted successfully',
+        data: null,
+      };
+    } catch (error) {
+      this.logger.error('Failed to delete IP access control:', error);
+      throw error;
+    }
+  }
+
+  // =====================================================================
+  // Security Policies
+  // =====================================================================
+
+  @Post('security-policies')
+  async createSecurityPolicy(@Body() body: CreateSecurityPolicyDto) {
+    try {
+      this.logger.log(`Creating security policy: ${body.policyKey}`);
+      const policy = await this.adminService.createSecurityPolicy(body);
+      return {
+        success: true,
+        message: 'Security policy created successfully',
+        data: policy,
+      };
+    } catch (error) {
+      this.logger.error('Failed to create security policy:', error);
+      throw error;
+    }
+  }
+
+  @Get('security-policies')
+  async listSecurityPolicies(@Query('page') page?: string, @Query('limit') limit?: string) {
+    try {
+      const result = await this.adminService.listSecurityPolicies(
+        page ? parseInt(page) : 1,
+        limit ? parseInt(limit) : 20,
+      );
+      return {
+        success: true,
+        message: 'Security policies retrieved successfully',
+        data: result.policies,
+        total: result.total,
+      };
+    } catch (error) {
+      this.logger.error('Failed to list security policies:', error);
+      throw error;
+    }
+  }
+
+  @Get('security-policies/:key')
+  async getSecurityPolicy(@Param('key') key: string) {
+    try {
+      this.logger.log(`Getting security policy: ${key}`);
+      const policy = await this.adminService.getSecurityPolicy(key);
+      return {
+        success: true,
+        message: 'Security policy retrieved successfully',
+        data: policy,
+      };
+    } catch (error) {
+      this.logger.error('Failed to get security policy:', error);
+      throw error;
+    }
+  }
+
+  @Put('security-policies/:key')
+  async updateSecurityPolicy(@Param('key') key: string, @Body() body: UpdateSecurityPolicyDto) {
+    try {
+      this.logger.log(`Updating security policy: ${key}`);
+      const policy = await this.adminService.updateSecurityPolicy(key, body);
+      return {
+        success: true,
+        message: 'Security policy updated successfully',
+        data: policy,
+      };
+    } catch (error) {
+      this.logger.error('Failed to update security policy:', error);
+      throw error;
+    }
+  }
+
+  @Delete('security-policies/:key')
+  async deleteSecurityPolicy(@Param('key') key: string) {
+    try {
+      this.logger.log(`Deleting security policy: ${key}`);
+      await this.adminService.deleteSecurityPolicy(key);
+      return {
+        success: true,
+        message: 'Security policy deleted successfully',
+        data: null,
+      };
+    } catch (error) {
+      this.logger.error('Failed to delete security policy:', error);
+      throw error;
     }
   }
 }
