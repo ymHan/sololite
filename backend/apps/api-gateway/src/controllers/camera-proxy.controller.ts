@@ -338,52 +338,89 @@ export class CameraProxyController {
     summary: '카메라 모델 등록',
     description: `새로운 카메라 모델을 시스템에 등록합니다.
 
-**목적:**
-카메라 디바이스 등록 전에 해당 카메라의 모델 정보를 먼저 등록해야 합니다.
-모델 정보를 통해 카메라의 기본 사양과 지원 기능을 관리할 수 있습니다.
-
 **필수 정보:**
-- 제조사명 (manufacturer)
-- 모델 번호 (modelNumber)  
-- 모델명 (name)
+- vendor: 제조사 (Hikvision, Dahua 등)
+- family: 제품군
+- modelCode: 모델 코드 (UNIQUE)
+- mount: 마운트 타입 (dome, bullet, ptz, other)
+- sensorInches: 센서 크기 (인치)
+- maxResolution: 최대 해상도
+- maxFpsMain: 최대 FPS
 
 **선택 정보:**
-- 카테고리, 해상도, 지원 프로토콜, PTZ/오디오 지원 여부 등
+- varifocalRange, apertureMax, irDistanceM, wdrDb
+- audioInOut, alarmInOut, sdMaxGb
+- protectionIp, protectionIk
+- poe, power12vdc
+- codecSupport, onvifProfiles, protocols
+- operatingTemp, totalBwMbps
 
 **사용 사례:**
-1. 새로운 카메라 제품군 추가
-2. 카메라 사양 관리 및 분류
-3. 디바이스 등록 시 모델 정보 참조`,
+1. 새로운 카메라 모델 추가
+2. 디바이스 등록 시 모델 정보 참조
+3. 사양 기반 카메라 검색 및 필터링`,
   })
   @ApiBody({
     schema: {
       type: 'object',
       properties: {
-        manufacturer: { type: 'string', example: 'Hikvision', description: '제조사명' },
-        modelNumber: { type: 'string', example: 'DS-2CD2085G1-I', description: '모델 번호' },
-        name: { type: 'string', example: 'Hikvision 8MP Bullet Camera', description: '모델명' },
-        description: {
+        vendor: { type: 'string', example: 'Dahua', description: '제조사' },
+        family: { type: 'string', example: 'IPC-HFW4841', description: '제품군' },
+        modelCode: {
           type: 'string',
-          example: '8MP 적외선 불릿 카메라',
-          description: '모델 설명',
+          example: 'DH-IPC-HFW4841T-ZAS',
+          description: '모델 코드 (UNIQUE)',
         },
-        category: {
+        mount: {
           type: 'string',
-          example: 'IP_CAMERA',
-          description: '카테고리',
-          enum: ['IP_CAMERA', 'PTZ_CAMERA', 'DOME_CAMERA', 'BULLET_CAMERA'],
+          enum: ['dome', 'bullet', 'ptz', 'other'],
+          example: 'bullet',
+          description: '마운트 타입',
         },
-        supportedProtocols: {
+        sensorInches: { type: 'number', example: 1.75, description: '센서 크기 (인치)' },
+        maxResolution: { type: 'string', example: '3840x2160', description: '최대 해상도' },
+        maxFpsMain: { type: 'number', example: 30, description: '최대 FPS (메인)' },
+        varifocalRange: { type: 'string', example: '2.8-12mm', description: '가변 초점 범위' },
+        apertureMax: { type: 'string', example: 'F1.4', description: '최대 조리개' },
+        irDistanceM: { type: 'number', example: 30, description: '적외선 거리 (미터)' },
+        wdrDb: { type: 'number', example: 120, description: 'WDR (dB)' },
+        audioInOut: { type: 'string', example: '1/1', description: '오디오 입출력' },
+        alarmInOut: { type: 'string', example: '2/2', description: '알람 입출력' },
+        sdMaxGb: { type: 'number', example: 256, description: '최대 SD 카드 용량 (GB)' },
+        protectionIp: { type: 'string', example: 'IP67', description: '방수 등급' },
+        protectionIk: { type: 'string', example: 'IK10', description: '충격 방지 등급' },
+        poe: { type: 'boolean', example: true, description: 'PoE 지원' },
+        power12vdc: { type: 'boolean', example: false, description: '12V DC 전원 지원' },
+        codecSupport: {
           type: 'array',
           items: { type: 'string' },
-          example: ['ONVIF', 'RTSP'],
+          example: ['H.264', 'H.265'],
+          description: '지원 코덱',
+        },
+        onvifProfiles: {
+          type: 'array',
+          items: { type: 'string' },
+          example: ['S', 'T'],
+          description: 'ONVIF 프로필',
+        },
+        protocols: {
+          type: 'array',
+          items: { type: 'string' },
+          example: ['RTSP', 'ONVIF'],
           description: '지원 프로토콜',
         },
-        resolution: { type: 'string', example: '3840x2160', description: '해상도' },
-        hasAudio: { type: 'boolean', example: true, description: '오디오 지원 여부' },
-        hasPtz: { type: 'boolean', example: false, description: 'PTZ 지원 여부' },
+        operatingTemp: { type: 'string', example: '-30°C ~ 60°C', description: '작동 온도 범위' },
+        totalBwMbps: { type: 'number', example: 100, description: '총 대역폭 (Mbps)' },
       },
-      required: ['manufacturer', 'modelNumber', 'name'],
+      required: [
+        'vendor',
+        'family',
+        'modelCode',
+        'mount',
+        'sensorInches',
+        'maxResolution',
+        'maxFpsMain',
+      ],
     },
   })
   @ApiResponse({
@@ -621,15 +658,25 @@ export class CameraProxyController {
     summary: '카메라 디바이스 등록',
     description: `새로운 카메라 디바이스를 시스템에 등록합니다.
 
-**등록 프로세스:**
-1. 먼저 카메라 모델이 등록되어 있어야 합니다.
-2. 디바이스의 네트워크 정보(IP, 포트)를 입력합니다.
-3. 설치 위치와 접속 정보를 등록합니다.
-
 **필수 정보:**
-- name: 디바이스 식별용 이름
-- serialNumber: 고유 시리얼 번호 (중복 불가)
-- ipAddress: IP 주소 (중복 불가)
+- partnerId: 파트너 ID (UUID)
+- modelId: 카메라 모델 ID (UUID)
+- cameraKey: 카메라 고유 키 (UNIQUE)
+- name: 디바이스 이름
+- status: 디바이스 상태 (기본값: provisioned)
+
+**선택 정보:**
+- credentialUsername/credentialPassword: 카메라 접속 정보
+- locationLabel: 설치 위치
+- latitude/longitude: GPS 좌표
+- installHeightM: 설치 높이 (미터)
+- orientationDeg: 카메라 방향 (도)
+- tags: 태그 목록
+- meta: 메타데이터
+
+**참고:**
+네트워크 정보(IP, Port)는 디바이스 생성 후 별도로 등록합니다.
+POST /api/v1/camera/devices/{deviceId}/network-interfaces
 
 **활용:**
 - 실시간 스트리밍 설정
@@ -640,33 +687,83 @@ export class CameraProxyController {
     schema: {
       type: 'object',
       properties: {
-        name: { type: 'string', example: '1층 로비 카메라', description: '디바이스 이름' },
+        partnerId: {
+          type: 'string',
+          format: 'uuid',
+          description: '파트너 ID',
+          example: '8730421c-c728-4b11-b513-2818c428a919',
+        },
         modelId: {
           type: 'string',
           format: 'uuid',
-          example: '123e4567-e89b-12d3-a456-426614174000',
           description: '카메라 모델 ID',
+          example: '123e4567-e89b-12d3-a456-426614174000',
         },
-        serialNumber: { type: 'string', example: 'SN123456789', description: '시리얼 번호' },
-        ipAddress: { type: 'string', example: '192.168.1.100', description: 'IP 주소' },
-        port: { type: 'number', example: 80, description: '포트 번호' },
-        username: { type: 'string', example: 'admin', description: '접속 사용자명' },
-        password: { type: 'string', example: 'password123', description: '접속 비밀번호' },
-        location: { type: 'string', example: 'A동 1층 로비', description: '설치 위치' },
+        cameraKey: {
+          type: 'string',
+          description: '카메라 고유 키 (UNIQUE)',
+          example: 'CAM-SKYLIFE-001',
+        },
+        name: {
+          type: 'string',
+          description: '디바이스 이름',
+          example: '1층 로비 카메라',
+        },
         status: {
           type: 'string',
-          enum: ['ACTIVE', 'INACTIVE', 'MAINTENANCE', 'ERROR'],
-          example: 'ACTIVE',
+          enum: ['provisioned', 'active', 'inactive', 'maintenance', 'error'],
+          default: 'provisioned',
           description: '디바이스 상태',
+          example: 'provisioned',
         },
-        rtspUrl: {
+        credentialUsername: {
           type: 'string',
-          example: 'rtsp://192.168.1.100:554/stream1',
-          description: 'RTSP 스트림 URL',
+          description: '카메라 접속 사용자명',
+          example: 'admin',
         },
-        partnerId: { type: 'string', format: 'uuid', description: '파트너 ID (선택사항)' },
+        credentialPassword: {
+          type: 'string',
+          description: '카메라 접속 비밀번호',
+          example: 'password123',
+        },
+        locationLabel: {
+          type: 'string',
+          description: '설치 위치',
+          example: 'A동 1층 로비',
+        },
+        latitude: {
+          type: 'number',
+          description: '위도 (GPS 좌표)',
+          example: 37.566535,
+        },
+        longitude: {
+          type: 'number',
+          description: '경도 (GPS 좌표)',
+          example: 126.977969,
+        },
+        installHeightM: {
+          type: 'number',
+          description: '설치 높이 (미터)',
+          example: 2.5,
+        },
+        orientationDeg: {
+          type: 'number',
+          description: '카메라 방향 (0-360도)',
+          example: 90.0,
+        },
+        tags: {
+          type: 'array',
+          items: { type: 'string' },
+          description: '태그 목록',
+          example: ['로비', '입구'],
+        },
+        meta: {
+          type: 'object',
+          description: '메타데이터 (JSON)',
+          example: { floor: '1F', zone: 'A' },
+        },
       },
-      required: ['name', 'serialNumber', 'ipAddress'],
+      required: ['partnerId', 'modelId', 'cameraKey', 'name', 'status'],
     },
   })
   @ApiResponse({
@@ -735,8 +832,8 @@ export class CameraProxyController {
     required: false,
     type: String,
     description: '디바이스 상태',
-    enum: ['ACTIVE', 'INACTIVE', 'MAINTENANCE', 'ERROR'],
-    example: 'ACTIVE',
+    enum: ['provisioned', 'active', 'inactive', 'maintenance', 'error'],
+    example: 'active',
   })
   @ApiQuery({ name: 'partnerId', required: false, type: String, description: '파트너 ID로 필터링' })
   @ApiResponse({
@@ -864,8 +961,8 @@ export class CameraProxyController {
       properties: {
         status: {
           type: 'string',
-          enum: ['ACTIVE', 'INACTIVE', 'MAINTENANCE', 'ERROR'],
-          example: 'MAINTENANCE',
+          enum: ['provisioned', 'active', 'inactive', 'maintenance', 'error'],
+          example: 'maintenance',
           description: '변경할 상태',
         },
       },

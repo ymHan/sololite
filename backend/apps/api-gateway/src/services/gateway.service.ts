@@ -8,9 +8,8 @@ export class GatewayService {
   private readonly logger = new Logger(GatewayService.name);
 
   constructor(
-    // eslint-disable-next-line no-unused-vars
     private readonly serviceRegistry: ServiceRegistryService,
-    // eslint-disable-next-line no-unused-vars
+
     private readonly circuitBreaker: CircuitBreakerService,
   ) {}
 
@@ -36,17 +35,27 @@ export class GatewayService {
 
         try {
           const requestHeaders: Record<string, string> = { ...headers };
-          
+
           // POST, PUT, PATCH 요청에만 Content-Type 설정
           if (['POST', 'PUT', 'PATCH'].includes(method.toUpperCase()) && body) {
             requestHeaders['Content-Type'] = 'application/json';
           }
 
+          this.logger.debug(`Request body: ${JSON.stringify(body)?.substring(0, 200)}`);
+
           const response = await axios({
-            method: method.toLowerCase() as any,
+            method: method.toLowerCase() as 'get' | 'post' | 'put' | 'delete' | 'patch',
             url,
             data: body,
-            headers: requestHeaders,
+            headers: {
+              ...requestHeaders,
+              'Accept-Charset': 'utf-8',
+              'Content-Length': Buffer.byteLength(JSON.stringify(body || {})),
+            },
+            responseType: 'json',
+            timeout: 10000,
+            maxContentLength: 50 * 1024 * 1024, // 50MB
+            maxBodyLength: 50 * 1024 * 1024, // 50MB
           });
 
           this.logger.debug(`Successfully proxied request to ${serviceName}`);
@@ -61,7 +70,7 @@ export class GatewayService {
         }
       },
       {
-        timeout: 5000, // 5초 타임아웃
+        timeout: 15000, // 15초 타임아웃
         errorThresholdPercentage: 50, // 50% 실패 시 Circuit OPEN
         resetTimeout: 30000, // 30초 후 HALF-OPEN으로 재시도
         rollingCountTimeout: 10000, // 10초 동안의 통계 수집
@@ -72,40 +81,40 @@ export class GatewayService {
   async proxyAuthRequest(
     path: string,
     method: string,
-    body?: any,
+    body?: unknown,
     headers?: Record<string, string>,
-  ): Promise<any> {
+  ): Promise<unknown> {
     return this.proxyRequest('auth', path, method, body, headers);
   }
 
   async proxyAdminRequest(
     path: string,
     method: string,
-    body?: any,
+    body?: unknown,
     headers?: Record<string, string>,
-  ): Promise<any> {
+  ): Promise<unknown> {
     return this.proxyRequest('admin', path, method, body, headers);
   }
 
   async proxyCameraRequest(
     path: string,
     method: string,
-    body?: any,
+    body?: unknown,
     headers?: Record<string, string>,
-  ): Promise<any> {
+  ): Promise<unknown> {
     return this.proxyRequest('camera', path, method, body, headers);
   }
 
   async proxyPartnerRequest(
     path: string,
     method: string,
-    body?: any,
+    body?: unknown,
     headers?: Record<string, string>,
-  ): Promise<any> {
+  ): Promise<unknown> {
     return this.proxyRequest('partner', path, method, body, headers);
   }
 
-  getServiceStatus(serviceName: string): any {
+  getServiceStatus(serviceName: string): unknown {
     const service = this.serviceRegistry.getService(serviceName);
     if (!service) {
       throw new HttpException(`Service ${serviceName} not found`, HttpStatus.NOT_FOUND);
@@ -120,7 +129,7 @@ export class GatewayService {
     };
   }
 
-  getAllServicesStatus(): any[] {
+  getAllServicesStatus(): unknown[] {
     return this.serviceRegistry.getAllServices().map((service) => ({
       name: service.name,
       url: service.url,

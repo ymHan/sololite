@@ -10,9 +10,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
 
-  // Body parser 설정 (JSON)
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
+  // Body parser 설정 (JSON) - limit 증가
+  app.use(express.json({ limit: '50mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
   // gRPC 서버 설정 (libs/grpc 사용)
   const grpcServerService = app.get(GrpcServerService);

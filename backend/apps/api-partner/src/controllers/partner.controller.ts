@@ -39,7 +39,7 @@ export class PartnerController {
 
   // HTTP REST API Endpoints for Gateway Integration
   // Note: More specific routes must come before dynamic routes in NestJS
-  
+
   @Get('health')
   getHealth() {
     return {
@@ -74,8 +74,16 @@ export class PartnerController {
 
   @Post()
   async createPartnerHttp(@Body() body: CreatePartnerRequest) {
-    this.logger.log(`[HTTP] Creating partner: ${JSON.stringify(body)}`);
-    return this.createPartner(body);
+    try {
+      this.logger.log(
+        `[HTTP] Creating partner body type: ${typeof body}, keys: ${Object.keys(body || {}).join(', ')}`,
+      );
+      this.logger.log(`[HTTP] Creating partner data: ${JSON.stringify(body)}`);
+      return this.createPartner(body);
+    } catch (error) {
+      this.logger.error(`[HTTP] Error in createPartnerHttp: ${(error as Error).message}`);
+      throw error;
+    }
   }
 
   @Put(':id')

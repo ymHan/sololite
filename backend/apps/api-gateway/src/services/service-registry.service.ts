@@ -65,8 +65,8 @@ export class ServiceRegistryService {
     // Partner Service
     this.services.set('partner', {
       name: 'partner',
-      url: this.configService.get('PARTNER_SERVICE_URL', 'http://localhost:3002'),
-      port: this.configService.get('PARTNER_SERVICE_PORT', 50052),
+      url: this.configService.get('PARTNER_SERVICE_URL', 'http://localhost:3006'),
+      port: this.configService.get('PARTNER_SERVICE_PORT', 50056),
       healthCheck: '/health',
       status: 'unknown',
       lastCheck: new Date(),

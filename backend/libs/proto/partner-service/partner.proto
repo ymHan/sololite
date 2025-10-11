@@ -21,7 +21,9 @@ enum PartnerType {
   PARTNER_TYPE_UNSPECIFIED = 0;
   PARTNER_TYPE_ORGANIZATION = 1;  // 기관
   PARTNER_TYPE_INDIVIDUAL = 2;    // 개인
-  PARTNER_TYPE_SYSTEM = 3;        // 시스템
+  PARTNER_TYPE_ENTERPRISE = 3;    // 기업
+  PARTNER_TYPE_GOVERNMENT = 4;    // 정부
+  PARTNER_TYPE_NON_PROFIT = 5;    // 비영리
 }
 
 // =====================================================================

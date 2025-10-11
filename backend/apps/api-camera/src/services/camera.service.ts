@@ -1,12 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { Logger } from '@nestjs/common';
 import axios from 'axios';
 import { CameraRegistryDto, CameraPtzControlDto } from '../dto/camera.dto';
 import {
   Model,
   Device,
+  CameraStatus,
   NetworkInterface,
   StreamProfile,
   PublishTarget,
@@ -133,7 +134,7 @@ export class CameraService {
   }
 
   async deleteModel(id: string): Promise<void> {
-    const model = await this.getModel(id);
+    const _model = await this.getModel(id);
     await this.modelRepository.softDelete(id);
   }
 
@@ -148,7 +149,7 @@ export class CameraService {
 
   async getDevice(id: string): Promise<Device> {
     const device = await this.deviceReadRepository.findOne({
-      where: { id },
+      where: { id, deletedAt: IsNull() },
     });
 
     if (!device) {
@@ -165,10 +166,12 @@ export class CameraService {
     status?: string,
     partnerId?: string,
   ): Promise<{ devices: Device[]; total: number }> {
-    const queryBuilder = this.deviceReadRepository.createQueryBuilder('device');
+    const queryBuilder = this.deviceReadRepository
+      .createQueryBuilder('device')
+      .where('device.deletedAt IS NULL');
 
     if (search) {
-      queryBuilder.where(
+      queryBuilder.andWhere(
         '(device.name ILIKE :search OR device.cameraKey ILIKE :search OR device.locationLabel ILIKE :search)',
         { search: `%${search}%` },
       );
@@ -183,6 +186,7 @@ export class CameraService {
     }
 
     const [devices, total] = await queryBuilder
+      .orderBy('device.createdAt', 'DESC')
       .skip((page - 1) * limit)
       .take(limit)
       .getManyAndCount();
@@ -197,14 +201,14 @@ export class CameraService {
   }
 
   async deleteDevice(id: string): Promise<void> {
-    const device = await this.getDevice(id);
+    const _device = await this.getDevice(id);
     await this.deviceRepository.softDelete(id);
   }
 
   async updateDeviceStatus(id: string, status: string, reason?: string): Promise<Device> {
     const device = await this.getDevice(id);
     const oldStatus = device.status;
-    device.status = status as any;
+    device.status = status as CameraStatus;
 
     // 상태 변경 히스토리 기록
     await this.createDeviceStatusHistory(id, oldStatus, status, reason);
@@ -261,7 +265,7 @@ export class CameraService {
   }
 
   async deleteNetworkInterface(id: string): Promise<void> {
-    const networkInterface = await this.getNetworkInterface(id);
+    const _networkInterface = await this.getNetworkInterface(id);
     await this.networkInterfaceRepository.softDelete(id);
   }
 
@@ -311,7 +315,7 @@ export class CameraService {
   }
 
   async deleteStreamProfile(id: string): Promise<void> {
-    const streamProfile = await this.getStreamProfile(id);
+    const _streamProfile = await this.getStreamProfile(id);
     await this.streamProfileRepository.softDelete(id);
   }
 
@@ -361,7 +365,7 @@ export class CameraService {
   }
 
   async deletePublishTarget(id: string): Promise<void> {
-    const publishTarget = await this.getPublishTarget(id);
+    const _publishTarget = await this.getPublishTarget(id);
     await this.publishTargetRepository.softDelete(id);
   }
 
@@ -517,7 +521,9 @@ export class CameraService {
     firmware_version?: string;
   }> {
     try {
-      this.logger.log(`Extracting camera info from ${registryDto.camera_ip}:${registryDto.camera_port}`);
+      this.logger.log(
+        `Extracting camera info from ${registryDto.camera_ip}:${registryDto.camera_port}`,
+      );
 
       // 카메라에 접근하여 기본 정보 추출
       const cameraInfo = await this.connectToCamera(registryDto);
@@ -532,8 +538,12 @@ export class CameraService {
         firmware_version: cameraInfo.firmware_version,
       };
     } catch (error) {
-      this.logger.error(`Failed to extract camera info: ${error instanceof Error ? error.message : 'Unknown error'}`);
-      throw new Error(`Failed to connect to camera or extract information: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      this.logger.error(
+        `Failed to extract camera info: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+      throw new Error(
+        `Failed to connect to camera or extract information: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
     }
   }
 
@@ -544,28 +554,42 @@ export class CameraService {
     firmware_version?: string;
   }> {
     const { camera_id, camera_pwd, camera_ip, camera_port } = registryDto;
-    
+
     try {
       // 다양한 카메라 프로토콜 시도 (ONVIF, HTTP API, RTSP 등)
-      
+
       // 1. ONVIF 프로토콜 시도
       try {
-        const onvifInfo = await this.extractInfoViaONVIF(camera_ip, camera_port, camera_id, camera_pwd);
+        const onvifInfo = await this.extractInfoViaONVIF(
+          camera_ip,
+          camera_port,
+          camera_id,
+          camera_pwd,
+        );
         if (onvifInfo) {
           return onvifInfo;
         }
       } catch (error) {
-        this.logger.debug(`ONVIF connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        this.logger.debug(
+          `ONVIF connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        );
       }
 
       // 2. HTTP API 시도 (일반적인 IP 카메라)
       try {
-        const httpInfo = await this.extractInfoViaHTTP(camera_ip, camera_port, camera_id, camera_pwd);
+        const httpInfo = await this.extractInfoViaHTTP(
+          camera_ip,
+          camera_port,
+          camera_id,
+          camera_pwd,
+        );
         if (httpInfo) {
           return httpInfo;
         }
       } catch (error) {
-        this.logger.debug(`HTTP API connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        this.logger.debug(
+          `HTTP API connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        );
       }
 
       // 3. 기본 정보만 반환 (연결 실패 시)
@@ -575,14 +599,20 @@ export class CameraService {
         manufacturer: 'Unknown',
         firmware_version: 'Unknown',
       };
-
     } catch (error) {
-      this.logger.error(`All connection methods failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      this.logger.error(
+        `All connection methods failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
       throw error;
     }
   }
 
-  private async extractInfoViaONVIF(camera_ip: string, camera_port: number, username: string, password: string): Promise<{
+  private async extractInfoViaONVIF(
+    camera_ip: string,
+    camera_port: number,
+    username: string,
+    password: string,
+  ): Promise<{
     serial_number: string;
     model?: string;
     manufacturer?: string;
@@ -591,7 +621,7 @@ export class CameraService {
     try {
       // ONVIF 디바이스 정보 요청
       const onvifUrl = `http://${camera_ip}:${camera_port}/onvif/device_service`;
-      
+
       const soapBody = `<?xml version="1.0" encoding="UTF-8"?>
 <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:tds="http://www.onvif.org/ver10/device/wsdl">
   <soap:Header>
@@ -632,11 +662,18 @@ export class CameraService {
 
       return null;
     } catch (error) {
-      throw new Error(`ONVIF connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `ONVIF connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
     }
   }
 
-  private async extractInfoViaHTTP(camera_ip: string, camera_port: number, username: string, password: string): Promise<{
+  private async extractInfoViaHTTP(
+    camera_ip: string,
+    camera_port: number,
+    username: string,
+    password: string,
+  ): Promise<{
     serial_number: string;
     model?: string;
     manufacturer?: string;
@@ -650,16 +687,16 @@ export class CameraService {
         `/cgi-bin/global.cgi?action=getDeviceType`,
         `/cgi-bin/admin/param.cgi?action=list&group=DeviceInfo`,
         `/cgi-bin/admin/param.cgi?action=list&group=General`,
-        
+
         // Axis 계열
         `/axis-cgi/param.cgi?action=list&group=Properties`,
         `/axis-cgi/param.cgi?action=list&group=System`,
-        
+
         // 일반적인 API들
         `/api/system/deviceInfo`,
         `/ISAPI/System/deviceInfo`,
         `/cgi-bin/snapshot.cgi?action=getDeviceType`,
-        
+
         // PTZ 카메라 정보 확인용
         `/cgi-bin/ptz.cgi?action=getStatus&channel=1`,
         `/cgi-bin/configManager.cgi?action=getConfig&name=General`,
@@ -668,7 +705,7 @@ export class CameraService {
       for (const endpoint of endpoints) {
         try {
           const url = `http://${camera_ip}:${camera_port}${endpoint}`;
-          
+
           // Digest 인증과 Basic 인증 모두 시도
           const authMethods = [
             { type: 'digest' as const, auth: { username, password } },
@@ -687,22 +724,27 @@ export class CameraService {
 
               // 응답에서 시리얼 번호 추출 시도
               const responseText = response.data.toString();
-              
+
               // Dahua/Hikvision 스타일 응답 파싱 (type=DH-IPC-HFW4841T-ZAS)
               const typeMatch = responseText.match(/type=([^\r\n]+)/i);
               if (typeMatch) {
                 const deviceType = typeMatch[1].trim();
                 const manufacturer = this.extractManufacturerFromType(deviceType);
                 const model = this.extractModelFromType(deviceType);
-                
+
                 return {
                   serial_number: `${deviceType}_${Date.now()}`, // 타입 기반 시리얼 번호 생성
                   model: model,
                   manufacturer: manufacturer,
-                  firmware_version: this.extractValue(responseText, ['firmware', 'version', 'software', 'deviceVersion']),
+                  firmware_version: this.extractValue(responseText, [
+                    'firmware',
+                    'version',
+                    'software',
+                    'deviceVersion',
+                  ]),
                 };
               }
-              
+
               // 다양한 패턴으로 시리얼 번호 찾기
               const serialPatterns = [
                 /serial[_-]?number[:\s=]+([a-zA-Z0-9\-_]+)/i,
@@ -717,14 +759,29 @@ export class CameraService {
                 const match = responseText.match(pattern);
                 if (match) {
                   const serialNumber = match[1].replace(/[:-]/g, '').toUpperCase();
-                  
+
                   // 유효한 시리얼 번호인지 확인 (최소 6자리)
                   if (serialNumber.length >= 6) {
                     return {
                       serial_number: serialNumber,
-                      model: this.extractValue(responseText, ['model', 'product', 'device', 'deviceName']),
-                      manufacturer: this.extractValue(responseText, ['manufacturer', 'vendor', 'brand', 'deviceVendor']),
-                      firmware_version: this.extractValue(responseText, ['firmware', 'version', 'software', 'deviceVersion']),
+                      model: this.extractValue(responseText, [
+                        'model',
+                        'product',
+                        'device',
+                        'deviceName',
+                      ]),
+                      manufacturer: this.extractValue(responseText, [
+                        'manufacturer',
+                        'vendor',
+                        'brand',
+                        'deviceVendor',
+                      ]),
+                      firmware_version: this.extractValue(responseText, [
+                        'firmware',
+                        'version',
+                        'software',
+                        'deviceVersion',
+                      ]),
                     };
                   }
                 }
@@ -735,23 +792,31 @@ export class CameraService {
                 const jsonData = JSON.parse(responseText);
                 if (jsonData.serialNumber || jsonData.deviceId || jsonData.mac) {
                   return {
-                    serial_number: (jsonData.serialNumber || jsonData.deviceId || jsonData.mac || '').toString().replace(/[:-]/g, '').toUpperCase(),
+                    serial_number: (
+                      jsonData.serialNumber ||
+                      jsonData.deviceId ||
+                      jsonData.mac ||
+                      ''
+                    )
+                      .toString()
+                      .replace(/[:-]/g, '')
+                      .toUpperCase(),
                     model: jsonData.model || jsonData.product || jsonData.device,
                     manufacturer: jsonData.manufacturer || jsonData.vendor || jsonData.brand,
                     firmware_version: jsonData.firmware || jsonData.version || jsonData.software,
                   };
                 }
-              } catch (jsonError) {
+              } catch (_jsonError) {
                 // JSON 파싱 실패는 무시하고 계속 진행
               }
 
               break; // 성공한 인증 방법이 있으면 다음 엔드포인트로
-            } catch (authError) {
+            } catch (_authError) {
               // 인증 실패 시 다음 인증 방법 시도
               continue;
             }
           }
-        } catch (endpointError) {
+        } catch (_endpointError) {
           // 다음 엔드포인트 시도
           continue;
         }
@@ -759,16 +824,18 @@ export class CameraService {
 
       return null;
     } catch (error) {
-      throw new Error(`HTTP API connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `HTTP API connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
     }
   }
 
   private extractValue(text: string, keywords: string[]): string | undefined {
     for (const keyword of keywords) {
       const patterns = [
-        new RegExp(`${keyword}[:\s=]+([^\\s\\n]+)`, 'i'),
-        new RegExp(`${keyword}[:\s=]+"([^"]+)"`, 'i'),
-        new RegExp(`${keyword}[:\s=]+'([^']+)'`, 'i'),
+        new RegExp(`${keyword}[:\\s=]+([^\\s\\n]+)`, 'i'),
+        new RegExp(`${keyword}[:\\s=]+"([^"]+)"`, 'i'),
+        new RegExp(`${keyword}[:\\s=]+'([^']+)'`, 'i'),
       ];
 
       for (const pattern of patterns) {
@@ -783,13 +850,13 @@ export class CameraService {
 
   private extractManufacturerFromType(deviceType: string): string {
     const type = deviceType.toUpperCase();
-    
+
     if (type.startsWith('DH-')) return 'Dahua';
     if (type.startsWith('DS-')) return 'Hikvision';
     if (type.startsWith('AXIS')) return 'Axis';
     if (type.startsWith('IPC')) return 'Generic IP Camera';
     if (type.startsWith('CAM')) return 'Generic Camera';
-    
+
     return 'Unknown';
   }
 
@@ -810,9 +877,22 @@ export class CameraService {
     camera_port: number;
   }> {
     try {
-      this.logger.log(`PTZ control: ${ptzDto.action} ${ptzDto.code} on ${ptzDto.camera_ip}:${ptzDto.camera_port}`);
+      this.logger.log(
+        `PTZ control: ${ptzDto.action} ${ptzDto.code} on ${ptzDto.camera_ip}:${ptzDto.camera_port}`,
+      );
 
-      const { camera_id, camera_pwd, camera_ip, camera_port, action, code, channel = 1, arg1 = 0, arg2 = 0, arg3 = 0 } = ptzDto;
+      const {
+        camera_id,
+        camera_pwd,
+        camera_ip,
+        camera_port,
+        action,
+        code,
+        channel = 1,
+        arg1 = 0,
+        arg2 = 0,
+        arg3 = 0,
+      } = ptzDto;
 
       // PTZ 제어 URL 구성
       const ptzUrl = `http://${camera_ip}:${camera_port}/cgi-bin/ptz.cgi?action=${action}&code=${code}&channel=${channel}&arg1=${arg1}&arg2=${arg2}&arg3=${arg3}`;
@@ -832,7 +912,7 @@ export class CameraService {
       // 응답 상태 확인
       const responseText = response.data.toString().toLowerCase();
       let status = 'unknown';
-      
+
       if (responseText.includes('ok') || responseText.includes('success')) {
         status = 'success';
       } else if (responseText.includes('error') || responseText.includes('fail')) {
@@ -848,10 +928,13 @@ export class CameraService {
         camera_ip,
         camera_port,
       };
-
     } catch (error) {
-      this.logger.error(`PTZ control failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
-      throw new Error(`Failed to execute PTZ control: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      this.logger.error(
+        `PTZ control failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+      throw new Error(
+        `Failed to execute PTZ control: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
     }
   }
 }

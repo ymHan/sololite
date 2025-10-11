@@ -8,6 +8,7 @@ import { apiReference } from '@scalar/nestjs-api-reference';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import basicAuth from 'express-basic-auth';
+import * as express from 'express';
 import {
   SWAGGER_V1_DESCRIPTION,
   SWAGGER_TAGS,
@@ -19,6 +20,10 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
   const logger = new Logger('Bootstrap');
+
+  // Body parser 설정 (한글 처리를 위한 큰 limit)
+  app.use(express.json({ limit: '50mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
   // 보안 미들웨어 설정 (환경변수 기반)
   const helmetCspEnabled = configService.get('HELMET_CSP_ENABLED', true);

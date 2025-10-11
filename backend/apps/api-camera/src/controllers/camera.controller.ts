@@ -20,6 +20,8 @@ import {
   CameraPtzControlDto,
   CameraPtzResponseDto,
 } from '../dto/camera.dto';
+import { CreateDeviceDto } from '../dto/create-device.dto';
+import { CreateModelDto } from '../dto/create-model.dto';
 import * as XLSX from 'xlsx';
 
 @ApiTags('Camera')
@@ -144,28 +146,31 @@ export class CameraController {
 
   @Post('models')
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: '카메라 모델 생성', description: '새로운 카메라 모델을 생성합니다.' })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        manufacturer: { type: 'string', example: 'Hikvision' },
-        modelNumber: { type: 'string', example: 'DS-2CD2085G1-I' },
-        name: { type: 'string', example: 'Hikvision 8MP Bullet Camera' },
-        description: { type: 'string', example: '8MP bullet camera with IR' },
-        category: { type: 'string', example: 'IP_CAMERA' },
-        supportedProtocols: {
-          type: 'array',
-          items: { type: 'string' },
-          example: ['ONVIF', 'RTSP'],
-        },
-      },
-      required: ['manufacturer', 'modelNumber', 'name'],
-    },
+  @ApiOperation({
+    summary: '카메라 모델 생성',
+    description: `새로운 카메라 모델을 시스템에 등록합니다.
+
+**필수 정보:**
+- vendor: 제조사 (Hikvision, Dahua 등)
+- family: 제품군
+- modelCode: 모델 코드 (UNIQUE)
+- mount: 마운트 타입 (dome, bullet, ptz, other)
+- sensorInches: 센서 크기 (인치)
+- maxResolution: 최대 해상도
+- maxFpsMain: 최대 FPS
+
+**선택 정보:**
+- 스펙: varifocalRange, apertureMax, irDistanceM, wdrDb
+- 기능: audioInOut, alarmInOut, sdMaxGb
+- 보호 등급: protectionIp, protectionIk
+- 전원: poe, power12vdc
+- 지원 기능: codecSupport, onvifProfiles, protocols
+- 환경: operatingTemp, totalBwMbps`,
   })
   @ApiResponse({ status: 201, description: '모델 생성 성공' })
-  @ApiResponse({ status: 400, description: '잘못된 요청' })
-  async createModel(@Body() data: Partial<Model>) {
+  @ApiResponse({ status: 400, description: '잘못된 요청 - 필수 필드 누락 또는 검증 실패' })
+  @ApiResponse({ status: 409, description: '중복된 model_code' })
+  async createModel(@Body() data: CreateModelDto) {
     try {
       this.logger.log('Creating new camera model');
 
@@ -342,36 +347,32 @@ export class CameraController {
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: '카메라 디바이스 생성',
-    description: '새로운 카메라 디바이스를 등록합니다.',
-  })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        name: { type: 'string', example: 'Camera 01' },
-        modelId: {
-          type: 'string',
-          format: 'uuid',
-          example: '123e4567-e89b-12d3-a456-426614174000',
-        },
-        serialNumber: { type: 'string', example: 'SN123456789' },
-        ipAddress: { type: 'string', example: '192.168.1.100' },
-        port: { type: 'number', example: 80 },
-        username: { type: 'string', example: 'admin' },
-        password: { type: 'string', example: 'password123' },
-        location: { type: 'string', example: 'Building A, Floor 1' },
-        status: {
-          type: 'string',
-          enum: ['ACTIVE', 'INACTIVE', 'MAINTENANCE', 'ERROR'],
-          example: 'ACTIVE',
-        },
-      },
-      required: ['name', 'serialNumber', 'ipAddress'],
-    },
+    description: `새로운 카메라 디바이스를 등록합니다.
+
+**필수 정보:**
+- partnerId: 파트너 ID (UUID)
+- modelId: 카메라 모델 ID (UUID)
+- cameraKey: 카메라 고유 키 (UNIQUE)
+- name: 디바이스 이름
+- status: 디바이스 상태 (기본값: provisioned)
+
+**선택 정보:**
+- credentialUsername/credentialPassword: 카메라 접속 정보
+- locationLabel: 설치 위치
+- latitude/longitude: GPS 좌표
+- installHeightM: 설치 높이 (미터)
+- orientationDeg: 카메라 방향 (도)
+- tags: 태그 목록
+- meta: 메타데이터
+
+**참고:**
+네트워크 정보(IP, Port)는 디바이스 생성 후 별도로 등록합니다.
+POST /camera/devices/{deviceId}/network-interfaces`,
   })
   @ApiResponse({ status: 201, description: '디바이스 생성 성공' })
-  @ApiResponse({ status: 400, description: '잘못된 요청' })
-  async createDevice(@Body() data: Partial<Device>) {
+  @ApiResponse({ status: 400, description: '잘못된 요청 - 필수 필드 누락 또는 검증 실패' })
+  @ApiResponse({ status: 409, description: '중복된 camera_key' })
+  async createDevice(@Body() data: CreateDeviceDto) {
     try {
       this.logger.log('Creating new camera device');
 
@@ -543,11 +544,16 @@ export class CameraController {
   ) {
     try {
       this.logger.log(`Creating network interface for device: ${deviceId}`);
-      // TODO: Implement network interface creation
+
+      const networkInterface = await this.cameraService.createNetworkInterface({
+        deviceId,
+        ...data,
+      });
+
       return {
         success: true,
         message: 'Network interface created successfully',
-        data: { deviceId, ...data },
+        data: networkInterface,
       };
     } catch (error) {
       this.logger.error('Failed to create network interface:', error);

@@ -1,4 +1,19 @@
-import { IsString, IsNumber, IsOptional, IsEmail } from 'class-validator';
+import { IsString, IsOptional, IsEmail, IsEnum } from 'class-validator';
+
+export enum PartnerType {
+  ORGANIZATION = 'ORGANIZATION',
+  INDIVIDUAL = 'INDIVIDUAL',
+  ENTERPRISE = 'ENTERPRISE',
+  GOVERNMENT = 'GOVERNMENT',
+  NON_PROFIT = 'NON_PROFIT',
+}
+
+export enum PartnerStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  SUSPENDED = 'SUSPENDED',
+  PENDING = 'PENDING',
+}
 
 export class CreatePartnerDto {
   @IsString()
@@ -8,8 +23,8 @@ export class CreatePartnerDto {
   @IsString()
   description?: string;
 
-  @IsNumber()
-  type: number;
+  @IsEnum(PartnerType)
+  type: PartnerType;
 
   @IsOptional()
   @IsEmail()
@@ -45,8 +60,8 @@ export class UpdatePartnerDto {
   description?: string;
 
   @IsOptional()
-  @IsNumber()
-  status?: number;
+  @IsEnum(PartnerStatus)
+  status?: PartnerStatus;
 
   @IsOptional()
   @IsEmail()
@@ -81,10 +96,12 @@ export class ListPartnersQueryDto {
   search?: string;
 
   @IsOptional()
-  status?: number;
+  @IsEnum(PartnerStatus)
+  status?: PartnerStatus;
 
   @IsOptional()
-  type?: number;
+  @IsEnum(PartnerType)
+  type?: PartnerType;
 }
 
 export class CreatePartnerSettingDto {

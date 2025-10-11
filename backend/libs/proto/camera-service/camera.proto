@@ -47,6 +47,7 @@ enum PublishProtocol {
   PUBLISH_PROTOCOL_RTMP = 2;    // RTMP
   PUBLISH_PROTOCOL_HLS = 3;     // HLS
   PUBLISH_PROTOCOL_WEBRTC = 4;  // WebRTC
+  PUBLISH_PROTOCOL_DASH = 5;    // DASH
 }
 
 enum HealthCheckType {
@@ -126,6 +127,7 @@ message Device {
   string created_at = 15;
   string updated_at = 16;
   string deleted_at = 17;
+  string credential_password = 18; // 카메라 로그인 비밀번호
 }
 
 message NetworkInterface {

@@ -10,6 +10,7 @@ import {
   HttpStatus,
   Param,
   Query,
+  Logger,
 } from '@nestjs/common';
 import { URLSearchParams } from 'url';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
@@ -25,6 +26,8 @@ import {
 
 @Controller('api/v1/partner')
 export class PartnerProxyController {
+  private readonly logger = new Logger(PartnerProxyController.name);
+
   constructor(private readonly gatewayService: GatewayService) {}
 
   @Get('health')
@@ -48,7 +51,11 @@ export class PartnerProxyController {
       properties: {
         name: { type: 'string', example: 'Partner Company' },
         description: { type: 'string', example: 'Partner description' },
-        type: { type: 'number', example: 1 },
+        type: {
+          type: 'string',
+          enum: ['ORGANIZATION', 'INDIVIDUAL', 'ENTERPRISE', 'GOVERNMENT', 'NON_PROFIT'],
+          example: 'ENTERPRISE',
+        },
         contact_email: { type: 'string', example: 'contact@partner.com' },
         contact_phone: { type: 'string', example: '010-1234-5678' },
         address: { type: 'string', example: 'Seoul, Korea' },
@@ -60,6 +67,7 @@ export class PartnerProxyController {
     },
   })
   async createPartner(@Body() body: CreatePartnerDto, @Headers() headers: Record<string, string>) {
+    this.logger.log(`[Gateway] Creating partner: ${JSON.stringify(body)}`);
     return this.gatewayService.proxyPartnerRequest('/partner', 'POST', body, headers);
   }
 

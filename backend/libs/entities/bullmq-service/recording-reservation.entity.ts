@@ -10,7 +10,6 @@ import { BaseEntity } from '@libs/shared/entities/base.entity';
 export enum ReservationStatus {
   WAITING = 'waiting',
   QUEUED = 'queued',
-  RECORDING = 'recording',
   PROCESSING = 'processing',
   COMPLETED = 'completed',
   FAILED = 'failed',

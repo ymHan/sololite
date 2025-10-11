@@ -2,11 +2,11 @@ import { IsString, IsOptional, IsEnum, IsInt, Min, Max, IsIP, IsUrl } from 'clas
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export enum CameraStatus {
-  ACTIVE = 'ACTIVE',
-  INACTIVE = 'INACTIVE',
-  MAINTENANCE = 'MAINTENANCE',
-  ERROR = 'ERROR',
-  OFFLINE = 'OFFLINE',
+  PROVISIONED = 'provisioned',
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  MAINTENANCE = 'maintenance',
+  ERROR = 'error',
 }
 
 export enum CameraType {
