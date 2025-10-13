@@ -1,0 +1,272 @@
+# Cursor AI 개발 규칙
+
+**Arena Platform by Han Young Min (한영민) - Hogak Co., Ltd. (주식회사 호각) - Solo Development**
+
+## 📋 개요
+
+이 프로젝트는 NestJS 기반의 모노레포 구조를 사용하며, 다음 규칙을 엄격히 준수합니다.
+**현재 한영민(Han Young Min) 혼자 개발 중인 프로젝트입니다.**
+
+### 개발 환경
+- **Node.js**: v22.14.0
+- **패키지 관리자**: pnpm
+- **프레임워크**: NestJS
+
+## 🏗️ 프로젝트 구조 규칙
+
+### Monorepo 구조
+- **Nx 워크스페이스** 사용
+- 서브 프로젝트는 독립적인 `package.json` 불필요
+- 공통 코드는 `libs/`에 중앙화
+
+### 환경 변수 관리
+- **환경별 파일 구조**:
+  - `.env.local`: 로컬 개발 환경 (Docker 사용)
+  - `.env.development`: 개발 서버 환경
+  - `.env.stage`: 스테이징 환경
+  - `.env.production`: 프로덕션 환경 (효성 ITX IDC)
+- **공통 변수**: `.env.common`에 추출하여 재사용
+- **서비스별 고유 값**: 각 환경별로 개별 관리
+- **환경별 차이점**:
+  - 로컬/개발: Docker 기반, 단순한 구성
+  - 스테이징: 프로덕션과 유사하지만 축소된 구성
+  - 프로덕션: sl-vXX 계층 구조, Keepalived/VRRP 등 고가용성 구성
+
+### 기본 도메인
+- **프로덕션 도메인**: `aisportstv.co.kr`
+- **API 도메인**: `https://api.aisportstv.co.kr/v1/`
+- 모든 URL, 링크, 리다이렉트에서 기본 도메인 사용
+- CORS, 쿠키 도메인 설정시 이 도메인 기준으로 구성
+- **백엔드 API**: `/api` 프리픽스 없이 `/v1/`로 직접 시작
+
+### 배포 환경
+- **인프라**: 효성 ITX IDC (온프레미스)
+- 클라우드 네이티브 솔루션보다 온프레미스 환경에 적합한 아키텍처 우선
+- 네트워크, 보안, 리소스 관리는 온프레미스 환경 기준으로 설계
+- **컨테이너화**: 온프레미스 배포 시 Docker 사용하지 않음
+- **로컬 개발**: Docker 사용 (개발 환경 통일 목적)
+
+### 서버 구성 (sl-vXX 계층 구조)
+- **sl-v60 (데이터베이스/프록시 계층)**:
+  - HAProxy: 로드 밸런서/프록시 서버
+  - PgBouncer: PostgreSQL 연결 풀링
+  - PostgreSQL: 메인 데이터베이스 서버
+  - Redis: 캐시 서버
+  - **Keepalived + VRRP**: 읽기/쓰기용 VIP 분리 구성
+- **sl-v50 (스토리지 계층)**:
+  - GFS: 글로벌 파일 시스템 스토리지
+  - Arbiter: 고가용성 쿼럼 서버
+- **sl-v40 (운영/관리 계층)**:
+  - Ansible: 자동화/설정 관리
+- **sl-v30 (미디어 계층)**:
+  - Wowza: 미디어 서버 (스트리밍)
+  - Overlay: 오버레이 서비스
+- **sl-v20 (애플리케이션/API/웹 계층)**:
+  - nginx: 웹 서버/리버스 프록시
+  - Gateway: API 게이트웨이
+  - CMS: 콘텐츠 관리 시스템
+  - App: 애플리케이션 서버
+  - TURN: WebRTC NAT 트래버설
+  - WHEP: WebRTC HTTP Egress Protocol
+- **네트워크**: 내부 IP 192.168.1.x, 외부 IP 110.93.x.x/114.31.x.x
+
+### gRPC 사용
+- 포트: 50051
+- Proto 파일: `libs/generated/`
+- 모든 서비스 간 통신은 gRPC 사용
+
+### 마이크로서비스 구조
+- **API Gateway** (포트 3000): 통합 API 진입점, Swagger/Scalar 문서
+- **API Admin** (포트 3001): 시스템 관리
+- **API Auth** (포트 3002): 인증/권한 관리
+- **API BullMQ** (포트 3003): 큐 작업 관리 (녹화 예약 등)
+- **API Camera** (포트 3004): 카메라/디바이스 관리
+- **API Media Router** (포트 3005): 미디어 라우팅
+- **API Partner** (포트 3006): 파트너 관리
+- **API WZA Monitor** (포트 3007): Wowza 미디어 서버 모니터링
+- **API File Upload** (포트 3008): 파일 업로드
+
+### 서비스 통신 패턴
+- **HTTP**: 클라이언트 ↔ API Gateway ↔ 각 서비스
+- **gRPC**: 서비스 간 내부 통신 (포트 50051~50058)
+- **Read/Write 분리**: 데이터베이스 접근 최적화
+- **Circuit Breaker**: 서비스 간 안정성 보장
+
+## 🚫 Enum 타입 관리 규칙
+
+### ❌ 절대 금지 사항
+
+**DTO, Service, Controller에서 enum을 정의하지 마세요!**
+
+```typescript
+// ❌ 절대 금지!
+// apps/api-*/src/dto/*.dto.ts
+export enum UserStatus {
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+}
+```
+
+### ✅ 올바른 방법
+
+**항상 Entity에서 enum을 import하세요:**
+
+```typescript
+// ✅ 올바른 방법
+// apps/api-*/src/dto/*.dto.ts
+import { UserStatus } from '@libs/entities/auth-service';
+
+// Re-export for convenience
+export { UserStatus };
+```
+
+### 📍 Enum 정의 위치
+
+**단일 진실 소스 (Single Source of Truth):**
+
+1. **Entity 파일에만** enum 정의
+   - 위치: `libs/entities/{service}/*.entity.ts`
+   - 데이터베이스 값과 정확히 일치해야 함
+
+2. **Proto 파일** (gRPC 사용시)
+   - 위치: `libs/proto/{service}/*.proto`
+   - Entity와 동기화 유지
+
+### 📁 아키텍처 계층
+
+```
+Proto Files (gRPC) → Entity Layer (단일 진실 소스) → DTO/Service/Controller
+```
+
+### 🔍 코드 작성 시 체크리스트
+
+새로운 enum이 필요할 때:
+
+1. [ ] Entity 파일에 enum 정의
+2. [ ] DTO에서 Entity의 enum import
+3. [ ] `export { EnumName }` 으로 re-export
+4. [ ] DTO에 enum 중복 정의하지 않음
+5. [ ] Proto 파일 업데이트 (gRPC 사용시)
+
+### 📚 상세 가이드
+
+자세한 내용은 `docs/ENUM_BEST_PRACTICES.md` 참조
+
+## 💬 응답 언어
+
+- 항상 **한국어**로 응답
+
+## 🎯 코드 품질
+
+### Import 순서
+1. 외부 라이브러리
+2. `@libs/` 경로 import
+3. 상대 경로 import
+
+### 네이밍 컨벤션
+- **Entity enum**: lowercase 또는 snake_case
+- **Proto enum**: SCREAMING_SNAKE_CASE
+- **파일명**: kebab-case
+
+### DTO 작성 규칙
+- **class-validator** 사용 필수: `@IsString()`, `@IsEmail()`, `@IsUUID()` 등
+- **Swagger 문서화**: `@ApiProperty()`, `@ApiPropertyOptional()` 사용
+- **Entity import**: DTO에서 Entity enum을 import하여 사용
+- **Validation Pipe**: `whitelist: true`, `forbidNonWhitelisted: true` 적용
+
+### 서비스 작성 패턴
+- **ReadWriteSplitService**: 데이터베이스 읽기/쓰기 분리 사용
+- **GrpcClientService**: 서비스 간 통신용 gRPC 클라이언트 사용
+- **Logger**: 각 서비스별 Logger 인스턴스 생성
+- **Exception Handling**: `AllExceptionsFilter` 글로벌 적용
+- **Logging**: `LoggingInterceptor` 글로벌 적용
+
+### Controller 작성 패턴
+- **API Gateway 통합**: 모든 요청은 Gateway를 통해 라우팅
+- **Swagger 문서화**: `@ApiTags()`, `@ApiOperation()` 사용
+- **Response 타입**: 명시적 반환 타입 정의
+- **Error Handling**: 적절한 HTTP 상태 코드 반환
+
+## 🔧 개발 워크플로우
+
+### 새 API 서비스 생성시
+```bash
+# 1. Nx로 새 앱 생성
+nx g @nx/node:app api-{service-name}
+
+# 2. Entity 생성
+nx g @nx/nest:library entities/{service-name}-service --directory=libs
+
+# 3. Proto 파일 생성
+# libs/proto/{service-name}-service/{service-name}.proto
+
+# 4. gRPC 서버/클라이언트 설정
+# libs/grpc에 서비스별 설정 추가
+
+# 5. 빌드 및 테스트
+pnpm run build:all
+```
+
+### Enum 추가시
+```bash
+# 1. Entity에 enum 정의
+vim libs/entities/{service}/*.entity.ts
+
+# 2. Proto 컴파일 (gRPC 사용시)
+pnpm run proto:compile
+
+# 3. DTO에서 import
+# Entity에서 import만 하고, 중복 정의 금지!
+
+# 4. 빌드 테스트
+pnpm run build:all
+```
+
+### DTO 작성시
+```typescript
+// 1. Entity enum import
+import { UserStatus } from '@libs/entities/auth-service';
+
+// 2. class-validator 적용
+export class CreateUserDto {
+  @ApiProperty({ description: '사용자 이메일', example: 'user@example.com' })
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+
+  @ApiProperty({ enum: UserStatus })
+  @IsEnum(UserStatus)
+  status: UserStatus;
+}
+```
+
+### 서비스 작성시
+```typescript
+@Injectable()
+export class UserService {
+  private readonly logger = new Logger(UserService.name);
+
+  constructor(
+    private readonly readWriteSplit: ReadWriteSplitService,
+    private readonly grpcClient: GrpcClientService,
+  ) {}
+
+  async createUser(dto: CreateUserDto): Promise<User> {
+    // ReadWriteSplit 사용
+    return this.readWriteSplit.write(async (manager) => {
+      // 비즈니스 로직
+    });
+  }
+}
+```
+
+## 📖 참고 문서
+
+- **Enum 가이드**: `docs/ENUM_BEST_PRACTICES.md`
+- **기여 가이드**: `docs/CONTRIBUTING.md`
+- **API 문서**: `docs/API-DOCS-ACCESS-GUIDE.md`
+
+---
+
+**이 규칙들은 코드 일관성과 유지보수성을 위해 필수적입니다.**
+**규칙을 위반하는 코드를 생성하지 마세요!**
